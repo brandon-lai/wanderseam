@@ -78,7 +78,7 @@ export function createLayout(seed: number): Layout {
     tree: { base: at(0, 0) },
     boulder: { center: at(-6.2, -2.4, 0.55), radius: 2.1 },
     parasol: { base: at(5.4, -8.6), tilt: [0.16, -0.1], height: 1.75, radius: 1.05 },
-    figure: { base: at(3.2, -36), facing: 0.12, height: 1.74 },
+    figure: { base: at(6.2, -39.4), facing: Math.atan2(-6.2, 39.4), height: 1.74 },
   };
   return layout;
 }

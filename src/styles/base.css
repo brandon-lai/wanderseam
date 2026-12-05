@@ -11,6 +11,7 @@
   --text: var(--cream-50);
   --text-muted: var(--cream-200);
   --primary: var(--vermilion-400);
+  --primary-hover: var(--vermilion-300);
   --on-primary: var(--ultramarine-950);
   --primary-text: var(--vermilion-200);
   --focus: var(--cream-100);

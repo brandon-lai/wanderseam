@@ -2,6 +2,9 @@ import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  // three/addons import bare "three"; point it at the WebGPU build so one copy of the
+  // core ships and nothing pulls in the WebGL1-era renderer.
+  resolve: { alias: [{ find: /^three$/, replacement: "three/webgpu" }] },
   build: {
     target: "es2022",
     assetsInlineLimit: 0,
