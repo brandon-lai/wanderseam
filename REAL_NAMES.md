@@ -1,0 +1,38 @@
+# Real names
+
+Every real person, place, brand or work named in Wanderseam's code, copy or docs, for a
+lawyer's review. The world names (Lone Tree Meadow, Moonlit Lake and the rest) are invented
+and generic. No real place appears in the game. The studio whose background style some
+references lean toward is deliberately never named anywhere.
+
+## In the game and on the live site
+
+None. The page copy, the still fallback's caption, the 404 page and the metadata name only
+Wanderseam and its own invented places.
+
+## In the repository docs
+
+| Name | Kind | Where | Why it is named |
+| --- | --- | --- | --- |
+| Brandon (Brandon Lai) | Person, the PRD's author and owner | README, docs/gates | Owner of the product and its decisions |
+| Elsewhere | The PRD's working title, and Brandon's own separate product | README | Explains why the name was rejected |
+| ELSEWHERE, by Monostar | Video game and studio on Steam | README | Name-clash reason for rejecting "Elsewhere" |
+| Steam | Valve's game store | README | Where the clashing games are sold |
+| Seam Walker, by Eternal Mana | Video game and studio | README | Name and mechanic clash for rejecting "Seam" |
+| Oculus Rift | Meta's VR headset | README | Name clash for rejecting "Rift" |
+| Rift | MMO video game | README | Name clash for rejecting "Rift" |
+| Otherside, by Yuga Labs | Metaverse project and company | README | Name clash for rejecting "Other Side" |
+| GitHub, Vercel | Hosting services | README, docs | Where the code and site live |
+| Apple M1, M3 Pro, MacBook Air | Chips and laptop | README, docs/gates | The PRD's performance reference and the development machine |
+| Geekbench, Primate Labs | Benchmark and company | README, CREDITS | Source of the speed ratio |
+| Google Chrome | Browser | docs/gates, tools | Used for captures and timings |
+| three.js, Vite, TypeScript, culori, sharp, Fontsource | Software | README, CREDITS | Dependencies |
+| Alegreya Sans; Juan Pablo del Peral; Huerta Tipográfica | Typeface, designer, foundry | CREDITS, DESIGN.md | The page's typeface |
+| Jan Eric Kyprianidis, Henry Kang, Jürgen Döllner, Amir Semmo | Researchers | CREDITS | Anisotropic Kuwahara filter papers |
+| Giuseppe Papari, Nicolai Petkov, Patrizio Campisi | Researchers | CREDITS | Generalized Kuwahara paper |
+| Michiyoshi Kuwahara | Researcher | CREDITS, code comments | The Kuwahara filter is named after him |
+| Björn Ottosson | Researcher | CREDITS | OKLab and OKLCH |
+| Chris Doty-Humphrey; Guy Steele, Doug Lea, Christine Flood | Researchers | CREDITS | sfc32 and splitmix random generators |
+| dissimulate (CodePen user) | Author of the Tearable Cloth demo | CREDITS | The PRD's model for the thread fabric |
+| Google Labs design.md | Format and linter | DESIGN.md | Format of the design file |
+| Claude, GPT, Gemini, Grok | AI models | docs/gates | The look-test judges |
