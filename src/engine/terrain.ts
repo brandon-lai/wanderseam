@@ -1,8 +1,8 @@
 import * as THREE from "three/webgpu";
-import { WOBBLE_K0, WOBBLE_TERMS } from "../world/edge";
+import { edgeDistance, WOBBLE_K0, WOBBLE_TERMS } from "../world/edge";
 import { NEAR_BLEND } from "../world/grid";
-import { FAR, FLORA, NEAR, type World } from "../world/types";
-import { T, type N, type Shared, makeSurface, rot2 } from "./paint";
+import { EDGE, FAR, FLORA, NEAR, type World } from "../world/types";
+import { T, type N, type Shared, driftTint, makeSurface, rot2 } from "./paint";
 import type { GroundShadow } from "./shadow";
 
 // The ground: a camera-centred geometry clipmap over the generated grids. Level k is a
@@ -140,6 +140,8 @@ export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: Te
   // Per-level data, set per draw: centre x, z, cell size, level.
   const lvl = T.uniform(new THREE.Vector4()).onObjectUpdate(({ object }: { object: THREE.Object3D }) => object.userData.lvl as THREE.Vector4);
   const camXZ = T.uniform(new THREE.Vector2());
+  // How far the painting has run out for this viewer (EDGE.unpaint): 0 inside the core.
+  const unpaint = T.uniform(0);
   const g = T.attribute("position", "vec3").xz;
   const cell = lvl.z;
   const p0 = T.vec2(lvl.x, lvl.y).add(g.mul(cell));
@@ -217,6 +219,14 @@ export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: Te
     lit = T.mix(lit, c(recipe.earth), k);
     shade = T.mix(shade, c(recipe.earth).mul(0.8), k);
   }
+  // Wildflower drifts past the flower sprites' reach, painted into the ground as dabs of
+  // the drift's colour wherever the grass lets the ground show (grass.ts carries the same
+  // tint on its tips).
+  const bloomDab = T.smoothstep(0.35, 0.75, T.texture(deps.strokes, rot2(xz.div(1.9), T.float(1.1))).g);
+  const bloom = flora.r.mul(T.smoothstep(18, 70, T.length(pos.sub(T.cameraPosition)))).mul(T.mix(0.2, 0.5, bloomDab)).mul(inCore);
+  const tint = driftTint(s, xz);
+  lit = T.mix(lit, tint, bloom);
+  shade = T.mix(shade, tint.mul(0.55), bloom.mul(0.6));
   // Ground under the distant woods darkens to their leaf colour, broken up by large dabs
   // so copse edges read as painted rather than traced.
   const dab = T.texture(deps.strokes, xz.div(90)).g.sub(0.5);
@@ -232,7 +242,7 @@ export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: Te
   // value against a rising threshold), then come back from 660 m for the horizon band.
   const e = vEdge;
   const dabValue = T.texture(deps.strokes, rot2(xz.div(3.4), T.float(0.6))).r.mul(0.65).add(T.texture(deps.strokes, xz.div(11)).g.mul(0.35));
-  const out = T.smoothstep(528, 578, e).mul(T.float(1).sub(T.smoothstep(660, 900, e)));
+  const out = T.smoothstep(528, 578, e).mul(T.float(1).sub(T.smoothstep(660, 900, e))).mul(unpaint);
   const need = T.mix(T.float(-0.15), T.float(1.15), out);
   const coverage = T.smoothstep(need.sub(0.06), need.add(0.06), dabValue);
   // Blue-pencil underdrawing: contour lines every 1.5 m of height and hatching on the
@@ -297,6 +307,9 @@ export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: Te
     const cx = camera.position.x;
     const cz = camera.position.z;
     camXZ.value.set(cx, cz);
+    const ec = edgeDistance(world.edgeWobble, cx, cz);
+    const k = Math.min(1, Math.max(0, (ec - EDGE.unpaint[0]) / (EDGE.unpaint[1] - EDGE.unpaint[0])));
+    unpaint.value = k * k * (3 - 2 * k);
     let prev: [number, number] = [0, 0];
     for (let k = 0; k < CLIP_LEVELS; k++) {
       const cellK = NEAR.step * 2 ** k;

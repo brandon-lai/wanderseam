@@ -20,7 +20,7 @@ import { EDGE, FAR, FLORA, NEAR, type Accent, type Arrival, type Box, type CamPo
 // points of interest, which shape the land under them; a footpath linking them; rocks and
 // human-scale props; flora density maps; then the view scorer picks the arrival.
 
-export const GENERATOR_VERSION = 1;
+export const GENERATOR_VERSION = 2;
 
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
@@ -99,7 +99,7 @@ export function generate(seedIn: number, recipe: Recipe = LONE_TREE_MEADOW): { w
   stage("seats");
 
   // ---- Flora and wear --------------------------------------------------------------------
-  const flora = bakeFlora(recipe, pois, rocks, path, eAt, root.fork("flora"));
+  const flora = bakeFlora(recipe, pois, rocks, wallLines, path, eAt, root.fork("flora"));
   stage("flora");
   const woods = placeWoods(terrain, hAt, root.fork("woods"));
   stage("woods");
@@ -302,7 +302,15 @@ function bakeNear(terrain: Terrain): { h: Float32Array; tex: Uint16Array } {
       tex[i] = toHalf(h[iz * n + ix]);
       tex[i + 1] = toHalf(-dx / l);
       tex[i + 2] = toHalf(-dz / l);
-      tex[i + 3] = toHalf(terrain.tone(-half + ix * step, z));
+      // Hollows hold their green, crests dry and pale: the Laplacian over 20 m.
+      const r = 16;
+      const xa = ix >= r ? ix - r : 0;
+      const xb = ix + r < n ? ix + r : n - 1;
+      const za = iz >= r ? iz - r : 0;
+      const zb = iz + r < n ? iz + r : n - 1;
+      const lap = (h[iz * n + xa] + h[iz * n + xb] + h[za * n + ix] + h[zb * n + ix] - 4 * h[iz * n + ix]) / sq(r * step);
+      const t = terrain.tone(-half + ix * step, z) - Math.max(-0.3, Math.min(0.3, lap * 45));
+      tex[i + 3] = toHalf(t < 0 ? 0 : t > 1 ? 1 : t);
     }
   }
   return { h, tex };
@@ -575,8 +583,9 @@ function wall(
   hAt: (x: number, z: number) => number,
   rng: Rng,
   skip: ((x: number, z: number) => boolean) | null,
+  gapAt = 0.93,
 ) {
-  const full = rng.range(0.95, 1.2);
+  const full = rng.range(1.1, 1.35);
   let a = atan2(dir[1], dir[0]);
   let x = from[0];
   let z = from[1];
@@ -592,7 +601,7 @@ function wall(
     const s = i * 1.5;
     // Tumbled stretches and gaps: a slow profile with a few clean breaks.
     const ruin = 0.5 + 0.5 * sin(s / 7 + phase) * cos(s / 3.1 + phase * 0.7);
-    const gap = ruin > 0.93 || (skip !== null && skip(x, z));
+    const gap = ruin > gapAt || (skip !== null && skip(x, z));
     if (gap) flush();
     else {
       const h = full * (1 - 0.62 * smoothstep(0.55, 0.9, ruin));
@@ -629,18 +638,23 @@ function placeFreeWalls(
   boxes: Box[],
   walls: number[][],
 ) {
-  // Old field walls, mostly tumbled, along the contours: the meadow was farmed once.
-  const count = rng.int(2, 4);
+  // Old field walls, mostly tumbled: the meadow was farmed once. Most run along the
+  // contours and a third straight down the slope, the way field boundaries do, so their long
+  // lines break a kilometre of grass into fields a walker can read from anywhere in it
+  // (tools/view-coverage.mjs). Gaps, about one every 25 m, keep every field open.
+  const count = rng.int(14, 18);
   const clear = (x: number, z: number) =>
-    pathNear(x, z, 3).i >= 0 || eAt(x, z) > 505 || pois.some((p) => sq(p.pos[0] - x) + sq(p.pos[2] - z) < sq(p.exclude + 6));
+    pathNear(x, z, 3).i >= 0 || eAt(x, z) > 524 || pois.some((p) => sq(p.pos[0] - x) + sq(p.pos[2] - z) < sq(p.exclude + 6));
   for (let k = 0; k < count; k++) {
     for (let tries = 0; tries < 30; tries++) {
-      const [x, z] = randomIn(rng, eAt, 470);
+      const [x, z] = randomIn(rng, eAt, 505);
       if (clear(x, z)) continue;
       const gx = terrain.base(x + 2, z) - terrain.base(x - 2, z);
       const gz = terrain.base(x, z + 2) - terrain.base(x, z - 2);
       const gl = Math.sqrt(gx * gx + gz * gz) || 1;
-      wall(walls, boxes, [x, z], [-gz / gl, gx / gl], rng.range(25, 60), hAt, rng, clear);
+      const dir: Vec2 = k % 3 === 2 ? [gx / gl, gz / gl] : [-gz / gl, gx / gl];
+      const s = rng.next() < 0.5 ? 1 : -1;
+      wall(walls, boxes, [x, z], [dir[0] * s, dir[1] * s], rng.range(160, 380), hAt, rng, clear, 0.86);
       break;
     }
   }
@@ -667,10 +681,12 @@ function sinkTo(hAt: (x: number, z: number) => number, x: number, z: number, r: 
 }
 
 function placeBoulder(poi: Placed, hAt: (x: number, z: number) => number, rng: Rng): Rock {
-  const R = rng.range(2.3, 2.9);
-  const r: Vec3 = [R * 1.12, R * 0.66, R * 0.9];
+  // A glacial erratic about three metres tall: the recipe's second landmark has to read
+  // from across the meadow, over the tall grass, not as a pebble beside the tree.
+  const R = rng.range(2.8, 3.4);
+  const r: Vec3 = [R * 1.1, R * 0.78, R * 0.92];
   const g = sinkTo(hAt, poi.pos[0], poi.pos[2], R * 0.8);
-  const cy = g + 0.45 * r[1];
+  const cy = g + 0.5 * r[1];
   const rock = makeRock("boulder", [poi.pos[0], cy, poi.pos[2]], r, poi.facing, rockPlanes(rng, 20), 5);
   poi.radius = R * 1.12;
   poi.height = cy + rock.top - hAt(poi.pos[0], poi.pos[2]);
@@ -722,7 +738,7 @@ function placeFieldRocks(
   // Scattered stones, clustered rather than even: a slow density field, more near the
   // boulder and the outcrops, none on the path or under the tree's trunk.
   const nR: Noise2 = createNoise2(rng.u32());
-  const want = rng.int(60, 150);
+  const want = rng.int(50, 110);
   const near = (x: number, z: number) => {
     let k = 0;
     for (const p of pois) {
@@ -741,6 +757,46 @@ function placeFieldRocks(
     for (const q of rocks) if (sq(q.c[0] - x) + sq(q.c[2] - z) < sq(Math.max(q.r[0], q.r[2]) + r + 0.4)) return true;
     return false;
   };
+  // Clusters first: one stone standing clear of the tall grass (one to two metres) with
+  // smaller ones around it, about every 90 m, so open ground always has something at human
+  // scale in the middle distance to walk toward or sit on. Of a few candidate spots each
+  // takes the most prominent, so stones crown the rises, where they break the skyline and
+  // read from across the meadow, rather than sinking into the hollows' tall grass.
+  const prominence = (x: number, z: number) => {
+    let m = 0;
+    for (let k = 0; k < 8; k++) m += hAt(x + cos((k / 8) * TAU) * 35, z + sin((k / 8) * TAU) * 35);
+    return hAt(x, z) - m / 8;
+  };
+  const clusters = rng.int(30, 40);
+  for (let k = 0, tries = 0; k < clusters && tries < clusters * 40; tries++) {
+    let best: Vec2 | null = null;
+    let bestP = -Infinity;
+    for (let c = 0; c < 4; c++) {
+      const [x, z] = randomIn(rng, eAt, 518);
+      if (pathNear(x, z, 6).i >= 0 || blocked(x, z, 4)) continue;
+      if (rocks.some((q) => q.kind === "field" && sq(q.c[0] - x) + sq(q.c[2] - z) < 70 * 70)) continue;
+      const pr = prominence(x, z) + rng.range(0, 1.5);
+      if (pr > bestP) {
+        bestP = pr;
+        best = [x, z];
+      }
+    }
+    if (!best) continue;
+    const [cx, cz] = best;
+    const m = rng.int(3, 7);
+    for (let i = 0; i < m; i++) {
+      const a = rng.range(0, TAU);
+      const d = i === 0 ? 0 : rng.range(1.6, 6);
+      const x = cx + cos(a) * d;
+      const z = cz + sin(a) * d;
+      const R = i === 0 ? rng.range(1.2, 1.75) : i < 3 ? rng.range(0.6, 1.05) : rng.range(0.25, 0.5);
+      if (i > 0 && blocked(x, z, R)) continue;
+      const r: Vec3 = [R, R * (i === 0 ? rng.range(0.7, 0.92) : rng.range(0.5, 0.8)), R * rng.range(0.75, 1.05)];
+      const g = sinkTo(hAt, x, z, R * 0.7);
+      rocks.push(makeRock("field", [x, g + r[1] * (i === 0 ? rng.range(0.28, 0.42) : rng.range(0.12, 0.35)), z], r, rng.range(0, TAU), rockPlanes(rng, rng.int(9, 14), 0.7, 0.88), R > 0.9 ? 4 : 3));
+    }
+    k++;
+  }
   let placed = 0;
   for (let tries = 0; tries < want * 60 && placed < want; tries++) {
     const [x, z] = randomIn(rng, eAt, 515);
@@ -852,7 +908,15 @@ function packBox(a: Accent): Box {
 // ---------------------------------------------------------------------------------------------
 // Flora: R wildflower density, G lushness, B distance to the path (0 to 8 m), A dryness.
 
-function bakeFlora(recipe: Recipe, pois: Placed[], rocks: Rock[], path: Path, eAt: (x: number, z: number) => number, rng: Rng): Uint8Array {
+function bakeFlora(
+  recipe: Recipe,
+  pois: Placed[],
+  rocks: Rock[],
+  walls: number[][],
+  path: Path,
+  eAt: (x: number, z: number) => number,
+  rng: Rng,
+): Uint8Array {
   const { n, half } = FLORA;
   const step = (2 * half) / n;
   const out = new Uint8Array(n * n * 4);
@@ -861,6 +925,7 @@ function bakeFlora(recipe: Recipe, pois: Placed[], rocks: Rock[], path: Path, eA
   const nB: Noise2 = createNoise2(rng.u32());
   const nL: Noise2 = createNoise2(rng.u32());
   const nD: Noise2 = createNoise2(rng.u32());
+  const nM: Noise2 = createNoise2(rng.u32());
   // Drifts placed as framing around each point of interest, plus the noise's own patches.
   const drifts: number[] = [];
   for (const p of pois) {
@@ -901,10 +966,30 @@ function bakeFlora(recipe: Recipe, pois: Placed[], rocks: Rock[], path: Path, eA
       }
     }
   }
-  // Rock footprints: no flowers under stone.
+  // Rock footprints: no flowers under stone. Around stones and along the walls the grass
+  // is grazed short (sheep shelter there), so the stone stands clear of the tall grass and
+  // reads from a distance instead of drowning in it. stoneD is metres from the nearest
+  // stone's edge, up to APRON.
+  const APRON = 3;
   const bare = new Uint8Array(n * n);
+  const stoneD = new Float32Array(n * n).fill(APRON);
+  const stamp = (cx: number, cz: number, R: number) => {
+    const reach = R + APRON;
+    const x0 = Math.max(0, Math.floor((cx - reach + half) / step));
+    const x1 = Math.min(n - 1, Math.ceil((cx + reach + half) / step));
+    const z0 = Math.max(0, Math.floor((cz - reach + half) / step));
+    const z1 = Math.min(n - 1, Math.ceil((cz + reach + half) / step));
+    for (let iz = z0; iz <= z1; iz++) for (let ix = x0; ix <= x1; ix++) {
+      const x = -half + (ix + 0.5) * step;
+      const z = -half + (iz + 0.5) * step;
+      const d = Math.sqrt(sq(x - cx) + sq(z - cz)) - R;
+      const k = iz * n + ix;
+      if (d < stoneD[k]) stoneD[k] = d;
+    }
+  };
   for (const r of rocks) {
     const R = Math.max(r.r[0], r.r[2]) * 0.9;
+    stamp(r.c[0], r.c[2], R);
     const x0 = Math.max(0, Math.floor((r.c[0] - R + half) / step));
     const x1 = Math.min(n - 1, Math.ceil((r.c[0] + R + half) / step));
     const z0 = Math.max(0, Math.floor((r.c[2] - R + half) / step));
@@ -915,6 +1000,7 @@ function bakeFlora(recipe: Recipe, pois: Placed[], rocks: Rock[], path: Path, eA
       if (sq(x - r.c[0]) + sq(z - r.c[2]) < R * R) bare[iz * n + ix] = 1;
     }
   }
+  for (const l of walls) for (let i = 0; i < l.length; i += 4) stamp(l[i], l[i + 2], 0.45);
   for (let iz = 0; iz < n; iz++) {
     const z = -half + (iz + 0.5) * step;
     for (let ix = 0; ix < n; ix++) {
@@ -936,10 +1022,19 @@ function bakeFlora(recipe: Recipe, pois: Placed[], rocks: Rock[], path: Path, eA
         if (d2 < 9 * r2) placed = Math.max(placed, exp(-d2 / r2));
       }
       const verge = smoothstep(1.4, 2.2, pd) * (1 - smoothstep(2.8, 4.5, pd)) * smoothstep(-0.2, 0.4, fine);
-      let flowers = Math.max(smoothstep(0.02, 0.42, patches + 0.18 * fine), 0.7 * smoothstep(0.15, 0.75, placed + 0.3 * fine), 0.6 * verge);
+      let flowers = Math.max(smoothstep(-0.12, 0.34, patches + 0.2 * fine), 0.7 * smoothstep(0.15, 0.75, placed + 0.3 * fine), 0.6 * verge);
+      // Over a few hundred metres the meadow swings between flower-rich stretches and
+      // plainer grass, so crossing it changes as you go instead of repeating one patch.
+      const sweep = smoothstep(-0.35, 0.45, fbm(nM, x / 260 - 21, z / 260 + 8, 2));
+      flowers *= 0.4 + 0.8 * sweep;
+      flowers = Math.max(flowers, 0.7 * smoothstep(0.15, 0.75, placed + 0.3 * fine));
       flowers = Math.max(flowers, fl.scatter * smoothstep(0.3, 0.9, fine));
       flowers *= (1 - worn) * thin * (bare[k] ? 0 : 1);
-      const lush = (0.62 + 0.38 * fbm(nL, x / 70, z / 70, 2)) * (1 - 0.85 * worn) * thin;
+      // Tall grass in sweeps, shorter on the dry rises, but never bald: below about half
+      // lushness the grass thins until the smooth ground under it reads as a mown lawn.
+      const lushN = 0.5 + 0.5 * smoothstep(-0.5, 0.6, fbm(nL, x / 70, z / 70, 2));
+      const grazed = 0.22 + 0.78 * smoothstep(0, APRON, stoneD[k]);
+      const lush = lushN * (1 - 0.85 * worn) * thin * grazed;
       const dry = smoothstep(0.15, 0.6, fbm(nD, x / 90 + 3, z / 90 - 7, 2));
       const o = k * 4;
       out[o] = Math.round(Math.max(0, Math.min(1, flowers)) * 255);
@@ -999,39 +1094,69 @@ function sceneSpheres(tree: World["tree"], rocks: Rock[], boxes: Box[]): number[
 }
 
 function pickArrival(scene: Scene, pois: Placed[], rocks: Rock[], slopeAt: (x: number, z: number) => number, rng: Rng): Arrival {
-  // Arrive near the tree, looking at it with the tree on a third: try spots on rings around
-  // it, two headings each, score them coarsely, then rescore the best few finely.
+  // The arrival is a composed shot, not the follow camera: the walker stands in the meadow
+  // looking toward the tree, seen from behind and to one side at about eye height, with the
+  // tree on a third, grass and flowers in the foreground and the far hills on the middle
+  // third. The camera eases into the follow position once the player moves.
+  //
+  // Three passes keep it cheap: score each standing spot with one canonical camera on a
+  // coarse grid, try every camera variant around the best six, then rescore the best few
+  // finely.
   const tree = pois.find((p) => p.kind === "lone-tree")!;
-  const subject = (): Subject[] => [
-    { p: [tree.pos[0], tree.pos[1] + 12, tree.pos[2]], r: 10, weight: 1, thirds: true },
+  const treeTop: Vec3 = [tree.pos[0], tree.pos[1] + 12, tree.pos[2]];
+  const subjects: Subject[] = [
+    { p: treeTop, r: 10, weight: 1, thirds: true },
     ...pois.filter((p) => p !== tree).map((p) => ({ p: [p.pos[0], p.pos[1] + p.height * 0.5, p.pos[2]] as Vec3, r: 1, weight: 0.15, thirds: false })),
   ];
-  type Cand = { fig: Vec3; heading: number; frame: Frame; score: number };
-  const cands: Cand[] = [];
+  const clear = (x: number, z: number, r: number) => !rocks.some((q) => sq(q.c[0] - x) + sq(q.c[2] - z) < sq(Math.max(q.r[0], q.r[2]) + r));
+  type Cand = { fig: Vec3; facing: number; frame: Frame; score: number };
+  const frameFor = (fig: Vec3, facing: number, d: number, rel: number, lift: number): Frame | null => {
+    // rel: the camera's angle off directly behind the walker; the tree goes on the far third.
+    const a = facing + PI + rel;
+    const x = fig[0] + cos(a) * d;
+    const z = fig[2] + sin(a) * d;
+    if (!clear(x, z, 1.2)) return null;
+    const eye: Vec3 = [x, Math.max(scene.height(x, z), fig[1]) + lift, z];
+    const u = rel > 0 ? 1 / 3 : 2 / 3;
+    const aim = aimAt(eye, treeTop, u, 0.4, 40);
+    return { eye, yaw: aim.yaw, pitch: aim.pitch, fov: 40 };
+  };
+  const figPoint = (c: Cand): Vec3 => [c.fig[0], c.fig[1] + 0.9, c.fig[2]];
+  const spots: Cand[] = [];
   const a0 = rng.range(0, TAU);
-  for (const dist of [55, 75, 95, 120]) {
-    for (let k = 0; k < 16; k++) {
-      const a = a0 + (k / 16) * TAU + rng.range(-0.1, 0.1);
+  for (const dist of [38, 52, 68, 86]) {
+    for (let k = 0; k < 14; k++) {
+      const a = a0 + (k / 14) * TAU + rng.range(-0.1, 0.1);
       const x = tree.pos[0] + cos(a) * dist;
       const z = tree.pos[2] + sin(a) * dist;
-      if (scene.edge(x, z) > 470 || slopeAt(x, z) > 0.25) continue;
-      if (rocks.some((r) => sq(r.c[0] - x) + sq(r.c[2] - z) < sq(Math.max(r.r[0], r.r[2]) + 0.8))) continue;
+      if (scene.edge(x, z) > 420 || slopeAt(x, z) > 0.22 || !clear(x, z, 1.5)) continue;
       const fig: Vec3 = [x, scene.height(x, z), z];
-      const bearing = atan2(tree.pos[2] - z, tree.pos[0] - x);
-      for (const off of [-0.2, 0.2]) {
-        const frame = followFrame(scene, fig, bearing + off);
-        cands.push({ fig, heading: bearing + off, frame, score: 0 });
+      const facing = atan2(tree.pos[2] - z, tree.pos[0] - x);
+      const frame = frameFor(fig, facing, 15, 0.42, 2);
+      if (frame) spots.push({ fig, facing, frame, score: 0 });
+    }
+  }
+  for (const c of spots) c.score = scoreFrame(scene, c.frame, subjects, 8, 5, figPoint(c)).score;
+  spots.sort((a, b) => b.score - a.score);
+  const cands: Cand[] = [];
+  for (const sp of spots.slice(0, 6)) {
+    for (const d of [11, 15, 19]) {
+      for (const rel of [-0.55, -0.32, 0.32, 0.55]) {
+        for (const lift of [1.7, 2.6]) {
+          const frame = frameFor(sp.fig, sp.facing, d, rel, lift);
+          if (frame) cands.push({ fig: sp.fig, facing: sp.facing, frame, score: 0 });
+        }
       }
     }
   }
-  const figPoint = (c: Cand): Vec3 => [c.fig[0], c.fig[1] + 0.9, c.fig[2]];
-  for (const c of cands) c.score = scoreFrame(scene, c.frame, subject(), 12, 7, figPoint(c)).score;
+  for (const c of cands) c.score = scoreFrame(scene, c.frame, subjects, 12, 7, figPoint(c)).score;
   cands.sort((a, b) => b.score - a.score);
-  const top = cands.slice(0, 8);
-  for (const c of top) c.score = scoreFrame(scene, c.frame, subject(), 24, 14, figPoint(c)).score;
+  const top = cands.slice(0, 6);
+  for (const c of top) c.score = scoreFrame(scene, c.frame, subjects, 24, 14, figPoint(c)).score;
   top.sort((a, b) => b.score - a.score);
-  const best = top[0] ?? { fig: [tree.pos[0] - 60, tree.pos[1], tree.pos[2]] as Vec3, heading: 0, frame: followFrame(scene, [tree.pos[0] - 60, tree.pos[1], tree.pos[2]], 0), score: 0 };
-  return { figure: best.fig, facing: best.heading, camera: toPose(best.frame, best.score) };
+  if (top[0]) return { figure: top[0].fig, facing: top[0].facing, camera: toPose(top[0].frame, top[0].score) };
+  const fig: Vec3 = [tree.pos[0] - 60, scene.height(tree.pos[0] - 60, tree.pos[2]), tree.pos[2]];
+  return { figure: fig, facing: 0, camera: toPose(followFrame(scene, fig, 0), 0) };
 }
 
 // ---------------------------------------------------------------------------------------------

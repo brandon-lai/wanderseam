@@ -1,6 +1,7 @@
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import type { Recipe, Rgb } from "./recipe";
+import { CLOUD_THRESHOLD } from "./textures";
 
 // Shared painterly lighting, written once in TSL and used by every surface: soft stepped
 // diffuse in three bands, cast-shadow visibility and drifting cloud shadows, the recipe's
@@ -51,8 +52,8 @@ export const CLOUD_TILE = 520;
 export const CLOUD_DRIFT: [number, number] = [2.2, 1.1]; // metres per second
 // A cloud shadow's edge is a few metres wide and wanders a little (cloudLight), so the
 // brush paints it as one broken edge rather than smearing a wide gradient into a band.
-const CLOUD_EDGE: [number, number] = [0.585, 0.635];
-const CLOUD_DEPTH = 0.8;
+const CLOUD_EDGE: [number, number] = [CLOUD_THRESHOLD - 0.025, CLOUD_THRESHOLD + 0.025];
+const CLOUD_DEPTH = 0.6;
 
 export type CloudShadows = { texture: THREE.Texture };
 
@@ -218,6 +219,24 @@ export function makeSurface(s: Shared, spec: SurfaceSpec): THREE.NodeMaterial {
 }
 
 /** Integer-ish hash of a float seed to [0, 1). */
+/**
+ * The colour a wildflower drift shows from a distance: each patch of about ten metres
+ * favours one colour by the same rule as the flower sprites (flowers.ts), mixed 3:2 with
+ * the meadow's overall mix. `vertex` reads the noise at level 0 (no derivatives there).
+ */
+export function driftTint(s: Shared, xz: N, vertex = false): N {
+  const pal = s.recipe.flowers;
+  const c = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
+  const drift = vertex ? T.textureLevel(s.noise, xz.div(96), 0) : T.texture(s.noise, xz.div(96));
+  const patch = T.select(
+    drift.g.lessThan(0.532),
+    c(pal[0]),
+    T.select(drift.g.lessThan(0.663), c(pal[3]), T.select(drift.b.lessThan(0.5), c(pal[1]), c(pal[4]))),
+  );
+  const mean = c(pal[0]).mul(0.56).add(c(pal[1]).mul(0.14)).add(c(pal[3]).mul(0.2)).add(c(pal[4]).mul(0.1));
+  return T.mix(mean, patch, 0.8);
+}
+
 export function hash11(x: N): N {
   return T.fract(T.sin(x.mul(127.1).add(311.7)).mul(43758.5453));
 }

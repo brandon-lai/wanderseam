@@ -1,5 +1,5 @@
 import { atan, atan2, cos, PI, sin, smoothstep, TAU } from "./dmath.ts";
-import type { CamPose, Vec3 } from "./types.ts";
+import { EDGE, type CamPose, type Vec3 } from "./types.ts";
 
 // The view scorer. It casts a coarse grid of rays from a candidate camera over the
 // generated land and its solid things, and scores the frame the way the PRD's composition
@@ -189,12 +189,14 @@ export function scoreFrame(scene: Scene, f: Frame, subjects: Subject[], cols = 1
   const offDeg = off / DEG;
   const sun = smoothstep(40, 70, offDeg) * (1 - smoothstep(150, 175, offDeg));
   const foreground = Math.min(1, fore / 3);
+  // Bare canvas only shows to a viewer near the edge (EDGE.unpaint).
+  const unpaint = smoothstep(EDGE.unpaint[0], EDGE.unpaint[1], scene.edge(f.eye[0], f.eye[2]));
   const score =
     2 * horizon +
     2 * subj +
     0.6 * foreground +
     0.5 * sun -
-    5 * (canvas / n) -
+    5 * unpaint * (canvas / n) -
     2 * Math.max(0, skyShare - 0.55) -
     2 * Math.max(0, 0.15 - skyShare) -
     10 * (close / n);

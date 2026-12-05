@@ -188,13 +188,13 @@ async function start(sw: Switches) {
     weave: canvasWeave(sw.seed ^ 0x0b5e),
     noise: lowNoise(sw.seed ^ 0x51a7),
   };
-  const cloudField = cloudShadowField(sw.seed ^ 0x3c6e);
   ws.stage = "world";
   const { world, ms: genMs } = await built;
   ws.seed = world.seed;
   ws.hash = world.hash;
   ws.genMs = genMs;
   const recipe = RECIPES[world.recipe] ?? LONE_TREE_MEADOW;
+  const cloudField = cloudShadowField(sw.seed ^ 0x3c6e, recipe.sky.cover);
   const look = lookAt(recipe, world.hour, world.accentColor);
   const rng = createRng(world.seed).fork("scene");
   const s = createShared(look, { painterly });
@@ -640,7 +640,7 @@ async function start(sw: Switches) {
     }
   };
 
-  if (import.meta.env.DEV) Object.assign(window, { __wsDev: { camera, controls, invalidate, world, ground, s, character, terrain } });
+  if (import.meta.env.DEV) Object.assign(window, { __wsDev: { camera, controls, invalidate, world, ground, s, character, terrain, shadowFocus } });
   ws.stage = "warm";
   // A few frames so every pipeline and texture is warm before anyone looks.
   for (let i = 0; i < 3; i++) renderFrame();

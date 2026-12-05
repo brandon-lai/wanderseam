@@ -339,11 +339,16 @@ export type CloudShadowField = {
   sample: (u: number, v: number) => number;
 };
 
+/** Where cloudLight (paint.ts) puts the middle of a cloud shadow's edge, in field units. */
+export const CLOUD_THRESHOLD = 0.61;
+
 /**
  * Cloud shadows on the land: a soft, tileable field of large blobs in R, 0..1. The CPU
- * copy is the quantised texture itself, so CPU lookups match what the GPU samples.
+ * copy is the quantised texture itself, so CPU lookups match what the GPU samples. The
+ * field is shifted so that `cover` of it (the recipe's share of ground under cloud shadow)
+ * lies above CLOUD_THRESHOLD.
  */
-export function cloudShadowField(seed: number): CloudShadowField {
+export function cloudShadowField(seed: number, cover: number): CloudShadowField {
   const rng = createRng(seed);
   const S = 256;
   const octaves: [number, number][] = [
@@ -356,10 +361,12 @@ export function cloudShadowField(seed: number): CloudShadowField {
     const n = periodicNoise(rng, S, period);
     for (let i = 0; i < f.length; i++) f[i] += (n[i] - 0.5) * amp;
   }
+  const sorted = Float32Array.from(f).sort();
+  const at1 = sorted[Math.min(f.length - 1, Math.max(0, Math.round((1 - cover) * f.length)))];
   const q = new Uint8Array(S * S);
   const data = new Uint8Array(S * S * 4);
   for (let i = 0; i < f.length; i++) {
-    q[i] = Math.round(Math.max(0, Math.min(1, 0.5 + f[i] * 2.2)) * 255);
+    q[i] = Math.round(Math.max(0, Math.min(1, CLOUD_THRESHOLD + (f[i] - at1) * 2.2)) * 255);
     data[i * 4] = q[i];
     data[i * 4 + 3] = 255;
   }

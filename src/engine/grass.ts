@@ -1,5 +1,5 @@
 import * as THREE from "three/webgpu";
-import { T, type N, type Shared, makeSurface } from "./paint";
+import { T, type N, type Shared, driftTint, makeSurface } from "./paint";
 import type { GroundShadow } from "./shadow";
 import type { WorldMaps } from "./terrain";
 
@@ -53,6 +53,7 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   const r3 = rand(cell.add(T.vec2(salt, 0)), 37);
   const r4 = rand(cell.add(T.vec2(salt, 0)), 51);
   const r5 = rand(cell.add(T.vec2(salt, 0)), 73);
+  const r6 = rand(cell.add(T.vec2(salt, 0)), 89);
   const root2 = cell.add(T.vec2(r1, r2)).mul(cellSize);
 
   // Which distance band this ring owns, with a dithered cross-fade at both ends.
@@ -87,7 +88,7 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   const height = T.mix(0.42, 0.95, r5)
     .mul(T.float(1).add(ring.mul(0.12)))
     .mul(T.mix(0.35, 1, underTree))
-    .mul(T.mix(0.6, 1.08, lush))
+    .mul(T.mix(0.55, 1.12, lush))
     .mul(verge);
   // Face the camera around the vertical axis, with a little random yaw.
   const toCam = T.normalize(cam.sub(root2));
@@ -119,6 +120,17 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   const vTone = T.varying(tone);
   const vVariant = T.varying(T.floor(r4.mul(3.999)));
   const vDry = T.varying(dry);
+  // Wildflower drifts beyond the flower sprites' reach ride on the grass tips as the
+  // drift's colour, so a flowery stretch still reads as one from across the meadow. A tuft
+  // flowers or doesn't (more of them the denser the drift), so far off a drift is a
+  // speckle of dabs in its colour, the way a painter puts it down, not a pale wash.
+  const flowering = T.step(r6, fl.r.mul(0.8));
+  const vBloom = T.varying(flowering.mul(T.smoothstep(12, 40, d)).mul(0.85));
+  // Far tufts are a few pixels and sample a coarse mip of the atlas, where "along" averages
+  // to about a half, so a tips-only tint would vanish exactly where it's needed. Past about
+  // 60 m the whole tuft takes the drift's colour.
+  const vFar = T.varying(T.smoothstep(40, 90, d));
+  const vTint = T.varying(driftTint(s, root2, true));
 
   const cellUv = T.vec2(T.mod(vVariant, 2), T.floor(vVariant.div(2)));
   const tex = T.texture(deps.atlas, T.uv().add(cellUv).mul(0.5));
@@ -131,7 +143,11 @@ export function createGrass(s: Shared, deps: GrassDeps) {
     T.mix(c3(recipe.grassLit[0]), c3(recipe.grassLit[2]), T.smoothstep(0.72, 0.95, t)),
     T.smoothstep(0.38, 0.72, t),
   );
-  const body = T.mix(litBody, c3(recipe.grassDry), vDry.mul(T.smoothstep(0.25, 0.9, along)));
+  const body = T.mix(
+    T.mix(litBody, c3(recipe.grassDry), vDry.mul(T.smoothstep(0.25, 0.9, along))),
+    vTint,
+    vBloom.mul(T.mix(T.smoothstep(0.35, 0.95, along), 1, vFar)),
+  );
   const lit = T.mix(T.mix(c3(recipe.grassDeep[2]), body, T.smoothstep(0.0, 0.55, along)), c3(recipe.grassTip), T.smoothstep(0.7, 1.0, along).mul(0.45));
   // In shade the upper blades catch the sky, so a big cast shadow keeps its strokes.
   const shade = T.mix(T.mix(c3(recipe.grassDeep[1]), c3(recipe.grassDeep[0]), t), c3(recipe.grassCool), T.smoothstep(0.45, 1, along).mul(0.4));

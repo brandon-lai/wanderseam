@@ -31,6 +31,12 @@ export const EDGE = {
   canvasFrom: 575,
   canvasTo: 650,
   paintBack: 900,
+  /**
+   * The painting only runs out ahead of a viewer who comes near the edge: the un-painting
+   * scales with the viewer's own edge distance across this range, so from inside the core
+   * the land keeps its paint all the way to the horizon instead of showing a pale strip.
+   */
+  unpaint: [440, 545] as [number, number],
 };
 
 export type Segment = { a: Vec3; b: Vec3; ra: number; rb: number };

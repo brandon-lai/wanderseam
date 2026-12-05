@@ -286,8 +286,9 @@ export const LONE_TREE_MEADOW: Recipe = {
     near: ["lone-tree", "boulder", "bench", "cairn", "gate", "outcrop"],
   },
   time: { ...LTM_TIME, northAzimuth: northFor(LTM_TIME, (155 * PI) / 180) },
-  sky: { clouds: { shape: "cumulus", banks: 8, high: 10, hero: true }, cover: 0.3 },
-  terrain: { type: "meadow", swell: 9, swellScale: 340, undulation: 2.2, undulationScale: 85, tilt: 18 },
+  // Fair-weather cumulus: about a fifth of the ground in cloud shadow at any moment.
+  sky: { clouds: { shape: "cumulus", banks: 8, high: 10, hero: true }, cover: 0.22 },
+  terrain: { type: "meadow", swell: 15, swellScale: 320, undulation: 3.2, undulationScale: 75, tilt: 18 },
   horizon: {
     hills: { from: 700, height: 70 },
     ranges: { from: 1500, height: 240 },
@@ -302,7 +303,8 @@ export const LONE_TREE_MEADOW: Recipe = {
     trees: "landmark-only",
   },
   landmarks: [{ kind: "lone-tree" }, { kind: "boulder" }],
-  pois: { min: 3, max: 6, pool: ["bench", "cairn", "gate", "outcrop", "outcrop"] },
+  // At least four: a kilometre of open meadow needs somewhere to walk to in every quarter.
+  pois: { min: 4, max: 6, pool: ["bench", "cairn", "gate", "outcrop", "outcrop"] },
   path: { width: 1.1, wear: 0.8 },
   life: [],
   brush: 1,
