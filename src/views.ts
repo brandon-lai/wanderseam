@@ -18,11 +18,11 @@ export const VIEWS: View[] = [
   // top-left, the figure right of it looking out over the valley, far hills under cumulus.
   { name: "arrival", eye: [-30, -20, 1.7], look: [5.1, 15.6, 6], fov: 40 },
   // In the tree's shade, looking out across the sunlit meadow and the valley.
-  { name: "shade", eye: [7, -5, 1.6], look: [40, 50, 4], fov: 46 },
-  // Low in the flowers, looking up at the tree.
-  { name: "flowers", eye: [-6, -30, 0.55], look: [0, 0, 9], fov: 42 },
-  // From high up the slope: the whole tree on its shoulder above the valley.
-  { name: "hillside", eye: [-120, -150, 9], look: [8, 10, 6], fov: 36 },
+  { name: "shade", eye: [7, -5, 2.2], look: [40, 50, 4], fov: 46 },
+  // Down among the flowers, looking up the slope at the tree.
+  { name: "flowers", eye: [-6, -30, 1.2], look: [0, 0, 9], fov: 42 },
+  // From up the slope: the whole tree on its shoulder above the valley.
+  { name: "hillside", eye: [-75, -100, 5], look: [8, 10, 6], fov: 36 },
 ];
 
 export function viewPose(layout: Layout, index: number) {

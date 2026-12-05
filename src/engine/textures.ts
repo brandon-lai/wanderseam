@@ -312,3 +312,55 @@ export function canvasWeave(seed: number): THREE.Texture {
   ctx.putImageData(img, 0, 0);
   return toTexture(c, { repeat: true });
 }
+
+export type CloudShadowField = {
+  texture: THREE.DataTexture;
+  /** The texture's own value at uv (bilinear, repeating), for placing shadows on the CPU. */
+  sample: (u: number, v: number) => number;
+};
+
+/**
+ * Cloud shadows on the land: a soft, tileable field of large blobs in R, 0..1. The CPU
+ * copy is the quantised texture itself, so CPU lookups match what the GPU samples.
+ */
+export function cloudShadowField(seed: number): CloudShadowField {
+  const rng = createRng(seed);
+  const S = 256;
+  const octaves: [number, number][] = [
+    [4, 0.6],
+    [8, 0.28],
+    [16, 0.12],
+  ];
+  const f = new Float32Array(S * S);
+  for (const [period, amp] of octaves) {
+    const n = periodicNoise(rng, S, period);
+    for (let i = 0; i < f.length; i++) f[i] += (n[i] - 0.5) * amp;
+  }
+  const q = new Uint8Array(S * S);
+  const data = new Uint8Array(S * S * 4);
+  for (let i = 0; i < f.length; i++) {
+    q[i] = Math.round(Math.max(0, Math.min(1, 0.5 + f[i] * 2.2)) * 255);
+    data[i * 4] = q[i];
+    data[i * 4 + 3] = 255;
+  }
+  const texture = new THREE.DataTexture(data, S, S, THREE.RGBAFormat, THREE.UnsignedByteType);
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  const at = (x: number, y: number) => q[(((y % S) + S) % S) * S + (((x % S) + S) % S)] / 255;
+  const sample = (u: number, v: number) => {
+    const x = u * S - 0.5;
+    const y = v * S - 0.5;
+    const x0 = Math.floor(x);
+    const y0 = Math.floor(y);
+    const tx = x - x0;
+    const ty = y - y0;
+    const a = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * tx;
+    const b = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * tx;
+    return a + (b - a) * ty;
+  };
+  return { texture, sample };
+}

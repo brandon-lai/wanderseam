@@ -254,7 +254,7 @@ Lone Tree Meadow only; the other eight are decided here so later phases inherit 
 | Moonlit Lake | Night, full moon | `shadow-moonlit-lake` | cream-100 at 0.35 | ultramarine-950 to cobalt-800 | warm lantern on the rowboat, ochre-300 | 1 |
 | Daisy Stream | Midday | `shadow-daisy-stream` | ochre-50 | cobalt-500 to cobalt-100 | orange-red rowboat, vermilion-500 | 0.5 |
 | Lotus Pond | Midday | `shadow-lotus-pond` | ochre-50 | cobalt-500 to cobalt-100 | koi, vermilion-400 | 0 |
-| Lone Tree Meadow | Late morning | `shadow-lone-tree-meadow` | ochre-50 | ultramarine-600 to cobalt-100 | vermilion parasol by the tree, vermilion-500 | 1 |
+| Lone Tree Meadow | Late morning | `shadow-lone-tree-meadow` | ochre-50 | ultramarine-600 to cobalt-100 | vermilion rucksack against the trunk, vermilion-500 | 1 |
 | Hydrangea Coast | Afternoon | `shadow-hydrangea-coast` | ochre-100 | cobalt-600 to cream-50 | vermilion postbox on the path | 1 |
 | Afternoon Shade | Afternoon | `shadow-afternoon-shade` | ochre-100 | cobalt-400 to cream-100 | red-orange blanket in the shade | 0 |
 | Country Halt | Midday | `shadow-country-halt` | ochre-50 | cobalt-500 to cobalt-50 | red bicycle at the shelter | 0 |
@@ -277,14 +277,14 @@ accent. Primitives are named by hue and step; the page uses only the semantic to
 - **Primary (vermilion-400) with on-primary (ultramarine-950):** the interface accent, used
   once per screen at most (the 404's way home). The fill step was chosen because its text
   measures 5.86:1; vermilion-500 measured 3.49:1 with ultramarine-900 and failed. The world's
-  own accent (the parasol) is vermilion-500, which is paint, not text.
+  own accent (the rucksack) is vermilion-500, which is paint, not text.
 - **Shadow colours:** one per recipe, listed above.
 
 In the engine the same ramps are linear-sRGB constants (`src/palette.gen.ts`). Lone Tree
 Meadow uses sap-300 to sap-600 for lit grass, emerald-500 to emerald-800 for foliage and
 grass in shade, ochre-300 to ochre-600 for the trunk and straw, cream-50 for cloud tops and
 the shirt, cobalt-100 to cobalt-400 for haze and distant hills, ultramarine-600 for the
-zenith and ultramarine-900 for the trousers, and vermilion-500 only for the parasol.
+zenith and ultramarine-900 for the trousers, and vermilion-500 only for the rucksack.
 
 Computed pairs: text on surface 11.41:1, text-muted on surface 8.67:1, primary-text on
 surface 8.53:1, on-primary on primary 5.86:1 (the lowest; target 4.5:1). The rendered pages

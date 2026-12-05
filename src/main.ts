@@ -5,8 +5,8 @@ import { createRng } from "./rng";
 import { viewPose } from "./views";
 import { createLayout } from "./engine/layout";
 import { LONE_TREE_MEADOW } from "./engine/recipe";
-import { createShared } from "./engine/paint";
-import { canvasWeave, flowerAtlas, grassAtlas, groundStrokes, leafAtlas } from "./engine/textures";
+import { composeCloudShadows, createShared } from "./engine/paint";
+import { canvasWeave, cloudShadowField, flowerAtlas, grassAtlas, groundStrokes, leafAtlas } from "./engine/textures";
 import { createHeightField, createTerrain } from "./engine/terrain";
 import { buildTreeModel, createTree, treeOccluders } from "./engine/tree";
 import { createProps, propOccluders } from "./engine/props";
@@ -144,8 +144,29 @@ async function start(sw: Switches) {
   ws.stage = "height";
   const height = createHeightField(layout);
   const model = buildTreeModel(layout, rng.fork("tree"));
+  {
+    // Cloud shadows, phased so the arrival opens with its foreground in shade and the
+    // tree, boulder and figure in sun.
+    const field = cloudShadowField(sw.seed ^ 0x3c6e);
+    const arrival = viewPose(layout, 0);
+    const tb = layout.tree.base;
+    const keepLit: [number, number][] = [
+      [tb[0], tb[2]],
+      [layout.boulder.center[0], layout.boulder.center[2]],
+      [layout.figure.base[0], layout.figure.base[2]],
+    ];
+    for (let i = 0; i < 8; i++) keepLit.push([tb[0] + 14 * Math.cos((i * Math.PI) / 4), tb[2] + 14 * Math.sin((i * Math.PI) / 4)]);
+    const offset = composeCloudShadows(
+      field.sample,
+      [arrival.position[0], arrival.position[2]],
+      [arrival.target[0], arrival.target[2]],
+      keepLit,
+      FROZEN_TIME,
+    );
+    s.clouds = { texture: field.texture, offset };
+  }
   const treeOcc = treeOccluders(model);
-  const propOcc = propOccluders(layout);
+  const propOcc = propOccluders(layout, model, [s.sunDir.x, s.sunDir.y, s.sunDir.z]);
   const occ = { spheres: [...treeOcc.spheres, ...propOcc.spheres], capsules: [...treeOcc.capsules, ...propOcc.capsules] };
   ws.stage = "shadow";
   const shadowRT = bakeGroundShadow(renderer, occ, s.sunDir, height.texture, height.uvOf);
@@ -155,10 +176,10 @@ async function start(sw: Switches) {
   const world = new THREE.Scene();
   world.name = "world";
   const terrain = createTerrain(layout, s, { strokes: tex.strokes, ...shadowDeps });
-  const tree = createTree(model, occ, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes });
-  const props = createProps(layout, treeOcc, s, rng.fork("props"), { strokes: tex.strokes });
+  const tree = createTree(model, occ, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes, weave: tex.weave });
+  const props = createProps(layout, model, treeOcc, s, rng.fork("props"), { strokes: tex.strokes });
   const woods = createWoods(layout, s, rng.fork("woods"), { leafAtlas: tex.leaf });
-  const grass = createGrass(s, { atlas: tex.grass, height, ...shadowDeps });
+  const grass = createGrass(s, { atlas: tex.grass, height, ...shadowDeps, tree: [layout.tree.base[0], layout.tree.base[2]] });
   const flowerCount = sw.flowers ?? FLOWER_DEFAULT;
   const flowers =
     flowerCount > 0
@@ -189,14 +210,21 @@ async function start(sw: Switches) {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
+  // The limits must admit every composed pose, or update() silently moves the camera
+  // off it: the arrival and flowers views look up at the tree (polar 94 and 106
+  // degrees) and the hillside view stands 205 m from its target. The ground clamp in
+  // the loop keeps an orbiting camera above the land instead.
   controls.minDistance = 8;
-  controls.maxDistance = 160;
+  controls.maxDistance = 220;
   controls.minPolarAngle = 0.18 * Math.PI;
-  controls.maxPolarAngle = 0.5 * Math.PI - 0.02;
+  controls.maxPolarAngle = 0.6 * Math.PI;
   controls.rotateSpeed = 0.6;
   controls.zoomSpeed = 0.7;
   controls.enabled = !sw.capture;
   controls.update();
+  if (camera.position.distanceTo(new THREE.Vector3(...pose.position)) > 0.01) {
+    console.warn(`[wanderseam] orbit limits moved view ${viewIndex} off its composed pose`);
+  }
 
   const post = painterly ? createPost(s, { weave: tex.weave, strokes: tex.strokes }, { brush: sw.brush ?? LONE_TREE_MEADOW.brush }) : null;
   ws.setBrush = (b: number) => post?.setBrush(Math.max(0, Math.min(1, b)));
@@ -237,7 +265,7 @@ async function start(sw: Switches) {
     if (controls.enabled) {
       controls.update();
       // Stay above the ground.
-      const floor = layout.height(camera.position.x, camera.position.z) + 1.2;
+      const floor = layout.height(camera.position.x, camera.position.z) + 0.5;
       if (camera.position.y < floor) camera.position.y = floor;
     }
     camera.updateMatrixWorld();

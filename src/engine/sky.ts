@@ -53,6 +53,8 @@ function cloudAtlas(rng: Rng): THREE.DataTexture {
   const tmp = new Float32Array(CELL_W * CELL_H);
   const wz = new Float32Array(CELL_W * CELL_H);
   const ww = new Float32Array(CELL_W * CELL_H);
+  const bx = new Float32Array(CELL_W * CELL_H);
+  const by = new Float32Array(CELL_W * CELL_H);
 
   KINDS.forEach((k, cell) => {
     z.fill(-1e9);
@@ -86,12 +88,12 @@ function cloudAtlas(rng: Rng): THREE.DataTexture {
       const v = BASE_V + rng.range(r * 0.25, Math.max(r * 0.3, h - r * 0.9));
       puffs.push({ u, v, z: depth(u) + rng.range(-0.06, 0.04), r });
     }
-    // Crown: smaller puffs riding the top of the envelope, a little forward.
-    for (let i = 0; i < 80; i++) {
+    // Crown: rounded puffs riding the top of the envelope, a little forward.
+    for (let i = 0; i < 46; i++) {
       const u = rng.range(-k.bodyW, k.bodyW) * 0.97;
       const h = top(u);
       if (h < 0.04) continue;
-      const r = rng.range(0.035, 0.085) * (0.8 + 0.5 * h);
+      const r = rng.range(0.05, 0.11) * (0.8 + 0.5 * h);
       const v = BASE_V + Math.max(r * 0.4, h - r * rng.range(0.55, 1.05));
       puffs.push({ u, v, z: depth(u) + rng.range(0.0, 0.08), r });
     }
@@ -154,6 +156,14 @@ function cloudAtlas(rng: Rng): THREE.DataTexture {
         }
       }
     };
+    // Soft normals: each puff's normal averaged with its neighbours', so the puffs merge
+    // into a few big painted masses instead of reading as a pile of separate balls.
+    for (let i = 0; i < z.length; i++) {
+      bx[i] = nx[i] * cov[i];
+      by[i] = ny[i] * cov[i];
+    }
+    blur(bx, 15);
+    blur(by, 15);
     blur(wz, 9);
     blur(ww, 9);
     const ox = (cell % COLS) * CELL_W;
@@ -170,8 +180,17 @@ function cloudAtlas(rng: Rng): THREE.DataTexture {
         if (a * edge <= 0) continue;
         const near = ww[i] > 1e-3 ? wz[i] / ww[i] : z[i];
         const crev = Math.min(1, Math.max(0, (near - z[i]) / (0.05 * px)));
-        data[o] = Math.round((nx[i] * 0.5 + 0.5) * 255);
-        data[o + 1] = Math.round((ny[i] * 0.5 + 0.5) * 255);
+        const sx = ww[i] > 1e-3 ? bx[i] / ww[i] : nx[i];
+        const sy = ww[i] > 1e-3 ? by[i] / ww[i] : ny[i];
+        let fx = nx[i] * 0.25 + sx * 0.75;
+        let fy = ny[i] * 0.25 + sy * 0.75;
+        const fl = Math.hypot(fx, fy);
+        if (fl > 0.98) {
+          fx *= 0.98 / fl;
+          fy *= 0.98 / fl;
+        }
+        data[o] = Math.round((fx * 0.5 + 0.5) * 255);
+        data[o + 1] = Math.round((fy * 0.5 + 0.5) * 255);
         data[o + 2] = Math.round(crev * 255);
         data[o + 3] = Math.round(a * edge * 255);
       }
@@ -192,10 +211,16 @@ type Cloud = { az: number; dist: number; width: number; base: number; sprite: nu
 // Azimuth (atan2(z, x), radians) the arrival view looks along; one tall cumulus is placed
 // to the right of it so the arrival view always has its large sculpted cloud (rule 6).
 const HERO_AZ = (62 * Math.PI) / 180;
+// Azimuth of the tree's canopy as the arrival view sees it.
+const CANOPY_AZ = (30 * Math.PI) / 180;
 
 function layoutClouds(rng: Rng): Cloud[] {
   const clouds: Cloud[] = [{ az: HERO_AZ, dist: 6600, width: 3400, base: 380, sprite: 0, flip: 1 }];
-  const far = (a: number) => Math.abs(Math.atan2(Math.sin(a - HERO_AZ), Math.cos(a - HERO_AZ))) > 0.3;
+  const off = (a: number, c: number) => Math.abs(Math.atan2(Math.sin(a - c), Math.cos(a - c)));
+  const far = (a: number) => off(a, HERO_AZ) > 0.3;
+  // High cloud never sits behind the arrival view's canopy, so the sky holes between its
+  // leaves read as blue rather than as white flecks.
+  const clearOfCanopy = (a: number) => off(a, CANOPY_AZ) > 0.35;
   // Low banks sitting on the far mountains.
   const banks = 8;
   for (let i = 0; i < banks; i++) {
@@ -207,7 +232,7 @@ function layoutClouds(rng: Rng): Cloud[] {
   const high = 10;
   for (let i = 0; i < high; i++) {
     const az = ((i + rng.range(0.1, 0.9)) / high) * Math.PI * 2 + 0.2;
-    if (!far(az)) continue;
+    if (!far(az) || !clearOfCanopy(az)) continue;
     clouds.push({ az, dist: rng.range(5800, 7400), width: rng.range(1300, 2500), base: rng.range(650, 1400), sprite: 1 + (i % 3), flip: rng.next() < 0.5 ? -1 : 1 });
   }
   // Far to near, for blending.
@@ -298,13 +323,13 @@ export function createSky(s: Shared, rng: Rng, deps: SkyDeps) {
     const m = new THREE.MeshBasicNodeMaterial();
     const ndl = T.dot(nW, u.sunDir);
     const crev = tex.b;
-    const l = ndl.mul(0.75).add(h.mul(0.45)).sub(crev.mul(0.6)).add(0.05);
-    const light = T.smoothstep(-0.2, 0.2, l).mul(0.55).add(T.smoothstep(0.35, 0.6, l).mul(0.45));
+    const l = ndl.mul(0.75).add(h.mul(0.45)).sub(crev.mul(0.3)).add(0.05);
+    const light = T.smoothstep(-0.3, 0.3, l).mul(0.6).add(T.smoothstep(0.3, 0.72, l).mul(0.4));
     const lit = c3(recipe.cloudLit).mul(u.sun);
     const shade = T.mix(c3(recipe.cloudShade), u.skyMid, 0.22);
     let col = T.mix(shade, lit, light);
     // Crevices sink a little deeper into the shade colour.
-    col = T.mix(col, shade.mul(0.9), crev.mul(0.35).mul(T.float(1).sub(light.mul(0.5))));
+    col = T.mix(col, shade.mul(0.9), crev.mul(0.2).mul(T.float(1).sub(light.mul(0.5))));
     // Aerial haze: the lower parts of distant clouds pale toward the horizon.
     const pW = T.positionWorld;
     const elev = T.normalize(pW.sub(T.cameraPosition)).y;

@@ -100,13 +100,30 @@ export function treeOccluders(model: TreeModel): Occluders {
   return { spheres: [...model.clumps], capsules };
 }
 
-/** Tapered tubes for the trunk, roots, limbs and branches, with CPU sun visibility. */
+/** How far a point is buried in the canopy, 0 outside to 1 deep among the leaves. */
+function canopyDepth(model: TreeModel, p: Vec3) {
+  const C = model.canopyCenter;
+  const R = model.canopyRadii;
+  const q = Math.hypot((p[0] - C[0]) / R[0], (p[1] - C[1]) / R[1], (p[2] - C[2]) / R[2]);
+  let deep = 1 - smooth(0.55, 0.95, q);
+  for (const c of model.clumps) deep = Math.max(deep, 1 - smooth(0.55, 1.1, dist(c.c, p) / c.r));
+  return deep;
+}
+
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Tapered tubes for the trunk, roots, limbs and branches, with CPU sun visibility and
+ * canopy depth per vertex. */
 function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3) {
   const radial = 9;
   const pos: number[] = [];
   const nrm: number[] = [];
   const uvs: number[] = [];
   const vis: number[] = [];
+  const deep: number[] = [];
   const idx: number[] = [];
   for (const s of model.wood) {
     const axis = new THREE.Vector3(s.b[0] - s.a[0], s.b[1] - s.a[1], s.b[2] - s.a[2]);
@@ -129,9 +146,47 @@ function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3) {
         nrm.push(n.x, n.y, n.z);
         uvs.push((t * len) / 3, i / radial);
         vis.push(visibilityCPU(occ, [p[0] + n.x * 0.05, p[1] + n.y * 0.05, p[2] + n.z * 0.05], sunDir));
+        deep.push(canopyDepth(model, p));
       }
     }
+    // Counter-clockwise seen from outside: ring i runs anticlockwise about the axis.
     for (let k = 0; k < rings - 1; k++) {
+      for (let i = 0; i < radial; i++) {
+        const a = base + k * (radial + 1) + i;
+        const b = a + radial + 1;
+        idx.push(a, a + 1, b, a + 1, b + 1, b);
+      }
+    }
+  }
+  // A knuckle at every joint, so two tubes meeting at an angle never leave a notch.
+  const joints = new Map<string, { p: Vec3; r: number }>();
+  const key = (p: Vec3) => p.map((x) => x.toFixed(3)).join(",");
+  for (const s of model.wood) {
+    for (const e of model.wood) {
+      if (e !== s && key(e.b) === key(s.a)) {
+        const j = joints.get(key(s.a));
+        const r = Math.max(e.rb, s.ra);
+        if (!j || j.r < r) joints.set(key(s.a), { p: s.a, r });
+      }
+    }
+  }
+  const rows = 6;
+  for (const { p: c, r } of joints.values()) {
+    const base = pos.length / 3;
+    for (let k = 0; k <= rows; k++) {
+      const el = (k / rows) * Math.PI - Math.PI / 2;
+      for (let i = 0; i <= radial; i++) {
+        const az = (i / radial) * Math.PI * 2;
+        const n: Vec3 = [Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)];
+        const p: Vec3 = [c[0] + n[0] * r, c[1] + n[1] * r, c[2] + n[2] * r];
+        pos.push(...p);
+        nrm.push(...n);
+        uvs.push(i / radial, k / rows);
+        vis.push(visibilityCPU(occ, [p[0] + n[0] * 0.05, p[1] + n[1] * 0.05, p[2] + n[2] * 0.05], sunDir));
+        deep.push(canopyDepth(model, p));
+      }
+    }
+    for (let k = 0; k < rows; k++) {
       for (let i = 0; i < radial; i++) {
         const a = base + k * (radial + 1) + i;
         const b = a + radial + 1;
@@ -144,12 +199,13 @@ function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3) {
   g.setAttribute("normal", new THREE.Float32BufferAttribute(nrm, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   g.setAttribute("vis", new THREE.Float32BufferAttribute(vis, 1));
+  g.setAttribute("deep", new THREE.Float32BufferAttribute(deep, 1));
   g.setIndex(idx);
   g.computeBoundingSphere();
   return g;
 }
 
-export type TreeDeps = { leafAtlas: THREE.Texture; strokes: THREE.Texture };
+export type TreeDeps = { leafAtlas: THREE.Texture; strokes: THREE.Texture; weave: THREE.Texture };
 
 export function createTree(model: TreeModel, occ: Occluders, s: Shared, rng: Rng, deps: TreeDeps) {
   const { recipe } = s;
@@ -162,14 +218,22 @@ export function createTree(model: TreeModel, occ: Occluders, s: Shared, rng: Rng
   const woodGeo = woodGeometry(model, occ, sun);
   const wuv = T.uv();
   const bark = T.texture(deps.strokes, T.vec2(wuv.x, wuv.y.mul(2.2))).r.sub(0.5);
-  const wk = T.float(1).add(bark.mul(0.7));
+  // Branches buried among the leaves sit in the canopy's own dusk, so they read as dark
+  // gaps rather than as warm flecks competing with the one warm accent.
+  const deep = T.attribute("deep", "float");
+  const wk = T.float(1).add(bark.mul(0.7)).mul(T.mix(1, 0.5, deep));
+  // Sun flecks through the canopy: soft blobs about a hand across where light gets
+  // through the leaves onto the shaded trunk and limbs (only where the bark faces the sun).
+  const fleck = T.smoothstep(0.63, 0.69, T.texture(deps.weave, T.vec2(wuv.x.mul(0.75), wuv.y.mul(1.7)).add(0.41)).g).mul(
+    T.float(1).sub(deep),
+  );
   const woodMat = makeSurface(s, {
     name: "wood",
-    lit: c3(recipe.wood).mul(wk),
-    shade: c3(recipe.woodShade).mul(wk),
+    lit: T.mix(c3(recipe.wood), c3(recipe.leaf[2]), deep.mul(0.5)).mul(wk),
+    shade: T.mix(c3(recipe.woodShade), c3(recipe.leaf[1]), deep.mul(0.6)).mul(wk),
     base: c3(recipe.wood),
     n: T.normalize(T.normalWorld),
-    vis: T.attribute("vis", "float"),
+    vis: T.max(T.attribute("vis", "float"), fleck.mul(0.85)),
     wrap: 0.25,
   });
   const wood = new THREE.Mesh(woodGeo, woodMat);

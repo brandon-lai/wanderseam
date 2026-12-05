@@ -35,6 +35,8 @@ export type Recipe = {
   grassLit: Rgb[];
   grassDeep: Rgb[];
   grassTip: Rgb;
+  /** Blue-green for the meadow's cooler patches. */
+  grassCool: Rgb;
   leaf: Rgb[];
   leafLight: Rgb;
   wood: Rgb;
@@ -45,6 +47,8 @@ export type Recipe = {
   shirt: Rgb;
   trousers: Rgb;
   straw: Rgb;
+  /** The rolled sleeping mat strapped to the rucksack. */
+  mat: Rgb;
   skin: Rgb;
   hair: Rgb;
   /**
@@ -83,18 +87,23 @@ export const LONE_TREE_MEADOW: Recipe = {
   grassLit: [lin("sap", 400), lin("sap", 500), mixRgb(lin("sap", 300), lin("sap", 400), 0.5)],
   grassDeep: [lin("emerald", 700), lin("emerald", 800), lin("sap", 700)],
   grassTip: lin("sap", 200),
+  grassCool: mixRgb(lin("emerald", 500), lin("sap", 500), 0.45),
   leaf: [lin("emerald", 700), lin("emerald", 800), lin("sap", 700)],
   leafLight: mixRgb(lin("sap", 400), lin("sap", 300), 0.3),
-  wood: lin("ochre", 600),
-  // Bark in shade turns toward blue before the shadow colour multiplies in, so the
-  // trunk's dark side reads cool, never black.
-  woodShade: mixRgb(lin("ochre", 600), lin("ultramarine", 400), 0.3),
+  // Warm ochre bark, greyed a little. The shade albedo is deliberately red-heavy: the
+  // recipe's cyan shadow multiplies most of the red out, so vermilion here lands on a warm
+  // umber in shade (an ultramarine mix landed on lavender).
+  wood: mixRgb(lin("ochre", 500), lin("cream", 400), 0.35),
+  woodShade: mixRgb(lin("vermilion", 500), lin("ochre", 600), 0.3),
   stone: mixRgb(lin("cream", 300), lin("ochre", 200), 0.15),
-  flowers: [lin("cream", 50), lin("cobalt", 200), lin("cream", 50), lin("sap", 100), lin("ochre", 50)],
+  // Wildflowers: cream-white, cobalt, pale ochre-yellow and a pale ultramarine. Never the
+  // accent's vermilion, so the frame keeps exactly one warm accent.
+  flowers: [lin("cream", 100), lin("cobalt", 300), lin("cream", 100), lin("ochre", 200), lin("ultramarine", 200)],
   accent: lin("vermilion", 500),
   shirt: lin("cream", 50),
   trousers: lin("ultramarine", 900),
   straw: lin("ochre", 200),
+  mat: lin("cream", 200),
   skin: mixRgb(lin("ochre", 100), lin("vermilion", 100), 0.3),
   hair: lin("ochre", 900),
   grade: { saturation: 1.16, contrast: 1.08, floor: 0.075 },

@@ -1,13 +1,14 @@
 import * as THREE from "three/webgpu";
 import type { Layout, Vec3 } from "./layout";
+import type { TreeModel } from "./tree";
 import type { Rng } from "../rng";
 import type { Rgb } from "./recipe";
 import { T, type Shared, makeSurface } from "./paint";
 import { visibilityCPU, type Occluders } from "./shadow";
 
-// The set dressing: the boulder beside the tree, one small figure seen from behind on the
-// way to it, and a vermilion parasol at the tree's foot, the scene's one warm accent. All
-// modelled here in code. The figure is a prop with no controller.
+// The set dressing: the boulder beside the tree, one small figure seen from behind out in
+// the meadow, and a vermilion rucksack left leaning on the trunk, the scene's one warm
+// accent. All modelled here in code. The figure is a prop with no controller.
 
 type Part = { geo: THREE.BufferGeometry; color: Rgb };
 
@@ -70,6 +71,16 @@ function ellipsoid(c: Vec3, r: Vec3, w = 12, h = 8): THREE.BufferGeometry {
   return placed(g, new THREE.Matrix4().compose(new THREE.Vector3(...c), new THREE.Quaternion(), new THREE.Vector3(...r)));
 }
 
+/** A soft box: a sphere pushed toward a cube (a superellipsoid), for padded fabric. */
+function softBox(c: Vec3, r: Vec3, square = 0.55, w = 16, h = 12): THREE.BufferGeometry {
+  const g = new THREE.SphereGeometry(1, w, h);
+  const p = g.attributes.position;
+  const f = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), square);
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, c[0] + r[0] * f(p.getX(i)), c[1] + r[1] * f(p.getY(i)), c[2] + r[2] * f(p.getZ(i)));
+  g.computeVertexNormals();
+  return g;
+}
+
 /** Per-vertex sun visibility from the scene's occluders, baked once. */
 function bakeVis(geo: THREE.BufferGeometry, occ: Occluders, sun: Vec3, skipOwn = 0.05) {
   const p = geo.attributes.position;
@@ -82,39 +93,77 @@ function bakeVis(geo: THREE.BufferGeometry, occ: Occluders, sun: Vec3, skipOwn =
   geo.setAttribute("vis", new THREE.BufferAttribute(vis, 1));
 }
 
-export function propOccluders(layout: Layout): Occluders {
+const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+export type PackPose = { matrix: THREE.Matrix4; center: Vec3 };
+
+// Rucksack size in metres: width, height, depth.
+const PACK = { w: 0.44, h: 0.64, d: 0.3 };
+const PACK_LEAN = (16 * Math.PI) / 180;
+
+/**
+ * Where the rucksack leans: on the trunk, in a gap between roots, on the side facing
+ * `layout.pack.toward` and turned about 40% of the way toward the sun so its face is lit.
+ */
+export function packPose(layout: Layout, model: TreeModel, sun: Vec3): PackPose {
+  const B = model.base;
+  const trunk = model.wood[0];
+  const toCam = Math.atan2(layout.pack.toward[1] - B[2], layout.pack.toward[0] - B[0]);
+  const turn = wrapAngle(Math.atan2(sun[2], sun[0]) - toCam);
+  const roots = model.wood.filter((w) => w.a[1] > B[1] && w.b[1] < B[1]).map((w) => Math.atan2(w.b[2] - B[2], w.b[0] - B[0]));
+  let az = toCam;
+  let best = -Infinity;
+  for (let i = 0; i <= 32; i++) {
+    const t = i / 32;
+    const a = toCam + turn * t;
+    const clear = Math.min(...roots.map((r) => Math.abs(wrapAngle(a - r))));
+    const score = 2 * Math.min(clear, 0.55) - Math.abs(t - 0.4);
+    if (score > best) {
+      best = score;
+      az = a;
+    }
+  }
+  // Trunk axis and radius at the height where the pack's top touches the bark.
+  const touchY = PACK.h * Math.cos(PACK_LEAN);
+  const tt = (B[1] + touchY - trunk.a[1]) / (trunk.b[1] - trunk.a[1]);
+  const ax = trunk.a[0] + (trunk.b[0] - trunk.a[0]) * tt;
+  const az0 = trunk.a[2] + (trunk.b[2] - trunk.a[2]) * tt;
+  const rTrunk = trunk.ra + (trunk.rb - trunk.ra) * tt;
+  const out = [Math.cos(az), Math.sin(az)];
+  const dist = rTrunk + PACK.h * Math.sin(PACK_LEAN) + 0.03;
+  const x = ax + out[0] * dist;
+  const z = az0 + out[1] * dist;
+  const y = layout.height(x, z) - 0.03;
+  // Local frame: +y up the pack, +z out of its face, back panel on z = 0.
+  const yaw = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(out[0], 0, out[1]));
+  const lean = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -PACK_LEAN);
+  const twist = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.12);
+  const q = yaw.multiply(twist).multiply(lean);
+  const matrix = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1));
+  const c = new THREE.Vector3(0, PACK.h * 0.5, PACK.d * 0.5).applyMatrix4(matrix);
+  return { matrix, center: [c.x, c.y, c.z] };
+}
+
+export function propOccluders(layout: Layout, model: TreeModel, sun: Vec3): Occluders {
   const b = layout.boulder;
   const f = layout.figure;
-  const pa = layout.parasol;
-  const top = parasolTop(layout);
-  const spheres = [{ c: [b.center[0], b.center[1] - 0.2, b.center[2]] as Vec3, r: b.radius * 0.82, density: 6, dapple: 0 }];
-  // Parasol canopy as a ring of soft spheres; a disc would be exact but this is a
-  // shadow under a 2 m parasol seen from 20 m and more.
-  const ring = 6;
-  spheres.push({ c: top, r: 0.42, density: 5, dapple: 0 });
-  for (let i = 0; i < ring; i++) {
-    const a = (i / ring) * Math.PI * 2;
-    spheres.push({ c: [top[0] + Math.cos(a) * 0.62, top[1] - 0.08, top[2] + Math.sin(a) * 0.62], r: 0.4, density: 5, dapple: 0 });
-  }
+  const pack = packPose(layout, model, sun);
+  const spheres = [
+    { c: [b.center[0], b.center[1] - 0.2, b.center[2]] as Vec3, r: b.radius * 0.82, density: 6, dapple: 0 },
+    { c: pack.center, r: 0.3, density: 6, dapple: 0 },
+  ];
   const fb = f.base;
   const capsules = [
     { a: [fb[0], fb[1] + 0.05, fb[2]] as Vec3, b: [fb[0], fb[1] + 1.45, fb[2]] as Vec3, r: 0.17 },
     { a: [fb[0], fb[1] + 1.5, fb[2]] as Vec3, b: [fb[0], fb[1] + 1.72, fb[2]] as Vec3, r: 0.13 },
-    { a: pa.base, b: top, r: 0.03 },
   ];
   return { spheres, capsules };
-}
-
-function parasolTop(layout: Layout): Vec3 {
-  const pa = layout.parasol;
-  const [tx, tz] = pa.tilt;
-  return [pa.base[0] + tx * pa.height, pa.base[1] + pa.height, pa.base[2] + tz * pa.height];
 }
 
 export type PropDeps = { strokes: THREE.Texture };
 
 /** treeOcc: only the tree's occluders, so no prop shadows itself. */
-export function createProps(layout: Layout, treeOcc: Occluders, s: Shared, rng: Rng, deps: PropDeps) {
+export function createProps(layout: Layout, model: TreeModel, treeOcc: Occluders, s: Shared, rng: Rng, deps: PropDeps) {
   const { recipe } = s;
   const sun: Vec3 = [s.sunDir.x, s.sunDir.y, s.sunDir.z];
   const c3 = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
@@ -196,7 +245,7 @@ export function createProps(layout: Layout, treeOcc: Occluders, s: Shared, rng: 
     group.add(mesh);
   }
 
-  // The figure and the parasol share one vertex-coloured material.
+  // The figure and the rucksack share one vertex-coloured material.
   const parts: Part[] = [];
   {
     const f = layout.figure;
@@ -250,44 +299,31 @@ export function createProps(layout: Layout, treeOcc: Occluders, s: Shared, rng: 
     }
   }
   {
-    const pa = layout.parasol;
-    const top = parasolTop(layout);
-    const axis = new THREE.Vector3(top[0] - pa.base[0], top[1] - pa.base[1], top[2] - pa.base[2]).normalize();
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis);
-    // Canopy: eight panels sagging between ribs, a shallow cone.
-    const seg = 32;
-    const rings = 5;
-    const positions: number[] = [];
-    const index: number[] = [];
-    for (let j = 0; j <= rings; j++) {
-      const t = j / rings;
-      for (let i = 0; i <= seg; i++) {
-        const a = (i / seg) * Math.PI * 2;
-        const rib = Math.abs(Math.cos((a * 8) / 2));
-        const r = pa.radius * t * (0.94 + 0.06 * rib);
-        const y = 0.34 * (1 - t) - 0.05 * t * t * (1 - rib);
-        positions.push(Math.cos(a) * r, y, Math.sin(a) * r);
-      }
+    // The rucksack: a padded body, a top flap, a front pocket, side pockets and a rolled
+    // cream mat strapped on top. Vermilion is the frame's one warm accent (PRD rule 4).
+    const pose = packPose(layout, model, sun);
+    const { w, h, d } = PACK;
+    const pack: Part[] = [
+      { geo: softBox([0, h * 0.45, d * 0.5], [w * 0.5, h * 0.45, d * 0.5]), color: recipe.accent },
+      { geo: softBox([0, h * 0.86, d * 0.58], [w * 0.47, h * 0.1, d * 0.5], 0.7), color: recipe.accent },
+      { geo: softBox([0, h * 0.3, d * 1.02], [w * 0.34, h * 0.2, d * 0.14], 0.6), color: recipe.accent },
+      { geo: softBox([w * 0.53, h * 0.3, d * 0.5], [w * 0.06, h * 0.16, d * 0.3], 0.6), color: recipe.accent },
+      { geo: softBox([-w * 0.53, h * 0.3, d * 0.5], [w * 0.06, h * 0.16, d * 0.3], 0.6), color: recipe.accent },
+      {
+        geo: new THREE.CylinderGeometry(0.085, 0.085, w * 1.08, 12).rotateZ(Math.PI / 2).translate(0, h * 1.02, d * 0.46),
+        color: recipe.mat,
+      },
+    ];
+    for (const p of pack) {
+      p.geo.applyMatrix4(pose.matrix);
+      parts.push(p);
     }
-    for (let j = 0; j < rings; j++)
-      for (let i = 0; i < seg; i++) {
-        const a = j * (seg + 1) + i;
-        const b = a + seg + 1;
-        index.push(a, b, a + 1, a + 1, b, b + 1);
-      }
-    const canopy = new THREE.BufferGeometry();
-    canopy.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    canopy.setIndex(index);
-    canopy.computeVertexNormals();
-    canopy.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...top).sub(axis.clone().multiplyScalar(0.3)), q, new THREE.Vector3(1, 1, 1)));
-    parts.push({ geo: canopy, color: recipe.accent });
-    parts.push({ geo: limb(pa.base, [top[0] + axis.x * 0.08, top[1] + axis.y * 0.08, top[2] + axis.z * 0.08], 0.02, 0.016, 6), color: recipe.straw });
   }
   const geo = merge(parts);
   bakeVis(geo, treeOcc, sun);
   const col = T.attribute("color", "vec3");
   const mat = makeSurface(s, {
-    name: "figure-parasol",
+    name: "figure-pack",
     lit: col,
     shade: col,
     n: T.normalize(T.normalWorld),
@@ -296,7 +332,7 @@ export function createProps(layout: Layout, treeOcc: Occluders, s: Shared, rng: 
     side: THREE.DoubleSide,
   });
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.name = "figure-parasol";
+  mesh.name = "figure-pack";
   group.add(mesh);
   return { group };
 }

@@ -3,9 +3,9 @@ import * as TSL from "three/tsl";
 import type { Recipe, Rgb } from "./recipe";
 
 // Shared painterly lighting, written once in TSL and used by every surface: soft stepped
-// diffuse in three bands, cast-shadow visibility, the recipe's coloured shadow multiplied
-// into albedo (never grey, never black), a little back-light through thin foliage, and
-// aerial haze toward the recipe's horizon colour.
+// diffuse in three bands, cast-shadow visibility and drifting cloud shadows, the recipe's
+// coloured shadow multiplied into albedo (never grey, never black), a little back-light
+// through thin foliage, and aerial haze toward the recipe's horizon colour.
 
 // The TSL typings are precise generics; the scene code is node-graph plumbing, so it uses
 // the untyped surface.
@@ -40,7 +40,38 @@ export function createShared(recipe: Recipe, opts: { painterly: boolean }) {
     /** Wind strength (0 when frozen). */
     wind: T.uniform(1),
   };
-  return { recipe, sunDir, u, painterly };
+  return { recipe, sunDir, u, painterly, clouds: null as CloudShadows | null };
+}
+
+// Cloud shadows: large soft patches of shade drifting over the land. One tile of the
+// field spans CLOUD_TILE metres; the shadows drift with the wind and freeze with time.
+export const CLOUD_TILE = 520;
+export const CLOUD_DRIFT: [number, number] = [2.2, 1.1]; // metres per second
+const CLOUD_EDGE: [number, number] = [0.56, 0.68];
+const CLOUD_DEPTH = 0.8;
+
+export type CloudShadows = { texture: THREE.Texture; offset: [number, number] };
+
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Cloud cover at a ground point, 0 (sun) to 1 (full cloud shadow), on the CPU. */
+export function cloudCoverCPU(sample: (u: number, v: number) => number, offset: [number, number], x: number, z: number, time: number) {
+  const u = (x - CLOUD_DRIFT[0] * time) / CLOUD_TILE + offset[0];
+  const v = (z - CLOUD_DRIFT[1] * time) / CLOUD_TILE + offset[1];
+  return smooth(CLOUD_EDGE[0], CLOUD_EDGE[1], sample(u, v));
+}
+
+/** Sunlight left after cloud shadows at a world position (1 in full sun). */
+export function cloudLight(s: Shared, worldPos: N): N {
+  if (!s.clouds) return T.float(1);
+  const { u } = s;
+  const drift = T.vec2(CLOUD_DRIFT[0], CLOUD_DRIFT[1]).mul(u.time);
+  const uv = worldPos.xz.sub(drift).div(CLOUD_TILE).add(T.vec2(s.clouds.offset[0], s.clouds.offset[1]));
+  const cover = T.smoothstep(CLOUD_EDGE[0], CLOUD_EDGE[1], T.texture(s.clouds.texture, uv).r);
+  return T.float(1).sub(cover.mul(CLOUD_DEPTH));
 }
 
 /** Three soft bands: shadow, half-light, light. Returns 0, ~0.58 or 1 with smooth edges. */
@@ -75,7 +106,7 @@ export function paint(
   const ndlRaw = T.dot(opts.n, u.sunDir);
   const wrap = opts.wrap ?? 0;
   const ndl = wrap ? ndlRaw.add(wrap).div(1 + wrap) : ndlRaw;
-  const vis = opts.vis ?? T.float(1);
+  const vis = (opts.vis ?? T.float(1)).mul(cloudLight(s, opts.worldPos));
   const ao = opts.ao ?? T.float(1);
   const light = bands(ndl).mul(vis);
   const shadeCol = (opts.shade ?? opts.lit).mul(u.shadow).mul(T.mix(T.float(0.6), T.float(1), ao));
@@ -163,4 +194,41 @@ export function rot2(p: N, a: N): N {
   const c = T.cos(a);
   const sn = T.sin(a);
   return T.vec2(p.x.mul(c).sub(p.y.mul(sn)), p.x.mul(sn).add(p.y.mul(c)));
+}
+
+/**
+ * Pick the cloud field's phase for a seed so the arrival view opens like a composed
+ * painting: its near foreground under cloud shadow, its subjects (keepLit) in sun.
+ * `time` is the world time the arrival is first shown at.
+ */
+export function composeCloudShadows(
+  sample: (u: number, v: number) => number,
+  eye: [number, number],
+  look: [number, number],
+  keepLit: [number, number][],
+  time: number,
+): [number, number] {
+  const len = Math.hypot(look[0] - eye[0], look[1] - eye[1]) || 1;
+  const dir = [(look[0] - eye[0]) / len, (look[1] - eye[1]) / len];
+  const side = [-dir[1], dir[0]];
+  const fg: [number, number][] = [];
+  for (const d of [4, 8, 13]) for (const o of [-6, 0, 6]) fg.push([eye[0] + dir[0] * d + side[0] * o, eye[1] + dir[1] * d + side[1] * o]);
+  let best: [number, number] = [0, 0];
+  let bestScore = -Infinity;
+  const N = 48;
+  for (let j = 0; j < N; j++) {
+    for (let i = 0; i < N; i++) {
+      const off: [number, number] = [i / N, j / N];
+      let shade = 0;
+      for (const p of fg) shade += cloudCoverCPU(sample, off, p[0], p[1], time);
+      let lit = 0;
+      for (const p of keepLit) lit = Math.max(lit, cloudCoverCPU(sample, off, p[0], p[1], time));
+      const score = shade / fg.length - 2 * lit;
+      if (score > bestScore) {
+        bestScore = score;
+        best = off;
+      }
+    }
+  }
+  return best;
 }

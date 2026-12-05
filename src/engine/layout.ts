@@ -1,7 +1,7 @@
 import { createNoise2, fbm, ridged, smoothstep, type Noise2 } from "../noise";
 import { createRng, type Rng } from "../rng";
 
-// The world's shape for one seed: terrain height, and where the tree, boulder, parasol
+// The world's shape for one seed: terrain height, and where the tree, boulder, rucksack
 // and figure stand. Everything is a pure function of the seed.
 
 export type Vec3 = [number, number, number];
@@ -19,7 +19,9 @@ export type Layout = {
   woods: (x: number, z: number) => number;
   tree: { base: Vec3 };
   boulder: { center: Vec3; radius: number };
-  parasol: { base: Vec3; tilt: [number, number]; height: number; radius: number };
+  /** The one warm accent, a rucksack leaning on the tree's trunk on the side that faces
+   * `toward` (xz), turned a little toward the sun. Props resolves the exact spot. */
+  pack: { toward: [number, number] };
   figure: { base: Vec3; facing: number; height: number };
 };
 
@@ -69,10 +71,19 @@ export function createLayout(seed: number): Layout {
   const meadowTone = (x: number, z: number) =>
     Math.min(1, Math.max(0, 0.55 + 0.75 * fbm(nE, x / 55, z / 55, 3) + 0.15 * nE(x / 9, z / 9)));
 
+  // Drifts wherever the noise puts them, plus two placed by hand: one in the arrival
+  // view's foreground (its framing) and one around the low flowers view's lens.
+  const DRIFTS: [number, number, number][] = [
+    [-26.5, -12.2, 4.5],
+    [-17.3, -15.7, 3.5],
+    [-4.2, -21.2, 4.0],
+  ];
   const flowerDensity = (x: number, z: number) => {
     const patches = fbm(nE, x / 23 + 40, z / 23 - 13, 3);
     const fine = nB(x / 4.3 + 9, z / 4.3 - 4);
-    return smoothstep(0.02, 0.42, patches + 0.18 * fine);
+    let placed = 0;
+    for (const [cx, cz, r] of DRIFTS) placed = Math.max(placed, Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (r * r)));
+    return Math.max(smoothstep(0.02, 0.42, patches + 0.18 * fine), 0.7 * smoothstep(0.15, 0.75, placed + 0.3 * fine));
   };
 
   // Woods on the far hills only, so the meadow keeps its one tree: copses in patches and
@@ -98,9 +109,11 @@ export function createLayout(seed: number): Layout {
     woods,
     tree: { base: at(0, 0) },
     boulder: { center: at(3.5, -6.5, 0.7), radius: 2.6 },
-    parasol: { base: at(-6.5, -3.5), tilt: [0.05, -0.03], height: 2.05, radius: 1.15 },
-    // Seen from behind in the arrival view, looking out over the valley.
-    figure: { base: at(-15.0, -1.2), facing: Math.atan2(0.7, 0.71), height: 1.74 },
+    // Facing the arrival view's eye, so the accent is on show where the world opens.
+    pack: { toward: [-30, -20] },
+    // Seen from behind in the arrival view, 16 m out, looking down over the valley: about
+    // a tenth of the frame's height above the grass (PRD composition rule).
+    figure: { base: at(-19.5, -7.5), facing: Math.atan2(0.7, 0.71), height: 1.74 },
   };
   return layout;
 }

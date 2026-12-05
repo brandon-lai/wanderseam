@@ -7,10 +7,10 @@ import type { HeightField } from "./terrain";
 // Wildflowers at the PRD's scale: hundreds of thousands of painted dabs in drifts across
 // the meadow, culled on the GPU every frame. On WebGPU a compute pass tests each flower
 // against the view frustum, thins distant ones by a stable per-flower rank (and grows the
-// survivors so a drift keeps its painted weight), drops sub-pixel ones, and appends the
-// rest to a list drawn with one indirect draw. WebGL2 has no compute or indirect draws,
-// so there the same keep rule runs in the vertex stage and culled flowers collapse to
-// nothing before rasterisation.
+// survivors, up to 1.8 times, so a drift keeps some painted weight), drops sub-pixel
+// ones, and appends the rest to a list drawn with one indirect draw. WebGL2 has no
+// compute or indirect draws, so there the same keep rule runs in the vertex stage and
+// culled flowers collapse to nothing before rasterisation.
 
 export const FLOWER_EXTENT = 150;
 export const FLOWER_DEFAULT = 320_000;
@@ -58,11 +58,12 @@ function scatter(layout: Layout, rng: Rng, target: number): FlowerData {
     if (Math.hypot(x - tree[0], z - tree[2]) < 2.2) continue;
     if (Math.hypot(x - boulder.center[0], z - boulder.center[2]) < boulder.radius * 1.05) continue;
     const kind = rng.next();
-    // Mostly cream-white, then pale cobalt, a few pale sap and pale cream-yellow.
-    const color = kind < 0.58 ? 0 : kind < 0.82 ? 1 : kind < 0.93 ? 3 : 4;
-    const variant = color === 1 ? (rng.next() < 0.5 ? 1 : 3) : rng.next() < 0.75 ? 0 : 2;
-    a.set([x, z, rng.next(), rng.range(0.055, 0.11)], count * 4);
-    b.set([color, variant, rng.next() * 6.283, rng.range(0.22, 0.78)], count * 4);
+    // Mostly cream-white, then pale ochre-yellow, a little cobalt and pale ultramarine.
+    const color = kind < 0.56 ? 0 : kind < 0.7 ? 1 : kind < 0.9 ? 3 : 4;
+    const variant = color === 1 || color === 4 ? (rng.next() < 0.5 ? 1 : 3) : rng.next() < 0.75 ? 0 : 2;
+    // Heads ride at the top of the tall grass, so the drifts read from eye height.
+    a.set([x, z, rng.next(), rng.range(0.03, 0.055)], count * 4);
+    b.set([color, variant, rng.next() * 6.283, rng.range(0.45, 0.95)], count * 4);
     count++;
   }
   return { a: a.subarray(0, count * 4), b: b.subarray(0, count * 4), count };
@@ -85,7 +86,7 @@ export function createFlowers(layout: Layout, rng: Rng, s: Shared, deps: FlowerD
   const keepRule = (xz: N, y: N, rank: N, size: N) => {
     const d = T.length(T.vec3(xz.x, y, xz.y).sub(uniforms.camPos));
     const p = T.clamp(uniforms.near.div(T.max(d, 0.001)).pow(2), uniforms.pmin, 1);
-    const grow = T.min(T.inverseSqrt(p), 3.2);
+    const grow = T.min(T.inverseSqrt(p), 1.8);
     const px = size.mul(grow).mul(uniforms.pixelScale).div(T.max(d, 0.001));
     const keep = rank.lessThan(p).and(px.greaterThan(0.35));
     return { keep, grow };
@@ -172,7 +173,10 @@ export function createFlowers(layout: Layout, rng: Rng, s: Shared, deps: FlowerD
     vertexGrow = keepRule(xz, head.y, fa.z, fa.w).grow;
   }
   const corner = T.attribute("position", "vec3").xy;
-  const size = fa.w.mul(vertexGrow).mul(vertexKeep).mul(2);
+  // A dab stays brush-sized however close it comes: at most about 2% of the frame's
+  // height, so a flower by the lens never turns into a sticker.
+  const dist = T.length(head.sub(T.cameraPosition));
+  const size = T.min(fa.w.mul(vertexGrow), dist.mul(0.011)).mul(vertexKeep).mul(2);
   // Face the camera, tipped a little toward the sky as flowers turn up to the light.
   const upTilt = T.normalize(u.camUp.add(T.vec3(0, 0.6, 0)));
   const world = head.add(u.camRight.mul(corner.x.mul(size))).add(upTilt.mul(corner.y.mul(size)));
@@ -192,7 +196,9 @@ export function createFlowers(layout: Layout, rng: Rng, s: Shared, deps: FlowerD
     T.select(vColor.lessThan(1.5), c3(pal[1]), T.select(vColor.lessThan(3.5), c3(pal[3]), c3(pal[4]))),
   );
   const eye = c3(recipe.grassLit[0]).mul(0.9);
-  const albedo = T.mix(eye, base, T.smoothstep(0.4, 0.8, tex.r));
+  // Distant drifts melt into the meadow as a tint instead of reading as separate dabs.
+  const far = T.varying(T.smoothstep(15, 80, dist).mul(0.85));
+  const albedo = T.mix(T.mix(eye, base.mul(0.85), T.smoothstep(0.4, 0.8, tex.r)), c3(recipe.grassLit[0]), far);
   const material = makeSurface(s, {
     name: "flowers",
     position: world,

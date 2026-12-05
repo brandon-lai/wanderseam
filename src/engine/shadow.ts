@@ -4,7 +4,7 @@ import { T, type N } from "./paint";
 
 // Sun shadows without shadow maps. Everything that casts a shadow in this scene is still,
 // so its occluders are analytic: canopy clumps are soft spheres with dappled density,
-// wood and the figure are capsules, the boulder and parasol are dense spheres. The ground
+// wood and the figure are capsules, the boulder and rucksack are dense spheres. The ground
 // gets a one-time GPU bake; leaf cards and wood vertices get the same test on the CPU.
 // A dynamic character arrives in Phase 1 and will need real shadow maps then.
 

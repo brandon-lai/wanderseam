@@ -18,6 +18,8 @@ export type GrassDeps = {
   height: HeightField;
   shadowTex: THREE.Texture;
   shadowUv: (xz: N) => N;
+  /** The tree's xz: grass is short in the shade under it, so the roots and the rucksack show. */
+  tree: [number, number];
 };
 
 /** A uint seed from an integer cell and a salt, then PCG-hashed to [0, 1). */
@@ -69,7 +71,8 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   const corner = T.attribute("position", "vec3").xy; // x in ±0.5, y in ±0.5
   const cy = corner.y.add(0.5);
   const width = cellSize.mul(1.55).mul(T.mix(0.8, 1.25, r2));
-  const height = T.mix(0.42, 0.95, r5).mul(T.float(1).add(ring.mul(0.12)));
+  const underTree = T.smoothstep(2.5, 6.5, T.length(root2.sub(T.vec2(deps.tree[0], deps.tree[1]))));
+  const height = T.mix(0.42, 0.95, r5).mul(T.float(1).add(ring.mul(0.12))).mul(T.mix(0.35, 1, underTree));
   // Face the camera around the vertical axis, with a little random yaw.
   const toCam = T.normalize(cam.sub(root2));
   const yaw = r1.sub(0.5).mul(0.9);
@@ -106,7 +109,12 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   const along = tex.g; // 0 root .. 1 tip
   const bladeTone = tex.r;
   const t = T.clamp(vTone.mul(0.7).add(bladeTone.mul(0.3)), 0, 1);
-  const litBody = T.mix(c3(recipe.grassLit[1]), c3(recipe.grassLit[0]), t);
+  // Meadow tone ramp: cool blue-green patches, sap greens, and pale sunlit swaths.
+  const litBody = T.mix(
+    T.mix(c3(recipe.grassCool), c3(recipe.grassLit[1]), T.smoothstep(0.05, 0.4, t)),
+    T.mix(c3(recipe.grassLit[0]), c3(recipe.grassLit[2]), T.smoothstep(0.72, 0.95, t)),
+    T.smoothstep(0.38, 0.72, t),
+  );
   const lit = T.mix(T.mix(c3(recipe.grassDeep[2]), litBody, T.smoothstep(0.0, 0.55, along)), c3(recipe.grassTip), T.smoothstep(0.7, 1.0, along).mul(0.45));
   const shade = T.mix(c3(recipe.grassDeep[1]), c3(recipe.grassDeep[0]), t);
   const n = T.normalize(T.vec3(0, 1, 0).add(T.vec3(u.sunDir.x, 0, u.sunDir.z).mul(T.float(0.6).sub(along.mul(0.4)))));
