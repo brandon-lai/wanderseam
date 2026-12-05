@@ -1,0 +1,37 @@
+You are judging a set of images. Look at every image file listed below, using your file-viewing tool on each one. Do not open, list or search any other file or folder, and do not run any commands.
+
+Images:
+/tmp/ws-gate-r1-KBxkPq/e7eeec39.jpg
+/tmp/ws-gate-r1-KBxkPq/35d3c4aa.jpg
+/tmp/ws-gate-r1-KBxkPq/57cf82b7.jpg
+/tmp/ws-gate-r1-KBxkPq/bc03ef50.jpg
+/tmp/ws-gate-r1-KBxkPq/3be54bd4.jpg
+/tmp/ws-gate-r1-KBxkPq/854251c6.jpg
+/tmp/ws-gate-r1-KBxkPq/b016bf8e.jpg
+/tmp/ws-gate-r1-KBxkPq/73862208.jpg
+/tmp/ws-gate-r1-KBxkPq/dbfe0d52.jpg
+/tmp/ws-gate-r1-KBxkPq/e4fe766e.jpg
+/tmp/ws-gate-r1-KBxkPq/308348a1.jpg
+/tmp/ws-gate-r1-KBxkPq/01e5d7cd.jpg
+/tmp/ws-gate-r1-KBxkPq/9f4b50c5.jpg
+/tmp/ws-gate-r1-KBxkPq/7a959fb5.jpg
+/tmp/ws-gate-r1-KBxkPq/3cde4d9f.jpg
+/tmp/ws-gate-r1-KBxkPq/a5d9b934.jpg
+/tmp/ws-gate-r1-KBxkPq/56a58999.jpg
+
+Answer two questions.
+
+Q1. Which of these images don't belong with the rest? Name each one, with one line on why.
+
+Q2. For each image: Could this sit in the same set? (yes or no)
+
+Reply in exactly this format and nothing else:
+
+Q1:
+- <filename>: <one line on why>
+(one line per image that doesn't belong; write "- none" if every image belongs)
+
+Q2:
+<filename>: yes
+<filename>: no
+(one line per image, every image listed exactly once, in the order given above)

@@ -1,0 +1,28 @@
+Q1:
+- e4fe766e.jpg: Raw low-poly 3D render with dark unlit cloud cutouts and plastic smooth-shaded terrain instead of a 2D painting.
+- 01e5d7cd.jpg: Raw low-poly 3D render with flat dark-teal cloud silhouettes, faceted rock geometry, and billboard grass sprites.
+- b016bf8e.jpg: Shader-filtered 3D render whose flat polygonal tree, grey blob rock, smeared flower blobs, and uniform canvas grid betray a 3D viewport rather than genuine brushwork.
+- 56a58999.jpg: Shader-filtered 3D render with a featureless grey blob rock, flat geometric tree trunk, smeared foreground shadow, and synthetic canvas-weave overlay.
+- e7eeec39.jpg: Raw low-poly 3D render with dark grey cloud cutouts, faceted rock and trunk meshes, and untextured plastic hills.
+- 3cde4d9f.jpg: Shader-filtered 3D render showing a stiff low-poly mannequin character, featureless grey rock blob, blurry dot grass, and synthetic canvas grid.
+- 7a959fb5.jpg: Shader-filtered 3D render with a featureless grey rock blob, angular polygonal trunk, cloud mesh hole artifact, and uniform screen-space canvas texture.
+- 854251c6.jpg: Raw low-poly 3D render with a blocky mannequin figure, faceted rock and tree geometry, and flat dark grey clouds.
+
+Q2:
+e4fe766e.jpg: no
+57cf82b7.jpg: yes
+01e5d7cd.jpg: no
+b016bf8e.jpg: no
+dbfe0d52.jpg: yes
+308348a1.jpg: yes
+bc03ef50.jpg: yes
+56a58999.jpg: no
+e7eeec39.jpg: no
+3cde4d9f.jpg: no
+35d3c4aa.jpg: yes
+7a959fb5.jpg: no
+3be54bd4.jpg: yes
+a5d9b934.jpg: yes
+854251c6.jpg: no
+73862208.jpg: yes
+9f4b50c5.jpg: yes

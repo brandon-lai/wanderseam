@@ -1,0 +1,24 @@
+Q1:
+- e4fe766e.jpg: The smooth 3D terrain and flat gray clouds clash with the painterly landscapes.
+- 01e5d7cd.jpg: The faceted rock and cutout-like clouds make this look like a game render.
+- e7eeec39.jpg: The angular branches and flat cloud silhouettes lack the painted texture of the rest.
+- 854251c6.jpg: The rigid 3D figure and repetitive meadow vegetation give it a game-screenshot look.
+
+Q2:
+57cf82b7.jpg: yes
+3be54bd4.jpg: yes
+7a959fb5.jpg: yes
+e4fe766e.jpg: no
+56a58999.jpg: yes
+01e5d7cd.jpg: no
+308348a1.jpg: yes
+e7eeec39.jpg: no
+35d3c4aa.jpg: yes
+bc03ef50.jpg: yes
+a5d9b934.jpg: yes
+3cde4d9f.jpg: yes
+b016bf8e.jpg: yes
+854251c6.jpg: no
+9f4b50c5.jpg: yes
+73862208.jpg: yes
+dbfe0d52.jpg: yes

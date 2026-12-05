@@ -1,0 +1,24 @@
+Q1:
+- e7eeec39.jpg: Low-poly 3D render, not a painted illustration like the rest.
+- 854251c6.jpg: Low-poly 3D meadow, different medium from the painted set.
+- e4fe766e.jpg: Low-poly 3D scene, not the painterly style of the majority.
+- 01e5d7cd.jpg: Low-poly 3D tree and hills, not a painted landscape.
+
+Q2:
+56a58999.jpg: yes
+e7eeec39.jpg: no
+3be54bd4.jpg: yes
+854251c6.jpg: no
+308348a1.jpg: yes
+dbfe0d52.jpg: yes
+7a959fb5.jpg: yes
+b016bf8e.jpg: yes
+9f4b50c5.jpg: yes
+57cf82b7.jpg: yes
+bc03ef50.jpg: yes
+e4fe766e.jpg: no
+73862208.jpg: yes
+a5d9b934.jpg: yes
+01e5d7cd.jpg: no
+3cde4d9f.jpg: yes
+35d3c4aa.jpg: yes

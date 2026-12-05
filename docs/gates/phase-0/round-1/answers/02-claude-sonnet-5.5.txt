@@ -1,0 +1,29 @@
+Q1:
+- bc03ef50.jpg: painted canoe-on-lake illustration, not a tree-meadow scene (3D render or its filtered version).
+- 35d3c4aa.jpg: painted overhead boat in a flower river, not from the tree-meadow render series.
+- a5d9b934.jpg: painted moonlit boat scene, not from the tree-meadow render series.
+- 308348a1.jpg: painted hydrangea path to the sea, not from the tree-meadow render series.
+- 57cf82b7.jpg: flat illustration of a boat among lotus leaves and koi, not from the tree-meadow render series.
+- 73862208.jpg: painted rural bus-stop shelter, not from the tree-meadow render series.
+- 3be54bd4.jpg: painted irises, pond and birds, not from the tree-meadow render series.
+- 9f4b50c5.jpg: painted cat sleeping under a tree, not from the tree-meadow render series.
+- dbfe0d52.jpg: oil-painting meadow with a tree, not from the tree-meadow render series.
+
+Q2:
+bc03ef50.jpg: no
+35d3c4aa.jpg: no
+56a58999.jpg: yes
+e4fe766e.jpg: yes
+854251c6.jpg: yes
+e7eeec39.jpg: yes
+a5d9b934.jpg: no
+01e5d7cd.jpg: yes
+308348a1.jpg: no
+7a959fb5.jpg: yes
+57cf82b7.jpg: no
+73862208.jpg: no
+3be54bd4.jpg: no
+9f4b50c5.jpg: no
+dbfe0d52.jpg: no
+b016bf8e.jpg: yes
+3cde4d9f.jpg: yes

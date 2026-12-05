@@ -1,0 +1,24 @@
+Q1:
+- e7eeec39.jpg: Raw, untextured 3D render with flat slate-grey clouds and plastic-looking hills. It has none of the painted look the rest share.
+- 854251c6.jpg: Raw 3D render with flat grey clouds, smooth CG terrain and a low-poly figure. It doesn't look painted like the others.
+- e4fe766e.jpg: Raw 3D render with dull grey cutout clouds and CG terrain, so it clashes with the painterly set.
+- 01e5d7cd.jpg: Raw 3D render with dark teal cutout clouds and muddy CG lighting. There's no painted texture.
+
+Q2:
+e7eeec39.jpg: no
+35d3c4aa.jpg: yes
+57cf82b7.jpg: yes
+bc03ef50.jpg: yes
+3be54bd4.jpg: yes
+854251c6.jpg: no
+b016bf8e.jpg: yes
+73862208.jpg: yes
+dbfe0d52.jpg: yes
+e4fe766e.jpg: no
+308348a1.jpg: yes
+01e5d7cd.jpg: no
+9f4b50c5.jpg: yes
+7a959fb5.jpg: yes
+3cde4d9f.jpg: yes
+a5d9b934.jpg: yes
+56a58999.jpg: yes
