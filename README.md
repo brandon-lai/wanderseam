@@ -14,14 +14,39 @@ starts.
 | Phase | What | Gate | State |
 | --- | --- | --- | --- |
 | 0 · Look test | One static Lone Tree Meadow scene with an orbit camera | Screenshot sits beside the references without standing out | **passed** at round 1, 5 Dec 2026; live |
-| 1 · Walkable world | Character, camera, recipe system, generator, world edges | 10 minutes walking 3 seeds with no ugly or empty spot | in progress on the `phase-1` branch |
+| 1 · Walkable world | Character, camera, recipe system, generator, world edges | 10 minutes walking 3 seeds with no ugly or empty spot | **passed** at round 2, 5 Dec 2026; live |
 | 2 · The knife | Thread fabric, cut, tear and heal; the rift shows a flat colour | Cutting still feels good after 20 cuts in a row | not started |
 | 3 · Portals | Next-world warm-up, portal render, crossing and world swap | 50 crossings with no visible hitch or clipping | not started |
 | 4 · Content | Nine recipes, audio, postcards, world codes and links | A play test with five friends who get no instructions | not started |
 | 5 · Mobile and polish | Touch controls, phone performance, final tuning passes | 30 fps on recent phones with a rift open | not started |
 
-Phase 0 is what is live: a single painted meadow you can orbit with the mouse or a finger.
-There is nothing to play yet.
+Phase 1 is what is live: each load paints a fresh Lone Tree Meadow, a kilometre across, and
+you walk it.
+- **Keys:** WASD or the arrows walk, Shift runs, Space hops, and E sits.
+- **Mouse:** a left-drag looks round, and the wheel zooms.
+- **Gamepad:** it works too.
+- **Not yet:** the knife, portals, sound, the other eight worlds and touch controls each
+  come in a later phase.
+
+**The Phase 1 gate passed at round 2.** Three seeds were drawn from a public randomness
+beacon after the test was pre-registered. A pilot drove the player's own controls on each
+for ten minutes:
+- to every point of interest;
+- across open ground;
+- running and hopping;
+- sitting once;
+- idling into the wide shot;
+- out to the edge.
+
+A grid of 91 standing views per seed covered the spots the walks missed.
+- **Judges:** five fresh judges per seed, on Phase 0's five models.
+- **Round 1 failed.** A majority flagged three real frames, and one automated check failed.
+  Each traced to a cause in the game, and the game was fixed. The test never changed.
+- **Round 2 passed.** The judges caught all 12 planted bad frames. No real frame drew more
+  than one flag. The automated checks (falls, clipping, slopes, the edge, the figure's size
+  and empty regions) had zero failures over 108,280 physics steps.
+
+The full report, with every answer: [docs/gates/phase-1.md](docs/gates/phase-1.md).
 
 **The Phase 0 gate passed at round 1.** Five fresh judges, each on a different model, saw
 seventeen shuffled images under random names: the nine references, four engine captures,
@@ -29,8 +54,9 @@ and four controls (the same views in plain lit three.js). Every control was sing
 of 5 judges, and no engine capture by more than 1, against a pre-registered majority of 3. A
 rerun on the WebGL2 backend gave the same result. One judge singled out every engine capture
 in both runs and named its cues: a grey boulder, smeared flowers, a uniform canvas grid.
-Those head the list of engine changes before Phase 1. The full report, with every answer:
-[docs/gates/phase-0.md](docs/gates/phase-0.md).
+Those cues headed Phase 1's look fixes. A rerun on the fixed engine passed again. That judge
+still singles out the engine, now for geometry (faceted rock, cylindrical limbs) rather than
+smears. The full report, with every answer: [docs/gates/phase-0.md](docs/gates/phase-0.md).
 
 ## Pillars
 
