@@ -1,5 +1,6 @@
 import * as THREE from "three/webgpu";
 import { readSwitches, type Switches } from "./switches";
+import { describeWorld } from "./play/describe";
 import { createInput } from "./play/input";
 import { createRig, fitFov, type Rig } from "./play/rig";
 import { createPlayer, type Player } from "./play/player";
@@ -254,6 +255,7 @@ async function start(sw: Switches) {
   ws.seed = world.seed;
   ws.hash = world.hash;
   ws.genMs = genMs;
+  canvas.setAttribute("aria-label", describeWorld(world));
   const recipe = RECIPES[world.recipe] ?? LONE_TREE_MEADOW;
   const cloudField = cloudShadowField(sw.seed ^ 0x3c6e, recipe.sky.cover);
   const look = lookAt(recipe, world.hour, world.accentColor);
