@@ -1,0 +1,13 @@
+# Local-only material: the PRD, the reference images, and anything that
+# contains them (gate sheets, judge image sets). Never committed, never deployed.
+/local/
+
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+/tmp/

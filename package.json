@@ -1,0 +1,27 @@
+{
+  "name": "wanderseam",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A quiet 3D browser game of hand-painted landscapes, and a knife that cuts doorways between them.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "palette": "node tools/palette.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "culori": "4.0.2",
+    "sharp": "0.35.6",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}
