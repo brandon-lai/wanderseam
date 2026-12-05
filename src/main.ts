@@ -6,7 +6,7 @@ import { viewPose } from "./views";
 import { createLayout } from "./engine/layout";
 import { LONE_TREE_MEADOW } from "./engine/recipe";
 import { composeCloudShadows, createShared } from "./engine/paint";
-import { canvasWeave, cloudShadowField, flowerAtlas, grassAtlas, groundStrokes, leafAtlas } from "./engine/textures";
+import { canvasWeave, lowNoise, cloudShadowField, flowerAtlas, grassAtlas, groundStrokes, leafAtlas } from "./engine/textures";
 import { createHeightField, createTerrain } from "./engine/terrain";
 import { buildTreeModel, createTree, treeOccluders } from "./engine/tree";
 import { createProps, propOccluders } from "./engine/props";
@@ -157,6 +157,7 @@ async function start(sw: Switches) {
     flower: flowerAtlas(sw.seed ^ 0x2f1b),
     strokes: groundStrokes(sw.seed ^ 0x7c15),
     weave: canvasWeave(sw.seed ^ 0x0b5e),
+    noise: lowNoise(sw.seed ^ 0x51a7),
   };
   ws.stage = "height";
   const height = createHeightField(layout);
@@ -269,7 +270,7 @@ async function start(sw: Switches) {
     }
   };
 
-  const post = painterly ? createPost(s, { weave: tex.weave, strokes: tex.strokes }, { brush: sw.brush ?? LONE_TREE_MEADOW.brush }) : null;
+  const post = painterly ? createPost(s, { weave: tex.weave, strokes: tex.strokes, noise: tex.noise }, { brush: sw.brush ?? LONE_TREE_MEADOW.brush }) : null;
   ws.setBrush = (b: number) => post?.setBrush(Math.max(0, Math.min(1, b)));
 
   const buffer = new THREE.Vector2();
@@ -330,13 +331,23 @@ async function start(sw: Switches) {
       "world",
       () => {
         renderer.setRenderTarget(post ? post.sceneRT : null);
+        renderer.setMRT(post ? post.mrt : null);
         renderer.autoClear = true;
         renderer.render(world, camera);
         renderer.autoClear = false;
+        renderer.setMRT(null);
       },
     ],
   );
-  if (!skyInWorld) steps.push(["sky", () => renderer.render(sky.scene, camera)]);
+  if (!skyInWorld)
+    steps.push([
+      "sky",
+      () => {
+        renderer.setMRT(post ? post.mrt : null);
+        renderer.render(sky.scene, camera);
+        renderer.setMRT(null);
+      },
+    ]);
   if (post) steps.push(...post.steps(renderer));
   const renderFrame = () => {
     updateFrame();
@@ -346,8 +357,10 @@ async function start(sw: Switches) {
 
   ws.stage = "compile";
   renderer.setRenderTarget(post ? post.sceneRT : null);
+  renderer.setMRT(post ? post.mrt : null);
   await renderer.compileAsync(world, camera);
   if (!skyInWorld) await renderer.compileAsync(sky.scene, camera);
+  renderer.setMRT(null);
 
   // ?perf=1 overlay: frame time, pass timings, backend and resolution scale.
   const overlay = sw.perf ? document.createElement("pre") : null;

@@ -93,11 +93,12 @@ function quad(name: string, node: N): THREE.QuadMesh {
   return q;
 }
 
-function target(opts: { samples?: number; depth?: boolean; nearest?: boolean } = {}) {
+function target(opts: { samples?: number; depth?: boolean; nearest?: boolean; count?: number } = {}) {
   const filter = opts.nearest ? THREE.NearestFilter : THREE.LinearFilter;
   return new THREE.RenderTarget(1, 1, {
     type: THREE.HalfFloatType,
     samples: opts.samples ?? 0,
+    count: opts.count ?? 1,
     depthBuffer: !!opts.depth,
     magFilter: filter,
     minFilter: filter,
@@ -122,11 +123,20 @@ function orientation(ten: N) {
   return { t, A };
 }
 
-export type PostDeps = { weave: THREE.Texture; strokes: THREE.Texture };
+export type PostDeps = { weave: THREE.Texture; strokes: THREE.Texture; noise: THREE.Texture };
 
 export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
   const { recipe } = s;
-  const sceneRT = target({ samples: 4, depth: true });
+  // The scene draws two attachments: its colour, and a detail mask that the small things
+  // the brush must not smear (flowers, grass tips, the figure) write through their
+  // material's mrtNode. Everything else writes 0 through the pass-wide MRT below.
+  const sceneRT = target({ samples: 4, depth: true, count: 2 });
+  sceneRT.textures[0].name = "output";
+  const detailTexture = sceneRT.textures[1];
+  detailTexture.name = "detail";
+  detailTexture.type = THREE.UnsignedByteType;
+  detailTexture.format = THREE.RedFormat;
+  const mrt = T.mrt({ output: T.output, detail: T.float(0) });
   const halfRT = target();
   const tensorRT = target();
   const blurRT = target();
@@ -154,24 +164,36 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
   // 0. Downsample into sqrt space. The sample sits on the corner shared by four scene
   // texels, so bilinear filtering returns their mean.
   const sceneTex = T.texture(sceneRT.texture);
-  const prepNode = T.Fn(() => T.vec4(T.sqrt(T.clamp(sceneTex.sample(T.uv()).rgb, 0, 1)), 1))();
+  const detailTex = T.texture(detailTexture);
+  const prepNode = T.Fn(() => {
+    const uv = T.uv();
+    return T.vec4(T.sqrt(T.clamp(sceneTex.sample(uv).rgb, 0, 1)), detailTex.sample(uv).r);
+  })();
 
   // 1. Structure tensor.
   const halfTex = T.texture(halfRT.texture);
   const tensorNode = T.Fn(() => {
     const uv = T.uv();
-    const L = (dx: number, dy: number) => halfTex.sample(uv.add(T.vec2(dx, dy).mul(u.halfTexel))).rgb.toVar();
-    const a = L(-1, -1);
-    const b = L(0, -1);
-    const c = L(1, -1);
-    const d = L(-1, 0);
-    const f = L(1, 0);
-    const g = L(-1, 1);
-    const h = L(0, 1);
-    const k = L(1, 1);
+    const L4 = (dx: number, dy: number) => halfTex.sample(uv.add(T.vec2(dx, dy).mul(u.halfTexel))).toVar();
+    const A4 = L4(-1, -1);
+    const B4 = L4(0, -1);
+    const C4 = L4(1, -1);
+    const D4 = L4(-1, 0);
+    const F4 = L4(1, 0);
+    const G4 = L4(-1, 1);
+    const H4 = L4(0, 1);
+    const K4 = L4(1, 1);
+    const [a, b, c, d, f, g, h, k] = [A4, B4, C4, D4, F4, G4, H4, K4].map((v) => v.rgb);
     const fx = c.add(f.mul(2)).add(k).sub(a).sub(d.mul(2)).sub(g).mul(0.25);
     const fy = g.add(h.mul(2)).add(k).sub(a).sub(b.mul(2)).sub(c).mul(0.25);
-    return T.vec4(T.dot(fx, fx), T.dot(fx, fy), T.dot(fy, fy), 1);
+    // The free fourth channel carries the detail mask's 3x3 maximum; the tensor blur then
+    // spreads it, so the brush narrows in the neighbourhood of a flower too, and the
+    // flower's colour isn't dragged out into the grass around it.
+    const near = T.max(
+      T.max(T.max(A4.a, C4.a), T.max(G4.a, K4.a)),
+      T.max(T.max(B4.a, H4.a), T.max(D4.a, T.max(F4.a, halfTex.sample(uv).a))),
+    );
+    return T.vec4(T.dot(fx, fx), T.dot(fx, fy), T.dot(fy, fy), near);
   })();
 
   // 2. Gaussian blur of the tensor, sigma 2 texels, separable.
@@ -193,9 +215,12 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
   const smoothTensor = T.texture(tensorRT.texture);
   const kuwaharaNode = T.Fn(() => {
     const uv = T.uv();
-    const { t, A } = orientation(smoothTensor.sample(uv));
-    const a = u.radius.mul(T.clamp(u.alpha.add(A).div(u.alpha), 0.1, 2));
-    const b = u.radius.mul(T.clamp(u.alpha.div(u.alpha.add(A)), 0.1, 2));
+    const ten = smoothTensor.sample(uv);
+    const { t, A } = orientation(ten);
+    const detail = T.max(halfTex.sample(uv).a, T.clamp(ten.w.mul(1.6), 0, 1));
+    const radius = u.radius.mul(T.float(1).sub(detail.mul(0.55)));
+    const a = radius.mul(T.clamp(u.alpha.add(A).div(u.alpha), 0.1, 2));
+    const b = radius.mul(T.clamp(u.alpha.div(u.alpha.add(A)), 0.1, 2));
     const stepA = t.mul(a.div(GRID)).mul(u.halfTexel).toVar();
     const stepB = T.vec2(t.y.negate(), t.x).mul(b.div(GRID)).mul(u.halfTexel).toVar();
     const M = Array.from({ length: 8 }, () => T.vec3(0).toVar());
@@ -272,11 +297,14 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
       streak = streak.add(val.mul(wx).mul(wy));
     }
     streak = streak.sub(0.5);
-    const p = paintTex.sample(uv).rgb;
+    // Detail comes back through at full resolution, so a flower is a crisp dab of paint
+    // laid over the smeared meadow, not a blob.
+    const b = u.brush;
+    const sharp = T.sqrt(T.clamp(sceneTex.sample(uv).rgb, 0, 1));
+    const p = T.mix(paintTex.sample(uv).rgb, sharp, detailTex.sample(uv).r.mul(T.mix(0.35, 0.6, b)));
     const lum = (c: N) => T.dot(c, T.vec3(0.299, 0.587, 0.114));
     const hx = lum(paintTex.sample(uv.add(T.vec2(u.halfTexel.x, 0))).rgb).sub(lum(paintTex.sample(uv.sub(T.vec2(u.halfTexel.x, 0))).rgb));
     const hy = lum(paintTex.sample(uv.add(T.vec2(0, u.halfTexel.y))).rgb).sub(lum(paintTex.sample(uv.sub(T.vec2(0, u.halfTexel.y))).rgb));
-    const b = u.brush;
     const streakAmt = T.mix(T.float(0.3), T.float(1), b).mul(u.strokes);
     let col: N = p.mul(T.float(1).add(streak.mul(streakAmt)));
     // Relief: a ridge rises where the paint brightens, so its light-facing side catches
@@ -300,14 +328,16 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     // single tiled weave read as a uniform screen grid, so the threads wobble, two weaves
     // at different pitch and angle trade places across the canvas, the tooth comes and
     // goes in broad patches, and thick paint (a ridge, a strong stroke) fills it.
-    const lf = T.mx_noise_float(T.vec3(refPx.div(210), 0.5));
-    const lf2 = T.mx_noise_float(T.vec3(refPx.div(130), 3.7));
-    const warp = T.vec2(lf2, T.mx_noise_float(T.vec3(refPx.div(90), 7.3))).mul(0.022);
+    const n1 = T.texture(deps.noise, refPx.div(1500));
+    const n2 = T.texture(deps.noise, refPx.div(760).add(0.37));
+    const lf = n1.r.sub(0.5).mul(2);
+    const lf2 = n1.g.sub(0.5).mul(2);
+    const warp = n2.ba.sub(0.5).mul(0.04);
     const wA = T.texture(deps.weave, refPx.div(320).add(warp));
     const rot = T.vec2(refPx.x.mul(0.993).sub(refPx.y.mul(0.122)), refPx.x.mul(0.122).add(refPx.y.mul(0.993)));
     const wB = T.texture(deps.weave, rot.div(291).add(warp.yx).add(0.37));
-    const grainTex = T.mix(wA, wB, T.smoothstep(-0.18, 0.18, lf));
-    const tooth = T.mix(0.35, 1.3, T.smoothstep(-0.3, 0.3, lf2))
+    const grainTex = T.mix(wA, wB, T.smoothstep(-0.25, 0.25, lf));
+    const tooth = T.mix(0.35, 1.3, T.smoothstep(-0.4, 0.4, lf2))
       .mul(T.float(1).sub(T.smoothstep(0.012, 0.06, T.abs(shade)).mul(0.7)))
       .mul(T.float(1).sub(T.smoothstep(0.12, 0.32, T.abs(streak.mul(streakAmt))).mul(0.5)));
     const grain = T.mix(grainTex.g.sub(0.5).mul(0.05), grainTex.r.sub(0.5).mul(0.085).mul(tooth), b);
@@ -377,5 +407,5 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     output = rt;
   };
 
-  return { sceneRT, setSize, setBrush, setOutput, steps, uniforms: u };
+  return { sceneRT, mrt, setSize, setBrush, setOutput, steps, uniforms: u };
 }

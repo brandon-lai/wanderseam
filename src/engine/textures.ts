@@ -313,6 +313,26 @@ export function canvasWeave(seed: number): THREE.Texture {
   return toTexture(c, { repeat: true });
 }
 
+/**
+ * Four independent soft value-noise fields in RGBA, tileable, eight cells across: the
+ * post chain's low-frequency variation, one texture fetch instead of several noise calls.
+ */
+export function lowNoise(seed: number): THREE.DataTexture {
+  const rng = createRng(seed);
+  const S = 128;
+  const ch = [0, 1, 2, 3].map(() => periodicNoise(rng, S, 8));
+  const data = new Uint8Array(S * S * 4);
+  for (let i = 0; i < S * S; i++) for (let k = 0; k < 4; k++) data[i * 4 + k] = Math.round(ch[k][i] * 255);
+  const texture = new THREE.DataTexture(data, S, S, THREE.RGBAFormat, THREE.UnsignedByteType);
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export type CloudShadowField = {
   texture: THREE.DataTexture;
   /** The texture's own value at uv (bilinear, repeating), for placing shadows on the CPU. */

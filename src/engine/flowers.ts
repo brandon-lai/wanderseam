@@ -277,6 +277,9 @@ export function createFlowers(layout: Layout, rng: Rng, s: Shared, deps: FlowerD
     vis: vVis,
     opacity: tex.a,
     side: THREE.DoubleSide,
+    // Near dabs keep their shape through the brush; from the middle distance on they melt
+    // into the meadow as before, or the band toward the horizon turns to speckle.
+    detail: T.varying(T.float(1).sub(T.smoothstep(9, 40, dist))),
   });
 
   let mesh: THREE.Object3D;

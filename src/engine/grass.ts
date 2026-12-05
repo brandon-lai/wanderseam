@@ -131,6 +131,8 @@ export function createGrass(s: Shared, deps: GrassDeps) {
     translucency: T.float(0.45).mul(along),
     opacity: tex.a,
     side: THREE.DoubleSide,
+    // The tips keep a little of their edge, so the meadow's top reads as blades, not a blur.
+    detail: T.smoothstep(0.55, 1, along).mul(0.45),
   });
 
   const mesh = new THREE.Mesh(geometry, material);

@@ -157,6 +157,8 @@ export type SurfaceSpec = {
   opacity?: N;
   alphaTest?: number;
   side?: THREE.Side;
+  /** How much the brush should spare this surface's detail (0 to 1), written to the scene's detail mask. */
+  detail?: N;
 };
 
 /**
@@ -184,6 +186,7 @@ export function makeSurface(s: Shared, spec: SurfaceSpec): THREE.NodeMaterial {
     // material (three's WebGL canvas always has alpha, and soft coverage edges would show the page).
     m.alphaToCoverage = s.painterly;
   }
+  if (spec.detail && s.painterly) m.mrtNode = T.mrt({ detail: spec.detail });
   m.side = spec.side ?? THREE.FrontSide;
   m.fog = false;
   m.name = spec.name;
