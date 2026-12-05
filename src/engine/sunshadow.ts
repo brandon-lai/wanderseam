@@ -2,7 +2,7 @@ import * as THREE from "three/webgpu";
 import { T, type N } from "./paint";
 
 // Real sun shadows for everything that can move or that stands near the player: the
-// figure, rocks and props. (The tree stays analytic, in shadow.ts: it is still, and its
+// walker, rocks and props. (The tree stays analytic, in shadow.ts: it is still, and its
 // dappled canopy is a density, not a surface.) Our materials are unlit node materials
 // that do their own painterly light, so this is an explicit pass rather than three's
 // light shadows.
@@ -142,9 +142,15 @@ export function createSunShadow(renderer: THREE.WebGPURenderer, sunDir: THREE.Ve
   depthMaterial.side = THREE.DoubleSide;
   depthMaterial.name = "sun-shadow-caster";
 
-  /** Make a mesh cast: a twin sharing its geometry, on the shadow layer only. */
+  /** Make a mesh cast: a twin sharing its geometry (and skeleton), on the shadow layer only. */
   const cast = (mesh: THREE.Mesh) => {
-    const twin = new THREE.Mesh(mesh.geometry, depthMaterial);
+    let twin: THREE.Mesh;
+    if ((mesh as THREE.SkinnedMesh).isSkinnedMesh) {
+      const sm = mesh as THREE.SkinnedMesh;
+      const t = new THREE.SkinnedMesh(sm.geometry, depthMaterial);
+      t.bind(sm.skeleton, sm.bindMatrix);
+      twin = t;
+    } else twin = new THREE.Mesh(mesh.geometry, depthMaterial);
     twin.name = `${mesh.name}:caster`;
     twin.layers.set(SHADOW_LAYER);
     twin.frustumCulled = false;

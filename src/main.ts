@@ -11,7 +11,8 @@ import { createHeightField, createTerrain } from "./engine/terrain";
 import { buildTreeModel, createTree, treeOccluders } from "./engine/tree";
 import { createProps } from "./engine/props";
 import { createWoods } from "./engine/woods";
-import { bakeGroundShadow, shadowUv } from "./engine/shadow";
+import { bakeGroundShadow, shadowUv, stillVisAt } from "./engine/shadow";
+import { createCharacter } from "./engine/character";
 import { createSunShadow } from "./engine/sunshadow";
 import { createGrass } from "./engine/grass";
 import { createFlowers, FLOWER_DEFAULT } from "./engine/flowers";
@@ -187,7 +188,8 @@ async function start(sw: Switches) {
   const treeOcc = treeOccluders(model);
   ws.stage = "shadow";
   const shadowRT = bakeGroundShadow(renderer, treeOcc, s.sunDir, height.texture, height.uvOf);
-  const sunShadow = painterly ? createSunShadow(renderer, s.sunDir, { heightAt: (xz: N) => T.texture(height.texture, height.uvOf(xz)).r }) : null;
+  const groundAt = (xz: N) => T.texture(height.texture, height.uvOf(xz)).r;
+  const sunShadow = painterly ? createSunShadow(renderer, s.sunDir, { heightAt: groundAt }) : null;
   const shadowDeps = { shadowTex: shadowRT.texture, shadowUv, sunGround: sunShadow?.ground };
   const sunAt = sunShadow?.at;
 
@@ -197,7 +199,13 @@ async function start(sw: Switches) {
   const terrain = createTerrain(layout, s, { strokes: tex.strokes, ...shadowDeps });
   const tree = createTree(model, treeOcc, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes, weave: tex.weave, sunAt });
   const props = createProps(layout, treeOcc, s, rng.fork("props"), { strokes: tex.strokes, sunAt });
-  if (sunShadow) for (const m of props.casters) sunShadow.cast(m);
+  // The walker, standing at ease where Phase 0's figure stood, facing the view.
+  const character = createCharacter(s, { sunAt, stillVis: stillVisAt(shadowRT.texture, s.sunDir, groundAt) }, { height: layout.figure.height });
+  character.object.position.set(...layout.figure.base);
+  character.object.rotation.y = layout.figure.facing;
+  const idle = { speed: 0, grounded: true, sit: 0, seat: 0 };
+  character.setStill(idle, FROZEN_TIME);
+  if (sunShadow) for (const m of [...props.casters, character.mesh]) sunShadow.cast(m);
   // The shadow window holds the figure and the boulder (Phase 1 centres it on the player).
   const shadowFocus = new THREE.Vector3(...layout.figure.base).lerp(new THREE.Vector3(...layout.boulder.center), 0.5);
   const woods = createWoods(layout, s, rng.fork("woods"), { leafAtlas: tex.leaf });
@@ -207,7 +215,7 @@ async function start(sw: Switches) {
     flowerCount > 0
       ? createFlowers(layout, rng.fork("flowers"), s, { atlas: tex.flower, noise: tex.noise, height, ...shadowDeps }, { webgpu: isWebGPU, count: flowerCount })
       : null;
-  world.add(terrain.mesh, tree.group, props.group, woods.mesh, grass.mesh);
+  world.add(terrain.mesh, tree.group, props.group, character.object, woods.mesh, grass.mesh);
   if (flowers) world.add(flowers.mesh);
   const sky = createSky(s, rng.fork("sky"), { strokes: tex.strokes });
   // On WebGL2 the sky draws inside the world pass. Each render() into the multisampled
@@ -325,6 +333,7 @@ async function start(sw: Switches) {
     let changed = false;
     if (!frozen) {
       worldTime += dt;
+      character.update(dt, idle);
       changed = true;
     }
     if (controls.enabled && controls.update()) {
@@ -574,7 +583,7 @@ async function start(sw: Switches) {
     }
   };
 
-  if (import.meta.env.DEV) Object.assign(window, { __wsDev: { camera, controls, invalidate, layout, s } });
+  if (import.meta.env.DEV) Object.assign(window, { __wsDev: { camera, controls, invalidate, layout, s, character } });
   ws.stage = "warm";
   // A few frames so every pipeline and texture is warm before anyone looks.
   for (let i = 0; i < 3; i++) renderFrame();

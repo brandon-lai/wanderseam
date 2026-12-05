@@ -107,7 +107,8 @@ export const LONE_TREE_MEADOW: Recipe = {
   trousers: lin("ultramarine", 900),
   straw: lin("ochre", 200),
   mat: lin("cream", 200),
-  skin: mixRgb(lin("ochre", 100), lin("vermilion", 100), 0.3),
+  // A sun-browned tan, darker than the shirt so hands and neck read as skin at a distance.
+  skin: scaleRgb(mixRgb(mixRgb(lin("ochre", 300), lin("cream", 400), 0.3), lin("vermilion", 300), 0.25), 0.78),
   hair: lin("ochre", 900),
   grade: { saturation: 1.16, contrast: 1.08, floor: 0.075 },
 };

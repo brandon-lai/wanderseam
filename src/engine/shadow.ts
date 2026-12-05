@@ -127,6 +127,19 @@ function visibilityNode(occ: Occluders, p: N, L: N): N {
 export const shadowUv = (xz: N) => xz.add(SHADOW_EXTENT).div(2 * SHADOW_EXTENT);
 
 /**
+ * The baked still shadows at a point above the ground (the walker under the tree): the
+ * ground value where the point's own sun ray lands, since that ray passes through the
+ * point on its way up to the canopy.
+ */
+export function stillVisAt(shadowTex: THREE.Texture, sunDir: THREE.Vector3, groundAt: (xz: N) => N) {
+  const L = sunDir.clone().normalize();
+  return (p: N): N => {
+    const t = T.max(p.y.sub(groundAt(p.xz)), 0).div(L.y);
+    return T.texture(shadowTex, shadowUv(p.xz.sub(T.vec2(L.x, L.z).mul(t)))).r;
+  };
+}
+
+/**
  * Bake ground visibility into a texture: for each texel, the ground point under it is
  * tested against every occluder from four directions spread over a small sun disc, for a
  * soft painted penumbra.

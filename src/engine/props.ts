@@ -5,9 +5,8 @@ import type { Rgb } from "./recipe";
 import { T, type N, type Shared, makeSurface } from "./paint";
 import { visibilityCPU, type Occluders } from "./shadow";
 
-// The set dressing: the boulder beside the tree, one small figure seen from behind out in
-// the meadow, and a vermilion rucksack set down in the sun beside it, the scene's one warm
-// accent. All modelled here in code. The figure is a prop with no controller.
+// The set dressing: the boulder beside the tree and a vermilion rucksack set down in the
+// sun beside the figure, the scene's one warm accent. All modelled here in code.
 //
 // Their cast shadows come from the sun shadow map (sunshadow.ts); the tree's dappled
 // shadow on them is baked per vertex, since the tree and these props stand still.
@@ -51,26 +50,6 @@ function merge(parts: Part[]): THREE.BufferGeometry {
   out.setIndex(new THREE.BufferAttribute(idx, 1));
   out.computeBoundingSphere();
   return out;
-}
-
-function placed(geo: THREE.BufferGeometry, m: THREE.Matrix4): THREE.BufferGeometry {
-  return geo.applyMatrix4(m);
-}
-
-/** A tapered limb between two points. */
-function limb(a: Vec3, b: Vec3, ra: number, rb: number, seg = 8): THREE.BufferGeometry {
-  const A = new THREE.Vector3(...a);
-  const B = new THREE.Vector3(...b);
-  const len = A.distanceTo(B);
-  const g = new THREE.CylinderGeometry(rb, ra, len, seg, 1, false);
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
-  const m = new THREE.Matrix4().compose(A.clone().add(B).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1));
-  return placed(g, m);
-}
-
-function ellipsoid(c: Vec3, r: Vec3, w = 12, h = 8): THREE.BufferGeometry {
-  const g = new THREE.SphereGeometry(1, w, h);
-  return placed(g, new THREE.Matrix4().compose(new THREE.Vector3(...c), new THREE.Quaternion(), new THREE.Vector3(...r)));
 }
 
 /** A soft box: a sphere pushed toward a cube (a superellipsoid), for padded fabric. */
@@ -287,59 +266,8 @@ export function createProps(layout: Layout, treeOcc: Occluders, s: Shared, rng: 
     casters.push(mesh);
   }
 
-  // The figure and the rucksack share one vertex-coloured material.
+  // The rucksack, vertex-coloured. (The figure beside it is the walker, character.ts.)
   const parts: Part[] = [];
-  {
-    const f = layout.figure;
-    const H = f.height / 1.74;
-    const fig: Part[] = [];
-    const add = (geo: THREE.BufferGeometry, color: Rgb) => fig.push({ geo, color });
-    // Legs, weight a little on the right, trousers to the ankle.
-    add(limb([0.095, 0.08, 0.02], [0.1, 0.86, 0], 0.058, 0.082), recipe.trousers);
-    add(limb([-0.11, 0.08, -0.05], [-0.095, 0.86, 0], 0.058, 0.082), recipe.trousers);
-    add(ellipsoid([0.095, 0.045, 0.06], [0.055, 0.045, 0.12]), recipe.hair);
-    add(ellipsoid([-0.11, 0.045, 0.01], [0.055, 0.045, 0.12]), recipe.hair);
-    add(ellipsoid([0, 0.9, 0], [0.18, 0.12, 0.12]), recipe.trousers);
-    // Shirt: a lathe torso, slightly flattened front to back, hanging loose at the hip.
-    const prof = [
-      [0.0, 0.82],
-      [0.185, 0.82],
-      [0.18, 0.95],
-      [0.17, 1.08],
-      [0.19, 1.25],
-      [0.205, 1.38],
-      [0.15, 1.45],
-      [0.06, 1.49],
-      [0.0, 1.5],
-    ].map(([r, y]) => new THREE.Vector2(r, y));
-    const torso = new THREE.LatheGeometry(prof, 14);
-    torso.applyMatrix4(new THREE.Matrix4().makeScale(1, 1, 0.68));
-    torso.computeVertexNormals();
-    add(torso, recipe.shirt);
-    // Arms: shirt sleeves rolled to the elbow, then forearms and hands.
-    add(limb([0.21, 1.4, 0], [0.25, 1.12, -0.02], 0.062, 0.055), recipe.shirt);
-    add(limb([-0.21, 1.4, 0], [-0.25, 1.12, 0.01], 0.062, 0.055), recipe.shirt);
-    add(limb([0.25, 1.12, -0.02], [0.27, 0.86, 0.04], 0.045, 0.036), recipe.skin);
-    add(limb([-0.25, 1.12, 0.01], [-0.265, 0.86, 0.05], 0.045, 0.036), recipe.skin);
-    add(ellipsoid([0.272, 0.81, 0.05], [0.035, 0.05, 0.03]), recipe.skin);
-    add(ellipsoid([-0.267, 0.81, 0.06], [0.035, 0.05, 0.03]), recipe.skin);
-    add(limb([0, 1.47, 0], [0, 1.56, 0.01], 0.05, 0.045), recipe.skin);
-    add(ellipsoid([0, 1.61, 0.01], [0.092, 0.11, 0.1]), recipe.skin);
-    add(ellipsoid([0, 1.62, -0.012], [0.095, 0.1, 0.095]), recipe.hair);
-    // Straw hat: a wide brim and a low crown with a band.
-    add(new THREE.CylinderGeometry(0.215, 0.225, 0.016, 18).translate(0, 1.69, 0), recipe.straw);
-    add(new THREE.CylinderGeometry(0.095, 0.105, 0.1, 14).translate(0, 1.745, 0), recipe.straw);
-    add(new THREE.CylinderGeometry(0.106, 0.106, 0.022, 14).translate(0, 1.705, 0), recipe.trousers);
-    const m = new THREE.Matrix4().compose(
-      new THREE.Vector3(f.base[0], f.base[1] - 0.04, f.base[2]),
-      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), f.facing),
-      new THREE.Vector3(H, H, H),
-    );
-    for (const p of fig) {
-      p.geo.applyMatrix4(m);
-      parts.push(p);
-    }
-  }
   {
     // The rucksack: a padded body, a top flap, a front pocket, side pockets and a rolled
     // cream mat strapped on top. Vermilion is the frame's one warm accent (PRD rule 4).
@@ -365,7 +293,7 @@ export function createProps(layout: Layout, treeOcc: Occluders, s: Shared, rng: 
   bakeVis(geo, treeOcc, sun);
   const col = T.attribute("color", "vec3");
   const mat = makeSurface(s, {
-    name: "figure-pack",
+    name: "pack",
     lit: col,
     shade: col,
     n: T.normalize(T.normalWorld),
@@ -374,7 +302,7 @@ export function createProps(layout: Layout, treeOcc: Occluders, s: Shared, rng: 
     side: THREE.DoubleSide,
   });
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.name = "figure-pack";
+  mesh.name = "pack";
   group.add(mesh);
   casters.push(mesh);
   return { group, casters };
