@@ -5,7 +5,7 @@ and gpu 19 to 26 ms, in both live and `?capture=1` mode. Meanwhile the frame hel
 and `tools/bench.mjs` on the same URL gave post 0.67 ms.
 
 **The result.** `?perf=1` now reads what the bench reads: within 0.1 ms on the total
-standing still, and while walking, within 0.002 ms on the whole frame and 0.03 ms on the
+standing still, and while walking, within 0.004 ms on the whole frame and 0.03 ms on the
 post and sky lines. The evidence is below, and `tools/perf-agree.mjs` reproduces it
 (`MODE=walk` for the walking table).
 
@@ -213,7 +213,8 @@ rounds, with each round in brackets.
     the pass before it and its own end. That includes the flower cull, which reads 0 live
     and 0.026 in the bench. I haven't separated the rest of the 0.21 ms.
   - Both stay inside the same budget line, which agrees within 3%. The whole frame agrees
-    within 0.002 ms, so the live passes add up to the frame's real cost.
+    within 0.004 ms walking and 0.002 standing, so the live passes add up to the frame's
+    real cost.
 
 **The bench's shadow step is now two steps.**
 - Since look fix 9, one frame step drew the shadow casters and then rebuilt the ground

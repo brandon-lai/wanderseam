@@ -429,7 +429,7 @@ water and sky 2 ms; post 3 ms. Development runs on an M3 Pro.
 - So both the bench and the live `?perf=1` overlay time passes at full clock: the bench by
   keeping the GPU saturated, and the overlay by drawing each frame six times. Three draws
   held the clock standing still, but sagged while walking. At six they agree within 0.1 ms
-  standing, and while walking within 0.002 ms on the whole frame and 3% on the scene line
+  standing, and while walking within 0.004 ms on the whole frame and 3% on the scene line
   ([evidence](docs/gates/phase-1/perf-overlay.md#while-walking)).
 - Decision: **six draws a frame under `?perf=1`.** The walks are this phase's speed
   evidence, and a readout that sags with the clock would charge the scene for the
