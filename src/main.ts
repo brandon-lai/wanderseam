@@ -9,7 +9,7 @@ import { createGround, createWorldClient } from "./world/client";
 import { LONE_TREE_MEADOW, RECIPES, lookAt } from "./world/recipe";
 import type { CamPose, Vec3 } from "./world/types";
 import { composeCloudShadows, createShared } from "./engine/paint";
-import { canvasWeave, lowNoise, cloudShadowField, flowerAtlas, grassAtlas, groundStrokes, leafAtlas } from "./engine/textures";
+import { blueNoise, canvasWeave, lowNoise, cloudShadowField, flowerAtlas, grassAtlas, groundStrokes, leafAtlas } from "./engine/textures";
 import { createTerrain, createWorldMaps } from "./engine/terrain";
 import { createTree, treeOccluders } from "./engine/tree";
 import { createProps } from "./engine/props";
@@ -228,6 +228,7 @@ async function start(sw: Switches) {
     strokes: groundStrokes(sw.seed ^ 0x7c15),
     weave: canvasWeave(sw.seed ^ 0x0b5e),
     noise: lowNoise(sw.seed ^ 0x51a7),
+    blue: blueNoise(),
   };
   ws.stage = "world";
   const { world, ms: genMs } = await built;
@@ -318,7 +319,7 @@ async function start(sw: Switches) {
   lap("character");
   const woods = createWoods(world, s, { leafAtlas: tex.leaf });
   lap("woods");
-  const floraDeps = { maps, groundShadow, sunGround, tree: [treeBase[0], treeBase[2]] as [number, number] };
+  const floraDeps = { maps, groundShadow, sunGround, blue: tex.blue, tree: [treeBase[0], treeBase[2]] as [number, number] };
   const grass = createGrass(s, { atlas: tex.grass, ...floraDeps });
   lap("grass");
   const flowers = sw.flowers !== 0 ? createFlowers(s, { atlas: tex.flower, noise: tex.noise, ...floraDeps }, { webgpu: isWebGPU }) : null;

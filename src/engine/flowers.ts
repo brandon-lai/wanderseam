@@ -2,6 +2,7 @@ import * as THREE from "three/webgpu";
 import { T, type N, type Shared, makeSurface } from "./paint";
 import type { GroundShadow } from "./shadow";
 import type { WorldMaps } from "./terrain";
+import { BLUE_N } from "./textures";
 
 // Wildflowers at the PRD's scale, scattered by the generator's density map and culled on
 // the GPU. The world holds millions: up to eleven heads a square metre in the drifts,
@@ -34,6 +35,8 @@ export type FlowerDeps = {
   sunGround?: (xz: N) => N;
   /** The tree's xz: no flowers among its roots. */
   tree: [number, number];
+  /** Blue-noise thresholds (textures.blueNoise): which cells keep a flower. */
+  blue: THREE.Texture;
 };
 
 /** A uint seed from an integer cell and a salt, then PCG-hashed to [0, 1). */
@@ -66,7 +69,9 @@ export function createFlowers(s: Shared, deps: FlowerDeps, opts: { webgpu: boole
     const cell = T.floor(cam.div(cellSize)).add(T.vec2(gi, gj)).sub(G / 2);
     const key = cell.add(T.vec2(ring.mul(7).add(3), 0));
     const xz = cell.add(T.vec2(rand(key, 211), rand(key, 223))).mul(cellSize);
-    const pick = rand(key, 227);
+    // A blue-noise threshold, not a white-noise one: at any density the flowers kept are
+    // spread evenly, the way a painter scatters them, with no clumps or bald gaps.
+    const pick = T.textureLevel(deps.blue, key.add(0.5).div(BLUE_N), 0).r.mul(255 / 256).add(0.5 / 256);
     const size = T.mix(0.03, 0.055, rand(key, 229));
     const b = T.vec4(rand(key, 233), rand(key, 239), rand(key, 241), T.mix(0.45, 0.95, rand(key, 251)));
     const y = deps.maps.nearHeight(xz).add(b.w);

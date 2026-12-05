@@ -2,6 +2,7 @@ import * as THREE from "three/webgpu";
 import { T, type N, type Shared, driftTint, makeSurface } from "./paint";
 import type { GroundShadow } from "./shadow";
 import type { WorldMaps } from "./terrain";
+import { BLUE_N } from "./textures";
 
 // Tall grass as camera-centred rings of painted tuft cards. Ring k has cells of
 // c0·2^k metres on a G×G grid around the camera, so tufts keep a near-constant size on
@@ -23,6 +24,8 @@ export type GrassDeps = {
   sunGround?: (xz: N) => N;
   /** The tree's xz: grass is short in the shade under it, so the roots and the rucksack show. */
   tree: [number, number];
+  /** Blue-noise thresholds (textures.blueNoise): which cells keep a tuft where the grass thins. */
+  blue: THREE.Texture;
 };
 
 /** A uint seed from an integer cell and a salt, then PCG-hashed to [0, 1). */
@@ -51,6 +54,9 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   const r1 = rand(cell.add(T.vec2(salt, 0)), 11);
   const r2 = rand(cell.add(T.vec2(salt, 0)), 23);
   const r3 = rand(cell.add(T.vec2(salt, 0)), 37);
+  // Where the grass thins, a cell keeps its tuft when its blue-noise threshold is under the
+  // flora weight, so the survivors spread evenly instead of clumping like white noise.
+  const thin = T.textureLevel(deps.blue, cell.add(T.vec2(salt.add(5), 17)).add(0.5).div(BLUE_N), 0).r.mul(255 / 256).add(0.5 / 256);
   const r4 = rand(cell.add(T.vec2(salt, 0)), 51);
   const r5 = rand(cell.add(T.vec2(salt, 0)), 73);
   const r6 = rand(cell.add(T.vec2(salt, 0)), 89);
@@ -68,7 +74,7 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   const lush = fl.g;
   const pathD = fl.b.mul(8);
   const weight = fadeOut.mul(fadeIn).mul(T.smoothstep(0.08, 0.7, lush));
-  const keep = T.smoothstep(r3, r3.add(0.15), weight);
+  const keep = T.smoothstep(thin, thin.add(0.15), weight);
 
   const hs = T.textureLevel(deps.maps.near, deps.maps.nearUv(root2), 0);
   const ground = hs.r;
