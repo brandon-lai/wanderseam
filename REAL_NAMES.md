@@ -26,13 +26,23 @@ Wanderseam and its own invented places.
 | Apple M1, M3 Pro, MacBook Air | Chips and laptop | README, docs/gates | The PRD's performance reference and the development machine |
 | Geekbench, Primate Labs | Benchmark and company | README, CREDITS | Source of the speed ratio |
 | Google Chrome | Browser | docs/gates, tools | Used for captures and timings |
+| ANGLE, SwiftShader | Google's graphics translation layer and software renderer, inside Chrome | README, docs/gates, code comments | Explain how WebGL2 runs and why software timings are discarded |
+| Metal | Apple's graphics API | README, CREDITS, docs/gates | What ANGLE and WebGPU run on in the timings |
+| WebGPU, WebGL | Web graphics standards (W3C; Khronos Group) | Throughout | The two rendering backends |
+| Node.js, npm | JavaScript runtime and package manager | README, tools | Build and tooling |
 | three.js, Vite, TypeScript, culori, sharp, Fontsource | Software | README, CREDITS | Dependencies |
 | Alegreya Sans; Juan Pablo del Peral; Huerta Tipográfica | Typeface, designer, foundry | CREDITS, DESIGN.md | The page's typeface |
 | Jan Eric Kyprianidis, Henry Kang, Jürgen Döllner, Amir Semmo | Researchers | CREDITS | Anisotropic Kuwahara filter papers |
 | Giuseppe Papari, Nicolai Petkov, Patrizio Campisi | Researchers | CREDITS | Generalized Kuwahara paper |
 | Michiyoshi Kuwahara | Researcher | CREDITS, code comments | The Kuwahara filter is named after him |
 | Björn Ottosson | Researcher | CREDITS | OKLab and OKLCH |
-| Chris Doty-Humphrey; Guy Steele, Doug Lea, Christine Flood | Researchers | CREDITS | sfc32 and splitmix random generators |
+| Chris Doty-Humphrey (PractRand); Guy Steele, Doug Lea, Christine Flood | Researchers, and a test suite | CREDITS, code comments | sfc32 and splitmix random generators |
+| Irwin Sobel, Gary Feldman; Stanford Artificial Intelligence Project | Researchers and lab | CREDITS | The Sobel operator |
+| Ken Perlin | Researcher | CREDITS, code comments | Gradient noise and its fade curve |
+| F. Kenton Musgrave; David S. Ebert; "Texturing and Modeling: A Procedural Approach" | Researchers and book | CREDITS | Fractal sums for terrain |
+| Ryan Geiss; GPU Gems 3 | Researcher and book | CREDITS | Triplanar mapping |
+| Melissa O'Neill; Mark Jarzynski, Marc Olano; Journal of Computer Graphics Techniques | Researchers and journal | CREDITS | The PCG hash and its GPU form |
+| Glenn Fowler, Landon Curt Noll, Kiem-Phong Vo | Researchers | CREDITS | The FNV-1a hash |
 | dissimulate (CodePen user) | Author of the Tearable Cloth demo | CREDITS | The PRD's model for the thread fabric |
 | Google Labs design.md | Format and linter | DESIGN.md | Format of the design file |
 | Claude, GPT, Gemini, Grok | AI models | docs/gates | The look-test judges |

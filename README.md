@@ -13,7 +13,7 @@ starts.
 
 | Phase | What | Gate | State |
 | --- | --- | --- | --- |
-| 0 · Look test | One static Lone Tree Meadow scene with an orbit camera | Screenshot sits beside the references without standing out | **this build** |
+| 0 · Look test | One static Lone Tree Meadow scene with an orbit camera | Screenshot sits beside the references without standing out | **passed** at round 1, 5 Dec 2026; live |
 | 1 · Walkable world | Character, camera, recipe system, generator, world edges | 10 minutes walking 3 seeds with no ugly or empty spot | not started |
 | 2 · The knife | Thread fabric, cut, tear and heal; the rift shows a flat colour | Cutting still feels good after 20 cuts in a row | not started |
 | 3 · Portals | Next-world warm-up, portal render, crossing and world swap | 50 crossings with no visible hitch or clipping | not started |
@@ -22,6 +22,15 @@ starts.
 
 Phase 0 is what is live: a single painted meadow you can orbit with the mouse or a finger.
 There is nothing to play yet.
+
+**The Phase 0 gate passed at round 1.** Five fresh judges, each on a different model, saw
+seventeen shuffled images under random names: the nine references, four engine captures,
+and four controls (the same views in plain lit three.js). Every control was singled out by 4
+of 5 judges, and no engine capture by more than 1, against a pre-registered majority of 3. A
+rerun on the WebGL2 backend gave the same result. One judge singled out every engine capture
+in both runs and named its cues: a grey boulder, smeared flowers, a uniform canvas grid.
+Those head the list of engine changes before Phase 1. The full report, with every answer:
+[docs/gates/phase-0.md](docs/gates/phase-0.md).
 
 ## Pillars
 
@@ -63,6 +72,7 @@ All are harmless in production.
 | `&seed=N` | Seed for the one random generator. |
 | `&scale=S` | Overrides the internal resolution scale (0.25 to 1). |
 | `&still=1` | Shows the still fallback as if no GPU backend were available. |
+| `&flowers=N` | Flower count, for budget tests: 0 to 2,000,000 (default 320,000). |
 
 ## Decisions
 
@@ -123,7 +133,105 @@ No colour was sampled from the reference images, and nothing was traced from the
 
 ## Engine
 
-Phase 0 decisions are recorded here as the engine is built.
+Phase 0 draws one static scene, but each part is built the way later phases need it: one
+material system for both backends, everything generated from the seed, and per-pass GPU
+timing from the first frame. The pipeline step by step is in the
+[gate report](docs/gates/phase-0.md#the-painterly-pipeline-as-built-prd-p13), and the brush
+rules are in [DESIGN.md](DESIGN.md).
+
+| Module | What it does |
+| --- | --- |
+| `src/rng.ts` | The one seeded generator: sfc32, seeded through splitmix32. Named forks (`rng.fork("flowers")`) derive from the seed and the name, so adding a feature never reshuffles another. |
+| `src/noise.ts` | Seeded gradient noise and fractal sums on the CPU, for heights and scatter. |
+| `src/engine/recipe.ts` | Lone Tree Meadow as data. Every colour is a palette step from DESIGN.md. Phase 1's recipe system generalises it. |
+| `src/engine/layout.ts` | The world's shape for a seed: terrain height, and where the tree, boulder, rucksack and figure stand. |
+| `src/engine/paint.ts` | The shared painterly lighting, in TSL: three soft diffuse bands, the recipe's shadow colour multiplied into albedo, cast and cloud shadows, back-light through foliage, aerial haze. |
+| `src/engine/terrain.ts` | A polar ground grid out to 5 km, with triplanar brush strokes laid along the fall line. |
+| `src/engine/grass.ts` | Tall grass as camera-centred rings of painted tuft cards that keep their size on screen. |
+| `src/engine/flowers.ts` | 320,000 wildflower dabs in drifts, culled on the GPU every frame. |
+| `src/engine/tree.ts` | The huge tree: trunk, limbs, and about 25 clumps of leaf-dab cards with their normals bent outward. |
+| `src/engine/woods.ts` | Distant copses and hedgerows, each a painted card lit as a soft sphere. |
+| `src/engine/props.ts` | The boulder, the figure and the vermilion rucksack, modelled in code. |
+| `src/engine/sky.ts` | The painted dome, and 17 cumulus cards with normals baked from about 100 spheres each. |
+| `src/engine/shadow.ts` | Sun shadows from analytic occluders, with a one-time GPU bake for the ground. |
+| `src/engine/textures.ts` | Every brush stroke, dab, weave and paper grain, drawn procedurally with canvas 2D. |
+| `src/engine/post.ts` | The post chain: structure tensor, anisotropic Kuwahara, stroke directions per brush cell, strokes, relief, grade, vignette, grain. |
+| `src/engine/perf.ts` | Per-pass GPU timing for `?perf=1` and the bench. |
+| `src/views.ts`, `src/switches.ts`, `src/main.ts` | The composed camera poses, the URL switches, and the renderer, loop and fallbacks. |
+
+### Engine decisions
+
+- **WebGPU first, WebGL2 from the same node graphs.** `WebGPURenderer` uses WebGPU where it
+  exists and falls back to WebGL2; `?gl=2` forces the fallback. Every shader is TSL, so both
+  backends draw the same scene, and the parity run showed they look the same. With neither
+  backend, the page shows a still rendered by the engine, with one line of copy.
+- **The canvas and every painterly pass stop at 1.3 megapixels** (`SCENE_PIXEL_CAP` in
+  `src/main.ts`), and on a DPR 2 screen the browser scales the finished painting up. A pass
+  at full device resolution cost 0.34 ms and added only finer grain, since a brush stroke is
+  softer than a device pixel anyway. The cap also ended a hang in headless Chrome's
+  screenshots at DPR 2.
+- **The Kuwahara filter runs at half the scene resolution on 29 taps.** The first render
+  measured post at 9.3 ms on this Mac, more than eight times its scaled budget of 1.11 ms.
+  Half resolution (a quarter of the pixels), one variance per sector and stroke directions
+  read once per brush cell brought it to 1.16 ms. Then 29 taps replaced 49: the filter fell
+  from 0.60 to 0.20 ms, which looks like a register cliff, and crops at the gate's size are
+  the same by eye.
+- **Shadows are analytic, not shadow maps.** Everything that casts a shadow here stands
+  still, so canopy clumps, wood, the boulder and the figure are soft spheres and capsules,
+  and the ground is baked once. Phase 1's moving character will need real shadow maps.
+- **Flowers are culled by a compute pass and drawn with one indirect draw on WebGPU.**
+  WebGL2 has neither, so there the same keep rule runs in the vertex stage. The flowers are
+  split into 10×10 chunks, each sorted by rank, and each frame draws only the prefix of each
+  visible chunk that could pass the rule, instead of all 320,000.
+- **On WebGL2 the sky draws inside the world pass.** Every render into the multisampled
+  scene target ends in a resolve, so a separate sky pass made ANGLE store, resolve and
+  reload the whole target: about 0.8 ms of the sky's 1.2 ms.
+- **The canvas is opaque, and the scene is multisampled in its own target.** The painterly
+  frame renders into a 4× multisampled target, so the canvas itself needs no antialiasing.
+  Only the control, which draws straight to the canvas as stock three.js, asks for it. An
+  opaque canvas keeps the page from showing through alpha-to-coverage edges.
+- **The ground is triplanar, though this meadow barely shows it.** Measured, it changes the
+  gate views by at most 1/255: the meadow is gentle and tall grass hides the near ground. It
+  is there for Phase 1, when the camera walks close to steep ground.
+- **Portrait screens widen the view instead of cropping it.** The field of view keeps at
+  least 28 degrees across (up to 60 degrees tall), and the arrival pose turns about 3.5
+  degrees toward the tree, so a phone held upright still shows the tree and the figure.
+  The still fallback has a tall version below a 4:5 aspect for the same reason.
+- **Rendering stops when the tab is hidden or the canvas is off-screen**
+  (`visibilitychange` and an IntersectionObserver).
+- **`?capture=1` always uses seed 20251204,** so every capture and gate image repeats
+  exactly.
+- **The og image is the arrival view,** rendered by the engine, never a reference.
+- **WebGL2 passes are timed by fence-amortizing, not timer queries.** On ANGLE-Metal in
+  Chrome the timer queries read cumulative times, so each pass is repeated between two GPU
+  waits instead. The gate report has the details.
+
+### Found by rendering
+
+Each of these was found by looking at a frame or measuring one, not by the type checker:
+
+- The orbit controls' limits silently clamped every composed pose, so early captures all
+  came from a raised camera. The limits were widened, and the page now warns if a pose moves.
+- The wood tubes were wound inward, so the camera saw the far inside wall: the trunk looked
+  notched.
+- The control's clouds rendered black (the sky's scene had no lights for plain materials),
+  and the boulder read as a flat teal blob in shade.
+- A frame readback disagreed with the screen until the control resolved its edges before
+  the colour conversion and the canvas went opaque; a 6 MB readback stalled the browser
+  connection until it moved in slices.
+- View 3 had no foreground, and the arrival view's bottom strip was bare grass.
+- A judge found a hole in one cloud. It was real: a sky gap enclosed by the cloud. Fixed in
+  8b275ab, after the gate.
+- The first WebGL2 timings were nonsense: `gl.finish()` doesn't wait for the GPU there,
+  timer queries read cumulative times, and unflushed repeats of a pass merge into one. Timed
+  properly, WebGL2 was over two budget lines, which the flower chunks and the in-pass sky
+  fixed (1228012).
+- At 390 by 844 the arrival view lost the tree off the left edge, which led to the portrait
+  framing above.
+- The 404's dashed underdrawing tree crossed the end of its paragraph, and an invalid clip
+  path in the first favicon clipped the canopy's light away.
+- Pixel statistics found the warm accent weak: the rucksack's peak chroma (0.116) only just
+  leads the sunlit trunk's (0.098). It is on the list before Phase 1.
 
 ## Performance budget
 
@@ -132,10 +240,28 @@ water and sky 2 ms; post 3 ms. Development runs on an M3 Pro.
 
 - **Assumed speed ratio: 2.7×** (M3 Pro over M1). Source: the Geekbench Metal GPU chart at
   browser.geekbench.com/metal-benchmarks, fetched 4 Dec 2026: Apple M3 Pro 72,461 and Apple
-  M1 27,067, a ratio of 2.68. It's conservative for this Mac, because the chart averages the
-  14-core and 18-core M3 Pro (this one has 14 cores) against the 7-core and 8-core M1.
+  M1 27,067, a ratio of 2.68.
+  - The chart averages GPU variants. Its M3 Pro mixes the 14-core and 18-core parts, which
+    overstates this 14-core Mac, and its M1 mixes the 7-core and 8-core parts, which
+    overstates the base Air. Scaled by core count, this Mac against a 7-core Air comes to
+    about 2.5, so 2.7 is slightly pessimistic about M1 times.
+  - It doesn't capture the Air's lack of a fan: it throttles under sustained load, which
+    only a real Air can measure.
 - **Targets on this Mac:** scene 6 / 2.7 = 2.22 ms, sky 2 / 2.7 = 0.74 ms, post
   3 / 2.7 = 1.11 ms, measured per pass at the real drawing-buffer size.
+
+**Phase 0 results** at 1440×900, median of 3 runs (engine 0eda23c; method, per-pass detail
+and load averages in the [gate report](docs/gates/phase-0.md#performance)), in ms on this
+Mac and scaled × 2.7 to an M1 Air:
+
+| Budget line | Budget (M1 Air) | WebGPU DPR 1 | WebGPU DPR 2 | WebGL2 DPR 1 | WebGL2 DPR 2 |
+| --- | --- | --- | --- | --- | --- |
+| Terrain, foliage and flowers | 6 | 1.31 → 3.54 | 1.32 → 3.56 | 1.70 → 4.60 (with sky) | 1.71 → 4.61 (with sky) |
+| Water and sky | 2 | 0.33 → 0.89 | 0.33 → 0.90 | 0.04 → 0.10 | 0.04 → 0.10 |
+| Post | 3 | 0.67 → 1.81 | 0.65 → 1.76 | 0.94 → 2.53 | 1.10 → 2.97 |
+
+Every line fits on both backends. WebGL2's post at DPR 2 is the tight one, because its
+Kuwahara pass is bimodal from run to run. Finding out why is on the list before Phase 1.
 
 ## Licences and names
 

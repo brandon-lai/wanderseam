@@ -40,9 +40,32 @@ is used. Any future outside asset must be CC0 and listed here.
 - **sfc32 and splitmix32** pseudo-random generators: public-domain algorithms (sfc32 from
   Chris Doty-Humphrey's PractRand; splitmix from Steele, Lea and Flood, "Fast Splittable
   Pseudorandom Number Generators", OOPSLA 2014).
+- **Sobel operator.** Irwin Sobel and Gary Feldman, "A 3×3 Isotropic Gradient Operator for
+  Image Processing", a talk at the Stanford Artificial Intelligence Project, 1968. The
+  structure tensor's derivatives in `src/engine/post.ts`.
+- **Gradient noise.** Ken Perlin, "An Image Synthesizer", SIGGRAPH 1985, and the quintic
+  fade curve from Ken Perlin, "Improving Noise", SIGGRAPH 2002. `src/noise.ts`.
+- **Fractal sums.** fBm, and a ridged sum that weights each octave by the one before, after
+  F. Kenton Musgrave's ridged multifractal in David S. Ebert and others, "Texturing and
+  Modeling: A Procedural Approach". Terrain heights and far ridgelines in `src/noise.ts`.
+- **Triplanar mapping.** The technique as popularised by Ryan Geiss, "Generating Complex
+  Procedural Terrains Using the GPU", GPU Gems 3, chapter 1, 2007. The ground's brush
+  strokes in `src/engine/terrain.ts`.
+- **PCG hash.** Melissa O'Neill's PCG family (pcg-random.org), in the GPU form evaluated by
+  Mark Jarzynski and Marc Olano, "Hash Functions for GPU Rendering", Journal of Computer
+  Graphics Techniques 9(3), 2020. Used through three.js's TSL `hash` for grass placement.
+- **FNV-1a hash.** Glenn Fowler, Landon Curt Noll and Kiem-Phong Vo; public domain. Turns a
+  label into a random-stream seed in `src/rng.ts`.
+- **The `fract(sin(dot(p, k)) × 43758.5453)` hash.** A widely shared shader one-liner whose
+  origin is uncertain. Dither, per-cell jitter and shadow dapple.
 - **HTML5 "Tearable Cloth" demo** by dissimulate on CodePen (codepen.io/dissimulate/pen/KrAwx),
   MIT, 2013. The PRD models the knife's thread fabric on it. It is used from Phase 2; when it
   is, its copyright notice will be kept with the adapted code.
+
+## Tools
+
+- `tools/cdp.mjs` is adapted from `probe.mjs` in Brandon's own build skill: a
+  dependency-free Chrome DevTools Protocol driver.
 
 ## Benchmarks cited
 

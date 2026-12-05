@@ -205,7 +205,11 @@ These come from PRD pages 5, 6 and 13, and they win over anything below.
 1. **No pure black, no grey shadows.** Every shadow is the recipe's shadow colour multiplied
    into the surface colour. The final grade lifts the floor so that no pixel's channel sum
    falls under 24 of 765 (on the 0-255 scale), and the darkest pixels keep the recipe's
-   shadow hue. Verified from pixel statistics on captures, not by eye.
+   shadow hue. Verified from pixel statistics on captures, not by eye
+   (`tools/pixel-stats.mjs`). In Phase 0, every painterly capture's darkest pixel sums to
+   91 to 130, with no pixel under 24 and none pure black, and the darkest 0.1% sit at OKLCH
+   hue 166 to 178 with chroma about 0.06: deep blue-green, not grey. The plain three.js
+   control falls to 11 ([gate report](docs/gates/phase-0.md)).
 2. **No hard outlines.** Edges come only from value and hue contrast and from stroke ends.
    No edge-detect or ink pass is ever added.
 3. **Exactly one warm accent per world**, placed near a point of interest. Nothing else in
@@ -229,9 +233,9 @@ renderer. Sizes are in pixels at a 900 px frame height and scale with the frame.
 | Kuwahara radius | 2.5 px | 7 px | linear in b |
 | Kuwahara sharpness (q) | 8 | 10 | sector weighting exponent |
 | Anisotropy (alpha) | 1 | 1 | strokes follow local structure |
-| Stroke relief (emboss) | 0 | 1 | light from upper left, 0.6 px height |
-| Stroke texture | 0.25 | 1 | streaks along the structure tensor |
-| Surface grain | paper tooth, 0.03 | canvas weave, 0.045 | full resolution, never filtered |
+| Stroke relief (emboss) | 0 | 1.2, its shading clamped to ±14% | lit from the upper left: a ridge where the paint brightens, plus the stroke texture's own ridges |
+| Stroke texture | 0.3 | 1 | times a stroke contrast of 0.16; streaks along each brush cell's direction |
+| Surface grain | paper tooth, ±0.025 | canvas weave, ±0.045 | applied after the filter, at scene resolution, fixed to the frame |
 | Vignette | 0.12 | 0.16 | tinted toward the shadow colour, never black |
 
 Stroke direction, before post: sky strokes run with the cloud contours and near-horizontal
@@ -287,8 +291,14 @@ the shirt, cobalt-100 to cobalt-400 for haze and distant hills, ultramarine-600 
 zenith and ultramarine-900 for the trousers, and vermilion-500 only for the rucksack.
 
 Computed pairs: text on surface 11.41:1, text-muted on surface 8.67:1, primary-text on
-surface 8.53:1, on-primary on primary 5.86:1 (the lowest; target 4.5:1). The rendered pages
-are measured again with `contrast.mjs`; results are in the Phase 0 gate report.
+surface 8.53:1, on-primary on primary 5.86:1 (the lowest; target 4.5:1).
+
+Measured on the rendered pages with `contrast.mjs` (`/?still=1` and `/404.html`, at 1440
+and 390 wide): 0 failing pairs. The lowest is 5.85:1, on-primary on primary, the 404's
+"Back to the meadow" link. Two surfaces the tool can't composite were computed by hand: the
+still's caption on its 92% sheet is at worst 9.16:1, even over a white sky. On the 404, the
+underdrawing passes under text only on landscape phones (844×390 and 667×375 of 14 sizes
+checked), and only its faint strokes (30% alpha), where the muted text measures 4.65:1.
 
 The linter reports every ramp step as an orphaned token. That is expected: the ramps are
 primitives the engine reads from `src/palette.gen.ts`, and components only reference the
