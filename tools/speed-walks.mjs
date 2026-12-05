@@ -161,12 +161,14 @@ function walkStats(dir) {
 function perfStats(dir) {
   const per = {};
   const lines = { scene: [], sky: [], post: [], total: [], frame: [] };
+  const frames = [];
   for (const l of readFileSync(join(dir, "perf.jsonl"), "utf8").split("\n")) {
     if (!l) continue;
     const f = JSON.parse(l);
     // The first frame after load is drawn whole, before the pass split exists, and is
     // reported as one "render" entry. It is a warm-up, not a pass, so it stays out.
     if (!("world" in f.passes)) continue;
+    frames.push(f.frame);
     const g = { scene: 0, sky: 0, post: 0, other: 0 };
     for (const [k, v] of Object.entries(f.passes)) {
       (per[k] ??= []).push(v);
@@ -179,7 +181,33 @@ function perfStats(dir) {
     lines.frame.push(f.busy);
   }
   const pack = (xs) => ({ n: xs.length, median: r3(median(xs)), p95: r3(percentile(xs, 95)) });
-  return { passes: Object.fromEntries(Object.entries(per).map(([k, xs]) => [k, pack(xs)])), lines: Object.fromEntries(Object.entries(lines).map(([k, xs]) => [k, pack(xs)])) };
+  return {
+    passes: Object.fromEntries(Object.entries(per).map(([k, xs]) => [k, pack(xs)])),
+    lines: Object.fromEntries(Object.entries(lines).map(([k, xs]) => [k, pack(xs)])),
+    slow: slowSteps(dir, frames, lines.scene),
+  };
+}
+
+// Where a perf walk's slowest scene frames fall. The perf rows carry the renderer's frame
+// number and the walk's trace has one row per frame from the moment it starts recording, so
+// the two line up at a constant offset (the frames drawn before recording began); the
+// trace's clock then places each frame in an itinerary step.
+function slowSteps(dir, frames, scene) {
+  const trace = readFileSync(join(dir, "trace.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)[0]);
+  const actions = JSON.parse(readFileSync(join(dir, "actions.json"), "utf8")).filter((a) => a.end > a.at);
+  const offset = frames.at(-1) - (trace.length - 1);
+  const cut = percentile(scene, 95);
+  const steps = {};
+  frames.forEach((fr, i) => {
+    const ti = fr - offset;
+    if (ti < 0 || ti >= trace.length) return;
+    const t = (trace[ti] - trace[0]) / 1000;
+    const name = actions.find((a) => t >= a.at && t < a.end)?.name ?? "between";
+    const s = (steps[name] ??= { frames: 0, slow: 0 });
+    s.frames++;
+    if (scene[i] >= cut) s.slow++;
+  });
+  return { cut: r3(cut), offset, steps };
 }
 
 function glStats(file) {
@@ -311,6 +339,27 @@ function report() {
         const p95 = median(src.map((x) => x.lines[k].p95));
         const budget = BUDGET[k] ? `; ×${M1_AIR} for an M1 Air: ${f2(med * M1_AIR)} median, ${f2(p95 * M1_AIR)} p95, budget ${BUDGET[k]}` : "";
         t.push(`| ${label} | ${cell(src.map((x) => x.lines[k].median))} | ${cell(src.map((x) => x.lines[k].p95))}${budget} |`);
+      }
+      const slow = !cfg.gl && walks.map((w) => w.perf?.slow).filter(Boolean);
+      if (slow?.length) {
+        const by = {};
+        for (const x of slow)
+          for (const [name, v] of Object.entries(x.steps)) {
+            const step = name.startsWith("poi:") && !/lone-tree|boulder/.test(name) ? "poi (other)" : name.replace(/-\d+$/, "");
+            const b = (by[step] ??= { frames: 0, slow: 0 });
+            b.frames += v.frames;
+            b.slow += v.slow;
+          }
+        const total = Object.values(by).reduce((a, b) => a + b.slow, 0);
+        const rows = Object.entries(by).sort((a, b) => b[1].slow / b[1].frames - a[1].slow / a[1].frames);
+        t.push(
+          ``,
+          `Where each walk's slowest 5% of frames on the terrain, foliage and flowers line fall (cut at ${slow.map((x) => f2(x.cut)).join(", ")} ms), by itinerary step over the ${slow.length} walk${slow.length === 1 ? "" : "s"}: the step's share of its own frames in the slowest 5%, and its share of all of them.`,
+          ``,
+          `| Step | Frames | In the slowest 5% | Share of the slowest |`,
+          `| --- | --- | --- | --- |`,
+          ...rows.map(([name, b]) => `| ${name} | ${b.frames} | ${((100 * b.slow) / b.frames).toFixed(1)}% | ${((100 * b.slow) / total).toFixed(1)}% |`),
+        );
       }
       t.push(``);
       passTables.push(...t);
