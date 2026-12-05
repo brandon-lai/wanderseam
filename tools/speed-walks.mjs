@@ -19,8 +19,8 @@
 // rebuilds DIR/speed.json and DIR/speed.md from what is there. Each table cell is the median
 // over the seeds' walks, with each walk's own value after it.
 
-import { spawn } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { spawn, execFileSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync, mkdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { openBrowser, hook, waitPlay, loadavg, gitSha, gameUrl, sleep, r3, percentile, median } from "./play-lib.mjs";
 
@@ -205,6 +205,30 @@ function glStats(file) {
 const f2 = (v) => (Number.isFinite(v) ? v.toFixed(2) : "–");
 const cell = (vals) => `${f2(median(vals))} (${vals.map(f2).join(", ")})`;
 
+// Which build the walks ran on. Each walk records the checkout's HEAD when it started; the
+// served bundle comes from dist/, so name it and check that no commit in between touched
+// anything but tools/ and docs.
+function buildNote(walks) {
+  const shas = [...new Set(walks.map((w) => w.sha).filter(Boolean))];
+  const git = (...a) => execFileSync("git", a, { cwd: root }).toString().trim();
+  const when = (sha) => Number(git("log", "-1", "--format=%ct", sha));
+  shas.sort((a, b) => when(a) - when(b));
+  const started = walks.map((w) => w.startedAt).filter(Boolean).sort();
+  let bundle = "?", built = "?";
+  try {
+    bundle = readFileSync(join(root, "dist/index.html"), "utf8").match(/main-[\w-]+\.js/)?.[0] ?? "?";
+    built = statSync(join(root, "dist/index.html")).mtime.toISOString().slice(0, 19) + "Z";
+  } catch {}
+  let between = "";
+  if (shas.length > 1) {
+    const other = git("diff", "--name-only", shas[0], shas.at(-1))
+      .split("\n")
+      .filter((f) => f && !f.startsWith("tools/") && !f.startsWith("docs/") && !/^[^/]+\.md$/.test(f));
+    between = other.length ? ` The commits between them also changed ${other.join(", ")}.` : ` The commits between them changed only tools and docs.`;
+  }
+  return `Build: every walk loaded ${bundle} from dist/ (built ${built}; the first walk started ${started[0] ? started[0].slice(0, 19) + "Z" : "?"}). Each walk records the checkout's HEAD when it started: ${shas.join(", ")}.${between}`;
+}
+
 function report() {
   const data = { generated: new Date().toISOString(), base, seeds, minutes, configs: {} };
   const md = [];
@@ -212,6 +236,7 @@ function report() {
   md.push(`Seeds ${seeds.join(", ")}; one ${minutes}-minute walk per seed and config (tools/walk.mjs's gate itinerary), at 1440×900. Each cell is the median over the seeds' walks, then each walk's value in seed order. Times in ms.`, ``);
   const frameRows = [];
   const passTables = [];
+  const recorded = [];
   for (const key of configs) {
     const cfg = CONFIGS[key];
     const walks = [];
@@ -226,6 +251,10 @@ function report() {
     }
     if (!walks.length) continue;
     const S = walks.map((w) => w.frame.s);
+    for (const w of walks) {
+      recorded.push(w.frame.s, ...(w.perf ? [w.perf.s] : []));
+      if (w.passes) recorded.push({ sha: JSON.parse(readFileSync(join(out, key, String(w.seed), "passes.json"), "utf8")).sha });
+    }
     data.configs[key] = {
       ...cfg,
       walks: walks.map((w) => ({
@@ -305,6 +334,10 @@ function report() {
   const longest = all.map((w) => w.handover?.longestTaskMs).filter(Number.isFinite);
   md.push(`## Generation and handover`, ``);
   md.push(`Over ${all.length} page loads: generation in the worker median ${f2(median(gens))} ms (min ${f2(Math.min(...gens))}, max ${f2(Math.max(...gens))}); the longest main-thread task while the world is handed over median ${f2(median(longest))} ms (max ${f2(Math.max(...longest))}).`, ``);
+  const perSeed = seeds
+    .map((seed) => [seed, all.filter((w) => w.seed === seed).map((w) => w.genMs).filter(Number.isFinite)])
+    .filter(([, xs]) => xs.length);
+  if (perSeed.length) md.push(`Generation per seed, median of its loads: ${perSeed.map(([seed, xs]) => `${seed} ${f2(median(xs))} ms (${xs.length} loads)`).join(", ")}.`, ``);
   const phases = [...new Set(all.flatMap((w) => Object.keys(w.handover?.mainMs ?? {})))];
   if (phases.length) {
     const jobs = all.map((w) => w.handover?.longestPhysicsJobMs).filter(Number.isFinite);
@@ -314,10 +347,12 @@ function report() {
         .map((p) => [p, median(all.map((w) => w.handover?.mainMs?.[p]).filter(Number.isFinite))])
         .sort((a, b) => b[1] - a[1])
         .map(([p, v]) => `${p} ${f2(v)}`)
-        .join(", ")}. The world reaches play ${f2(median(toPlay))} ms after it arrives (median); the colliders build on the main thread in small jobs that yield between them${jobs.length ? `, the longest ${f2(median(jobs))} ms (median of each load's longest)` : ""}.`,
+        .join(", ")}. Their sum is ${f2(median(all.map((w) => Object.values(w.handover?.mainMs ?? {}).reduce((a, b) => a + b, 0))))} ms, plus the collider jobs. The world reaches play ${f2(median(toPlay))} ms after it arrives (median); the colliders build on the main thread in small jobs that yield between them${jobs.length ? `, the longest ${f2(median(jobs))} ms (median of each load's longest)` : ""}.`,
       ``,
     );
   }
+  data.build = buildNote(recorded);
+  md.splice(2, 0, data.build, ``);
   writeFileSync(join(out, "speed.json"), JSON.stringify(data, null, 1));
   writeFileSync(join(out, "speed.md"), md.join("\n"));
   log("wrote", join(out, "speed.md"));

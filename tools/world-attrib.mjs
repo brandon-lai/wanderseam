@@ -6,6 +6,11 @@
 // in turn. The difference from the full scene is that group's cost.
 //
 //   node tools/world-attrib.mjs <seed> <walk-dir> [poses=8] [out.json] [base-url]
+//   GL=2 for the WebGL2 path (fence-amortized bench); W and H for the viewport (1440×900);
+//   FROM and TO, in seconds from the walk's first frame, to take the poses from one stretch.
+//
+// It also counts each group's draw calls in one frame (window.__ws.grab renders one), since
+// WebGL2's fence-amortized times include the command encoding as well as the GPU's work.
 //
 // The world scene is found through three.js's devtools hook (__THREE_DEVTOOLS__), so the
 // game needs no extra switch for this.
@@ -22,9 +27,14 @@ const walkDir = process.argv[3];
 const N = Number(process.argv[4] ?? 8);
 const outFile = process.argv[5] ?? "world-attrib.json";
 const base = process.argv[6] ?? "http://localhost:5392/";
+const gl = process.env.GL === "2" ? 2 : null;
+const W = Number(process.env.W ?? 1440);
+const H_ = Number(process.env.H ?? 900);
 
 const rows = readFileSync(join(walkDir, "trace.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((r) => Number.isFinite(r[7]) && Number.isFinite(r[10]));
-const t0 = rows[0][0], t1 = rows[rows.length - 1][0];
+const start = rows[0][0];
+const t0 = start + Number(process.env.FROM ?? 0) * 1000;
+const t1 = process.env.TO ? start + Number(process.env.TO) * 1000 : rows[rows.length - 1][0];
 const picks = [];
 for (let i = 0; i < N; i++) {
   const t = t0 + ((i + 0.5) / N) * (t1 - t0);
@@ -32,13 +42,17 @@ for (let i = 0; i < N; i++) {
 }
 
 const b = await openBrowser();
-const out = { seed, load: [loadavg()], tree: null, poses: [] };
+const out = { seed, gl, viewport: [W, H_], window: [r3((t0 - start) / 1000), r3((t1 - start) / 1000)], load: [loadavg()], tree: null, poses: [] };
 try {
-  const page = await b.page({ width: 1440, height: 900, dpr: 1 });
+  const page = await b.page({ width: W, height: H_, dpr: 1 });
   await page.send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `window.__THREE_DEVTOOLS__ = new EventTarget(); window.__scenes = []; __THREE_DEVTOOLS__.addEventListener('observe', (e) => { if (e.detail && e.detail.isScene) window.__scenes.push(e.detail); });`,
+    source: `window.__THREE_DEVTOOLS__ = new EventTarget(); window.__scenes = []; __THREE_DEVTOOLS__.addEventListener('observe', (e) => { if (e.detail && e.detail.isScene) window.__scenes.push(e.detail); });
+      window.__draws = 0;
+      const count = (proto, names) => { if (proto) for (const n of names) { const f = proto[n]; if (f) proto[n] = function (...a) { window.__draws++; return f.apply(this, a); }; } };
+      count(self.WebGL2RenderingContext && WebGL2RenderingContext.prototype, ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']);
+      count(self.GPURenderPassEncoder && GPURenderPassEncoder.prototype, ['draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect']);`,
   });
-  await page.goto(gameUrl(base, { seed }));
+  await page.goto(gameUrl(base, { seed, gl }));
   await waitPlay(page);
   const H = hook(page);
   console.log("backend", await page.evaluate("window.__ws.backend"), "scenes", await page.evaluate("window.__scenes.map(s => s.name).join(',')"));
@@ -67,7 +81,7 @@ try {
     await H(`p.place(${feet[0]}, ${feet[2]}, ${r3((Math.atan2(dz, dx) * 180) / Math.PI)})`);
     await H(`p.pose(${JSON.stringify({ eye, target, fov: r[5] })})`);
     await sleep(300);
-    const pose = { t: r3((r[0] - t0) / 1000), eye, feet, runs: {} };
+    const pose = { t: r3((r[0] - start) / 1000), eye, feet, runs: {} };
     const benchWith = async (hide) => {
       const res = JSON.parse(
         await page.evaluate(
@@ -75,7 +89,13 @@ try {
             const w = window.__scenes.find((s) => s.name === 'world');
             const hidden = [];
             for (const c of w.children) if (${JSON.stringify(hide)}.includes(c.name) && c.visible) { c.visible = false; hidden.push(c); }
-            try { const r = await window.__ws.bench(8); return JSON.stringify(r.medians); }
+            try {
+              const d0 = window.__draws;
+              await window.__ws.grab();
+              const draws = window.__draws - d0;
+              const r = await window.__ws.bench(8);
+              return JSON.stringify({ ...r.medians, draws });
+            }
             finally { for (const c of hidden) c.visible = true; }
           })()`,
           120000,
@@ -97,10 +117,12 @@ out.load.push(loadavg());
 // Summary: median saving per group across poses (world and shadow passes).
 const groups = Object.keys(out.poses[0].runs).filter((k) => k !== "all" && k !== "all2");
 const base_ = out.poses.map((p) => (p.runs.all.world + p.runs.all2.world) / 2);
-console.log("world median", r3(median(base_)), "load", JSON.stringify(out.load));
+const drawsOf = (r) => (Number.isFinite(r.draws) ? r.draws : NaN);
+console.log("world median", r3(median(base_)), "draws per frame", median(out.poses.map((p) => drawsOf(p.runs.all))), "load", JSON.stringify(out.load));
 for (const g of groups) {
   const dw = out.poses.map((p, i) => base_[i] - p.runs[g].world);
   const ds = out.poses.map((p) => p.runs.all.shadow - p.runs[g].shadow);
-  console.log(`  ${g.padEnd(12)} world -${r3(median(dw))} ms (min ${r3(Math.min(...dw))}, max ${r3(Math.max(...dw))})  shadow -${r3(median(ds))}`);
+  const dd = out.poses.map((p) => drawsOf(p.runs.all) - drawsOf(p.runs[g]));
+  console.log(`  ${g.padEnd(12)} world -${r3(median(dw))} ms (min ${r3(Math.min(...dw))}, max ${r3(Math.max(...dw))})  shadow -${r3(median(ds))}  draws -${median(dd)}`);
 }
 writeFileSync(outFile, JSON.stringify(out, null, 1));
