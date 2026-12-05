@@ -5,13 +5,14 @@ import { createRng } from "./rng";
 import { viewPose } from "./views";
 import { createLayout } from "./engine/layout";
 import { LONE_TREE_MEADOW } from "./engine/recipe";
-import { composeCloudShadows, createShared } from "./engine/paint";
+import { T, composeCloudShadows, createShared, type N } from "./engine/paint";
 import { canvasWeave, lowNoise, cloudShadowField, flowerAtlas, grassAtlas, groundStrokes, leafAtlas } from "./engine/textures";
 import { createHeightField, createTerrain } from "./engine/terrain";
 import { buildTreeModel, createTree, treeOccluders } from "./engine/tree";
-import { createProps, propOccluders } from "./engine/props";
+import { createProps } from "./engine/props";
 import { createWoods } from "./engine/woods";
 import { bakeGroundShadow, shadowUv } from "./engine/shadow";
+import { createSunShadow } from "./engine/sunshadow";
 import { createGrass } from "./engine/grass";
 import { createFlowers, FLOWER_DEFAULT } from "./engine/flowers";
 import { createSky } from "./engine/sky";
@@ -23,6 +24,7 @@ import {
   budgetLines,
   collectGpu,
   gpuTimersAvailable,
+  labelSteps,
   median,
   serialFrame,
   wallFrame,
@@ -179,19 +181,25 @@ async function start(sw: Switches) {
     const off = composeCloudShadows(cloudField.sample, [eye[0], eye[2]], [target[0], target[2]], keepLit, time);
     s.u.cloudOffset.value.set(off[0], off[1]);
   };
+  // Shadows: the still tree's dappled shadow is baked once on the ground (shadow.ts);
+  // everything else casts into the sun shadow map, redrawn every frame (sunshadow.ts).
+  // The plain control keeps three's stock unshadowed lighting.
   const treeOcc = treeOccluders(model);
-  const propOcc = propOccluders(layout, [s.sunDir.x, s.sunDir.y, s.sunDir.z]);
-  const occ = { spheres: [...treeOcc.spheres, ...propOcc.spheres], capsules: [...treeOcc.capsules, ...propOcc.capsules] };
   ws.stage = "shadow";
-  const shadowRT = bakeGroundShadow(renderer, occ, s.sunDir, height.texture, height.uvOf);
-  const shadowDeps = { shadowTex: shadowRT.texture, shadowUv };
+  const shadowRT = bakeGroundShadow(renderer, treeOcc, s.sunDir, height.texture, height.uvOf);
+  const sunShadow = painterly ? createSunShadow(renderer, s.sunDir, { heightAt: (xz: N) => T.texture(height.texture, height.uvOf(xz)).r }) : null;
+  const shadowDeps = { shadowTex: shadowRT.texture, shadowUv, sunGround: sunShadow?.ground };
+  const sunAt = sunShadow?.at;
 
   ws.stage = "scene";
   const world = new THREE.Scene();
   world.name = "world";
   const terrain = createTerrain(layout, s, { strokes: tex.strokes, ...shadowDeps });
-  const tree = createTree(model, occ, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes, weave: tex.weave });
-  const props = createProps(layout, treeOcc, s, rng.fork("props"), { strokes: tex.strokes });
+  const tree = createTree(model, treeOcc, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes, weave: tex.weave, sunAt });
+  const props = createProps(layout, treeOcc, s, rng.fork("props"), { strokes: tex.strokes, sunAt });
+  if (sunShadow) for (const m of props.casters) sunShadow.cast(m);
+  // The shadow window holds the figure and the boulder (Phase 1 centres it on the player).
+  const shadowFocus = new THREE.Vector3(...layout.figure.base).lerp(new THREE.Vector3(...layout.boulder.center), 0.5);
   const woods = createWoods(layout, s, rng.fork("woods"), { leafAtlas: tex.leaf });
   const grass = createGrass(s, { atlas: tex.grass, height, ...shadowDeps, tree: [layout.tree.base[0], layout.tree.base[2]] });
   const flowerCount = sw.flowers ?? FLOWER_DEFAULT;
@@ -337,10 +345,12 @@ async function start(sw: Switches) {
     s.u.camForward.value.copy(basis.z).negate();
     s.u.pixelScale.value = sceneH / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
     flowers?.update(camera);
+    sunShadow?.focus(shadowFocus);
   };
 
   // A frame is a list of labelled passes, so the bench can time each one alone.
   const steps: Step[] = [];
+  if (sunShadow) steps.push(["shadow", () => sunShadow.render(world)]);
   if (flowers?.computeNodes.length) steps.push(["flowers:cull", () => renderer.compute(flowers.computeNodes)]);
   steps.push(
     [
@@ -365,6 +375,7 @@ async function start(sw: Switches) {
       },
     ]);
   if (post) steps.push(...post.steps(renderer));
+  steps.splice(0, steps.length, ...labelSteps(steps, inspector));
   const renderFrame = () => {
     updateFrame();
     for (const [, run] of steps) run();
@@ -563,6 +574,7 @@ async function start(sw: Switches) {
     }
   };
 
+  if (import.meta.env.DEV) Object.assign(window, { __wsDev: { camera, controls, invalidate, layout, s } });
   ws.stage = "warm";
   // A few frames so every pipeline and texture is warm before anyone looks.
   for (let i = 0; i < 3; i++) renderFrame();

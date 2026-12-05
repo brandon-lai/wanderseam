@@ -18,6 +18,8 @@ export type GrassDeps = {
   height: HeightField;
   shadowTex: THREE.Texture;
   shadowUv: (xz: N) => N;
+  /** Sun visibility on the ground from the moving shadow map (sunshadow.ts). */
+  sunGround?: (xz: N) => N;
   /** The tree's xz: grass is short in the shade under it, so the roots and the rucksack show. */
   tree: [number, number];
 };
@@ -105,7 +107,7 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   const above = cy.mul(height);
   const shadowP = T.vec2(world.x, world.z).sub(T.vec2(u.sunDir.x, u.sunDir.z).mul(above.div(u.sunDir.y)));
   const inside = T.step(T.max(T.abs(shadowP.x), T.abs(shadowP.y)), 79);
-  const vis = T.mix(T.float(1), T.texture(deps.shadowTex, deps.shadowUv(shadowP)).r, inside);
+  const vis = T.mix(T.float(1), T.texture(deps.shadowTex, deps.shadowUv(shadowP)).r, inside).mul(deps.sunGround ? deps.sunGround(shadowP) : 1);
   const vVis = T.varying(vis);
   const vTone = T.varying(tone);
   const vVariant = T.varying(T.floor(r4.mul(3.999)));

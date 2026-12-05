@@ -129,6 +129,8 @@ export type TerrainDeps = {
   strokes: THREE.Texture;
   shadowTex: THREE.Texture;
   shadowUv: (p: N) => N;
+  /** Sun visibility on the ground from the moving shadow map (sunshadow.ts). */
+  sunGround?: (xz: N) => N;
 };
 
 export function createTerrain(layout: Layout, s: Shared, deps: TerrainDeps) {
@@ -179,7 +181,7 @@ export function createTerrain(layout: Layout, s: Shared, deps: TerrainDeps) {
 
   const vis = T.texture(deps.shadowTex, deps.shadowUv(pos.xz)).r;
   const inShadowArea = T.step(T.max(T.abs(pos.x), T.abs(pos.z)), 79);
-  const visF = T.mix(T.float(1), vis, inShadowArea);
+  const visF = T.mix(T.float(1), vis, inShadowArea).mul(deps.sunGround ? deps.sunGround(pos.xz) : 1);
 
   const material = makeSurface(s, {
     name: "terrain",

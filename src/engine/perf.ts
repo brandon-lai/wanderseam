@@ -3,8 +3,9 @@ import * as THREE from "three/webgpu";
 // Per-pass GPU timing for ?perf=1 and __ws.bench().
 //
 // WebGPU: three's renderer reports every render and compute pass to an inspector with a
-// unique id; this one remembers which pass each id belongs to (by the scene's or quad's
-// name), and after a frame the timestamp queries are resolved and summed per pass.
+// unique id; this one remembers which frame step each id belongs to (a step can hold
+// several passes, like the shadow map and its ground mask), and after a frame the
+// timestamp queries are resolved and summed per step.
 //
 // WebGL2 gets no timer queries, because in Chrome on a Mac (ANGLE on Metal) they don't
 // time one pass: measured on this scene, every pass read 2.6 to 3.9 ms, rising pass by pass,
@@ -17,14 +18,31 @@ export type PassTimes = Record<string, number>;
 
 export class PassInspector extends THREE.InspectorBase {
   readonly labels = new Map<string, string>();
+  /** The frame step now running; set by labelSteps(). */
+  step: string | null = null;
 
   override beginRender(uid: string, scene: THREE.Object3D | null) {
-    this.labels.set(uid, scene?.name || "render");
+    this.labels.set(uid, this.step ?? (scene?.name || "render"));
   }
 
   override beginCompute(uid: string) {
-    this.labels.set(uid, "flowers:cull");
+    this.labels.set(uid, this.step ?? "compute");
   }
+}
+
+/** Wraps each step so the GPU passes it issues are timed under its label. */
+export function labelSteps(steps: Step[], inspector: PassInspector): Step[] {
+  return steps.map(([label, run]) => [
+    label,
+    () => {
+      inspector.step = label;
+      try {
+        run();
+      } finally {
+        inspector.step = null;
+      }
+    },
+  ]);
 }
 
 type Pool = { trackTimestamp?: boolean; timestamps: Map<string, number> } | null;
@@ -67,7 +85,7 @@ export function budgetLines(t: PassTimes) {
   let post = 0;
   let other = 0;
   for (const [k, v] of Object.entries(t)) {
-    if (k === "world" || k === "flowers:cull") scene += v;
+    if (k === "world" || k === "flowers:cull" || k === "shadow") scene += v;
     else if (k === "sky") sky += v;
     else if (k.startsWith("post:")) post += v;
     else other += v;

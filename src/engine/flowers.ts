@@ -29,6 +29,8 @@ export type FlowerDeps = {
   height: HeightField;
   shadowTex: THREE.Texture;
   shadowUv: (xz: N) => N;
+  /** Sun visibility on the ground from the moving shadow map (sunshadow.ts). */
+  sunGround?: (xz: N) => N;
 };
 
 type FlowerData = { a: Float32Array; b: Float32Array; count: number };
@@ -251,7 +253,9 @@ export function createFlowers(layout: Layout, rng: Rng, s: Shared, deps: FlowerD
 
   const shadowP = xz.sub(T.vec2(u.sunDir.x, u.sunDir.z).mul(fb.w.div(u.sunDir.y)));
   const inside = T.step(T.max(T.abs(shadowP.x), T.abs(shadowP.y)), 79);
-  const vVis = T.varying(T.mix(T.float(1), T.texture(deps.shadowTex, deps.shadowUv(shadowP)).r, inside));
+  const vVis = T.varying(
+    T.mix(T.float(1), T.texture(deps.shadowTex, deps.shadowUv(shadowP)).r, inside).mul(deps.sunGround ? deps.sunGround(shadowP) : 1),
+  );
   // Drifts: each patch of meadow, about ten metres across, favours one colour (cream
   // daisies, pale ochre, or one of the blues) and three flowers in five follow it; the
   // rest keep the meadow's overall mix. Either way the meadow is mostly cream-white, then

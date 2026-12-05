@@ -2,12 +2,15 @@ import * as THREE from "three/webgpu";
 import type { Layout, Vec3 } from "./layout";
 import type { Rng } from "../rng";
 import type { Rgb } from "./recipe";
-import { T, type Shared, makeSurface } from "./paint";
+import { T, type N, type Shared, makeSurface } from "./paint";
 import { visibilityCPU, type Occluders } from "./shadow";
 
 // The set dressing: the boulder beside the tree, one small figure seen from behind out in
 // the meadow, and a vermilion rucksack set down in the sun beside it, the scene's one warm
 // accent. All modelled here in code. The figure is a prop with no controller.
+//
+// Their cast shadows come from the sun shadow map (sunshadow.ts); the tree's dappled
+// shadow on them is baked per vertex, since the tree and these props stand still.
 
 type Part = { geo: THREE.BufferGeometry; color: Rgb };
 
@@ -174,7 +177,9 @@ export function rockGeometry(rng: Rng, spec: RockSpec, sun: Vec3): THREE.BufferG
  * bluer as a plane faces the sky, a value of its own on each plane, broad brush marks
  * across the planes, and moss on the planes that face up.
  */
-export function rockMaterial(s: Shared, deps: { strokes: THREE.Texture }, name: string): THREE.NodeMaterial {
+export type RockDeps = { strokes: THREE.Texture; sunAt?: (p: N, n: N) => N };
+
+export function rockMaterial(s: Shared, deps: RockDeps, name: string): THREE.NodeMaterial {
   const { recipe } = s;
   const c3 = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
   const pw = T.positionWorld;
@@ -213,13 +218,13 @@ export function rockMaterial(s: Shared, deps: { strokes: THREE.Texture }, name: 
     shade,
     base: stone,
     n: nw,
-    vis: T.attribute("vis", "float"),
+    vis: T.attribute("vis", "float").mul(deps.sunAt ? deps.sunAt(pw, nw) : 1),
     ao: T.attribute("ao", "float"),
     form: 0.5,
   });
 }
 
-export function createRock(s: Shared, rng: Rng, deps: { strokes: THREE.Texture }, spec: RockSpec): THREE.Mesh {
+export function createRock(s: Shared, rng: Rng, deps: RockDeps, spec: RockSpec): THREE.Mesh {
   const sun: Vec3 = [s.sunDir.x, s.sunDir.y, s.sunDir.z];
   const mesh = new THREE.Mesh(rockGeometry(rng, spec, sun), rockMaterial(s, deps, spec.name));
   mesh.name = spec.name;
@@ -258,23 +263,7 @@ export function packPose(layout: Layout, sun: Vec3): PackPose {
   return { matrix, center: [c.x, c.y, c.z] };
 }
 
-export function propOccluders(layout: Layout, sun: Vec3): Occluders {
-  const b = layout.boulder;
-  const f = layout.figure;
-  const pack = packPose(layout, sun);
-  const spheres = [
-    { c: [b.center[0], b.center[1] - 0.2, b.center[2]] as Vec3, r: b.radius * 0.82, density: 6, dapple: 0 },
-    { c: pack.center, r: 0.3, density: 6, dapple: 0 },
-  ];
-  const fb = f.base;
-  const capsules = [
-    { a: [fb[0], fb[1] + 0.05, fb[2]] as Vec3, b: [fb[0], fb[1] + 1.45, fb[2]] as Vec3, r: 0.17 },
-    { a: [fb[0], fb[1] + 1.5, fb[2]] as Vec3, b: [fb[0], fb[1] + 1.72, fb[2]] as Vec3, r: 0.13 },
-  ];
-  return { spheres, capsules };
-}
-
-export type PropDeps = { strokes: THREE.Texture };
+export type PropDeps = RockDeps;
 
 /** treeOcc: only the tree's occluders, so no prop shadows itself. */
 export function createProps(layout: Layout, treeOcc: Occluders, s: Shared, rng: Rng, deps: PropDeps) {
@@ -282,6 +271,7 @@ export function createProps(layout: Layout, treeOcc: Occluders, s: Shared, rng: 
   const sun: Vec3 = [s.sunDir.x, s.sunDir.y, s.sunDir.z];
   const group = new THREE.Group();
   group.name = "props";
+  const casters: THREE.Mesh[] = [];
 
   // Boulder: painted in planes, the way a painter blocks in a rock.
   {
@@ -294,6 +284,7 @@ export function createProps(layout: Layout, treeOcc: Occluders, s: Shared, rng: 
       occ: treeOcc,
     });
     group.add(mesh);
+    casters.push(mesh);
   }
 
   // The figure and the rucksack share one vertex-coloured material.
@@ -378,12 +369,13 @@ export function createProps(layout: Layout, treeOcc: Occluders, s: Shared, rng: 
     lit: col,
     shade: col,
     n: T.normalize(T.normalWorld),
-    vis: T.attribute("vis", "float"),
+    vis: T.attribute("vis", "float").mul(deps.sunAt ? deps.sunAt(T.positionWorld, T.normalize(T.normalWorld)) : 1),
     translucency: T.float(0.25),
     side: THREE.DoubleSide,
   });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = "figure-pack";
   group.add(mesh);
-  return { group };
+  casters.push(mesh);
+  return { group, casters };
 }

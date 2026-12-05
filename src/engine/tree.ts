@@ -236,7 +236,13 @@ function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3, rng: Rng) 
   return g;
 }
 
-export type TreeDeps = { leafAtlas: THREE.Texture; strokes: THREE.Texture; weave: THREE.Texture };
+export type TreeDeps = {
+  leafAtlas: THREE.Texture;
+  strokes: THREE.Texture;
+  weave: THREE.Texture;
+  /** Sun visibility from the moving shadow map at a solid surface point (sunshadow.ts). */
+  sunAt?: (p: N, n: N) => N;
+};
 
 export function createTree(model: TreeModel, occ: Occluders, s: Shared, rng: Rng, deps: TreeDeps) {
   const { recipe } = s;
@@ -282,7 +288,7 @@ export function createTree(model: TreeModel, occ: Occluders, s: Shared, rng: Rng
       .mul(T.mix(T.mix(0.7, 1.15, turn), T.float(1), deep)),
     base: c3(recipe.wood),
     n: T.normalize(T.normalWorld),
-    vis: T.max(T.attribute("vis", "float"), fleck.mul(0.85)),
+    vis: T.max(T.attribute("vis", "float"), fleck.mul(0.85)).mul(deps.sunAt ? deps.sunAt(T.positionWorld, T.normalize(T.normalWorld)) : 1),
     wrap: 0.25,
   });
   const wood = new THREE.Mesh(woodGeo, woodMat);
