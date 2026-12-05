@@ -15,6 +15,7 @@ gitignored) and, where a number can say it, a measurement.
 | 8 | Shaped cast-shadow edge (narrow, noise-wandering threshold on ground receivers; narrower cloud edge; cool tips in shade) | 60748bc | View 1's tree shadow ends in one broken edge instead of a smeared band. |
 | 11 | WebGL2's bimodal Kuwahara | this file | See below: not reproduced; GRID stays 3. |
 | 12 | Brush 0 at DPR 1 (radius floor 1.6 filter texels, softening from the relief's own taps) | cc6a95f | 3× crops: the two-pixel stairs on leaf edges are gone. |
+| 13 | Render on demand when frozen (a frame only when the camera, size, brush or a bench/grab changes something; `?perf=1` keeps drawing) | see git log | Frames drawn in 2 s idle: capture 0, reduced motion 0, live 120. One frame after `setBrush`; a reduced-motion orbit drag draws through its damping, then stops. View 0 capture is pixel-identical to fix 12's. |
 
 ## Item 11: the bimodal Kuwahara on WebGL2
 

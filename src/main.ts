@@ -272,7 +272,15 @@ async function start(sw: Switches) {
   };
 
   const post = painterly ? createPost(s, { weave: tex.weave, strokes: tex.strokes, noise: tex.noise }, { brush: sw.brush ?? LONE_TREE_MEADOW.brush }) : null;
-  ws.setBrush = (b: number) => post?.setBrush(Math.max(0, Math.min(1, b)));
+  // Set whenever something on screen changes outside the camera and the clock (see the loop).
+  let dirty = true;
+  const invalidate = () => {
+    dirty = true;
+  };
+  ws.setBrush = (b: number) => {
+    post?.setBrush(Math.max(0, Math.min(1, b)));
+    invalidate();
+  };
 
   const buffer = new THREE.Vector2();
   let sceneH = 1;
@@ -305,16 +313,26 @@ async function start(sw: Switches) {
   let worldTime = FROZEN_TIME;
   const basis = { x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3() };
 
-  const updateFrame = () => {
+  // Advances time and the camera; says whether anything on screen can have changed.
+  const advance = () => {
     clock.update();
-    if (!frozen) worldTime += Math.min(clock.getDelta(), 0.1);
-    s.u.time.value = worldTime;
-    if (controls.enabled) {
-      controls.update();
+    const dt = Math.min(clock.getDelta(), 0.1);
+    let changed = false;
+    if (!frozen) {
+      worldTime += dt;
+      changed = true;
+    }
+    if (controls.enabled && controls.update()) {
+      changed = true;
       // Stay above the ground.
       const floor = layout.height(camera.position.x, camera.position.z) + 0.5;
       if (camera.position.y < floor) camera.position.y = floor;
     }
+    return changed;
+  };
+
+  const updateFrame = () => {
+    s.u.time.value = worldTime;
     camera.updateMatrixWorld();
     camera.matrixWorld.extractBasis(basis.x, basis.y, basis.z);
     s.u.camRight.value.copy(basis.x);
@@ -392,13 +410,23 @@ async function start(sw: Switches) {
     ].join("\n");
   };
 
-  // The loop. Rendering stops while the tab is hidden or the canvas is off-screen.
+  // The loop. Rendering stops while the tab is hidden or the canvas is off-screen. When
+  // motion is frozen (capture, reduced motion) a frame is drawn only when something on
+  // screen changes: the camera moves, the canvas resizes, the brush changes, or a bench or
+  // grab has drawn elsewhere. ?perf=1 keeps drawing, because its overlay times frames.
   let raf = 0;
   let visible = document.visibilityState !== "hidden";
   let onScreen = true;
   let benching = false;
+  window.addEventListener("resize", invalidate);
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
+    const changed = advance();
+    if (!changed && !dirty && !sw.perf) {
+      lastT = 0;
+      return;
+    }
+    dirty = false;
     if (lastT) {
       frameMs.push(now - lastT);
       if (frameMs.length > 60) frameMs.shift();
@@ -420,6 +448,7 @@ async function start(sw: Switches) {
     ws.paused = !should;
     if (should && !raf) {
       lastT = 0;
+      dirty = true;
       raf = requestAnimationFrame(loop);
     } else if (!should && raf) {
       cancelAnimationFrame(raf);
@@ -489,6 +518,7 @@ async function start(sw: Switches) {
       return result;
     } finally {
       benching = false;
+      invalidate();
       run();
     }
   };
@@ -531,6 +561,7 @@ async function start(sw: Switches) {
       renderer.setOutputRenderTarget(null);
       rt.dispose();
       benching = false;
+      invalidate();
       run();
     }
   };
