@@ -163,11 +163,12 @@ async function start(sw: Switches) {
   ws.stage = "height";
   const height = createHeightField(layout);
   const model = buildTreeModel(layout, rng.fork("tree"));
-  {
-    // Cloud shadows, phased so the arrival opens with its foreground in shade and the
-    // tree, boulder and figure in sun.
-    const field = cloudShadowField(sw.seed ^ 0x3c6e);
-    const arrival = viewPose(layout, 0);
+  // Cloud shadows, phased for the view the player actually opens on (its pose at the real
+  // aspect, in capture mode the requested view): its foreground in shade, and the tree,
+  // boulder and figure in sun. fitView() calls this while the view is still composed.
+  const cloudField = cloudShadowField(sw.seed ^ 0x3c6e);
+  s.clouds = { texture: cloudField.texture };
+  const phaseClouds = (eye: [number, number, number], target: [number, number, number], time: number) => {
     const tb = layout.tree.base;
     const keepLit: [number, number][] = [
       [tb[0], tb[2]],
@@ -175,15 +176,9 @@ async function start(sw: Switches) {
       [layout.figure.base[0], layout.figure.base[2]],
     ];
     for (let i = 0; i < 8; i++) keepLit.push([tb[0] + 14 * Math.cos((i * Math.PI) / 4), tb[2] + 14 * Math.sin((i * Math.PI) / 4)]);
-    const offset = composeCloudShadows(
-      field.sample,
-      [arrival.position[0], arrival.position[2]],
-      [arrival.target[0], arrival.target[2]],
-      keepLit,
-      FROZEN_TIME,
-    );
-    s.clouds = { texture: field.texture, offset };
-  }
+    const off = composeCloudShadows(cloudField.sample, [eye[0], eye[2]], [target[0], target[2]], keepLit, time);
+    s.u.cloudOffset.value.set(off[0], off[1]);
+  };
   const treeOcc = treeOccluders(model);
   const propOcc = propOccluders(layout, [s.sunDir.x, s.sunDir.y, s.sunDir.z]);
   const occ = { spheres: [...treeOcc.spheres, ...propOcc.spheres], capsules: [...treeOcc.capsules, ...propOcc.capsules] };
@@ -231,6 +226,10 @@ async function start(sw: Switches) {
     if (!skyInWorld) sky.scene.add(sun.clone(), hemi.clone());
   }
 
+  const frozen = sw.capture || sw.reducedMotion;
+  const clock = new THREE.Timer();
+  let worldTime = FROZEN_TIME;
+
   // Camera and controls.
   const viewIndex = sw.view ?? 0;
   const pose = viewPose(layout, viewIndex);
@@ -262,6 +261,7 @@ async function start(sw: Switches) {
     const p = viewPose(layout, viewIndex, aspect);
     camera.fov = p.fov;
     if (!composed) return;
+    phaseClouds(p.position, p.target, worldTime);
     camera.position.set(...p.position);
     controls.target.set(...p.target);
     camera.lookAt(...p.target);
@@ -308,9 +308,6 @@ async function start(sw: Switches) {
   resize();
   window.addEventListener("resize", resize);
 
-  const frozen = sw.capture || sw.reducedMotion;
-  const clock = new THREE.Timer();
-  let worldTime = FROZEN_TIME;
   const basis = { x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3() };
 
   // Advances time and the camera; says whether anything on screen can have changed.

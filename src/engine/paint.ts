@@ -39,6 +39,8 @@ export function createShared(recipe: Recipe, opts: { painterly: boolean }) {
     pixelScale: T.uniform(900 / 0.728),
     /** Wind strength (0 when frozen). */
     wind: T.uniform(1),
+    /** Where the cloud-shadow field sits at time 0, in tiles; composed per view (main.ts). */
+    cloudOffset: T.uniform(new THREE.Vector2()),
   };
   return { recipe, sunDir, u, painterly, clouds: null as CloudShadows | null, noise: null as THREE.Texture | null };
 }
@@ -52,7 +54,7 @@ export const CLOUD_DRIFT: [number, number] = [2.2, 1.1]; // metres per second
 const CLOUD_EDGE: [number, number] = [0.585, 0.635];
 const CLOUD_DEPTH = 0.8;
 
-export type CloudShadows = { texture: THREE.Texture; offset: [number, number] };
+export type CloudShadows = { texture: THREE.Texture };
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -71,7 +73,7 @@ export function cloudLight(s: Shared, worldPos: N): N {
   if (!s.clouds) return T.float(1);
   const { u } = s;
   const drift = T.vec2(CLOUD_DRIFT[0], CLOUD_DRIFT[1]).mul(u.time);
-  const uv = worldPos.xz.sub(drift).div(CLOUD_TILE).add(T.vec2(s.clouds.offset[0], s.clouds.offset[1]));
+  const uv = worldPos.xz.sub(drift).div(CLOUD_TILE).add(u.cloudOffset);
   const raw = T.texture(s.clouds.texture, uv).r;
   const wobble = s.noise ? T.texture(s.noise, worldPos.xz.div(48)).b.sub(0.5).mul(0.05) : T.float(0);
   const cover = T.smoothstep(CLOUD_EDGE[0], CLOUD_EDGE[1], raw.add(wobble));
