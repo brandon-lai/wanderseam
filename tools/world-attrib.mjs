@@ -10,7 +10,11 @@
 //   FROM and TO, in seconds from the walk's first frame, to take the poses from one stretch.
 //
 // It also counts each group's draw calls in one frame (window.__ws.grab renders one), since
-// WebGL2's fence-amortized times include the command encoding as well as the GPU's work.
+// WebGL2's fence-amortized times include the command encoding as well as the GPU's work, and
+// times how long the main thread takes to issue that frame's draws, first to last (median of
+// three grabs). One frame's commands fit in Chrome's command buffer, so nothing pushes back
+// on the main thread there: if issuing a frame takes about as long as the bench's amortized
+// frame, the main thread is what bounds it, not the GPU.
 //
 // The world scene is found through three.js's devtools hook (__THREE_DEVTOOLS__), so the
 // game needs no extra switch for this.
@@ -47,8 +51,8 @@ try {
   const page = await b.page({ width: W, height: H_, dpr: 1 });
   await page.send("Page.addScriptToEvaluateOnNewDocument", {
     source: `window.__THREE_DEVTOOLS__ = new EventTarget(); window.__scenes = []; __THREE_DEVTOOLS__.addEventListener('observe', (e) => { if (e.detail && e.detail.isScene) window.__scenes.push(e.detail); });
-      window.__draws = 0;
-      const count = (proto, names) => { if (proto) for (const n of names) { const f = proto[n]; if (f) proto[n] = function (...a) { window.__draws++; return f.apply(this, a); }; } };
+      window.__draws = 0; window.__span = [0, 0];
+      const count = (proto, names) => { if (proto) for (const n of names) { const f = proto[n]; if (f) proto[n] = function (...a) { window.__draws++; const t = performance.now(); if (!window.__span[0]) window.__span[0] = t; window.__span[1] = t; return f.apply(this, a); }; } };
       count(self.WebGL2RenderingContext && WebGL2RenderingContext.prototype, ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']);
       count(self.GPURenderPassEncoder && GPURenderPassEncoder.prototype, ['draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect']);`,
   });
@@ -90,11 +94,18 @@ try {
             const hidden = [];
             for (const c of w.children) if (${JSON.stringify(hide)}.includes(c.name) && c.visible) { c.visible = false; hidden.push(c); }
             try {
-              const d0 = window.__draws;
-              await window.__ws.grab();
-              const draws = window.__draws - d0;
+              const spans = [];
+              let draws = 0;
+              for (let i = 0; i < 3; i++) {
+                const d0 = window.__draws;
+                window.__span = [0, 0];
+                await window.__ws.grab();
+                draws = window.__draws - d0;
+                spans.push(window.__span[1] - window.__span[0]);
+              }
+              spans.sort((a, b) => a - b);
               const r = await window.__ws.bench(8);
-              return JSON.stringify({ ...r.medians, draws });
+              return JSON.stringify({ ...r.medians, frameAmortized: r.frameAmortized, frameWall: r.frameWall, draws, issueMs: spans[1] });
             }
             finally { for (const c of hidden) c.visible = true; }
           })()`,
@@ -119,10 +130,13 @@ const groups = Object.keys(out.poses[0].runs).filter((k) => k !== "all" && k !==
 const base_ = out.poses.map((p) => (p.runs.all.world + p.runs.all2.world) / 2);
 const drawsOf = (r) => (Number.isFinite(r.draws) ? r.draws : NaN);
 console.log("world median", r3(median(base_)), "draws per frame", median(out.poses.map((p) => drawsOf(p.runs.all))), "load", JSON.stringify(out.load));
+const allRuns = out.poses.flatMap((p) => [p.runs.all, p.runs.all2]);
+console.log("frame: amortized", r3(median(allRuns.map((r) => r.frameAmortized))), "wall", r3(median(allRuns.map((r) => r.frameWall))), "issue (main thread, first draw to last)", r3(median(allRuns.map((r) => r.issueMs))));
 for (const g of groups) {
   const dw = out.poses.map((p, i) => base_[i] - p.runs[g].world);
   const ds = out.poses.map((p) => p.runs.all.shadow - p.runs[g].shadow);
   const dd = out.poses.map((p) => drawsOf(p.runs.all) - drawsOf(p.runs[g]));
-  console.log(`  ${g.padEnd(12)} world -${r3(median(dw))} ms (min ${r3(Math.min(...dw))}, max ${r3(Math.max(...dw))})  shadow -${r3(median(ds))}  draws -${median(dd)}`);
+  const di = out.poses.map((p) => (p.runs.all.issueMs + p.runs.all2.issueMs) / 2 - p.runs[g].issueMs);
+  console.log(`  ${g.padEnd(12)} world -${r3(median(dw))} ms (min ${r3(Math.min(...dw))}, max ${r3(Math.max(...dw))})  shadow -${r3(median(ds))}  draws -${median(dd)}  issue -${r3(median(di))}`);
 }
 writeFileSync(outFile, JSON.stringify(out, null, 1));
