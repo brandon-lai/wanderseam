@@ -1,5 +1,5 @@
 import * as THREE from "three/webgpu";
-import type { Rng } from "../rng";
+import type { Rng } from "../world/rng";
 import { T, type Shared } from "./paint";
 
 // The sky: a painted gradient dome with long horizontal brush sweeps and a soft glow

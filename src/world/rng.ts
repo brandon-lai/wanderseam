@@ -1,3 +1,5 @@
+import { cos, log, sin, TAU } from "./dmath.ts";
+
 // The one seeded random generator: sfc32 (Chris Doty-Humphrey, PractRand), with its
 // 128-bit state filled by splitmix32 from a single 32-bit seed. Every random choice in
 // the world flows from here, so a seed reproduces a world exactly.
@@ -70,9 +72,9 @@ export function createRng(seed: number): Rng {
       }
       const u = Math.max(next(), 1e-12);
       const v = next();
-      const r = Math.sqrt(-2 * Math.log(u));
-      spare = r * Math.sin(2 * Math.PI * v);
-      return r * Math.cos(2 * Math.PI * v);
+      const r = Math.sqrt(-2 * log(u));
+      spare = r * sin(TAU * v);
+      return r * cos(TAU * v);
     },
     fork: (label) => createRng((seed ^ hashString(label)) >>> 0),
   };

@@ -1,7 +1,7 @@
 import * as THREE from "three/webgpu";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { readSwitches, type Switches } from "./switches";
-import { createRng } from "./rng";
+import { createRng } from "./world/rng";
 import { viewPose } from "./views";
 import { createLayout } from "./engine/layout";
 import { LONE_TREE_MEADOW } from "./engine/recipe";

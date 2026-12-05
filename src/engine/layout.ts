@@ -1,5 +1,5 @@
-import { createNoise2, fbm, ridged, smoothstep, type Noise2 } from "../noise";
-import { createRng, type Rng } from "../rng";
+import { createNoise2, fbm, ridged, smoothstep, type Noise2 } from "../world/noise";
+import { createRng, type Rng } from "../world/rng";
 
 // The world's shape for one seed: terrain height, and where the tree, boulder, rucksack
 // and figure stand. Everything is a pure function of the seed.

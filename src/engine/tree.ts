@@ -1,6 +1,6 @@
 import * as THREE from "three/webgpu";
 import type { Layout, Vec3 } from "./layout";
-import type { Rng } from "../rng";
+import type { Rng } from "../world/rng";
 import { T, type N, type Shared, makeSurface } from "./paint";
 import { visibilityCPU, type Capsule, type Occluders, type Sphere } from "./shadow";
 

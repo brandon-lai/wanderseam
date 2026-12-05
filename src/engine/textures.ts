@@ -1,5 +1,5 @@
 import * as THREE from "three/webgpu";
-import { createRng, type Rng } from "../rng";
+import { createRng, type Rng } from "../world/rng";
 
 // Procedural brush textures, drawn with canvas 2D from the seeded generator. Nothing here
 // is sampled or traced from any image: every stroke, dab and thread is generated.

@@ -1,6 +1,6 @@
 import * as THREE from "three/webgpu";
 import type { Layout } from "./layout";
-import type { Rng } from "../rng";
+import type { Rng } from "../world/rng";
 import { T, type Shared, makeSurface } from "./paint";
 
 // Distant woods: copses and hedgerows on the far hills, each tree mass one painted card

@@ -1,8 +1,9 @@
-import { createRng } from "./rng";
+import { cos, sin, TAU } from "./dmath.ts";
+import { createRng } from "./rng.ts";
 
 // Seeded 2D gradient noise (Perlin-style, quintic fade) and fractal sums, on the CPU.
 // Terrain heights, scatter density and placement all read from these, so the world is a
-// pure function of the seed.
+// pure function of the seed. Gradients come from dmath, so every engine agrees.
 
 export type Noise2 = (x: number, y: number) => number;
 
@@ -21,9 +22,9 @@ export function createNoise2(seed: number): Noise2 {
   const gx = new Float32Array(256);
   const gy = new Float32Array(256);
   for (let i = 0; i < 256; i++) {
-    const a = rng.next() * Math.PI * 2;
-    gx[i] = Math.cos(a);
-    gy[i] = Math.sin(a);
+    const a = rng.next() * TAU;
+    gx[i] = cos(a);
+    gy[i] = sin(a);
   }
   const fade = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
   return (x, y) => {
@@ -83,10 +84,4 @@ export function ridged(noise: Noise2, x: number, y: number, octaves = 5): number
   return sum / norm;
 }
 
-export const smoothstep = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-
-export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export { clamp, lerp, smoothstep } from "./dmath.ts";
