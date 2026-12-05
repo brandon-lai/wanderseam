@@ -9,6 +9,7 @@ is used. Any future outside asset must be CC0 and listed here.
 | What | Licence | Use |
 | --- | --- | --- |
 | [three.js](https://threejs.org) 0.187.0 | MIT | WebGPURenderer, TSL node materials, WebGL2 fallback, OrbitControls |
+| [Rapier](https://rapier.rs) (`@dimforge/rapier3d-compat` 0.21.0), by Dimforge | Apache-2.0 | The walker's physics: a kinematic character controller against the land, rocks, walls and the tree |
 | [Vite](https://vite.dev) 8.4.1 | MIT | Dev server and build |
 | [TypeScript](https://www.typescriptlang.org) 7.0.2 | Apache-2.0 | Type checking |
 | [culori](https://culorijs.org) 4.0.2 | MIT | OKLCH palette generation and contrast in `tools/palette.mjs` (build-time only) |
