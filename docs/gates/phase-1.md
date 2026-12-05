@@ -365,7 +365,17 @@ without clicking first, and checks that the figure walks about 1.4 m/s. It runs 
 
 ## Production check
 
-TBD-PROD
+Production runs round 2's game plus three later changes. None of them changes anything the
+gate judged at 1440×900:
+- **b9dae1b:** tall frames turn a composed shot toward the figure. The 390-wide captures
+  found the problem, and the change does nothing at an aspect of 1.3 or wider.
+- **6cf0934:** the still that shows with WebGL off, its tall version and the og image are
+  re-rendered from the Phase 1 engine, with new alt text. Images only.
+- **55ff93e:** `?perf=1` draws each frame six times instead of three, and the bench times
+  the shadow's two passes as two steps. Both change only how passes are timed. The passes
+  are the same, and the stills re-render pixel-identical.
+
+TBD-PROD-CHECK
 
 ## Decisions
 
