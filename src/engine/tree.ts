@@ -116,15 +116,20 @@ const smooth = (a: number, b: number, x: number) => {
 };
 
 /** Tapered tubes for the trunk, roots, limbs and branches, with CPU sun visibility and
- * canopy depth per vertex. */
-function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3) {
-  const radial = 9;
+ * canopy depth per vertex. Each tube bends a little along its length and its section is
+ * lobed, never a perfect cylinder; the bends and lobes vanish at both ends, so tubes still
+ * meet the knuckles at their joints. `barkc` holds each point's place on the unbent tube
+ * (x and y around it, z along it, in metres), so bark fissures run along every limb. */
+function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3, rng: Rng) {
+  const radial = 20;
   const pos: number[] = [];
   const nrm: number[] = [];
   const uvs: number[] = [];
+  const barkc: number[] = [];
   const vis: number[] = [];
   const deep: number[] = [];
   const idx: number[] = [];
+  const seams: [number, number][] = [];
   for (const s of model.wood) {
     const axis = new THREE.Vector3(s.b[0] - s.a[0], s.b[1] - s.a[1], s.b[2] - s.a[2]);
     const len = axis.length();
@@ -133,21 +138,33 @@ function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3) {
     const u = new THREE.Vector3().crossVectors(axis, helper).normalize();
     const v = new THREE.Vector3().crossVectors(axis, u).normalize();
     const base = pos.length / 3;
-    const rings = Math.max(2, Math.ceil(len / 1.2) + 1);
+    const rings = Math.max(3, Math.ceil(len / 0.6) + 1);
+    const bendDir = rng.next() * Math.PI * 2;
+    const bend = len * rng.range(0.015, 0.04);
+    const bx = Math.cos(bendDir) * bend;
+    const by = Math.sin(bendDir) * bend;
+    const lobeAmp = s.ra > 0.7 ? 0.09 : 0.05;
+    const ph1 = rng.next() * 6.283;
+    const ph2 = rng.next() * 6.283;
     for (let k = 0; k < rings; k++) {
       const t = k / (rings - 1);
       const r = s.ra + (s.rb - s.ra) * t;
+      const env = Math.sin(Math.PI * t);
       const c = lerp3(s.a, s.b, t);
+      const off = u.clone().multiplyScalar(bx * env).addScaledVector(v, by * env);
       for (let i = 0; i <= radial; i++) {
         const a = (i / radial) * Math.PI * 2;
         const n = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a));
-        const p: Vec3 = [c[0] + n.x * r, c[1] + n.y * r, c[2] + n.z * r];
+        const lobe = 1 + lobeAmp * env * (0.6 * Math.sin(3 * a + ph1) + 0.4 * Math.sin(5 * a + ph2));
+        const p: Vec3 = [c[0] + off.x + n.x * r * lobe, c[1] + off.y + n.y * r * lobe, c[2] + off.z + n.z * r * lobe];
         pos.push(...p);
         nrm.push(n.x, n.y, n.z);
         uvs.push((t * len) / 3, i / radial);
+        barkc.push(Math.cos(a) * r, Math.sin(a) * r, t * len);
         vis.push(visibilityCPU(occ, [p[0] + n.x * 0.05, p[1] + n.y * 0.05, p[2] + n.z * 0.05], sunDir));
         deep.push(canopyDepth(model, p));
       }
+      seams.push([base + k * (radial + 1), base + k * (radial + 1) + radial]);
     }
     // Counter-clockwise seen from outside: ring i runs anticlockwise about the axis.
     for (let k = 0; k < rings - 1; k++) {
@@ -170,7 +187,7 @@ function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3) {
       }
     }
   }
-  const rows = 6;
+  const rows = 8;
   for (const { p: c, r } of joints.values()) {
     const base = pos.length / 3;
     for (let k = 0; k <= rows; k++) {
@@ -182,9 +199,11 @@ function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3) {
         pos.push(...p);
         nrm.push(...n);
         uvs.push(i / radial, k / rows);
+        barkc.push(n[0] * r, n[2] * r, n[1] * r);
         vis.push(visibilityCPU(occ, [p[0] + n[0] * 0.05, p[1] + n[1] * 0.05, p[2] + n[2] * 0.05], sunDir));
         deep.push(canopyDepth(model, p));
       }
+      seams.push([base + k * (radial + 1), base + k * (radial + 1) + radial]);
     }
     for (let k = 0; k < rows; k++) {
       for (let i = 0; i < radial; i++) {
@@ -198,9 +217,21 @@ function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3) {
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(nrm, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  g.setAttribute("barkc", new THREE.Float32BufferAttribute(barkc, 3));
   g.setAttribute("vis", new THREE.Float32BufferAttribute(vis, 1));
   g.setAttribute("deep", new THREE.Float32BufferAttribute(deep, 1));
   g.setIndex(idx);
+  // Normals of the bent, lobed surface; the duplicated seam column shares one normal.
+  g.computeVertexNormals();
+  const n = g.attributes.normal;
+  for (const [a, b] of seams) {
+    const x = n.getX(a) + n.getX(b);
+    const y = n.getY(a) + n.getY(b);
+    const z = n.getZ(a) + n.getZ(b);
+    const l = Math.hypot(x, y, z) || 1;
+    n.setXYZ(a, x / l, y / l, z / l);
+    n.setXYZ(b, x / l, y / l, z / l);
+  }
   g.computeBoundingSphere();
   return g;
 }
@@ -215,13 +246,29 @@ export function createTree(model: TreeModel, occ: Occluders, s: Shared, rng: Rng
   group.name = "tree";
 
   // Wood
-  const woodGeo = woodGeometry(model, occ, sun);
+  const woodGeo = woodGeometry(model, occ, sun, rng.fork("wood"));
+  const bc = T.attribute("barkc", "vec3");
+  // Bark: long fissures running along each limb between broad plates, wide enough to
+  // survive the brush (about 0.2 m across on the trunk), plus a stroke texture laid along
+  // the limb for the paint itself.
+  const fissure = T.float(1).sub(T.smoothstep(0.06, 0.22, T.abs(T.mx_noise_float(T.vec3(bc.x.mul(1.8), bc.y.mul(1.8), bc.z.mul(0.3))))));
+  const plates = T.mx_noise_float(T.vec3(bc.x.mul(1.1), bc.y.mul(1.1), bc.z.mul(0.25).add(5.3)));
+  // The trunk stands in the canopy's shade, where the stepped light alone would paint it
+  // one flat brown: turn it, darker on the side away from the sun and lighter where the
+  // sunlit meadow bounces into it, so it reads round.
+  const nW = T.normalize(T.normalWorld);
+  const turn = T.dot(nW, T.normalize(T.vec3(s.sunDir.x, 0, s.sunDir.z))).mul(0.5).add(0.5);
   const wuv = T.uv();
-  const bark = T.texture(deps.strokes, T.vec2(wuv.x, wuv.y.mul(2.2))).r.sub(0.5);
+  const stroke = T.texture(deps.strokes, T.vec2(wuv.x.mul(0.5), wuv.y.mul(3.2))).r.sub(0.5);
   // Branches buried among the leaves sit in the canopy's own dusk, so they read as dark
   // gaps rather than as warm flecks competing with the one warm accent.
   const deep = T.attribute("deep", "float");
-  const wk = T.float(1).add(bark.mul(0.7)).mul(T.mix(1, 0.5, deep));
+  // The bark's relief and turn belong to the limbs in the open; the buried branches keep
+  // the canopy's coloured dusk, never a grey near-black.
+  const relief = T.mix(T.float(1).sub(fissure.mul(0.5)).add(plates.mul(0.16)).add(stroke.mul(0.3)), T.float(1).add(stroke.mul(0.7)), deep);
+  const wk = relief.mul(T.mix(1, 0.5, deep));
+  // Lichen: a cool grey-green on the plates of the shaded side.
+  const lichen = T.smoothstep(0.3, 0.55, plates).mul(0.16);
   // Sun flecks through the canopy: soft blobs about a hand across where light gets
   // through the leaves onto the shaded trunk and limbs (only where the bark faces the sun).
   const fleck = T.smoothstep(0.63, 0.69, T.texture(deps.weave, T.vec2(wuv.x.mul(0.75), wuv.y.mul(1.7)).add(0.41)).g).mul(
@@ -230,7 +277,9 @@ export function createTree(model: TreeModel, occ: Occluders, s: Shared, rng: Rng
   const woodMat = makeSurface(s, {
     name: "wood",
     lit: T.mix(c3(recipe.wood), c3(recipe.leaf[2]), deep.mul(0.5)).mul(wk),
-    shade: T.mix(c3(recipe.woodShade), c3(recipe.leaf[1]), deep.mul(0.6)).mul(wk),
+    shade: T.mix(T.mix(c3(recipe.woodShade), c3(recipe.stone).mul(T.vec3(1.1, 0.62, 0.6)), lichen), c3(recipe.leaf[1]), deep.mul(0.6))
+      .mul(wk)
+      .mul(T.mix(T.mix(0.7, 1.15, turn), T.float(1), deep)),
     base: c3(recipe.wood),
     n: T.normalize(T.normalWorld),
     vis: T.max(T.attribute("vis", "float"), fleck.mul(0.85)),

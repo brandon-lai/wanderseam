@@ -183,7 +183,7 @@ async function start(sw: Switches) {
     s.clouds = { texture: field.texture, offset };
   }
   const treeOcc = treeOccluders(model);
-  const propOcc = propOccluders(layout, model, [s.sunDir.x, s.sunDir.y, s.sunDir.z]);
+  const propOcc = propOccluders(layout, [s.sunDir.x, s.sunDir.y, s.sunDir.z]);
   const occ = { spheres: [...treeOcc.spheres, ...propOcc.spheres], capsules: [...treeOcc.capsules, ...propOcc.capsules] };
   ws.stage = "shadow";
   const shadowRT = bakeGroundShadow(renderer, occ, s.sunDir, height.texture, height.uvOf);
@@ -194,7 +194,7 @@ async function start(sw: Switches) {
   world.name = "world";
   const terrain = createTerrain(layout, s, { strokes: tex.strokes, ...shadowDeps });
   const tree = createTree(model, occ, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes, weave: tex.weave });
-  const props = createProps(layout, model, treeOcc, s, rng.fork("props"), { strokes: tex.strokes });
+  const props = createProps(layout, treeOcc, s, rng.fork("props"), { strokes: tex.strokes });
   const woods = createWoods(layout, s, rng.fork("woods"), { leafAtlas: tex.leaf });
   const grass = createGrass(s, { atlas: tex.grass, height, ...shadowDeps, tree: [layout.tree.base[0], layout.tree.base[2]] });
   const flowerCount = sw.flowers ?? FLOWER_DEFAULT;
