@@ -2,7 +2,7 @@
 // Top-down map of a world's walkable core and edge band, for reading a layout and for the
 // gate's walk path maps.
 //
-//   node tools/world-map.mjs <seed> <out.png> [paths.json] [--sweep=spacing]
+//   node tools/world-map.mjs <seed> <out.png> [paths.json] [--sweep=spacing] [--views=sweep.json]
 //
 // The map covers ±640 m at 1.25 m a pixel (1024 px square): hillshade from the near grid,
 // tinted by the flora map (lush grass green, dry grass ochre, flower drifts pink), the worn
@@ -11,7 +11,9 @@
 // the paint runs out (575 m), and bare canvas (650 m).
 //
 // paths.json, if given: [{ "name": "...", "points": [[x, z], ...], "color": [r, g, b]? }, ...]
-// drawn as polylines in order (the gate's walks). --sweep=S marks a sweep grid at spacing S.
+// drawn as polylines in order (the gate's walks). --sweep=S marks the sweep grid at spacing S
+// (tools/views.mjs: centred on the origin); --views marks where the walker actually stood in
+// a sweep (its sweep.json), with a tick for each heading.
 
 import { writeFileSync } from "node:fs";
 import { deflateSync, crc32 } from "node:zlib";
@@ -23,11 +25,12 @@ const args = process.argv.slice(2);
 const seed = Number(args[0]);
 const out = args[1];
 if (!Number.isFinite(seed) || !out) {
-  console.error("usage: node tools/world-map.mjs <seed> <out.png> [paths.json] [--sweep=spacing]");
+  console.error("usage: node tools/world-map.mjs <seed> <out.png> [paths.json] [--sweep=spacing] [--views=sweep.json]");
   process.exit(2);
 }
 const pathsFile = args.find((a, i) => i > 1 && !a.startsWith("--"));
 const sweep = Number((args.find((a) => a.startsWith("--sweep=")) ?? "").split("=")[1] ?? NaN);
+const viewsFile = (args.find((a) => a.startsWith("--views=")) ?? "").split("=")[1] || null;
 
 const { generate } = await import(join(root, "src/world/generate.ts"));
 const { edgeDistance } = await import(join(root, "src/world/edge.ts"));
@@ -119,7 +122,16 @@ dot(world.tree.base[0], world.tree.base[2], 3, [60, 30, 10]);
 dot(world.arrival.figure[0], world.arrival.figure[2], 3, [255, 255, 255]);
 line([world.arrival.camera.eye[0], world.arrival.camera.eye[2]], [world.arrival.figure[0], world.arrival.figure[2]], [255, 255, 255], 0.7);
 if (Number.isFinite(sweep)) {
-  for (let z = -600; z <= 600; z += sweep) for (let x = -600; x <= 600; x += sweep) if (edgeDistance(world.edgeWobble, x, z) < 600) ring(x, z, 2, [255, 0, 255]);
+  const n = Math.floor(1040 / sweep);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) ring((i - (n - 1) / 2) * sweep, (j - (n - 1) / 2) * sweep, 2, [255, 0, 255]);
+}
+if (viewsFile) {
+  for (const v of JSON.parse(readFileSync(viewsFile, "utf8"))) {
+    const [x, , z] = v.state.feet;
+    const h = (v.state.facingDeg * Math.PI) / 180;
+    ring(x, z, 3, [255, 0, 255]);
+    line([x, z], [x + Math.cos(h) * 14, z + Math.sin(h) * 14], [255, 0, 255], 0.8);
+  }
 }
 if (pathsFile) {
   const palette = [

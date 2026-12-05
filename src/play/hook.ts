@@ -590,7 +590,7 @@ export function createHook(d: HookDeps) {
       seats: () => world.seats.map((s) => ({ kind: s.kind, pos: s.pos.map(r3), facing: r3(s.facing), poi: s.poi })),
       accent: () => ({ ...world.accent, pos: world.accent.pos.map(r3) }),
       /** Every rock: kind, centre, radii and top above the centre (metres). */
-      rocks: () => world.rocks.map((r) => ({ kind: r.kind, c: r.c.map(r3), r: r.r.map(r3), top: r3(r.top) })),
+      rocks: () => world.rocks.map((r) => ({ kind: r.kind, c: r.c.map(r3), r: r.r.map(r3), top: r3(r.top), rise: r3(r.c[1] + r.top - ground.height(r.c[0], r.c[2])) })),
       arrival: () => world.arrival,
       world: () => ({ seed: world.seed, hash: world.hash, recipe: world.recipe, hour: world.hour, nudge: world.nudge, genMs: world.genMs }),
       /** The edge distance at x, z: the rounded-square distance with the world's wobble (core < 520). */
