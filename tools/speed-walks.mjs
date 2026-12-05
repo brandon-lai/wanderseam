@@ -238,7 +238,13 @@ function report() {
         simMs: w.frame.s.simMs,
         load: w.frame.load,
         genMs: w.frame.s.genMs,
-        handover: w.frame.s.handover && { longestTaskMs: w.frame.s.handover.longestTaskMs, worldToPlayMs: w.frame.s.handover.worldToPlayMs, physicsMs: w.frame.s.handover.physicsMs },
+        handover: w.frame.s.handover && {
+          longestTaskMs: w.frame.s.handover.longestTaskMs,
+          worldToPlayMs: w.frame.s.handover.worldToPlayMs,
+          physicsMs: w.frame.s.handover.physicsMs,
+          longestPhysicsJobMs: w.frame.s.handover.physics?.longestJobMs,
+          mainMs: w.frame.s.handover.mainMs,
+        },
         checks: w.frame.s.checks?.total,
         perf: w.perf && { seconds: w.perf.s.seconds, frames: w.perf.s.perfFrames, load: w.perf.load, passes: w.perf.passes, lines: w.perf.lines },
         glPasses: w.passes,
@@ -254,15 +260,23 @@ function report() {
       const t = [];
       t.push(`### ${cfg.label}: GPU time per pass${cfg.gl ? ` (fence-amortized bench at ${POSES} poses from each walk)` : " (live timeline, ?perf=1&sustain=6, per draw)"}`, ``);
       if (!cfg.gl) t.push(`Load averages (1-minute) through the perf walks: ${walks.filter((w) => w.perf).map((w) => `${w.perf.load.min}–${w.perf.load.max}`).join(", ")}.`, ``);
-      else t.push(`Load averages (1-minute) at the start and end of each sampling: ${walks.filter((w) => w.passes).map((w) => w.passes.load.map((l) => l[0]).join("–")).join(", ")}.`, ``);
+      else
+        t.push(
+          `Load averages (1-minute) at the start and end of each sampling: ${walks.filter((w) => w.passes).map((w) => w.passes.load.map((l) => l[0]).join("–")).join(", ")}.`,
+          ``,
+          `WebGL2 has no GPU timestamps here, so each time is wall time per repeat between GPU waits: the larger of the GPU's work and the command encoding in Chrome's GPU process. That bounds the GPU's time from above.`,
+          ``,
+        );
       t.push(`| Pass | Median | p95 |`, `| --- | --- | --- |`);
       for (const n of names) t.push(`| ${n} | ${cell(src.map((x) => x.passes[n]?.median))} | ${cell(src.map((x) => x.passes[n]?.p95))} |`);
       for (const [k, label] of [
         ["scene", "**Terrain, foliage and flowers** (shadow, world, flowers:cull)"],
         ["sky", "**Water and sky**"],
         ["post", "**Post**"],
-        ["total", "**All passes**"],
-        ["frame", cfg.gl ? "**Whole frame** (fence-amortized, the frame run 30 times between GPU waits)" : "**Whole frame** (GPU busy time per draw)"],
+        ["total", cfg.gl ? "**All passes** (each timed alone, so each also pays its own store and flush)" : "**All passes** (the GPU's busy time per draw)"],
+        // On WebGPU the busy time is the sum of the exclusive pass times by construction, so
+        // a whole-frame row would repeat the line above. WebGL2 times the frame separately.
+        ...(cfg.gl ? [["frame", "**Whole frame** (fence-amortized, the frame run 30 times between GPU waits)"]] : []),
       ]) {
         const med = median(src.map((x) => x.lines[k].median));
         const p95 = median(src.map((x) => x.lines[k].p95));
@@ -291,6 +305,19 @@ function report() {
   const longest = all.map((w) => w.handover?.longestTaskMs).filter(Number.isFinite);
   md.push(`## Generation and handover`, ``);
   md.push(`Over ${all.length} page loads: generation in the worker median ${f2(median(gens))} ms (min ${f2(Math.min(...gens))}, max ${f2(Math.max(...gens))}); the longest main-thread task while the world is handed over median ${f2(median(longest))} ms (max ${f2(Math.max(...longest))}).`, ``);
+  const phases = [...new Set(all.flatMap((w) => Object.keys(w.handover?.mainMs ?? {})))];
+  if (phases.length) {
+    const jobs = all.map((w) => w.handover?.longestPhysicsJobMs).filter(Number.isFinite);
+    const toPlay = all.map((w) => w.handover?.worldToPlayMs).filter(Number.isFinite);
+    md.push(
+      `The handover's main-thread laps, median over the loads. Each lap is synchronous work except compile, which includes its waits for the shader compiler; yields split the handover into several tasks, so the laps don't add up to the longest one: ${phases
+        .map((p) => [p, median(all.map((w) => w.handover?.mainMs?.[p]).filter(Number.isFinite))])
+        .sort((a, b) => b[1] - a[1])
+        .map(([p, v]) => `${p} ${f2(v)}`)
+        .join(", ")}. The world reaches play ${f2(median(toPlay))} ms after it arrives (median); the colliders build on the main thread in small jobs that yield between them${jobs.length ? `, the longest ${f2(median(jobs))} ms (median of each load's longest)` : ""}.`,
+      ``,
+    );
+  }
   writeFileSync(join(out, "speed.json"), JSON.stringify(data, null, 1));
   writeFileSync(join(out, "speed.md"), md.join("\n"));
   log("wrote", join(out, "speed.md"));
