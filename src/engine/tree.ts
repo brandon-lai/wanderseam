@@ -41,10 +41,14 @@ const smooth = (a: number, b: number, x: number) => {
 };
 
 /** Tapered tubes for the trunk, roots, limbs and branches, with CPU sun visibility and
- * canopy depth per vertex. Each tube bends a little along its length and its section is
- * lobed, never a perfect cylinder; the bends and lobes vanish at both ends, so tubes still
- * meet the knuckles at their joints. `barkc` holds each point's place on the unbent tube
- * (x and y around it, z along it, in metres), so bark fissures run along every limb. */
+ * canopy depth per vertex. A segment and the one that carries on from its far end (the same
+ * girth, turning less than 60°) are one tube: a smooth curve through the chain's joints, its
+ * rings carried along it without twisting, so a trunk in two pieces or a limb with a kink
+ * has no seam, pinch or elbow where the pieces meet. Each tube bends a little along its
+ * length and its section is lobed, never a perfect cylinder; the bends and lobes vanish at
+ * both ends of the tube, so it still meets the knuckles at its forks. `barkc` holds each
+ * point's place on the unbent tube (x and y around it, z along it from the chain's start, in
+ * metres), so bark fissures run along every limb and on across its joints. */
 function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3, rng: Rng) {
   const radial = 20;
   const pos: number[] = [];
@@ -55,27 +59,95 @@ function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3, rng: Rng) 
   const deep: number[] = [];
   const idx: number[] = [];
   const seams: [number, number][] = [];
-  for (const s of model.wood) {
-    const axis = new THREE.Vector3(s.b[0] - s.a[0], s.b[1] - s.a[1], s.b[2] - s.a[2]);
-    const len = axis.length();
-    axis.normalize();
-    const helper = Math.abs(axis.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
-    const u = new THREE.Vector3().crossVectors(axis, helper).normalize();
-    const v = new THREE.Vector3().crossVectors(axis, u).normalize();
-    const base = pos.length / 3;
-    const rings = Math.max(3, Math.ceil(len / 0.6) + 1);
+  const wood = model.wood;
+  const key = (p: Vec3) => p.map((x) => x.toFixed(3)).join(",");
+  const v3 = (p: Vec3) => new THREE.Vector3(p[0], p[1], p[2]);
+  const dirOf = (s: Segment) => v3(s.b).sub(v3(s.a)).normalize();
+  // Each segment's draws, in the model's order, whether or not its chain uses them.
+  const draws = wood.map(() => {
     const bendDir = rng.next() * Math.PI * 2;
-    const bend = len * rng.range(0.015, 0.04);
+    const bendF = rng.range(0.015, 0.04);
+    return { bendDir, bendF, ph1: rng.next() * 6.283, ph2: rng.next() * 6.283 };
+  });
+  const startsAt = new Map<string, number[]>();
+  wood.forEach((s, i) => {
+    const l = startsAt.get(key(s.a));
+    if (l) l.push(i);
+    else startsAt.set(key(s.a), [i]);
+  });
+  const next = wood.map(() => -1);
+  const prev = wood.map(() => -1);
+  wood.forEach((e, i) => {
+    const de = dirOf(e);
+    let best = -1;
+    let bestDot = 0.5;
+    for (const j of startsAt.get(key(e.b)) ?? []) {
+      const s = wood[j];
+      if (prev[j] >= 0 || Math.abs(s.ra - e.rb) > 0.02 * Math.max(s.ra, e.rb) + 1e-3) continue;
+      const d = de.dot(dirOf(s));
+      if (d > bestDot) {
+        bestDot = d;
+        best = j;
+      }
+    }
+    if (best >= 0) {
+      next[i] = best;
+      prev[best] = i;
+    }
+  });
+  /** Metres along its chain at each segment's far end (for the bark on the knuckles). */
+  const lenAtEnd = wood.map(() => 0);
+  const tangent = new THREE.Vector3();
+  const lastT = new THREE.Vector3();
+  const turn = new THREE.Quaternion();
+  for (let head = 0; head < wood.length; head++) {
+    if (prev[head] >= 0) continue;
+    const chain = [head];
+    while (next[chain[chain.length - 1]] >= 0) chain.push(next[chain[chain.length - 1]]);
+    const lens = chain.map((i) => dist(wood[i].a, wood[i].b));
+    const total = lens.reduce((a, b) => a + b, 0);
+    const K = chain.length;
+    const curve = K > 1 ? new THREE.CatmullRomCurve3([v3(wood[head].a), ...chain.map((i) => v3(wood[i].b))], false, "centripetal") : null;
+    const { bendDir, bendF, ph1, ph2 } = draws[head];
+    const bend = total * bendF;
     const bx = Math.cos(bendDir) * bend;
     const by = Math.sin(bendDir) * bend;
-    const lobeAmp = s.ra > 0.7 ? 0.09 : 0.05;
-    const ph1 = rng.next() * 6.283;
-    const ph2 = rng.next() * 6.283;
-    for (let k = 0; k < rings; k++) {
-      const t = k / (rings - 1);
+    const lobeAmp = wood[head].ra > 0.7 ? 0.09 : 0.05;
+    // Where the rings go: each piece's own spacing, the joints shared.
+    const samples: { k: number; t: number }[] = [];
+    chain.forEach((_, k) => {
+      const steps = Math.max(2, Math.ceil(lens[k] / 0.6));
+      for (let j = 0; j < steps; j++) samples.push({ k, t: j / steps });
+    });
+    samples.push({ k: K - 1, t: 1 });
+    const base = pos.length / 3;
+    const u = new THREE.Vector3();
+    const v = new THREE.Vector3();
+    let along = 0;
+    let k0 = 0;
+    samples.forEach(({ k, t }, ring) => {
+      const s = wood[chain[k]];
+      if (k !== k0) {
+        along += lens[k0];
+        k0 = k;
+      }
+      const c = curve ? curve.getPoint((k + t) / K).toArray() as Vec3 : lerp3(s.a, s.b, t);
+      if (curve) curve.getTangent((k + t) / K, tangent);
+      else tangent.copy(dirOf(s));
+      if (ring === 0) {
+        const helper = Math.abs(tangent.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+        u.crossVectors(tangent, helper).normalize();
+      } else {
+        turn.setFromUnitVectors(lastT, tangent);
+        u.applyQuaternion(turn);
+        u.addScaledVector(tangent, -u.dot(tangent)).normalize();
+      }
+      v.crossVectors(tangent, u).normalize();
+      lastT.copy(tangent);
+      const L = along + t * lens[k];
+      const T = total > 0 ? L / total : t;
       const r = s.ra + (s.rb - s.ra) * t;
-      const env = Math.sin(Math.PI * t);
-      const c = lerp3(s.a, s.b, t);
+      const env = Math.sin(Math.PI * T);
       const off = u.clone().multiplyScalar(bx * env).addScaledVector(v, by * env);
       for (let i = 0; i <= radial; i++) {
         const a = (i / radial) * Math.PI * 2;
@@ -84,15 +156,16 @@ function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3, rng: Rng) 
         const p: Vec3 = [c[0] + off.x + n.x * r * lobe, c[1] + off.y + n.y * r * lobe, c[2] + off.z + n.z * r * lobe];
         pos.push(...p);
         nrm.push(n.x, n.y, n.z);
-        uvs.push((t * len) / 3, i / radial);
-        barkc.push(Math.cos(a) * r, Math.sin(a) * r, t * len);
+        uvs.push(L / 3, i / radial);
+        barkc.push(Math.cos(a) * r, Math.sin(a) * r, L);
         vis.push(visibilityCPU(occ, [p[0] + n.x * 0.05, p[1] + n.y * 0.05, p[2] + n.z * 0.05], sunDir));
         deep.push(canopyDepth(model, p));
       }
-      seams.push([base + k * (radial + 1), base + k * (radial + 1) + radial]);
-    }
+      seams.push([base + ring * (radial + 1), base + ring * (radial + 1) + radial]);
+      if (t === 1 || (ring + 1 < samples.length && samples[ring + 1].k !== k)) lenAtEnd[chain[k]] = along + lens[k];
+    });
     // Counter-clockwise seen from outside: ring i runs anticlockwise about the axis.
-    for (let k = 0; k < rings - 1; k++) {
+    for (let k = 0; k < samples.length - 1; k++) {
       for (let i = 0; i < radial; i++) {
         const a = base + k * (radial + 1) + i;
         const b = a + radial + 1;
@@ -100,20 +173,21 @@ function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3, rng: Rng) 
       }
     }
   }
-  // A knuckle at every joint, so two tubes meeting at an angle never leave a notch.
-  const joints = new Map<string, { p: Vec3; r: number }>();
-  const key = (p: Vec3) => p.map((x) => x.toFixed(3)).join(",");
-  for (const s of model.wood) {
-    for (const e of model.wood) {
-      if (e !== s && key(e.b) === key(s.a)) {
+  // A knuckle at every fork, so tubes meeting there at an angle never leave a notch. A joint
+  // the tube carries on through needs none: anything else starting there is thinner and
+  // starts inside it.
+  const joints = new Map<string, { p: Vec3; r: number; L: number }>();
+  wood.forEach((s) => {
+    wood.forEach((e, ei) => {
+      if (e !== s && next[ei] < 0 && key(e.b) === key(s.a)) {
         const j = joints.get(key(s.a));
         const r = Math.max(e.rb, s.ra);
-        if (!j || j.r < r) joints.set(key(s.a), { p: s.a, r });
+        if (!j || j.r < r) joints.set(key(s.a), { p: s.a, r, L: lenAtEnd[ei] });
       }
-    }
-  }
+    });
+  });
   const rows = 8;
-  for (const { p: c, r } of joints.values()) {
+  for (const { p: c, r, L } of joints.values()) {
     const base = pos.length / 3;
     for (let k = 0; k <= rows; k++) {
       const el = (k / rows) * Math.PI - Math.PI / 2;
@@ -124,7 +198,7 @@ function woodGeometry(model: TreeModel, occ: Occluders, sunDir: Vec3, rng: Rng) 
         pos.push(...p);
         nrm.push(...n);
         uvs.push(i / radial, k / rows);
-        barkc.push(n[0] * r, n[2] * r, n[1] * r);
+        barkc.push(n[0] * r, n[2] * r, L + n[1] * r);
         vis.push(visibilityCPU(occ, [p[0] + n[0] * 0.05, p[1] + n[1] * 0.05, p[2] + n[2] * 0.05], sunDir));
         deep.push(canopyDepth(model, p));
       }
