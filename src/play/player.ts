@@ -69,6 +69,9 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
   const w = walker.state;
   let prev = { feet: w.feet, facing: w.facing };
   let acc = 0;
+  // A hop press waits for the next physics step: a frame that runs none (about one in twenty
+  // at 60 Hz, as frame times jitter about the 1/60 s step) would otherwise swallow it.
+  let hopHeld = false;
   let airFor = 0;
   let shownGrounded = true;
   const capsule = new R.Capsule(CAPSULE.half, CAPSULE.radius);
@@ -219,13 +222,13 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
     const mx = sit ? 0 : intent.move[0];
     const my = sit ? 0 : intent.move[1];
     const move: [number, number] = [fx * my - fz * mx, fz * my + fx * mx];
-    let hop = !sit && intent.hop;
+    if (!sit && intent.hop) hopHeld = true;
     acc += dt;
     steps = 0;
     while (acc >= STEP && steps < MAX_STEPS) {
       prev = { feet: w.feet, facing: w.facing };
-      if (!sit) walker.step({ move, run: intent.run, hop });
-      hop = false;
+      if (!sit) walker.step({ move, run: intent.run, hop: hopHeld });
+      hopHeld = false;
       acc -= STEP;
       steps++;
       d.onStep?.(w, intent, !!sit);
