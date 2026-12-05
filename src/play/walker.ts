@@ -34,6 +34,16 @@ const PROBE_UP = 0.3;
 const PROBE_REACH = 0.2;
 /** How long a steep face touched on foot keeps stopping the push into it, s. */
 const WALL_HOLD = 0.2;
+/**
+ * At rest: after this many steps on walkable ground with nothing asked and each step's move
+ * under REST_MOVE metres, the walker sleeps until it's asked to move. Gravity pushes it into
+ * the ground every step, and on a slope the controller resolved that push into a creep of a
+ * fraction of a millimetre a second, so a figure standing still never quite held still (and
+ * under reduced motion, where frames are drawn only when something changes, never stopped
+ * being drawn).
+ */
+const REST_STEPS = 3;
+const REST_MOVE = 5e-4;
 
 export type WalkInput = {
   /** Where to go, world x and z, length 0 to 1 (a stick can ask for less than full speed). */
@@ -98,6 +108,7 @@ export function createWalker(ph: Physics, edge: EdgeField, feet: Vec3, facing: n
   // controller crept up it a few millimetres a step and then slid back, over and over.
   let walls: [number, number][] = [];
   let wallAge = 99;
+  let restSteps = 0;
   const hit: CharacterCollision = new ph.R.CharacterCollision();
   const probeBall = new ph.R.Ball(PROBE_R);
   const NO_TURN = { x: 0, y: 0, z: 0, w: 1 };
@@ -147,6 +158,9 @@ export function createWalker(ph: Physics, edge: EdgeField, feet: Vec3, facing: n
     const dt = STEP;
     const [px, py, pz] = state.feet;
     if (input.hop) hopQueued = true;
+    const asked = hopQueued || Math.hypot(input.move[0], input.move[1]) > 1e-3;
+    if (asked) restSteps = 0;
+    else if (restSteps >= REST_STEPS) return;
 
     // Where the walker wants to go, bent by the edge.
     let mx = input.move[0];
@@ -259,11 +273,20 @@ export function createWalker(ph: Physics, edge: EdgeField, feet: Vec3, facing: n
     state.vel = [(nx - px) / dt, (nz - pz) / dt];
     state.speed = Math.hypot(state.vel[0], state.vel[1]);
     place([nx, ny, nz]);
+    if (!asked && walkable && Math.hypot(nx - px, ny - py, nz - pz) < REST_MOVE && Math.hypot(vx, vz) < REST_MOVE / dt) {
+      if (++restSteps >= REST_STEPS) {
+        vx = vz = 0;
+        state.vel = [0, 0];
+        state.speed = 0;
+        state.steer = 0;
+      }
+    } else restSteps = 0;
   };
 
   /** Puts the walker somewhere directly (standing up from a seat, a test). */
   const teleport = (p: Vec3, face?: number) => {
     place(p);
+    restSteps = 0;
     vx = vz = 0;
     state.vy = 0;
     state.vel = [0, 0];

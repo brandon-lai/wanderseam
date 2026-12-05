@@ -11,9 +11,10 @@ import type { CamPose, Vec3 } from "../world/types.ts";
 // It never clips into the land, the tree or the rocks. The follow keeps its distance where
 // it can: when a rock, a wall or the rise of the land comes between it and the figure it
 // climbs over them, and under the canopy it ducks lower, so you look out from under the
-// tree. Only when neither works does it close in along the line to the figure, and it
-// keeps a 0.42 m ball around the eye clear in every mode, which holds the whole near plane
-// out of everything.
+// tree. Where neither clears the view (the trunk, behind a figure with its back to it), it
+// swings round the side. Only when none of that works does it close in along the line to
+// the figure, and it keeps a 0.42 m ball around the eye clear in every mode, which holds
+// the whole near plane out of everything.
 
 const DEG = Math.PI / 180;
 
@@ -59,6 +60,10 @@ const DUCKS = [-7, -14, -21, -30];
 const RISES = [8, 16, 26, 38];
 const TILT_MIN = 1 * DEG;
 const TILT_MAX = 62 * DEG;
+/** Yaw swings tried, in degrees either way, when no change of elevation clears the view. */
+const SWINGS = [12, 24, 36, 50, 65, 80];
+/** After the player turns the camera, how long it stays where they put it before swinging. */
+const SWING_HOLD = 1.5;
 
 /** Lag time constants, seconds. */
 const LAG_XZ = 0.16;
@@ -66,6 +71,7 @@ const LAG_Y = 0.28;
 const ZOOM_LAG = 0.12;
 const CLEAR_EASE = 0.35;
 const TILT_EASE = 0.6;
+const SWING_EASE = 0.3;
 
 export type Shot = "arrival" | "wide" | "sit";
 export type RigMode = "follow" | Shot;
@@ -100,6 +106,12 @@ export function createRig(d: RigDeps) {
   let tiltWant = 0;
   let tiltCheck = 0;
   let clearCap = Infinity;
+  // A swing round something in the way: the yaw it's heading for, the side it last took,
+  // and the hold after the player's own turn.
+  let yawWant: number | null = null;
+  let swingSide = 1;
+  let swingHold = 0;
+  let wasBlocked = false;
   const pivot = new THREE.Vector3();
   let pivotSet = false;
   // The composed shot being shown, and a blend from wherever the camera was.
@@ -110,7 +122,7 @@ export function createRig(d: RigDeps) {
   let pending: (() => void) | null = null;
   const cur: Pose = { eye: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
   const last: Pose = { eye: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 0 };
-  /** How the last frame kept clear: 0 untouched, 1 tilted, 2 closed in. */
+  /** How the last frame kept clear: 0 untouched, 1 tilted or swung, 2 closed in. */
   let cleared = 0;
   let lastDist = 0;
 
@@ -170,9 +182,9 @@ export function createRig(d: RigDeps) {
   };
 
   /** The follow camera's eye for an orbit elevation and distance, kept above the land. */
-  const followEye = (out: THREE.Vector3, elev: number, dist: number) => {
+  const followEye = (out: THREE.Vector3, elev: number, dist: number, az = yaw) => {
     const c = Math.cos(elev);
-    out.set(P.x - Math.cos(yaw) * c * dist, P.y + Math.sin(elev) * dist, P.z - Math.sin(yaw) * c * dist);
+    out.set(P.x - Math.cos(az) * c * dist, P.y + Math.sin(elev) * dist, P.z - Math.sin(az) * c * dist);
     const floor = groundUnder(out.x, out.z) + EYE_FLOOR;
     if (out.y < floor) out.y = floor;
     return out;
@@ -180,21 +192,49 @@ export function createRig(d: RigDeps) {
 
   const orbitEl = () => Math.max(EL_ORBIT_MIN, el);
 
-  /** Picks the elevation change that keeps the figure in clear view, ten times a second. */
-  const chooseTilt = (dist: number) => {
-    const s0 = sweep(start(), followEye(eye, orbitEl(), dist));
-    if (s0.dist >= s0.len * 0.97) {
+  const clearAt = (elev: number, dist: number, az = yaw) => {
+    const sw = sweep(start(), followEye(eye, elev, dist, az));
+    return { clear: sw.dist >= sw.len * 0.97, canopy: sw.canopy };
+  };
+
+  /**
+   * Keeps the figure in clear view, ten times a second (and at once when something new is in
+   * the way): first by a change of elevation, then by swinging round the side, the nearer
+   * side first and the side it last took on a tie, so it doesn't hunt between the two.
+   */
+  const chooseClear = (dist: number) => {
+    if (yawWant !== null) {
+      // Swinging: carry on while the yaw it's heading for is still clear.
+      if (clearAt(orbitEl() + tiltWant, dist, yawWant).clear) return;
+      yawWant = null;
+    }
+    const s0 = clearAt(orbitEl(), dist);
+    if (s0.clear) {
       tiltWant = 0;
       return;
     }
     const tries = s0.canopy ? DUCKS : RISES;
-    tiltWant = 0;
     for (const t of tries) {
       const elev = Math.max(TILT_MIN, Math.min(TILT_MAX, orbitEl() + t * DEG));
-      const s = sweep(start(), followEye(eye, elev, dist));
-      if (s.dist >= s.len * 0.97) {
+      if (clearAt(elev, dist).clear) {
         tiltWant = elev - orbitEl();
         return;
+      }
+    }
+    tiltWant = 0;
+    if (swingHold > 0) return;
+    for (const a of SWINGS) {
+      for (const side of [swingSide, -swingSide]) {
+        const az = yaw + side * a * DEG;
+        for (const t of [0, s0.canopy ? DUCKS[0] : RISES[0]]) {
+          const elev = Math.max(TILT_MIN, Math.min(TILT_MAX, orbitEl() + t * DEG));
+          if (clearAt(elev, dist, az).clear) {
+            yawWant = az;
+            swingSide = side;
+            tiltWant = elev - orbitEl();
+            return;
+          }
+        }
       }
     }
   };
@@ -240,6 +280,7 @@ export function createRig(d: RigDeps) {
       if (mode === "follow" && !pending) return;
       const go = () => {
         yaw = Math.atan2(P.z - cur.eye.z, P.x - cur.eye.x);
+        yawWant = null;
         el = EL_DEFAULT;
         tilt = tiltWant = 0;
         clearCap = Infinity;
@@ -303,6 +344,10 @@ export function createRig(d: RigDeps) {
       zoomLog += (zoomWant - zoomLog) * (d.reduced ? 1 : ease(ZOOM_LAG, dt));
       cleared = 0;
       if (mode === "follow") {
+        if (look[0] !== 0 || look[1] !== 0) {
+          swingHold = SWING_HOLD;
+          yawWant = null;
+        } else swingHold = Math.max(0, swingHold - dt);
         yaw += look[0];
         el = Math.max(EL_MIN, Math.min(EL_MAX, el - look[1]));
         const dist = baseDistance(vfov) * Math.exp(zoomLog);
@@ -317,15 +362,31 @@ export function createRig(d: RigDeps) {
         tiltCheck -= dt;
         if (tiltCheck <= 0 || look[0] !== 0 || look[1] !== 0) {
           tiltCheck = 0.1;
-          chooseTilt(dist);
+          chooseClear(dist);
+        }
+        if (yawWant !== null) {
+          yaw += (yawWant - yaw) * (d.reduced ? 1 : ease(SWING_EASE, dt));
+          if (Math.abs(yawWant - yaw) < 0.25 * DEG) yawWant = null;
         }
         tilt += (tiltWant - tilt) * (d.reduced ? 1 : ease(TILT_EASE, dt));
         if (Math.abs(tilt) > 0.5 * DEG) cleared = 1;
         const elev = Math.max(TILT_MIN, Math.min(TILT_MAX, orbitEl() + tilt));
         followEye(cur.eye, elev, dist);
         // Close in along the line to the figure when something is still in the way: at once
-        // when it appears, easing back out once it's gone.
-        const s = sweep(start(), cur.eye);
+        // when it appears, easing back out once it's gone. Something new in the way gets a
+        // check at once, and while the camera swings round it, it keeps its distance (the
+        // eye's ball still never enters anything; see below).
+        let s = sweep(start(), cur.eye);
+        const blocked = s.dist < s.len * 0.97;
+        if (blocked && !wasBlocked && yawWant === null) {
+          tiltCheck = 0.1;
+          chooseClear(dist);
+        }
+        wasBlocked = blocked;
+        if (yawWant !== null) {
+          cleared = 1;
+          s = { dist: s.len, len: s.len, canopy: false };
+        }
         if (s.dist < clearCap || d.reduced) clearCap = s.dist;
         else clearCap += (Math.min(s.len, s.dist) - clearCap) * ease(CLEAR_EASE, dt);
         if (clearCap < s.len - 1e-3) {
