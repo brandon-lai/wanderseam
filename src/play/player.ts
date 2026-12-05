@@ -207,9 +207,14 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
       else if (rig.mode === "sit" && looked) rig.toFollow(SIT_OUT);
     }
 
-    // Sit and stand.
+    // Sit and stand. The press that stands you up does only that: a hop that stood you up
+    // doesn't also hop, or the figure would rise off the seat into the air.
+    let stood = false;
     if (sit) {
-      if (intent.sit || intent.hop || moving > STAND_MOVE) standUp();
+      if (intent.sit || intent.hop || moving > STAND_MOVE) {
+        standUp();
+        stood = true;
+      }
     } else if (intent.sit) {
       const plan = planSit();
       if (plan) sitDown(plan);
@@ -222,7 +227,7 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
     const mx = sit ? 0 : intent.move[0];
     const my = sit ? 0 : intent.move[1];
     const move: [number, number] = [fx * my - fz * mx, fz * my + fx * mx];
-    if (!sit && intent.hop) hopHeld = true;
+    if (!sit && !stood && intent.hop) hopHeld = true;
     acc += dt;
     steps = 0;
     while (acc >= STEP && steps < MAX_STEPS) {
