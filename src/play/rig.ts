@@ -59,6 +59,14 @@ const EYE_FLOOR = 0.7;
  *  RISE_STEP steps to the lowest elevation that clears, plus one step of margin. */
 const DUCKS = [-7, -14, -21, -30];
 const RISE_STEP = 4 * DEG;
+/** The highest a rise goes before a swing round the side is tried: with LIFT and the
+ *  margin step on top, 20° still keeps the horizon in a 40° frame. Steeper rises (up to
+ *  TILT_MAX) come only when no swing clears either. */
+const RISE_CAP = 20 * DEG;
+/** Sightlines start this far above the pivot, at the figure's chin (feet + 1.57 m): a low
+ *  wall that hides only the legs leaves the head and shoulders in view, and doesn't send the
+ *  camera up to look down on the figure (round 1 of the gate, 899f00). */
+const SIGHT_Y = 0.7;
 /** The rise tried with each swing round the side. */
 const SWING_RISE = 8;
 const TILT_MIN = 1 * DEG;
@@ -177,10 +185,11 @@ export function createRig(d: RigDeps) {
   const overlaps = (p: THREE.Vector3) =>
     !!physics && !!ball && !!physics.world.intersectionWithShape({ x: p.x, y: p.y, z: p.z }, NO_TURN, ball, undefined, CAMERA_QUERY);
 
-  /** Where sweeps start: the pivot, or above the figure's head when the pivot itself is
-   *  within CLEAR_R of something (a figure with its back to a wall). */
+  /** Where sweeps start: the figure's chin, or higher when that is within CLEAR_R of
+   *  something (a figure with its back to a wall). */
   const start = () => {
     S.copy(P);
+    S.y += SIGHT_Y;
     for (let i = 0; i < 3 && overlaps(S); i++) S.y += 0.9;
     return S;
   };
@@ -212,11 +221,11 @@ export function createRig(d: RigDeps) {
     return { clear: sw.dist >= sw.len * 0.97, canopy: sw.canopy };
   };
 
-  /** The lowest elevation above `from`, in RISE_STEP steps up to TILT_MAX, from which the eye
+  /** The lowest elevation above `from`, in RISE_STEP steps up to `cap`, from which the eye
    *  at `dist` sees the figure clear, or null. */
-  const riseFrom = (from: number, dist: number): number | null => {
-    for (let e = Math.max(TILT_MIN, from + RISE_STEP); e <= TILT_MAX + 1e-6; e += RISE_STEP) {
-      if (clearAt(Math.min(e, TILT_MAX), dist).clear) return Math.min(e, TILT_MAX);
+  const riseFrom = (from: number, dist: number, cap = TILT_MAX): number | null => {
+    for (let e = Math.max(TILT_MIN, from + RISE_STEP); e <= cap + 1e-6; e += RISE_STEP) {
+      if (clearAt(Math.min(e, cap), dist).clear) return Math.min(e, cap);
     }
     return null;
   };
@@ -258,27 +267,34 @@ export function createRig(d: RigDeps) {
         }
       }
     } else {
-      const e = riseFrom(orbitEl(), dist);
+      const e = riseFrom(orbitEl(), dist, RISE_CAP);
       if (e !== null) {
         tiltWant = Math.min(TILT_MAX, e + RISE_STEP) - orbitEl();
         return;
       }
     }
     tiltWant = 0;
-    if (swingHold > 0) return;
-    for (const a of SWINGS) {
-      for (const side of [swingSide, -swingSide]) {
-        const az = yaw + side * a * DEG;
-        for (const t of [0, s0.canopy ? DUCKS[0] : SWING_RISE]) {
-          const elev = Math.max(TILT_MIN, Math.min(TILT_MAX, orbitEl() + t * DEG));
-          if (clearAt(elev, dist, az).clear) {
-            yawWant = az;
-            swingSide = side;
-            tiltWant = elev - orbitEl();
-            return;
+    if (swingHold <= 0) {
+      for (const a of SWINGS) {
+        for (const side of [swingSide, -swingSide]) {
+          const az = yaw + side * a * DEG;
+          for (const t of [0, s0.canopy ? DUCKS[0] : SWING_RISE]) {
+            const elev = Math.max(TILT_MIN, Math.min(TILT_MAX, orbitEl() + t * DEG));
+            if (clearAt(elev, dist, az).clear) {
+              yawWant = az;
+              swingSide = side;
+              tiltWant = elev - orbitEl();
+              return;
+            }
           }
         }
       }
+    }
+    // Nothing round the side clears either (or the player has just turned the camera): the
+    // steep rise, looking down on the figure, is the last resort.
+    if (!s0.canopy) {
+      const e = riseFrom(Math.max(orbitEl(), RISE_CAP), dist);
+      if (e !== null) tiltWant = Math.min(TILT_MAX, e + RISE_STEP) - orbitEl();
     }
   };
 
