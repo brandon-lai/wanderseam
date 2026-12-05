@@ -14,6 +14,8 @@ export type HeightField = {
   texture: THREE.DataTexture;
   /** world xz → height-texture uv */
   uvOf: (p: N) => N;
+  /** The same bilinear height on the CPU, in metres. */
+  sample: (x: number, z: number) => number;
 };
 
 export function createHeightField(layout: Layout): HeightField {
@@ -54,7 +56,20 @@ export function createHeightField(layout: Layout): HeightField {
   // Texel centres sit on the sample points.
   const uvOf = (p: N) =>
     p.add(HEIGHT_EXTENT).div(2 * HEIGHT_EXTENT).mul((n - 1) / n).add(0.5 / n);
-  return { texture, uvOf };
+  const sample = (x: number, z: number) => {
+    const fx = Math.min(n - 1, Math.max(0, (x + HEIGHT_EXTENT) / cell));
+    const fz = Math.min(n - 1, Math.max(0, (z + HEIGHT_EXTENT) / cell));
+    const i = Math.min(n - 2, Math.floor(fx));
+    const j = Math.min(n - 2, Math.floor(fz));
+    const u = fx - i;
+    const v = fz - j;
+    const a = h[j * n + i];
+    const b = h[j * n + i + 1];
+    const c = h[(j + 1) * n + i];
+    const d = h[(j + 1) * n + i + 1];
+    return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
+  };
+  return { texture, uvOf, sample };
 }
 
 /** Polar terrain geometry with per-vertex height, normal and meadow tone. */

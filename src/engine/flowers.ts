@@ -8,12 +8,19 @@ import type { HeightField } from "./terrain";
 // the meadow, culled on the GPU every frame. On WebGPU a compute pass tests each flower
 // against the view frustum, thins distant ones by a stable per-flower rank (and grows the
 // survivors, up to 1.8 times, so a drift keeps some painted weight), drops sub-pixel
-// ones, and appends the rest to a list drawn with one indirect draw. WebGL2 has no
-// compute or indirect draws, so there the same keep rule runs in the vertex stage and
-// culled flowers collapse to nothing before rasterisation.
+// ones, and appends the rest to a list drawn with one indirect draw.
+//
+// WebGL2 has no compute or indirect draws, so there the same keep rule runs in the
+// vertex stage and culled flowers collapse to nothing before rasterisation. To keep that
+// vertex work small, the flowers are split into a grid of chunks, each sorted by rank.
+// The rule's keep probability only falls with distance, so the chunk's nearest point
+// bounds it, and every flower in a chunk that can pass sits in a prefix of the chunk.
+// Each frame draws that prefix of each chunk in view, and the vertex stage applies the
+// exact rule to it, so the image is the same as drawing every flower.
 
 export const FLOWER_EXTENT = 150;
 export const FLOWER_DEFAULT = 320_000;
+const CHUNKS = 10; // per side, WebGL2 only
 
 export type FlowerDeps = {
   atlas: THREE.Texture;
@@ -23,6 +30,69 @@ export type FlowerDeps = {
 };
 
 type FlowerData = { a: Float32Array; b: Float32Array; count: number };
+type Chunk = { mesh: THREE.Mesh; ranks: Float32Array; near: THREE.Box3 };
+
+/** Splits the flowers into CHUNKS² meshes sharing one material, each in rank order. */
+function chunkFlowers(data: FlowerData, height: HeightField, base: THREE.BufferGeometry, material: THREE.Material): Chunk[] {
+  const E = FLOWER_EXTENT;
+  const cell = (2 * E) / CHUNKS;
+  const n = data.count;
+  const chunkOf = (i: number) => {
+    const cx = Math.min(CHUNKS - 1, Math.max(0, Math.floor((data.a[i * 4] + E) / cell)));
+    const cz = Math.min(CHUNKS - 1, Math.max(0, Math.floor((data.a[i * 4 + 1] + E) / cell)));
+    return cz * CHUNKS + cx;
+  };
+  // Ranks are in [0, 1), so chunk * 2 + rank orders by chunk, then by rank.
+  const key = new Float64Array(n);
+  for (let i = 0; i < n; i++) key[i] = chunkOf(i) * 2 + data.a[i * 4 + 2];
+  const order = new Uint32Array(n).map((_, i) => i).sort((p, q) => key[p] - key[q]);
+  const a = new Float32Array(n * 4);
+  const b = new Float32Array(n * 4);
+  for (let j = 0; j < n; j++) {
+    a.set(data.a.subarray(order[j] * 4, order[j] * 4 + 4), j * 4);
+    b.set(data.b.subarray(order[j] * 4, order[j] * 4 + 4), j * 4);
+  }
+  const chunks: Chunk[] = [];
+  for (let start = 0; start < n; ) {
+    const c = Math.floor(key[order[start]] / 2);
+    let end = start;
+    const box = new THREE.Box3();
+    const p = new THREE.Vector3();
+    while (end < n && Math.floor(key[order[end]] / 2) === c) {
+      const x = a[end * 4];
+      const z = a[end * 4 + 1];
+      box.expandByPoint(p.set(x, height.sample(x, z) + b[end * 4 + 3], z));
+      end++;
+    }
+    const ranks = new Float32Array(end - start);
+    for (let j = start; j < end; j++) ranks[j - start] = a[j * 4 + 2];
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", base.getAttribute("position"));
+    g.setAttribute("uv", base.getAttribute("uv"));
+    g.setAttribute("flowerA", new THREE.InstancedBufferAttribute(a.subarray(start * 4, end * 4), 4));
+    g.setAttribute("flowerB", new THREE.InstancedBufferAttribute(b.subarray(start * 4, end * 4), 4));
+    // Room for the card, the sway and the height texture's half-float rounding.
+    g.boundingBox = box.clone().expandByScalar(1);
+    g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
+    const mesh = new THREE.Mesh(g, material);
+    mesh.name = `flowers:${c}`;
+    chunks.push({ mesh, ranks, near: box.expandByScalar(0.25) });
+    start = end;
+  }
+  return chunks;
+}
+
+/** How many of the sorted values are below x. */
+function countBelow(sorted: Float32Array, x: number): number {
+  let lo = 0;
+  let hi = sorted.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (sorted[mid] < x) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
 
 function scatter(layout: Layout, rng: Rng, target: number): FlowerData {
   // Density on a 1 m grid, then bilinear lookups while scattering.
@@ -153,10 +223,8 @@ export function createFlowers(layout: Layout, rng: Rng, s: Shared, deps: FlowerD
     fa = aRead.element(id);
     fb = bRead.element(id);
   } else {
-    const aAttr = new THREE.InstancedBufferAttribute(data.a, 4);
-    const bAttr = new THREE.InstancedBufferAttribute(data.b, 4);
-    fa = T.instancedBufferAttribute(aAttr);
-    fb = T.instancedBufferAttribute(bAttr);
+    fa = T.attribute("flowerA", "vec4");
+    fb = T.attribute("flowerB", "vec4");
   }
 
   const xz = fa.xy;
@@ -211,14 +279,28 @@ export function createFlowers(layout: Layout, rng: Rng, s: Shared, deps: FlowerD
     side: THREE.DoubleSide,
   });
 
-  const mesh = new THREE.Mesh(geometry, material);
-  if (!opts.webgpu) (mesh as unknown as { count: number }).count = count;
-  mesh.frustumCulled = false;
+  let mesh: THREE.Object3D;
+  let chunks: Chunk[] = [];
+  if (opts.webgpu) {
+    mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+  } else {
+    chunks = chunkFlowers(data, deps.height, geometry, material);
+    mesh = new THREE.Group().add(...chunks.map((c) => c.mesh));
+  }
   mesh.name = "flowers";
 
   const update = (camera: THREE.PerspectiveCamera) => {
     uniforms.viewProj.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     uniforms.camPos.value.copy(camera.position);
+    for (const c of chunks) {
+      // The keep probability at the chunk's nearest point bounds every flower in it.
+      const d = Math.max(c.near.distanceToPoint(camera.position), 0.001);
+      const p = Math.min(1, Math.max(uniforms.pmin.value, (uniforms.near.value / d) ** 2));
+      const k = countBelow(c.ranks, p);
+      (c.mesh as unknown as { count: number }).count = k;
+      c.mesh.visible = k > 0;
+    }
   };
   return { mesh, material, computeNodes, update, count };
 }

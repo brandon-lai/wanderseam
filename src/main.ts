@@ -205,6 +205,16 @@ async function start(sw: Switches) {
   world.add(terrain.mesh, tree.group, props.group, woods.mesh, grass.mesh);
   if (flowers) world.add(flowers.mesh);
   const sky = createSky(s, rng.fork("sky"), { strokes: tex.strokes });
+  // On WebGL2 the sky draws inside the world pass. Each render() into the multisampled
+  // scene target ends in a resolve, so a separate sky pass made ANGLE store, resolve and
+  // reload the 4x attachments: about 0.8 ms of the sky's 1.2 ms on this Mac. Drawn after
+  // the world's opaque objects (the dome) and as the only transparent ones (the clouds),
+  // it composites exactly as its own pass does. WebGPU keeps the separate pass.
+  const skyInWorld = !isWebGPU;
+  if (skyInWorld) {
+    sky.dome.renderOrder = 10;
+    world.add(sky.dome, sky.clouds);
+  }
 
   if (!painterly) {
     // The control: plain three.js lighting, a sun and a hemisphere light.
@@ -214,9 +224,9 @@ async function start(sw: Switches) {
     sun.position.copy(s.sunDir).multiplyScalar(100);
     const hemi = new THREE.HemisphereLight(lin(r.skyMid), lin(r.grassDeep[0]), 1.1);
     world.add(sun, sun.target, hemi);
-    // The clouds render in the sky's own scene, so they need the same lights there, or
+    // Where the clouds render in the sky's own scene, they need the same lights there, or
     // the control's standard material draws them black.
-    sky.scene.add(sun.clone(), hemi.clone());
+    if (!skyInWorld) sky.scene.add(sun.clone(), hemi.clone());
   }
 
   // Camera and controls.
@@ -311,8 +321,8 @@ async function start(sw: Switches) {
         renderer.autoClear = false;
       },
     ],
-    ["sky", () => renderer.render(sky.scene, camera)],
   );
+  if (!skyInWorld) steps.push(["sky", () => renderer.render(sky.scene, camera)]);
   if (post) steps.push(...post.steps(renderer));
   const renderFrame = () => {
     updateFrame();
@@ -323,7 +333,7 @@ async function start(sw: Switches) {
   ws.stage = "compile";
   renderer.setRenderTarget(post ? post.sceneRT : null);
   await renderer.compileAsync(world, camera);
-  await renderer.compileAsync(sky.scene, camera);
+  if (!skyInWorld) await renderer.compileAsync(sky.scene, camera);
 
   // ?perf=1 overlay: frame time, pass timings, backend and resolution scale.
   const overlay = sw.perf ? document.createElement("pre") : null;
@@ -414,6 +424,15 @@ async function start(sw: Switches) {
         ws.frame += 2;
       }
       const passes = await amortizedPasses(renderer, steps);
+      if (skyInWorld) {
+        // The sky shares the world pass here, so its share is the difference it makes.
+        const worldPass = steps.find(([name]) => name === "world")![1];
+        sky.dome.visible = sky.clouds.visible = false;
+        const bare = await amortized(renderer, worldPass);
+        sky.dome.visible = sky.clouds.visible = true;
+        passes.sky = Math.max(0, passes.world - bare);
+        passes.world = bare;
+      }
       const frameAmortized = await amortized(renderer, () => {
         for (const [, run] of steps) run();
       });
