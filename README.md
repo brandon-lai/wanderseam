@@ -138,6 +138,36 @@ No colour was sampled from the reference images, and nothing was traced from the
 | Character: one fixed figure, or small customization? | One fixed figure: white shirt, dark trousers, straw hat. | The figure is a recurring motif sized at 1/10 of the frame; customization adds a menu and dilutes the motif. It can come later without changing anything else. |
 | Name | Wanderseam | See [Name](#name-wanderseam). |
 
+### Filling a kilometre of meadow (Phase 1)
+
+The spec warned that "a 1 km meadow with one huge tree is where 'empty' will bite", and it
+did. Everything added stays inside the recipe's words (rolling grassy hills, tall grass,
+scattered wildflowers, one huge tree, a boulder): no forests, no new kinds of landmark.
+
+`tools/view-coverage.mjs` measures it. It stands the follow camera on a 65 m grid over the
+core (852 spots a seed, 4 headings each) and calls a view empty when nothing salient is big
+enough to read: the tree, a point of interest, a rock cluster, a wall or the path. The first
+generated worlds were 38.0% empty; the shipped generator is 15.2% over five seeds. The rest
+is textured open meadow, which is what the recipe describes.
+
+| Added | Numbers | Why |
+| --- | --- | --- |
+| Relief | Rolling swells (15 m over 320 m), undulation (3.2 m over 75 m), a tilt of 18 m across the core: 29–32 m of relief, nothing steeper than 16.4° | Rises and hollows give every view a near slope, a far skyline and somewhere higher to walk to. |
+| Points of interest | 4 to 6: the tree on the most prominent central spot, the boulder 18–70 m from it, then 2–4 from a bench (at the longest view), a cairn (on a rise), a gate (on level ground) and outcrops, at least 90–150 m apart | The PRD asks for 3 to 6; the floor is 4 so every quarter of a kilometre has somewhere to walk to. |
+| A footpath | A spline through the points of interest; each end runs out toward the edge, turns along it and curves back in, fading as it goes | A line across the whole core that reads from far away, and the PRD's "the path gently curves you back". |
+| Old field walls | 14 to 18, 160–380 m long, tumbled, with a gap about every 25 m; two thirds follow the contours and a third run downhill; out to e 505, clipped at 524 | Long lines break the grass into fields you can read from anywhere. Walls took the empty share from 38.0% to 23.9%. |
+| Rock clusters | 30 to 40, at least 70 m apart, each on the most prominent of 4 spots: a 1.2–1.75 m stone with 2–6 smaller ones | Something at human scale in the middle distance to walk to or sit on. Taken from 23.9% to 18.5%. |
+| The boulder | An erratic about 3 m tall (radius 2.8–3.4 m), painted in planes | The recipe's second landmark has to read over tall grass from across the meadow. |
+| A grazed apron | Grass cropped short within 3 m of stones and walls | Stones stand clear of the grass instead of drowning in it. |
+| Flower drifts and a sweep | 2–4 placed drifts around every point of interest, a verge along the path, and a 260 m swing between flower-rich and plainer stretches | Framing near the subjects, and a walk that changes as it goes instead of repeating one patch. |
+| A lushness floor | Lushness 0.5–1.0, never lower | Rendered empty spots showed bald "golf-green" patches where it fell to 0.15. |
+| The recipe's cloud cover | Lone Tree Meadow's `sky.cover` is 0.22 and the cloud-shadow field is shifted so exactly that share of the ground is in shade; the shade's depth is 0.6 | The engine had ignored the field: a fixed threshold put 15–47% of the ground in shade depending on the seed, and large flat dark areas read as empty. |
+| Curvature tone and un-paint | Hollows hold their green and crests dry out pale (the ground's tone follows its curvature over 20 m); past the core the painting runs out to canvas only as the camera comes within about 80 m of the core's edge | Shape reads across open grass, and the canvas edge is a place you reach, not a white ring you always see. |
+
+Tried and rejected: steeper swells (24 m) made coverage worse (18.0%) and looked no better;
+longer walls alone left it at 15.2%. The outer ring was the last empty place: walls and
+clusters stopped short of it, so they now reach the edge band.
+
 ## Engine
 
 Phase 0 draws one static scene, but each part is built the way later phases need it: one

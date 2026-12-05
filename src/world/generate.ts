@@ -758,8 +758,8 @@ function placeFieldRocks(
     return false;
   };
   // Clusters first: one stone standing clear of the tall grass (one to two metres) with
-  // smaller ones around it, about every 90 m, so open ground always has something at human
-  // scale in the middle distance to walk toward or sit on. Of a few candidate spots each
+  // smaller ones around it, 30 to 40 clusters at least 70 m apart, so open ground always has
+  // something at human scale in the middle distance to walk toward or sit on. Of a few candidate spots each
   // takes the most prominent, so stones crown the rises, where they break the skyline and
   // read from across the meadow, rather than sinking into the hollows' tall grass.
   const prominence = (x: number, z: number) => {
