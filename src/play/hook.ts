@@ -1,5 +1,6 @@
 import * as THREE from "three/webgpu";
 import type { Ground, WorldClient } from "../world/client.ts";
+import { edgeDistance } from "../world/edge.ts";
 import type { CamPose, Vec3, World } from "../world/types.ts";
 import { createChecks, type Checks } from "./checks.ts";
 import type { Input, PadState } from "./input.ts";
@@ -588,8 +589,12 @@ export function createHook(d: HookDeps) {
       pois: () => world.pois.map((p) => ({ kind: p.kind, pos: p.pos.map(r3), radius: p.radius, facing: r3(p.facing), height: p.height })),
       seats: () => world.seats.map((s) => ({ kind: s.kind, pos: s.pos.map(r3), facing: r3(s.facing), poi: s.poi })),
       accent: () => ({ ...world.accent, pos: world.accent.pos.map(r3) }),
+      /** Every rock: kind, centre, radii and top above the centre (metres). */
+      rocks: () => world.rocks.map((r) => ({ kind: r.kind, c: r.c.map(r3), r: r.r.map(r3), top: r3(r.top) })),
       arrival: () => world.arrival,
       world: () => ({ seed: world.seed, hash: world.hash, recipe: world.recipe, hour: world.hour, nudge: world.nudge, genMs: world.genMs }),
+      /** The edge distance at x, z: the rounded-square distance with the world's wobble (core < 520). */
+      edge: (x: number, z: number) => r3(edgeDistance(world.edgeWobble, x, z)),
       /** Nearest free spot (the route planner's grid) within reach metres. */
       free: (x: number, z: number, reach = 12) => client.free([x, z], reach),
       route: (fromX: number, fromZ: number, toX: number, toZ: number) => client.route([fromX, fromZ], [toX, toZ]),
@@ -629,9 +634,10 @@ export function createHook(d: HookDeps) {
       },
       frameStats,
       checks: {
-        start: () => {
+        /** Starts counting; `shareBand` replaces the figure-share band (the pre-registered one). */
+        start: (shareBand?: [number, number]) => {
           need();
-          checks!.start();
+          checks!.start(shareBand);
         },
         stop: () => checks?.stop(),
         report: () => checks?.report() ?? null,

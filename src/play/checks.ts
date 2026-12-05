@@ -48,13 +48,14 @@ export type CheckDeps = {
   physics: () => Physics | null;
   /** The figure's feet as shown (its root), and whether it's seated. */
   figure: () => { root: [number, number, number]; sitting: boolean; speed: number; grounded: boolean };
-  /** The allowed figure share band while walking (fraction of the frame's height). */
+  /** The allowed figure share band while walking (fraction of the frame's height); start() can replace it. */
   shareBand: [number, number];
 };
 
 export type Failure = { check: CheckName; t: number; detail: Record<string, unknown> };
 
 export function createChecks(d: CheckDeps) {
+  let band: [number, number] = [d.shareBand[0], d.shareBand[1]];
   const N_STUCK = Math.round(STUCK_S / STEP);
   const N_CLIMB = Math.round(CLIMB_S / STEP);
   const RING = Math.max(N_STUCK, N_CLIMB) + 1;
@@ -244,7 +245,7 @@ export function createChecks(d: CheckDeps) {
     head.set(f.root[0], f.root[1] + FIGURE_HEIGHT, f.root[2]).project(cam);
     const share = (head.y - foot.y) / 2;
     shares.push(share);
-    if (!(share >= d.shareBand[0] && share <= d.shareBand[1])) fail("figureShare", { share: r3(share), feet: f.root.map(r3), distance: r3(st.distance) });
+    if (!(share >= band[0] && share <= band[1])) fail("figureShare", { share: r3(share), feet: f.root.map(r3), distance: r3(st.distance) });
     return share;
   };
 
@@ -261,7 +262,8 @@ export function createChecks(d: CheckDeps) {
     teleported() {
       teleported = true;
     },
-    start() {
+    start(shareBand?: [number, number]) {
+      if (shareBand) band = [shareBand[0], shareBand[1]];
       reset();
       on = true;
     },
@@ -291,7 +293,7 @@ export function createChecks(d: CheckDeps) {
           minNearClear: Number.isFinite(minNearClear) ? r3(minNearClear) : null,
         },
         share: {
-          band: d.shareBand,
+          band,
           n: shares.length,
           min: r3(pct(shares, 0)),
           p1: r3(pct(shares, 1)),
