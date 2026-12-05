@@ -36,11 +36,20 @@ one flat dark tone (`3775892196/walk/fails/75.2-flat.jpg`).
 
 ## What changes for round 2
 
-The game, never the test. Each change is in the README's gate section with its reason:
+The game, never the test. Each change is in the README (Playing, the meadow table, and Found
+by rendering) with its reason:
 
 1. Shaded grass keeps its blade strokes and its light-to-dark ramp instead of going one flat
    tone (8f65f4 and the `flat` failure).
-2. Stone walls end where their colliders end, so the figure can't stand inside a wall's last
-   stones (9d242d).
-3. The follow camera checks that it can see the figure's head and shoulders, not its middle,
-   and caps how far it rises before it swings round instead (899f00).
+2. Walls tumble at every end (9d242d). The plan written with this result was to stop the end
+   stones overhanging their colliders, but measuring the frame showed the figure was 1.4 m
+   clear of the wall: the wall ran downhill toward the camera and ended at the figure's side
+   as a 0.84 m stump whose base showed lower on screen than the feet. Each line's last two
+   points now step down to 0.6 and 0.15 of the wall's height, the stones drop their upper
+   courses as it falls, the colliders step down with them, and no stone hangs past a line's
+   ends. This changes every seed's layout hash (seed 1 is now acb83e65).
+3. The follow camera's sightlines start at the figure's chin, not its middle, and a rise is
+   capped at 20° before it swings round; a steeper rise is the last resort (899f00, which now
+   renders at 19° with the horizon in frame).
+4. A Space press that ends a sit no longer also hops: 10cad3, flagged by two judges, was the
+   figure hopping off a bench as it stood.
