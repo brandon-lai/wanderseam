@@ -133,6 +133,9 @@ function cloudAtlas(rng: Rng): THREE.DataTexture {
         }
       }
     }
+    // Gaps between puffs that the sky can't reach from outside the cloud (a judge in the
+    // Phase 0 gate spotted one as a hole of sky inside a cumulus) are part of the cloud.
+    const holes = enclosedGaps(cov, 2);
     // Crevices: where the surface sits below its neighbourhood, between puffs.
     for (let i = 0; i < z.length; i++) {
       wz[i] = cov[i] > 0 ? z[i] * cov[i] : 0;
@@ -156,6 +159,15 @@ function cloudAtlas(rng: Rng): THREE.DataTexture {
         }
       }
     };
+    blur(wz, 9);
+    blur(ww, 9);
+    // A filled gap sits a little behind the puffs around it, so it reads as a shaded fold.
+    for (const i of holes) {
+      z[i] = (ww[i] > 1e-3 ? wz[i] / ww[i] : 0) - 0.02 * px;
+      nx[i] = 0;
+      ny[i] = 0;
+      cov[i] = 1;
+    }
     // Soft normals: each puff's normal averaged with its neighbours', so the puffs merge
     // into a few big painted masses instead of reading as a pile of separate balls.
     for (let i = 0; i < z.length; i++) {
@@ -164,8 +176,6 @@ function cloudAtlas(rng: Rng): THREE.DataTexture {
     }
     blur(bx, 15);
     blur(by, 15);
-    blur(wz, 9);
-    blur(ww, 9);
     const ox = (cell % COLS) * CELL_W;
     const oy = Math.floor(cell / COLS) * CELL_H;
     const baseY = BASE_V * px;
@@ -204,6 +214,76 @@ function cloudAtlas(rng: Rng): THREE.DataTexture {
   tex.magFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
   return tex;
+}
+
+/**
+ * Pixels inside a sprite's outline that no puff covers. The coverage is closed by R pixels
+ * (so a gap narrower than 2R between puffs seals), and every pixel the sky then reaches from
+ * the cell's border is outside. Each gap comes with its soft rim, or a faint ring of sky
+ * would stay behind.
+ */
+function enclosedGaps(cov: Float32Array, R: number): number[] {
+  const n = CELL_W * CELL_H;
+  const solid = new Uint8Array(n);
+  for (let i = 0; i < n; i++) solid[i] = cov[i] >= 0.5 ? 1 : 0;
+  dilate(solid, R);
+  const outside = new Uint8Array(n);
+  const queue = new Int32Array(n);
+  let head = 0;
+  let tail = 0;
+  const push = (i: number) => {
+    if (solid[i] || outside[i]) return;
+    outside[i] = 1;
+    queue[tail++] = i;
+  };
+  for (let x = 0; x < CELL_W; x++) {
+    push(x);
+    push(n - CELL_W + x);
+  }
+  for (let y = 0; y < CELL_H; y++) {
+    push(y * CELL_W);
+    push(y * CELL_W + CELL_W - 1);
+  }
+  while (head < tail) {
+    const i = queue[head++];
+    const x = i % CELL_W;
+    if (x > 0) push(i - 1);
+    if (x < CELL_W - 1) push(i + 1);
+    if (i >= CELL_W) push(i - CELL_W);
+    if (i < n - CELL_W) push(i + CELL_W);
+  }
+  // Grow the sky back by R, so the outline keeps its shape.
+  dilate(outside, R);
+  const gap = new Uint8Array(n);
+  for (let i = 0; i < n; i++) gap[i] = !outside[i] && cov[i] < 0.5 ? 1 : 0;
+  dilate(gap, 2);
+  const out: number[] = [];
+  for (let i = 0; i < n; i++) if (gap[i] && !outside[i] && cov[i] < 1) out.push(i);
+  return out;
+}
+
+/** In-place max filter of a cell-sized mask over a (2R+1)-pixel square. */
+function dilate(m: Uint8Array, R: number) {
+  const t = new Uint8Array(m.length);
+  for (let y = 0; y < CELL_H; y++) {
+    const row = y * CELL_W;
+    let c = 0;
+    for (let k = 0; k < Math.min(CELL_W, R); k++) c += m[row + k];
+    for (let x = 0; x < CELL_W; x++) {
+      if (x + R < CELL_W) c += m[row + x + R];
+      if (x - R - 1 >= 0) c -= m[row + x - R - 1];
+      t[row + x] = c > 0 ? 1 : 0;
+    }
+  }
+  for (let x = 0; x < CELL_W; x++) {
+    let c = 0;
+    for (let k = 0; k < Math.min(CELL_H, R); k++) c += t[k * CELL_W + x];
+    for (let y = 0; y < CELL_H; y++) {
+      if (y + R < CELL_H) c += t[(y + R) * CELL_W + x];
+      if (y - R - 1 >= 0) c -= t[(y - R - 1) * CELL_W + x];
+      m[y * CELL_W + x] = c > 0 ? 1 : 0;
+    }
+  }
 }
 
 type Cloud = { az: number; dist: number; width: number; base: number; sprite: number; flip: number };
