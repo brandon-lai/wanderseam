@@ -31,7 +31,10 @@ import {
 // Phase 0: one static painting, Lone Tree Meadow, with an orbit camera. There is no
 // HUD and nothing to press: the page is the canvas.
 
-const SCENE_PIXEL_CAP = 1.3e6; // the painterly passes run at no more than this many pixels
+// The canvas and the painterly passes run at no more than this many pixels. On a high-DPR
+// screen the browser scales the finished painting up; the brush work is softer than a device
+// pixel anyway.
+const SCENE_PIXEL_CAP = 1.3e6;
 const FROZEN_TIME = 7.3; // seconds of world time shown when motion is frozen
 
 type Bench = {
@@ -240,21 +243,22 @@ async function start(sw: Switches) {
   const buffer = new THREE.Vector2();
   let sceneH = 1;
   const resize = () => {
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    const cssW = window.innerWidth;
+    const cssH = window.innerHeight;
+    const auto = Math.min(1, Math.sqrt(SCENE_PIXEL_CAP / (cssW * dpr * cssH * dpr)));
+    const scale = sw.scale ?? auto;
+    renderer.setPixelRatio(dpr * scale);
+    renderer.setSize(cssW, cssH, false);
     renderer.getDrawingBufferSize(buffer);
     camera.aspect = buffer.x / buffer.y;
     camera.updateProjectionMatrix();
-    const auto = Math.min(1, Math.sqrt(SCENE_PIXEL_CAP / (buffer.x * buffer.y)));
-    const scale = sw.scale ?? auto;
-    const w = Math.max(1, Math.round(buffer.x * scale));
-    const h = Math.max(1, Math.round(buffer.y * scale));
-    post?.setSize(w, h, buffer.x, buffer.y);
-    sceneH = post ? h : buffer.y;
+    post?.setSize(buffer.x, buffer.y);
+    sceneH = buffer.y;
     ws.stats = {
       ...(ws.stats ?? {}),
       drawingBuffer: [buffer.x, buffer.y],
-      scene: post ? [w, h] : [buffer.x, buffer.y],
-      scale: post ? w / buffer.x : 1,
+      scene: [buffer.x, buffer.y],
+      scale,
       dpr,
     };
   };
@@ -329,7 +333,6 @@ async function start(sw: Switches) {
     const t = ws.perf ?? {};
     const g = budgetLines(t);
     const st = ws.stats ?? {};
-    const sc = st.scene as number[] | undefined;
     const db = st.drawingBuffer as number[] | undefined;
     overlay.textContent = [
       `${ws.backend}${painterly ? "" : " · control"}`,
@@ -338,7 +341,7 @@ async function start(sw: Switches) {
       `  terrain+foliage+flowers ${g.scene.toFixed(2)}`,
       `  sky ${g.sky.toFixed(2)}`,
       `  post ${g.post.toFixed(2)}`,
-      `buffer ${db?.join("×")} · scene ${sc?.join("×")} (scale ${Number(st.scale ?? 1).toFixed(2)})`,
+      `buffer ${db?.join("×")} (scale ${Number(st.scale ?? 1).toFixed(2)} of ${st.dpr}× device pixels)`,
     ].join("\n");
   };
 

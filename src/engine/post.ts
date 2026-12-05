@@ -15,17 +15,24 @@ import type { Rgb } from "./recipe";
 //             brush strength.
 //   cells     one stroke direction per brush cell: the edge tangent where the image has
 //             structure, a slow swirl where it is flat (as in a painted sky)
-//   brush     at scene resolution: strokes stamped along those directions and paint
-//             relief lit from the upper left, both scaled by brush strength; then the
-//             recipe's grade, a light vignette tinted toward the shadow colour, the sRGB
-//             transfer and a lifted floor so nothing reaches black
-//   composite to the canvas at full resolution: canvas weave (paper grain toward
-//             gouache) and dither
+//   brush     to the canvas, at scene resolution: strokes stamped along those directions
+//             and paint relief lit from the upper left, both scaled by brush strength; then
+//             the recipe's grade, a light vignette tinted toward the shadow colour, the sRGB
+//             transfer, a lifted floor so nothing reaches black, canvas weave (paper grain
+//             toward gouache) and dither
+//
+// The canvas's drawing buffer is the scene resolution too (see SCENE_PIXEL_CAP in main.ts),
+// and on a high-DPR screen the browser scales the finished painting up. A separate pass
+// at full device resolution cost 0.34 ms at 2880×1800 on an M3 Pro and added nothing but
+// finer grain.
 //
 // Brush strength runs from 0 (gouache: small kernel, flat matte colour, paper grain) to 1
 // (impasto: large kernel, visible strokes and relief, canvas weave).
 
-const GRID = 4; // Kuwahara taps on a (2·GRID+1)² grid inside the unit disc
+// Kuwahara taps on a (2·GRID+1)² grid inside the unit disc. GRID 3 (29 taps, spaced about
+// 1.1 filter texels at brush 1, with bilinear filtering between) costs 0.20 ms at 720×450 on
+// an M3 Pro; GRID 4 (49 taps) cost 0.60 ms.
+const GRID = 3;
 const ZERO_CROSS = 0.58;
 const ZETA = 0.33;
 const REF_HEIGHT = 900; // brush sizes are defined at this frame height
@@ -125,12 +132,10 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
   const blurRT = target();
   const paintRT = target();
   const cellRT = target({ nearest: true });
-  const brushRT = target();
 
   const u = {
     size: T.uniform(new THREE.Vector2(1, 1)),
     halfTexel: T.uniform(new THREE.Vector2(1, 1)),
-    outSize: T.uniform(new THREE.Vector2(1, 1)),
     cells: T.uniform(new THREE.Vector2(1, 1)),
     brush: T.uniform(opts.brush),
     /** Kuwahara radius in filter texels. */
@@ -291,18 +296,10 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     col = T.mix(col, col.mul(shadowTint), vig);
     // Nothing reaches black: the floor is the recipe's darkest hue.
     col = floor.add(T.vec3(1).sub(floor).mul(T.clamp(col, 0, 1)));
-    return T.vec4(col, 1);
-  })();
-
-  // 6. Composite to the canvas: weave or paper grain fixed to the frame, and dither.
-  const brushTex = T.texture(brushRT.texture);
-  const compositeNode = T.Fn(() => {
-    const uv = T.uv();
-    const col = brushTex.sample(uv).rgb;
-    const refPx = uv.mul(u.outSize).mul(REF_HEIGHT).div(u.outSize.y);
+    // Canvas weave, or paper grain toward gouache, fixed to the frame; then dither.
     const grainTex = T.texture(deps.weave, refPx.div(320));
-    const grain = T.mix(grainTex.g.sub(0.5).mul(0.05), grainTex.r.sub(0.5).mul(0.09), u.brush);
-    const n = T.fract(T.sin(T.dot(T.floor(uv.mul(u.outSize)), T.vec2(12.9898, 78.233))).mul(43758.5453));
+    const grain = T.mix(grainTex.g.sub(0.5).mul(0.05), grainTex.r.sub(0.5).mul(0.09), b);
+    const n = T.fract(T.sin(T.dot(T.floor(uv.mul(u.size)), T.vec2(12.9898, 78.233))).mul(43758.5453));
     return T.vec4(col.mul(T.float(1).add(grain)).add(n.sub(0.5).div(255)), 1);
   })();
 
@@ -314,7 +311,6 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     kuwahara: quad("post:kuwahara", kuwaharaNode),
     cells: quad("post:cells", cellNode),
     brush: quad("post:brush", brushNode),
-    composite: quad("post:composite", compositeNode),
   };
 
   let filterHeight = 1;
@@ -328,9 +324,8 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     updateRadius();
   };
 
-  const setSize = (w: number, h: number, outW: number, outH: number) => {
+  const setSize = (w: number, h: number) => {
     sceneRT.setSize(w, h);
-    brushRT.setSize(w, h);
     const hw = Math.max(1, Math.ceil(w * FILTER_SCALE));
     const hh = Math.max(1, Math.ceil(h * FILTER_SCALE));
     for (const r of [halfRT, tensorRT, blurRT, paintRT]) r.setSize(hw, hh);
@@ -340,7 +335,6 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     u.cells.value.set(cols, rows);
     u.size.value.set(w, h);
     u.halfTexel.value.set(1 / hw, 1 / hh);
-    u.outSize.value.set(outW, outH);
     filterHeight = hh;
     updateRadius();
   };
@@ -354,17 +348,16 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     ["blurV", tensorRT],
     ["kuwahara", paintRT],
     ["cells", cellRT],
-    ["brush", brushRT],
-    ["composite", null],
+    ["brush", null],
   ];
-  // Where the composite goes: the canvas, or a render target when a frame is grabbed.
+  // Where the finished frame goes: the canvas, or a render target when a frame is grabbed.
   let output: THREE.RenderTarget | null = null;
   /** The chain as labelled steps, so a timer can wrap or serialise them. */
   const steps = (renderer: THREE.WebGPURenderer): [string, () => void][] =>
     order.map(([name, rt]) => [
       `post:${name}`,
       () => {
-        renderer.setRenderTarget(name === "composite" ? output : rt);
+        renderer.setRenderTarget(name === "brush" ? output : rt);
         passes[name].render(renderer);
       },
     ]);
