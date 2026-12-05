@@ -55,7 +55,9 @@ npm run build      # typecheck + production build into dist/
 npm run palette    # regenerate src/palette.gen.ts and src/tokens.gen.css from tools/palette.mjs
 ```
 
-Node 22.12 or newer. Every dependency is pinned to an exact version.
+Node 22 (22.12 or newer, which Vite 8 needs). Every dependency is pinned to an exact version,
+and `engines` pins the Node major to `22.x`: the project's default on Vercel was 26.x, and the
+build should run on the major it was verified on.
 
 ### URL switches
 
