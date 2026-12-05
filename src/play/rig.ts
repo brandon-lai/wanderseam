@@ -1,0 +1,404 @@
+import * as THREE from "three/webgpu";
+import { CAMERA_QUERY, isCanopy, type Physics } from "./physics.ts";
+import type { CamPose, Vec3 } from "../world/types.ts";
+
+// The camera: third person, behind and above the walker, with a soft lag. At the default
+// zoom the figure stands about a tenth of the frame's height; the mouse or the right stick
+// orbits, and the wheel zooms between a close follow and a wide view. Composed shots (the
+// arrival, the idle wide shot, the sit shot) come from the view scorer in the world worker;
+// the rig drifts into them and eases back to the follow when you move.
+//
+// It never clips into the land, the tree or the rocks. The follow keeps its distance where
+// it can: when a rock, a wall or the rise of the land comes between it and the figure it
+// climbs over them, and under the canopy it ducks lower, so you look out from under the
+// tree. Only when neither works does it close in along the line to the figure, and it
+// keeps a 0.42 m ball around the eye clear in every mode, which holds the whole near plane
+// out of everything.
+
+const DEG = Math.PI / 180;
+
+/** The follow camera's vertical field of view at 16:9. A tall frame widens it (fitFov). */
+export const BASE_FOV = 40;
+/** The walker's height as a share of the frame's at the default zoom. */
+export const FRAME_SHARE = 0.1;
+const FIGURE_HEIGHT = 1.74;
+
+/** The narrowest horizontal field of view a frame keeps, in degrees. */
+const MIN_HFOV = 28;
+/** How far a tall frame may widen its vertical field of view to keep MIN_HFOV. */
+const MAX_VFOV = 60;
+/** Landscape frames keep the composed field of view; a tall one widens to keep MIN_HFOV across. */
+export function fitFov(fov: number, aspect: number): number {
+  const keep = (2 * Math.atan(Math.tan((MIN_HFOV / 2) * DEG) / aspect)) / DEG;
+  return Math.max(fov, Math.min(keep, MAX_VFOV));
+}
+
+/** What the follow camera turns around: the middle of the figure, above its feet. */
+export const PIVOT_Y = 0.87;
+/** The eye's elevation seen from the pivot. Below EL_ORBIT_MIN, looking further up tilts
+ *  the camera instead of lowering it. */
+const EL_DEFAULT = 11 * DEG;
+const EL_ORBIT_MIN = 3 * DEG;
+const EL_MIN = -7 * DEG;
+const EL_MAX = 52 * DEG;
+/** The camera looks this far above the pivot, so the figure sits a little low in the frame
+ *  and the land ahead has the room: 11° up and 6° of lift make a 5° look down. */
+const LIFT = 6 * DEG;
+/** Zoom, as a multiple of the default distance: from about a quarter of the frame's height
+ *  (close follow) to a 26th of it (wide view). */
+const ZOOM_MIN = Math.log(0.42);
+const ZOOM_MAX = Math.log(2.6);
+/** The ball kept clear around the eye. The near plane's corners are at most 0.375 m from
+ *  the eye (0.3 m near plane, up to 60° of vertical field), so this keeps them all clear. */
+export const CLEAR_R = 0.42;
+/** Lowest the eye goes above the land within a few metres of it. */
+const EYE_FLOOR = 0.7;
+/** Elevation changes tried when something is in the way: down under the canopy, up over a
+ *  solid, in degrees. */
+const DUCKS = [-7, -14, -21, -30];
+const RISES = [8, 16, 26, 38];
+const TILT_MIN = 1 * DEG;
+const TILT_MAX = 62 * DEG;
+
+/** Lag time constants, seconds. */
+const LAG_XZ = 0.16;
+const LAG_Y = 0.28;
+const ZOOM_LAG = 0.12;
+const CLEAR_EASE = 0.35;
+const TILT_EASE = 0.6;
+
+export type Shot = "arrival" | "wide" | "sit";
+export type RigMode = "follow" | Shot;
+
+type Pose = { eye: THREE.Vector3; quat: THREE.Quaternion; fov: number };
+
+export type RigDeps = {
+  camera: THREE.PerspectiveCamera;
+  /** Land height (the same bilinear heights the collider uses). */
+  height: (x: number, z: number) => number;
+  reduced: boolean;
+  /**
+   * Under reduced motion a change of shot is a cut, not a move: the rig hands the switch to
+   * this, which dips the painting to bare canvas and back and calls apply() at the bottom.
+   */
+  cut: (apply: () => void) => void;
+};
+
+const smoother = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (t * 6 - 15) + 10));
+const ease = (tau: number, dt: number) => (tau <= 0 ? 1 : 1 - Math.exp(-dt / tau));
+
+export function createRig(d: RigDeps) {
+  const { camera } = d;
+  let physics: Physics | null = null;
+  let mode: RigMode = "arrival";
+  // The follow camera's own state.
+  let yaw = 0;
+  let el = EL_DEFAULT;
+  let zoomLog = 0;
+  let zoomWant = 0;
+  let tilt = 0;
+  let tiltWant = 0;
+  let tiltCheck = 0;
+  let clearCap = Infinity;
+  const pivot = new THREE.Vector3();
+  let pivotSet = false;
+  // The composed shot being shown, and a blend from wherever the camera was.
+  let shot: Pose | null = null;
+  let from: Pose | null = null;
+  let blendT = 0;
+  let blendDur = 0;
+  let pending: (() => void) | null = null;
+  const cur: Pose = { eye: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov };
+  const last: Pose = { eye: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 0 };
+  /** How the last frame kept clear: 0 untouched, 1 tilted, 2 closed in. */
+  let cleared = 0;
+  let lastDist = 0;
+
+  // Scratch.
+  const P = new THREE.Vector3();
+  const S = new THREE.Vector3();
+  const eye = new THREE.Vector3();
+  const dir = new THREE.Vector3();
+  const m4 = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const xAxis = new THREE.Vector3(1, 0, 0);
+  const up = new THREE.Vector3(0, 1, 0);
+  const NO_TURN = { x: 0, y: 0, z: 0, w: 1 };
+  let ball: InstanceType<Physics["R"]["Ball"]> | null = null;
+
+  const poseFrom = (p: CamPose): Pose => {
+    const e = new THREE.Vector3(...p.eye);
+    m4.lookAt(e, new THREE.Vector3(...p.target), up);
+    return { eye: e, quat: new THREE.Quaternion().setFromRotationMatrix(m4), fov: p.fov };
+  };
+  const snapshot = (): Pose => ({ eye: cur.eye.clone(), quat: cur.quat.clone(), fov: cur.fov });
+
+  /** Distance at the default zoom that keeps the figure FRAME_SHARE of a frame vfov tall. The
+   *  1.011 is the figure's stretch at 6° below the centre of the frame (1/cos² 6°). */
+  const baseDistance = (vfov: number) => (FIGURE_HEIGHT * Math.cos(EL_DEFAULT) * 1.011) / (FRAME_SHARE * 2 * Math.tan((vfov * DEG) / 2));
+
+  /** Highest land under a small disc around a point: the eye stays above all of it. */
+  const groundUnder = (x: number, z: number) => {
+    let h = d.height(x, z);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      h = Math.max(h, d.height(x + Math.cos(a) * 1.2, z + Math.sin(a) * 1.2));
+    }
+    return h;
+  };
+
+  const overlaps = (p: THREE.Vector3) =>
+    !!physics && !!ball && !!physics.world.intersectionWithShape({ x: p.x, y: p.y, z: p.z }, NO_TURN, ball, undefined, CAMERA_QUERY);
+
+  /** Where sweeps start: the pivot, or above the figure's head when the pivot itself is
+   *  within CLEAR_R of something (a figure with its back to a wall). */
+  const start = () => {
+    S.copy(P);
+    for (let i = 0; i < 3 && overlaps(S); i++) S.y += 0.9;
+    return S;
+  };
+
+  /** How far the eye's ball gets from the start toward b before it meets a solid or the canopy. */
+  const sweep = (a: THREE.Vector3, b: THREE.Vector3): { dist: number; len: number; canopy: boolean } => {
+    dir.subVectors(b, a);
+    const len = dir.length();
+    if (!physics || !ball || len < 1e-4) return { dist: len, len, canopy: false };
+    dir.divideScalar(len);
+    const hit = physics.world.castShape({ x: a.x, y: a.y, z: a.z }, NO_TURN, { x: dir.x, y: dir.y, z: dir.z }, ball, 0, len, false, undefined, CAMERA_QUERY);
+    if (!hit) return { dist: len, len, canopy: false };
+    return { dist: Math.max(0, hit.time_of_impact - 0.03), len, canopy: isCanopy(hit.collider) };
+  };
+
+  /** The follow camera's eye for an orbit elevation and distance, kept above the land. */
+  const followEye = (out: THREE.Vector3, elev: number, dist: number) => {
+    const c = Math.cos(elev);
+    out.set(P.x - Math.cos(yaw) * c * dist, P.y + Math.sin(elev) * dist, P.z - Math.sin(yaw) * c * dist);
+    const floor = groundUnder(out.x, out.z) + EYE_FLOOR;
+    if (out.y < floor) out.y = floor;
+    return out;
+  };
+
+  const orbitEl = () => Math.max(EL_ORBIT_MIN, el);
+
+  /** Picks the elevation change that keeps the figure in clear view, ten times a second. */
+  const chooseTilt = (dist: number) => {
+    const s0 = sweep(start(), followEye(eye, orbitEl(), dist));
+    if (s0.dist >= s0.len * 0.97) {
+      tiltWant = 0;
+      return;
+    }
+    const tries = s0.canopy ? DUCKS : RISES;
+    tiltWant = 0;
+    for (const t of tries) {
+      const elev = Math.max(TILT_MIN, Math.min(TILT_MAX, orbitEl() + t * DEG));
+      const s = sweep(start(), followEye(eye, elev, dist));
+      if (s.dist >= s.len * 0.97) {
+        tiltWant = elev - orbitEl();
+        return;
+      }
+    }
+  };
+
+  return {
+    /** Physics arrives after the first frame; until then nothing is swept. */
+    setPhysics(p: Physics) {
+      physics = p;
+      ball = new p.R.Ball(CLEAR_R);
+    },
+    /** Opens on a composed shot (the arrival), held until the player does something. */
+    open(pose: CamPose, figure: Vec3) {
+      mode = "arrival";
+      shot = poseFrom(pose);
+      from = null;
+      pivot.set(...figure);
+      pivotSet = true;
+      cur.eye.copy(shot.eye);
+      cur.quat.copy(shot.quat);
+      cur.fov = shot.fov;
+    },
+    /** Drift (under reduced motion, cut) into a composed shot over `seconds`. */
+    toShot(kind: Shot, pose: CamPose, seconds: number) {
+      const go = () => {
+        mode = kind;
+        shot = poseFrom(pose);
+        from = d.reduced ? null : snapshot();
+        blendT = 0;
+        blendDur = seconds;
+      };
+      if (d.reduced) {
+        pending = go;
+        d.cut(() => {
+          if (pending === go) {
+            pending = null;
+            go();
+          }
+        });
+      } else go();
+    },
+    /** Back to the follow camera, from the side of the figure the camera is on now. */
+    toFollow(seconds: number) {
+      if (mode === "follow" && !pending) return;
+      const go = () => {
+        yaw = Math.atan2(P.z - cur.eye.z, P.x - cur.eye.x);
+        el = EL_DEFAULT;
+        tilt = tiltWant = 0;
+        clearCap = Infinity;
+        mode = "follow";
+        shot = null;
+        from = d.reduced ? null : snapshot();
+        blendT = 0;
+        blendDur = seconds;
+      };
+      if (d.reduced) {
+        if (mode === "follow") {
+          pending = null;
+          return;
+        }
+        pending = go;
+        d.cut(() => {
+          if (pending === go) {
+            pending = null;
+            go();
+          }
+        });
+      } else {
+        pending = null;
+        go();
+      }
+    },
+    get mode() {
+      return mode;
+    },
+    /** True while a shot or a return is still blending in. */
+    get blending() {
+      return !!from && blendT < blendDur;
+    },
+    /** Which way "forward" is for the keys and the stick: the azimuth, atan2(z, x). */
+    heading() {
+      if (mode === "follow") return yaw;
+      dir.set(0, 0, -1).applyQuaternion(cur.quat);
+      return Math.atan2(dir.z, dir.x);
+    },
+    /**
+     * One frame. figure: where the figure stands (its feet, or its seat's root); vel: the
+     * walker's ground velocity, which swings the follow round after a sideways walk the
+     * way a camera on a lead would; look and zoom: the player's input. Returns whether the
+     * camera moved.
+     */
+    update(dt: number, figure: Vec3, vel: [number, number], look: [number, number], zoom: number, aspect: number) {
+      // The pivot follows the figure with a soft lag (none under reduced motion).
+      if (!pivotSet) {
+        pivot.set(...figure);
+        pivotSet = true;
+      }
+      const kx = d.reduced ? 1 : ease(LAG_XZ, dt);
+      const ky = d.reduced ? 1 : ease(LAG_Y, dt);
+      pivot.x += (figure[0] - pivot.x) * kx;
+      pivot.z += (figure[2] - pivot.z) * kx;
+      pivot.y += (figure[1] - pivot.y) * ky;
+      P.set(pivot.x, pivot.y + PIVOT_Y, pivot.z);
+
+      const vfov = fitFov(BASE_FOV, aspect);
+      zoomWant = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoomWant + zoom));
+      zoomLog += (zoomWant - zoomLog) * (d.reduced ? 1 : ease(ZOOM_LAG, dt));
+      cleared = 0;
+      if (mode === "follow") {
+        yaw += look[0];
+        el = Math.max(EL_MIN, Math.min(EL_MAX, el - look[1]));
+        const dist = baseDistance(vfov) * Math.exp(zoomLog);
+        // The lead: a sideways walk turns the camera after you, by the angle the step makes
+        // at the camera's distance. Walking back toward the camera doesn't.
+        const fx = Math.cos(yaw);
+        const fz = Math.sin(yaw);
+        const speed = Math.hypot(vel[0], vel[1]);
+        if (speed > 0.05 && (fx * vel[0] + fz * vel[1]) / speed > -0.3) {
+          yaw += ((fx * vel[1] - fz * vel[0]) / Math.max(4, dist * Math.cos(orbitEl()))) * dt;
+        }
+        tiltCheck -= dt;
+        if (tiltCheck <= 0 || look[0] !== 0 || look[1] !== 0) {
+          tiltCheck = 0.1;
+          chooseTilt(dist);
+        }
+        tilt += (tiltWant - tilt) * (d.reduced ? 1 : ease(TILT_EASE, dt));
+        if (Math.abs(tilt) > 0.5 * DEG) cleared = 1;
+        const elev = Math.max(TILT_MIN, Math.min(TILT_MAX, orbitEl() + tilt));
+        followEye(cur.eye, elev, dist);
+        // Close in along the line to the figure when something is still in the way: at once
+        // when it appears, easing back out once it's gone.
+        const s = sweep(start(), cur.eye);
+        if (s.dist < clearCap || d.reduced) clearCap = s.dist;
+        else clearCap += (Math.min(s.len, s.dist) - clearCap) * ease(CLEAR_EASE, dt);
+        if (clearCap < s.len - 1e-3) {
+          dir.subVectors(cur.eye, S).normalize();
+          cur.eye.copy(S).addScaledVector(dir, clearCap);
+          cleared = 2;
+        } else clearCap = s.len;
+        // Look at the pivot, lifted; looking up past the orbit's lowest tilts further.
+        m4.lookAt(cur.eye, P, up);
+        cur.quat.setFromRotationMatrix(m4).multiply(q.setFromAxisAngle(xAxis, LIFT + Math.max(0, EL_ORBIT_MIN - el)));
+        cur.fov = vfov;
+      } else if (shot) {
+        cur.eye.copy(shot.eye);
+        cur.quat.copy(shot.quat);
+        cur.fov = fitFov(shot.fov, aspect);
+      }
+
+      // Blend from where the camera was.
+      if (from && blendT < blendDur) {
+        blendT += dt;
+        const t = smoother(blendT / blendDur);
+        cur.eye.lerpVectors(from.eye, cur.eye, t);
+        q.copy(from.quat).slerp(cur.quat, t);
+        cur.quat.copy(q);
+        cur.fov = from.fov + (cur.fov - from.fov) * t;
+      } else from = null;
+
+      // Every mode: above the land, and the eye's ball out of everything. A composed shot or a
+      // blend that would put it inside something closes in along the line to the figure.
+      const floor = groundUnder(cur.eye.x, cur.eye.z) + EYE_FLOOR * 0.6;
+      if (cur.eye.y < floor) cur.eye.y = floor;
+      if (overlaps(cur.eye)) {
+        const s = sweep(start(), cur.eye);
+        dir.subVectors(cur.eye, S).normalize();
+        cur.eye.copy(S).addScaledVector(dir, s.dist);
+        cleared = 2;
+      }
+      lastDist = P.distanceTo(cur.eye);
+
+      camera.position.copy(cur.eye);
+      camera.quaternion.copy(cur.quat);
+      if (Math.abs(camera.fov - cur.fov) > 1e-6) {
+        camera.fov = cur.fov;
+        camera.updateProjectionMatrix();
+      }
+      camera.updateMatrixWorld();
+      // Moves under 0.1 mm don't count as moving (render on demand), though they're applied.
+      const moved = last.eye.distanceToSquared(cur.eye) > 1e-8 || Math.abs(last.quat.dot(cur.quat)) < 1 - 1e-10 || Math.abs(last.fov - cur.fov) > 1e-6;
+      if (moved) {
+        last.eye.copy(cur.eye);
+        last.quat.copy(cur.quat);
+        last.fov = cur.fov;
+      }
+      return moved;
+    },
+    /** The rig's state, for the test hook. */
+    state() {
+      return {
+        mode,
+        yaw,
+        el,
+        zoom: Math.exp(zoomLog),
+        zoomTarget: Math.exp(zoomWant),
+        tilt,
+        cleared,
+        distance: lastDist,
+        eye: [cur.eye.x, cur.eye.y, cur.eye.z] as Vec3,
+        pivot: [P.x, P.y, P.z] as Vec3,
+        fov: cur.fov,
+        blending: !!from && blendT < blendDur,
+      };
+    },
+  };
+}
+
+export type Rig = ReturnType<typeof createRig>;

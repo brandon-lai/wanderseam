@@ -1,0 +1,336 @@
+import type { Character, Motion } from "../engine/character.ts";
+import type { Ground, WorldClient } from "../world/client.ts";
+import type { CamPose, Seat, Vec3, World } from "../world/types.ts";
+import type { Intent } from "./input.ts";
+import { CAPSULE, CAPSULE_LIFT, SOLID_QUERY, type Physics } from "./physics.ts";
+import type { Rig } from "./rig.ts";
+import { STEP, createWalker, type WalkState } from "./walker.ts";
+
+// The player: input in, the walker stepped at a fixed 60 Hz, the figure placed and
+// animated, and the camera told what to do. Everything that decides where the walker is
+// runs here on fixed steps from the same input, so a scripted walk through the test hook
+// moves exactly as a player's would.
+//
+// Sitting (E, or X on a pad) takes the nearest seat within reach: a bench, a rock of
+// sitting height, the foot of the tree or the boulder (back to it), or else the flat grass
+// where you stand. The camera pulls back into a composed sit shot from the world worker.
+// E again, a step, or a hop stands you up.
+//
+// After six seconds standing idle the camera drifts into a composed wide shot of the
+// nearest view, and any input brings it back.
+
+/** At most this many physics steps a frame; a longer frame drops the rest. */
+const MAX_STEPS = 5;
+/** Seats count within this reach of the feet, metres. */
+const SIT_REACH = 1.8;
+/** Flat enough to sit on the grass, degrees. */
+const GRASS_SIT_SLOPE = 10;
+const IDLE_ASK = 4.5;
+const IDLE_WIDE = 6;
+/** Seconds the camera takes into the idle wide shot, into the sit shot, and back out. */
+const WIDE_DRIFT = 7;
+const SIT_PULL = 2.5;
+const ARRIVAL_OUT = 1.2;
+const WIDE_OUT = 1.4;
+const SIT_OUT = 1.1;
+const STAND_UP = 0.4;
+/** A stick or keys past this much stands you up. */
+const STAND_MOVE = 0.3;
+/** How long the walker may be off the ground before the figure shows it (bumps, not falls). */
+const AIR_GRACE = 0.1;
+
+export type SitKind = Seat["kind"] | "grass";
+type SitPlan = { kind: SitKind; root: Vec3; facing: number; seat: number; stand: Vec3 };
+
+export type PlayerDeps = {
+  physics: Physics;
+  ground: Ground;
+  world: World;
+  client: WorldClient;
+  rig: Rig;
+  character: Character;
+  reduced: boolean;
+  /** Called after every physics step, for the test hook's checks. */
+  onStep?: (w: WalkState, intent: Intent) => void;
+};
+
+const lerpAngle = (a: number, b: number, t: number) => {
+  let d = b - a;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  return a + d * t;
+};
+const smoother = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (t * 6 - 15) + 10));
+const NO_TURN = { x: 0, y: 0, z: 0, w: 1 };
+
+export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) {
+  const { physics, ground, world, client, rig, character } = d;
+  const R = physics.R;
+  const walker = createWalker(physics, ground.edge, at.feet, at.facing);
+  const w = walker.state;
+  let prev = { feet: w.feet, facing: w.facing };
+  let acc = 0;
+  let airFor = 0;
+  let shownGrounded = true;
+  const capsule = new R.Capsule(CAPSULE.half, CAPSULE.radius);
+  const ray = new R.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
+
+  // Sitting: where, and the blends down and up.
+  let sit: SitPlan | null = null;
+  let sitT = 0;
+  let sitDur = 0;
+  let sitFrom = { root: at.feet, facing: at.facing };
+  let standT = Infinity;
+  let standFrom = { root: at.feet, facing: at.facing };
+  let sitAsk = 0;
+  // Idle: the wide shot is asked for a little before it's due.
+  let idle = 0;
+  let wideAsk = 0;
+  let widePose: CamPose | null = null;
+
+  /** The first solid under a point, from just above it, or NaN. */
+  const dropTo = (x: number, y: number, z: number, reach = 3) => {
+    ray.origin = { x, y, z };
+    const hit = physics.world.castRay(ray, reach, true, undefined, SOLID_QUERY);
+    return hit ? y - hit.timeOfImpact : NaN;
+  };
+  /** True if a standing walker fits here, feet on the first solid below. */
+  const standAt = (x: number, z: number, from: number): Vec3 | null => {
+    const y = dropTo(x, from + 1.5, z, 4);
+    if (Number.isNaN(y)) return null;
+    const hit = physics.world.intersectionWithShape({ x, y: y + CAPSULE_LIFT + 0.06, z }, NO_TURN, capsule, undefined, SOLID_QUERY);
+    return hit ? null : [x, y, z];
+  };
+
+  /** A rock seat facing `facing`: hips on the rock's front edge, feet on the ground below. */
+  const rockSeat = (top: Vec3, facing: number): SitPlan | null => {
+    const fx = Math.cos(facing);
+    const fz = Math.sin(facing);
+    for (let dd = 0.6; dd >= 0; dd -= 0.05) {
+      const hx = top[0] + fx * dd;
+      const hz = top[2] + fz * dd;
+      const hip = dropTo(hx, top[1] + 0.3, hz, 1);
+      if (Number.isNaN(hip) || hip < top[1] - 0.12) continue;
+      const foot = dropTo(hx + fx * 0.45, top[1] + 0.3, hz + fz * 0.45, 2);
+      const drop = hip - foot;
+      if (Number.isNaN(foot) || drop < 0.25 || drop > 0.8) return null;
+      const stand = standAt(hx + fx * 0.75, hz + fz * 0.75, foot);
+      if (!stand) return null;
+      return { kind: "rock", root: [hx + fx * 0.06, foot, hz + fz * 0.06], facing, seat: drop, stand };
+    }
+    return null;
+  };
+
+  const planSit = (): SitPlan | null => {
+    const [px, py, pz] = w.feet;
+    const near = world.seats
+      .map((s) => ({ s, dist: Math.hypot(s.pos[0] - px, s.pos[2] - pz) }))
+      .filter((c) => c.dist < SIT_REACH)
+      .sort((a, b) => a.dist - b.dist);
+    for (const { s } of near) {
+      if (s.kind === "foot") {
+        const fx = Math.cos(s.facing);
+        const fz = Math.sin(s.facing);
+        const stand = standAt(s.pos[0] + fx * 0.6, s.pos[2] + fz * 0.6, s.pos[1]) ?? standAt(px, pz, py);
+        if (stand) return { kind: "foot", root: s.pos, facing: s.facing, seat: 0, stand };
+      } else if (s.kind === "bench") {
+        // A plank bench with no back: sit on the side you came from, facing back that way,
+        // so the glide onto the seat never passes through the plank.
+        let f = s.facing;
+        if (Math.cos(f) * (px - s.pos[0]) + Math.sin(f) * (pz - s.pos[2]) < 0) f += Math.PI;
+        const fx = Math.cos(f);
+        const fz = Math.sin(f);
+        const rx = s.pos[0] + fx * 0.06;
+        const rz = s.pos[2] + fz * 0.06;
+        const gy = ground.height(rx, rz);
+        const stand = standAt(s.pos[0] + fx * 0.6, s.pos[2] + fz * 0.6, gy) ?? standAt(px, pz, py);
+        if (stand) return { kind: "bench", root: [rx, gy, rz], facing: f, seat: s.pos[1] - gy, stand };
+      } else {
+        // A rock: on the side you're on, or else facing the view.
+        const mine = Math.atan2(pz - s.pos[2], px - s.pos[0]);
+        const plan = rockSeat(s.pos, mine) ?? rockSeat(s.pos, s.facing);
+        if (plan) return plan;
+      }
+    }
+    // The grass where you stand, if it's flat and it is the grass (not a rock top).
+    if (w.grounded && ground.slope(px, pz) < GRASS_SIT_SLOPE && Math.abs(py - ground.height(px, pz)) < 0.08) {
+      return { kind: "grass", root: [px, py, pz], facing: w.facing, seat: 0, stand: [px, py, pz] };
+    }
+    return null;
+  };
+
+  const sitDown = (plan: SitPlan) => {
+    sitFrom = { root: shown.root, facing: shown.facing };
+    sit = plan;
+    sitT = 0;
+    const dist = Math.hypot(plan.root[0] - sitFrom.root[0], plan.root[2] - sitFrom.root[2]);
+    sitDur = Math.min(0.7, 0.35 + 0.15 * dist);
+    standT = Infinity;
+    idle = 0;
+    const token = ++sitAsk;
+    const seatPos: Vec3 = [plan.root[0], plan.root[1] + plan.seat, plan.root[2]];
+    client
+      .sit(seatPos, plan.facing)
+      .then((pose) => {
+        if (token === sitAsk && sit === plan) rig.toShot("sit", pose, SIT_PULL);
+      })
+      .catch(() => {});
+  };
+
+  const standUp = () => {
+    if (!sit) return;
+    standFrom = { root: shown.root, facing: shown.facing };
+    walker.teleport(sit.stand, sit.facing);
+    prev = { feet: w.feet, facing: w.facing };
+    sit = null;
+    sitAsk++;
+    standT = 0;
+    if (rig.mode === "sit") rig.toFollow(SIT_OUT);
+  };
+
+  // What the figure shows this frame: its root, facing and motion.
+  const shown = { root: at.feet as Vec3, facing: at.facing };
+  const motion: Motion = { speed: 0, grounded: true, sit: 0, seat: 0 };
+  let steps = 0;
+
+  const update = (dt: number, intent: Intent) => {
+    const moving = Math.hypot(intent.move[0], intent.move[1]);
+    const looked = intent.look[0] !== 0 || intent.look[1] !== 0 || intent.zoom !== 0;
+
+    // The camera: the arrival and the wide shot hold until the player does anything; the sit
+    // shot until they look around (they stay seated).
+    if (intent.active) {
+      if (rig.mode === "arrival") rig.toFollow(ARRIVAL_OUT);
+      else if (rig.mode === "wide") rig.toFollow(WIDE_OUT);
+      else if (rig.mode === "sit" && looked) rig.toFollow(SIT_OUT);
+    }
+
+    // Sit and stand.
+    if (sit) {
+      if (intent.sit || intent.hop || moving > STAND_MOVE) standUp();
+    } else if (intent.sit) {
+      const plan = planSit();
+      if (plan) sitDown(plan);
+    }
+
+    // Walk: fixed steps, the input turned from the camera's frame into the world's.
+    const yaw = rig.heading();
+    const fx = Math.cos(yaw);
+    const fz = Math.sin(yaw);
+    const mx = sit ? 0 : intent.move[0];
+    const my = sit ? 0 : intent.move[1];
+    const move: [number, number] = [fx * my - fz * mx, fz * my + fx * mx];
+    let hop = !sit && intent.hop;
+    acc += dt;
+    steps = 0;
+    while (acc >= STEP && steps < MAX_STEPS) {
+      prev = { feet: w.feet, facing: w.facing };
+      if (!sit) walker.step({ move, run: intent.run, hop });
+      hop = false;
+      acc -= STEP;
+      steps++;
+      d.onStep?.(w, intent);
+    }
+    if (steps === MAX_STEPS) acc = Math.min(acc, STEP);
+    const a = acc / STEP;
+    const feet: Vec3 = [
+      prev.feet[0] + (w.feet[0] - prev.feet[0]) * a,
+      prev.feet[1] + (w.feet[1] - prev.feet[1]) * a,
+      prev.feet[2] + (w.feet[2] - prev.feet[2]) * a,
+    ];
+    const facing = lerpAngle(prev.facing, w.facing, a);
+
+    // Where the figure is: the walker, a seat, or a blend between them.
+    if (sit) {
+      sitT += dt;
+      const t = smoother(sitT / sitDur);
+      shown.root = [
+        sitFrom.root[0] + (sit.root[0] - sitFrom.root[0]) * t,
+        sitFrom.root[1] + (sit.root[1] - sitFrom.root[1]) * t,
+        sitFrom.root[2] + (sit.root[2] - sitFrom.root[2]) * t,
+      ];
+      shown.facing = lerpAngle(sitFrom.facing, sit.facing, t);
+    } else if (standT < STAND_UP) {
+      standT += dt;
+      const t = smoother(standT / STAND_UP);
+      shown.root = [
+        standFrom.root[0] + (feet[0] - standFrom.root[0]) * t,
+        standFrom.root[1] + (feet[1] - standFrom.root[1]) * t,
+        standFrom.root[2] + (feet[2] - standFrom.root[2]) * t,
+      ];
+      shown.facing = lerpAngle(standFrom.facing, facing, t);
+    } else {
+      shown.root = feet;
+      shown.facing = facing;
+    }
+
+    // The figure's animation follows the walker: speed, the ground (with a moment's grace
+    // for bumps, none for a hop), and the seat.
+    airFor = w.grounded ? 0 : airFor + dt;
+    shownGrounded = w.grounded || (airFor < AIR_GRACE && w.sinceHop > 0.25);
+    motion.speed = sit ? 0 : w.speed;
+    motion.grounded = sit ? true : shownGrounded;
+    motion.sit = sit ? 1 : 0;
+    if (sit) motion.seat = sit.seat;
+
+    // Idle: standing still with nothing pressed, the camera following.
+    const still = !sit && !intent.active && w.speed < 0.05 && w.grounded && rig.mode === "follow" && !rig.blending;
+    if (still) idle += dt;
+    else {
+      idle = 0;
+      widePose = null;
+      wideAsk++;
+    }
+    if (idle >= IDLE_ASK && idle - dt < IDLE_ASK) {
+      const token = ++wideAsk;
+      client
+        .wide(w.feet, w.facing)
+        .then((pose) => {
+          if (token === wideAsk) widePose = pose;
+        })
+        .catch(() => {});
+    }
+    if (idle >= IDLE_WIDE && widePose) {
+      rig.toShot("wide", widePose, WIDE_DRIFT);
+      widePose = null;
+      idle = 0;
+    }
+    return { feet, steps };
+  };
+
+  return {
+    walker,
+    update,
+    /** The figure as shown: root, facing and the motion its animation follows. */
+    shown,
+    motion,
+    get sitting(): SitKind | null {
+      return sit?.kind ?? null;
+    },
+    get idle() {
+      return idle;
+    },
+    get steps() {
+      return steps;
+    },
+    /** Puts the walker somewhere (the test hook's sweep and checks). */
+    teleport(p: Vec3, facing?: number) {
+      if (sit) standUp();
+      standT = Infinity;
+      walker.teleport(p, facing);
+      prev = { feet: w.feet, facing: w.facing };
+      shown.root = w.feet;
+      shown.facing = w.facing;
+    },
+    dispose() {
+      // The Rapier world owns the shapes' memory; nothing else to free here.
+    },
+    /** Exposed so the figure's placement can be applied by the caller after update(). */
+    apply() {
+      character.object.position.set(shown.root[0], shown.root[1], shown.root[2]);
+      // The figure's model faces +z; facing is an azimuth atan2(z, x).
+      character.object.rotation.y = Math.PI / 2 - shown.facing;
+    },
+  };
+}
+
+export type Player = ReturnType<typeof createPlayer>;

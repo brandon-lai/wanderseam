@@ -9,9 +9,8 @@ import { NEAR, type World } from "../world/types.ts";
 // never collide. The tree's leaf clumps exist only for the camera, so it never pushes into
 // the canopy; the walker passes under them.
 //
-// The build is a list of small jobs so a later phase can spread it over frames while the
-// next world warms up (Phase 3); for now it runs in one go and reports how long the
-// longest job took.
+// The build is a list of small jobs (physicsBuild), so the page yields to the browser
+// between them, and Phase 3 can spread them over frames while the next world warms up.
 
 export type Rapier = typeof RapierModule;
 
@@ -40,8 +39,10 @@ export type Physics = {
   world: RapierWorld;
   walker: Collider;
   controller: KinematicCharacterController;
-  /** Milliseconds: the whole build, the longest single job, and each kind. */
+  /** Milliseconds: the build's own work, its span from start to end (with any yields between
+   *  jobs), the longest single job, and each kind. */
   buildMs: number;
+  spanMs: number;
   longestJobMs: number;
   stageMs: Record<string, number>;
   counts: Record<string, number>;
@@ -149,54 +150,77 @@ function colliderJobs(R: Rapier, pw: RapierWorld, world: World): Job[] {
   return jobs;
 }
 
-/** Builds the physics for a world: every collider, the walker's capsule and its controller. */
+/** Builds the physics for a world in one go: every collider, the walker's capsule and its controller. */
 export function createPhysics(R: Rapier, world: World, feet: [number, number, number]): Physics {
+  const build = physicsBuild(R, world, feet);
+  while (build.next());
+  return build.done();
+}
+
+/**
+ * The same build, one job per next() call (false once nothing is left), so the page can
+ * yield to the browser between jobs and no single task holds the main thread for long.
+ */
+export function physicsBuild(R: Rapier, world: World, feet: [number, number, number]) {
   const t0 = performance.now();
   const pw = new R.World({ x: 0, y: -9.81, z: 0 });
   const stageMs: Record<string, number> = {};
   let longestJobMs = 0;
-  for (const job of colliderJobs(R, pw, world)) {
+  let workMs = 0;
+  const jobs = colliderJobs(R, pw, world);
+  // The last job puts every collider in the scene-query tree: one step does it.
+  jobs.push({ kind: "index", run: () => pw.step() });
+  let i = 0;
+  const next = () => {
+    const job = jobs[i++];
+    if (!job) return false;
     const a = performance.now();
     job.run();
     const ms = performance.now() - a;
+    workMs += ms;
     stageMs[job.kind] = (stageMs[job.kind] ?? 0) + ms;
     if (ms > longestJobMs) longestJobMs = ms;
-  }
-  // The walker: a free capsule, moved only by the controller (setTranslation takes effect
-  // at once, so the world never needs stepping).
-  const walker = pw.createCollider(
-    R.ColliderDesc.capsule(CAPSULE.half, CAPSULE.radius)
-      .setTranslation(feet[0], feet[1] + CAPSULE_LIFT, feet[2])
-      .setCollisionGroups(groups(WALKER, SOLID)),
-  );
-  const controller = pw.createCharacterController(SKIN);
-  controller.setUp({ x: 0, y: 1, z: 0 });
-  controller.setSlideEnabled(true);
-  controller.setMaxSlopeClimbAngle((MAX_CLIMB_DEG * Math.PI) / 180);
-  controller.setMinSlopeSlideAngle((MAX_CLIMB_DEG * Math.PI) / 180);
-  // No autostep: steps and rocks take the hop, as the PRD has it. The capsule's round foot
-  // still rides over lips of a few centimetres. With autostep on (0.2 or 0.35 m) the
-  // controller stepped onto rock shoulders too steep to stand on, slid off and stepped
-  // again, so the walker bobbed at a rock's foot.
-  controller.disableAutostep();
-  controller.enableSnapToGround(0.4);
-  controller.setApplyImpulsesToDynamicBodies(false);
-  // One step puts every collider in the scene-query tree.
-  const s0 = performance.now();
-  pw.step();
-  const stepMs = performance.now() - s0;
-  stageMs.index = stepMs;
-  if (stepMs > longestJobMs) longestJobMs = stepMs;
-  const counts = { colliders: pw.colliders.len(), rocks: world.rocks.length, boxes: world.boxes.length, wood: world.tree.wood.length, clumps: world.tree.clumps.length };
-  return {
-    R,
-    world: pw,
-    walker,
-    controller,
-    buildMs: performance.now() - t0,
-    longestJobMs,
-    stageMs,
-    counts,
-    free: () => pw.free(),
+    return i < jobs.length;
   };
+  const done = (): Physics => {
+    while (next());
+    // The walker: a free capsule, moved only by the controller (setTranslation takes effect
+    // at once, so the world never needs stepping).
+    const walker = pw.createCollider(
+      R.ColliderDesc.capsule(CAPSULE.half, CAPSULE.radius)
+        .setTranslation(feet[0], feet[1] + CAPSULE_LIFT, feet[2])
+        .setCollisionGroups(groups(WALKER, SOLID)),
+    );
+    const controller = pw.createCharacterController(SKIN);
+    controller.setUp({ x: 0, y: 1, z: 0 });
+    controller.setSlideEnabled(true);
+    controller.setMaxSlopeClimbAngle((MAX_CLIMB_DEG * Math.PI) / 180);
+    controller.setMinSlopeSlideAngle((MAX_CLIMB_DEG * Math.PI) / 180);
+    // No autostep: steps and rocks take the hop, as the PRD has it. The capsule's round foot
+    // still rides over lips of a few centimetres. With autostep on (0.2 or 0.35 m) the
+    // controller stepped onto rock shoulders too steep to stand on, slid off and stepped
+    // again, so the walker bobbed at a rock's foot.
+    controller.disableAutostep();
+    controller.enableSnapToGround(0.4);
+    controller.setApplyImpulsesToDynamicBodies(false);
+    const counts = { colliders: pw.colliders.len(), rocks: world.rocks.length, boxes: world.boxes.length, wood: world.tree.wood.length, clumps: world.tree.clumps.length };
+    return {
+      R,
+      world: pw,
+      walker,
+      controller,
+      buildMs: workMs,
+      spanMs: performance.now() - t0,
+      longestJobMs,
+      stageMs,
+      counts,
+      free: () => pw.free(),
+    };
+  };
+  return { next, done, jobs: jobs.length };
+}
+
+/** True for the tree's leaf clumps, which only the camera keeps out of. */
+export function isCanopy(c: Collider): boolean {
+  return ((c.collisionGroups() >>> 16) & CANOPY) !== 0;
 }

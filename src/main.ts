@@ -1,6 +1,9 @@
 import * as THREE from "three/webgpu";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { readSwitches, type Switches } from "./switches";
+import { createInput } from "./play/input";
+import { createRig, fitFov, type Rig } from "./play/rig";
+import { createPlayer, type Player } from "./play/player";
+import { physicsBuild, type Physics, type Rapier } from "./play/physics";
 import { createRng } from "./world/rng";
 import { createGround, createWorldClient } from "./world/client";
 import { LONE_TREE_MEADOW, RECIPES, lookAt } from "./world/recipe";
@@ -44,18 +47,23 @@ import {
 const SCENE_PIXEL_CAP = 1.3e6;
 const FROZEN_TIME = 7.3; // seconds of world time shown when motion is frozen
 const DEG = Math.PI / 180;
-/** The narrowest horizontal field of view a frame keeps, in degrees. */
-const MIN_HFOV = 28;
-/** How far a tall frame may widen its vertical field of view to keep MIN_HFOV. */
-const MAX_VFOV = 60;
-/** Landscape frames keep the composed field of view; a tall one widens to keep MIN_HFOV across. */
-function fitFov(fov: number, aspect: number): number {
-  const keep = (2 * Math.atan(Math.tan((MIN_HFOV / 2) * DEG) / aspect)) / DEG;
-  return Math.max(fov, Math.min(keep, MAX_VFOV));
-}
 /** While the first world builds, the page is bare primed canvas; the painting fades in over it. */
 const PAINT_IN_MS = 1400;
 const PAINT_IN_REDUCED_MS = 400;
+/** Under reduced motion a change of shot dips to bare canvas and back instead of moving. */
+const CUT_OUT_MS = 180;
+const CUT_IN_MS = 220;
+/** Under reduced motion the figure's animation runs while it moves and this long after, then
+ *  holds, so a still scene stops drawing frames. */
+const SETTLE_S = 1.5;
+
+/** Gives the browser a turn (a frame can be drawn) between two pieces of main-thread work. */
+const yieldToBrowser = () =>
+  new Promise<void>((r) => {
+    const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+    if (s?.yield) void s.yield().then(r);
+    else setTimeout(r, 0);
+  });
 
 type Bench = {
   backend: string;
@@ -97,6 +105,24 @@ type WS = {
   /** One frame at the drawing-buffer size, read back from a render target, as a PNG data URL. */
   grab?: () => Promise<string>;
   setBrush?: (b: number) => void;
+  /** Play mode: from the world's arrival on the main thread to the walker taking over. */
+  handover?: Handover;
+};
+
+type Handover = {
+  /** From the worker's world arriving to the walker live, and from the first frame to it. */
+  worldToPlayMs: number;
+  physicsMs: number;
+  rapierInitMs: number;
+  physics: { buildMs: number; spanMs: number; longestJobMs: number; stageMs: Record<string, number>; counts: Record<string, number>; jobs: number };
+  /** False where the browser has no Long Tasks API (the numbers below are then 0). */
+  longTaskApi: boolean;
+  longestTaskMs: number;
+  longestPhysicsTaskMs: number;
+  /** Every long task (over 50 ms) in the handover, ms after the world arrived. */
+  longTasks: { at: number; ms: number }[];
+  /** Main-thread time per step from the world's arrival to the first frame, in order. */
+  mainMs: Record<string, number>;
 };
 
 declare global {
@@ -149,6 +175,21 @@ async function start(sw: Switches) {
   const client = createWorldClient();
   const built = client.generate(sw.seed);
   const viewsP = sw.capture ? built.then(() => client.views()) : null;
+  // Rapier (WASM, about 1.7 MB gzipped) downloads while the world builds. It's started only
+  // after the first frame is on screen, and the walker waits for it; the painting doesn't.
+  const rapierMod = sw.capture ? null : import("@dimforge/rapier3d-compat");
+  rapierMod?.catch(() => {});
+  // Long tasks on the main thread, for the handover's longest (ws.handover).
+  const longTasks: { at: number; ms: number }[] = [];
+  let taskObserver: PerformanceObserver | null = null;
+  try {
+    taskObserver = new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) longTasks.push({ at: e.startTime, ms: e.duration });
+    });
+    taskObserver.observe({ type: "longtask", buffered: true });
+  } catch {
+    taskObserver = null;
+  }
   const painterly = sw.painterly;
   ws.painterly = painterly;
   const renderer = new THREE.WebGPURenderer({
@@ -190,6 +231,21 @@ async function start(sw: Switches) {
   };
   ws.stage = "world";
   const { world, ms: genMs } = await built;
+  const worldAt = performance.now();
+  // Main-thread laps through the handover, for the report (see Handover.mainMs).
+  const laps: [string, number][] = [];
+  let lapT = worldAt;
+  const lap = (name: string) => {
+    const t = performance.now();
+    laps.push([name, t - lapT]);
+    lapT = t;
+  };
+  // A yield between the heavy steps, so no one task holds the page while the world is
+  // handed over (Handover.longestTaskMs). The laps leave out the time spent away.
+  const breathe = async () => {
+    await yieldToBrowser();
+    lapT = performance.now();
+  };
   ws.seed = world.seed;
   ws.hash = world.hash;
   ws.genMs = genMs;
@@ -201,8 +257,10 @@ async function start(sw: Switches) {
   s.noise = tex.noise;
   s.clouds = { texture: cloudField.texture };
   const ground = createGround(world);
+  lap("look+ground");
   ws.stage = "maps";
   const maps = createWorldMaps(world);
+  lap("maps");
   const treeBase = world.tree.base;
   // Cloud shadows, phased for the view the player opens on (at the real aspect; in capture
   // mode the requested view): its foreground in shade, the tree, the points of interest and
@@ -227,6 +285,8 @@ async function start(sw: Switches) {
   const sunShadow = painterly ? createSunShadow(renderer, s.sunDir, { heightAt: maps.height }) : null;
   const sunAt = sunShadow?.at;
   const sunGround = sunShadow?.ground;
+  lap("shadow");
+  await breathe();
 
   ws.stage = "scene";
   const scene = new THREE.Scene();
@@ -239,20 +299,31 @@ async function start(sw: Switches) {
     pathWear: recipe.path?.wear ?? 0,
     pathWidth: recipe.path?.width ?? 0,
   });
+  lap("terrain");
   const tree = createTree(world.tree, treeOcc, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes, weave: tex.weave, sunAt });
+  lap("tree");
+  await breathe();
   const props = createProps(world, treeOcc, s, { strokes: tex.strokes, sunAt });
-  // The walker, standing at the arrival spot facing the view.
+  lap("props");
+  await breathe();
+  // The walker, standing at the arrival spot facing the view. Its model faces +z; facing
+  // is an azimuth, atan2(z, x).
   const character = createCharacter(s, { sunAt, stillVis: stillVisAt(groundShadow, s.sunDir, maps.height) });
   character.object.position.set(...world.arrival.figure);
-  character.object.rotation.y = world.arrival.facing;
+  character.object.rotation.y = Math.PI / 2 - world.arrival.facing;
   const idle = { speed: 0, grounded: true, sit: 0, seat: 0 };
   character.setStill(idle, FROZEN_TIME);
   if (sunShadow) for (const m of [...props.casters, character.mesh]) sunShadow.cast(m);
   const shadowFocus = new THREE.Vector3(...world.arrival.figure);
+  lap("character");
   const woods = createWoods(world, s, { leafAtlas: tex.leaf });
+  lap("woods");
   const floraDeps = { maps, groundShadow, sunGround, tree: [treeBase[0], treeBase[2]] as [number, number] };
   const grass = createGrass(s, { atlas: tex.grass, ...floraDeps });
+  lap("grass");
   const flowers = sw.flowers !== 0 ? createFlowers(s, { atlas: tex.flower, noise: tex.noise, ...floraDeps }, { webgpu: isWebGPU }) : null;
+  lap("flowers");
+  await breathe();
   scene.add(terrain.mesh, tree.group, props.group, character.object, woods.mesh, grass.mesh);
   if (flowers) scene.add(flowers.mesh);
   const sky = createSky(s, rng.fork("sky"), {
@@ -286,47 +357,68 @@ async function start(sw: Switches) {
   const frozen = sw.capture || sw.reducedMotion;
   const clock = new THREE.Timer();
   let worldTime = FROZEN_TIME;
+  // Set whenever something on screen changes outside the camera and the clock (see the loop).
+  let dirty = true;
+  const invalidate = () => {
+    dirty = true;
+  };
+  // The walker arrives once Rapier has loaded and the colliders are built (after the first
+  // frame is on screen); until then the arrival view holds.
+  let play: { player: Player; physics: Physics } | null = null;
+  const figureAt = (): Vec3 => play?.player.shown.root ?? world.arrival.figure;
 
-  // Camera and controls. The arrival view is the generator's composed one (PRD rule 6); in
-  // capture mode, the look test's view N on its fixed seed.
+  // Under reduced motion a change of shot is a cut: the painting dips to bare canvas, the
+  // camera jumps while nothing shows, and the painting comes back. A second cut asked for
+  // during a dip replaces the first.
+  let cutApply: (() => void) | null = null;
+  let cutting = false;
+  const dip = (apply: () => void) => {
+    cutApply = apply;
+    if (cutting) return;
+    cutting = true;
+    const from = getComputedStyle(canvas).opacity;
+    const out = canvas.animate([{ opacity: from }, { opacity: 0 }], { duration: CUT_OUT_MS, easing: "ease-out", fill: "forwards" });
+    out.onfinish = () => {
+      cutApply?.();
+      cutApply = null;
+      invalidate();
+      // Two frames, so the new view has been drawn before the painting comes back.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CUT_IN_MS, easing: "ease-out" });
+          out.cancel();
+          cutting = false;
+        }),
+      );
+    };
+  };
+
+  // The camera. The arrival view is the generator's composed one (PRD rule 6); in capture
+  // mode, the look test's view N on its fixed seed, held still. In play the rig
+  // (src/play/rig.ts) drives it: the arrival, then the follow camera and its shots.
   const views = viewsP ? await viewsP : null;
   const viewIndex = sw.view ?? 0;
   const pose: CamPose = views ? views[Math.min(viewIndex, views.length - 1)] : world.arrival.camera;
   const camera = new THREE.PerspectiveCamera(pose.fov, 1, 0.3, 12000);
   camera.position.set(...pose.eye);
   camera.lookAt(...pose.target);
-  const controls = new OrbitControls(camera, canvas);
-  controls.target.set(...pose.target);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.enablePan = false;
-  controls.minDistance = 4;
-  controls.maxDistance = 220;
-  controls.minPolarAngle = 0.18 * Math.PI;
-  controls.maxPolarAngle = 0.62 * Math.PI;
-  controls.rotateSpeed = 0.6;
-  controls.zoomSpeed = 0.7;
-  controls.enabled = !sw.capture;
-  // Until someone drags, the composed pose holds and only the field of view fits the
-  // frame's shape. resize() calls this.
-  let composed = true;
-  controls.addEventListener("start", () => (composed = false));
+  const rig: Rig | null = sw.capture ? null : createRig({ camera, height: ground.height, reduced: sw.reducedMotion, cut: dip });
+  rig?.open(pose, world.arrival.figure);
+  // resize() calls this. A composed view keeps its pose and fits its field of view to the
+  // frame's shape; its cloud shadows are phased for it at the real aspect.
   const fitView = (aspect: number) => {
-    camera.fov = fitFov(pose.fov, aspect);
-    if (!composed) return;
-    phaseClouds(pose.eye, pose.target, worldTime);
-    camera.position.set(...pose.eye);
-    controls.target.set(...pose.target);
-    camera.lookAt(...pose.target);
-    controls.update();
+    if (!rig) {
+      camera.fov = fitFov(pose.fov, aspect);
+      phaseClouds(pose.eye, pose.target, worldTime);
+      camera.position.set(...pose.eye);
+      camera.lookAt(...pose.target);
+      return;
+    }
+    if (rig.mode === "arrival") phaseClouds(pose.eye, pose.target, worldTime);
+    rig.update(0, figureAt(), [0, 0], [0, 0], 0, aspect);
   };
 
   const post = painterly ? createPost(s, { weave: tex.weave, strokes: tex.strokes, noise: tex.noise }, { brush: sw.brush ?? look.brush }) : null;
-  // Set whenever something on screen changes outside the camera and the clock (see the loop).
-  let dirty = true;
-  const invalidate = () => {
-    dirty = true;
-  };
   ws.setBrush = (b: number) => {
     post?.setBrush(Math.max(0, Math.min(1, b)));
     invalidate();
@@ -360,22 +452,66 @@ async function start(sw: Switches) {
 
   const basis = { x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3() };
 
-  // Advances time and the camera; says whether anything on screen can have changed.
+  // Play: the input, read once a frame; the player (walker, figure, sit, idle) once physics
+  // has arrived; the rig every frame. simMs keeps each frame's main-thread simulation time
+  // (input, physics steps, the figure's animation, the camera's sweeps), for the speed table.
+  const input = rig ? createInput(canvas) : null;
+  const simMs: number[] = [];
+  let settle = 0;
+  const lastShown = { x: NaN, y: NaN, z: NaN, f: NaN, sit: -1 };
+  const stepPlay = (dt: number): boolean => {
+    if (!rig || !input) return false;
+    const t0 = performance.now();
+    const intent = input.read(dt);
+    let changed: boolean;
+    if (play) {
+      const { player } = play;
+      player.update(dt, intent);
+      player.apply();
+      const { root, facing } = player.shown;
+      const m = player.motion;
+      // Moves under 0.1 mm don't count (Rapier works in 32-bit floats, so a walker standing
+      // still can wobble by about that much), but they add up until they do.
+      const near = (a: number, b: number) => Math.abs(a - b) < 1e-4;
+      const figMoved = !near(root[0], lastShown.x) || !near(root[1], lastShown.y) || !near(root[2], lastShown.z) || !near(facing, lastShown.f) || m.sit !== lastShown.sit;
+      if (figMoved) {
+        lastShown.x = root[0];
+        lastShown.y = root[1];
+        lastShown.z = root[2];
+        lastShown.f = facing;
+        lastShown.sit = m.sit;
+      }
+      // Under reduced motion the world holds still, and the figure's own idle motion with it:
+      // it animates while it moves and for a moment after, then holds its pose.
+      if (figMoved || m.speed > 0.01 || !m.grounded) settle = 0;
+      else settle += dt;
+      const animate = !sw.reducedMotion || settle < SETTLE_S;
+      if (animate) character.update(dt, m);
+      const vel: [number, number] = player.sitting ? [0, 0] : player.walker.state.vel;
+      const moved = rig.update(dt, root, vel, intent.look, intent.zoom, camera.aspect);
+      shadowFocus.set(root[0], root[1], root[2]);
+      changed = moved || figMoved || animate;
+    } else {
+      // Physics is still on its way: the arrival holds, and the figure idles.
+      if (!frozen) character.update(dt, idle);
+      changed = rig.update(dt, world.arrival.figure, [0, 0], [0, 0], 0, camera.aspect);
+    }
+    simMs.push(performance.now() - t0);
+    if (simMs.length > 600) simMs.shift();
+    return changed;
+  };
+
+  // Advances time and the play; says whether anything on screen can have changed.
   const advance = () => {
     clock.update();
     const dt = Math.min(clock.getDelta(), 0.1);
     let changed = false;
     if (!frozen) {
       worldTime += dt;
-      character.update(dt, idle);
       changed = true;
     }
-    if (controls.enabled && controls.update()) {
-      changed = true;
-      // Stay above the ground.
-      const floor = ground.height(camera.position.x, camera.position.z) + 0.5;
-      if (camera.position.y < floor) camera.position.y = floor;
-    }
+    if (rig) changed = stepPlay(dt) || changed;
+    else if (!frozen) character.update(dt, idle);
     return changed;
   };
 
@@ -389,6 +525,7 @@ async function start(sw: Switches) {
     s.u.pixelScale.value = sceneH / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
     terrain.update(camera);
     flowers?.update(camera);
+    props.update(camera);
     sunShadow?.focus(shadowFocus);
   };
 
@@ -426,12 +563,14 @@ async function start(sw: Switches) {
     ws.frame++;
   };
 
+  lap("sky+post+setup");
   ws.stage = "compile";
   renderer.setRenderTarget(post ? post.sceneRT : null);
   renderer.setMRT(post ? post.mrt : null);
   await renderer.compileAsync(scene, camera);
   if (!skyInWorld) await renderer.compileAsync(sky.scene, camera);
   renderer.setMRT(null);
+  lap("compile");
 
   // ?perf=1 overlay: frame time, pass timings, backend and resolution scale.
   const overlay = sw.perf ? document.createElement("pre") : null;
@@ -640,10 +779,31 @@ async function start(sw: Switches) {
     }
   };
 
-  if (import.meta.env.DEV) Object.assign(window, { __wsDev: { camera, controls, invalidate, world, ground, s, character, terrain, shadowFocus } });
+  if (import.meta.env.DEV)
+    Object.assign(window, {
+      __wsDev: {
+        camera,
+        rig,
+        input,
+        get play() {
+          return play;
+        },
+        invalidate,
+        world,
+        ground,
+        s,
+        character,
+        terrain,
+        shadowFocus,
+        simMs,
+      },
+    });
   ws.stage = "warm";
   // A few frames so every pipeline and texture is warm before anyone looks.
+  lap("overlay+hook");
+  await breathe();
   for (let i = 0; i < 3; i++) renderFrame();
+  lap("warm 3 frames");
   ws.stats = {
     ...(ws.stats ?? {}),
     grassTufts: grass.tufts,
@@ -672,6 +832,63 @@ async function start(sw: Switches) {
     // WebGL2 has no per-pass GPU timer here, so the overlay shows one fence-timed bench.
     setTimeout(() => void ws.bench?.(5).then((r) => (ws.perf = r.amortized)), 1500);
   }
+  if (!rig || !rapierMod) {
+    taskObserver?.disconnect();
+    return;
+  }
+
+  // The handover: Rapier starts, the colliders are built a job at a time with the browser
+  // given a turn between jobs, and the walker takes over from the arrival view. If physics
+  // can't start, the arrival view stays: a painting to look at, not a broken page.
+  ws.stage = "physics";
+  const handT0 = performance.now();
+  let rapierInitMs = 0;
+  let build: ReturnType<typeof physicsBuild>;
+  let physics: Physics;
+  try {
+    const R: Rapier = (await rapierMod).default;
+    await yieldToBrowser();
+    const initT0 = performance.now();
+    await R.init();
+    rapierInitMs = performance.now() - initT0;
+    await yieldToBrowser();
+    build = physicsBuild(R, world, world.arrival.figure);
+    while (build.next()) await yieldToBrowser();
+    physics = build.done();
+    await yieldToBrowser();
+  } catch (err) {
+    console.error(err);
+    taskObserver?.disconnect();
+    ws.error = `physics: ${err instanceof Error ? err.message : String(err)}`;
+    ws.stage = "ready";
+    return;
+  }
+  const player = createPlayer(
+    { physics, ground, world, client, rig, character, reduced: sw.reducedMotion },
+    { feet: world.arrival.figure, facing: world.arrival.facing },
+  );
+  rig.setPhysics(physics);
+  play = { player, physics };
+  invalidate();
+  const playAt = performance.now();
+  ws.stage = "play";
+  // Long-task entries arrive after their task: wait a moment, then keep the handover's.
+  setTimeout(() => {
+    taskObserver?.disconnect();
+    const inWindow = longTasks.filter((t) => t.at + t.ms >= worldAt && t.at <= playAt);
+    const inPhysics = longTasks.filter((t) => t.at + t.ms >= handT0 && t.at <= playAt);
+    ws.handover = {
+      worldToPlayMs: playAt - worldAt,
+      physicsMs: playAt - handT0,
+      rapierInitMs,
+      physics: { buildMs: physics.buildMs, spanMs: physics.spanMs, longestJobMs: physics.longestJobMs, stageMs: physics.stageMs, counts: physics.counts, jobs: build.jobs },
+      longTaskApi: !!taskObserver,
+      longestTaskMs: Math.max(0, ...inWindow.map((t) => t.ms)),
+      longestPhysicsTaskMs: Math.max(0, ...inPhysics.map((t) => t.ms)),
+      longTasks: inWindow.map((t) => ({ at: Math.round(t.at - worldAt), ms: Math.round(t.ms) })),
+      mainMs: Object.fromEntries(laps.map(([k, v]) => [k, Math.round(v * 10) / 10])),
+    };
+  }, 1000);
 }
 
 const switches = readSwitches();

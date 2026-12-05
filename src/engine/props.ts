@@ -10,13 +10,14 @@ import { visibilityCPU, type Occluders } from "./shadow";
 // the bench, and the one warm accent, a rucksack set down against a point of interest.
 // All modelled here in code from the world's data; the colliders are the same shapes.
 //
-// Everything is batched into a few meshes per 160 m tile, so the main pass and the shadow
-// pass can skip tiles out of view. Cast shadows come from the sun shadow map
-// (sunshadow.ts); the tree's dappled shadow is baked per vertex near the tree, since the
-// tree and these props stand still.
+// Everything is batched into a few meshes per 160 m tile (the wall stones as instances),
+// so the main pass and the shadow pass can skip tiles out of view. Cast shadows come from
+// the sun shadow map (sunshadow.ts); the tree's dappled shadow is baked near the tree (per
+// vertex, or per wall stone), since the tree and these props stand still.
 
 const TILE = 160;
 const TREE_SHADE = 60; // metres from the trunk within which the tree's shadow is baked
+const LOD_NEAR = 90; // metres from the camera to a wall tile's nearest stone before it draws the coarse pebble
 
 type Part = { geo: THREE.BufferGeometry; color: Rgb };
 
@@ -174,13 +175,21 @@ export function rockGeometry(rock: Rock): THREE.BufferGeometry {
   return geo;
 }
 
-/** A dry-stone wall: courses of flat stones along the generator's line, each one plane-cut pebble. */
-function wallGeometry(line: number[], rng: Rng): THREE.BufferGeometry[] {
-  const out: THREE.BufferGeometry[] = [];
-  const template = new THREE.IcosahedronGeometry(1, 1);
-  template.deleteAttribute("uv");
-  const q = new THREE.Quaternion();
-  const e = new THREE.Euler();
+/** Wall stones, as instances of one pebble: a matrix, a value, and the occlusion at the foot. */
+type StoneSet = { matrices: number[]; facet: number[]; foot: number[]; top: number[] };
+
+const _q = new THREE.Quaternion();
+const _e = new THREE.Euler();
+const _p = new THREE.Vector3();
+const _sc = new THREE.Vector3();
+const _m = new THREE.Matrix4();
+
+/**
+ * A dry-stone wall: courses of flat stones along the generator's line, each a scaled and
+ * turned copy of one pebble. Appends each stone to `out`: its matrix, its value, its wall's
+ * ground height and occlusion scale (the shade toward its foot), and the top of the stone.
+ */
+function wallStones(line: number[], rng: Rng, out: StoneSet) {
   for (let i = 0; i + 4 < line.length; i += 4) {
     const ax = line[i];
     const ay = line[i + 1];
@@ -205,30 +214,28 @@ function wallGeometry(line: number[], rng: Rng): THREE.BufferGeometry[] {
         const x = ax + (bx - ax) * mid;
         const z = az + (bz - az) * mid;
         const ground = ay + (by - ay) * mid;
-        const g = template.clone();
         const cut = c === courses - 1 && rng.next() < 0.35 ? 0.7 : 1; // a few top stones missing their crown
-        e.set(rng.range(-0.12, 0.12), yaw + rng.range(-0.15, 0.15), rng.range(-0.1, 0.1));
-        q.setFromEuler(e);
-        g.applyMatrix4(
-          new THREE.Matrix4().compose(
-            new THREE.Vector3(x + rng.range(-0.03, 0.03), ground + (c + 0.5) * ch - 0.05, z + rng.range(-0.03, 0.03)),
-            q,
-            new THREE.Vector3((sl * len) / 2 + 0.03, (ch / 2) * cut * rng.range(0.95, 1.15), depth * rng.range(0.9, 1.08)),
-          ),
-        );
-        g.computeVertexNormals();
-        const n = g.attributes.position.count;
-        const value = rng.range(-1, 1);
-        g.setAttribute("facet", new THREE.BufferAttribute(new Float32Array(n).fill(value), 1));
-        const ao = new Float32Array(n);
-        for (let k = 0; k < n; k++) ao[k] = Math.min(1, Math.max(0.3, (g.attributes.position.getY(k) - ground) / (h * 1.1)));
-        g.setAttribute("ao", new THREE.BufferAttribute(ao, 1));
-        out.push(g);
+        _e.set(rng.range(-0.12, 0.12), yaw + rng.range(-0.15, 0.15), rng.range(-0.1, 0.1));
+        _q.setFromEuler(_e);
+        _p.set(x + rng.range(-0.03, 0.03), ground + (c + 0.5) * ch - 0.05, z + rng.range(-0.03, 0.03));
+        _sc.set((sl * len) / 2 + 0.03, (ch / 2) * cut * rng.range(0.95, 1.15), depth * rng.range(0.9, 1.08));
+        _m.compose(_p, _q, _sc);
+        for (let k = 0; k < 16; k++) out.matrices.push(_m.elements[k]);
+        out.facet.push(rng.range(-1, 1));
+        out.foot.push(ground, 1 / (h * 1.1));
+        out.top.push(_p.x, _p.y + _sc.y, _p.z);
         t += sl;
       }
     }
   }
-  return out;
+}
+
+/** One pebble, flat-shaded: every face keeps its own normal, and instancing turns it with the stone. */
+function pebble(detail: number): THREE.BufferGeometry {
+  const g = new THREE.IcosahedronGeometry(1, detail);
+  g.deleteAttribute("uv");
+  g.computeVertexNormals(); // non-indexed, so these are the face normals
+  return g;
 }
 
 /**
@@ -238,7 +245,7 @@ function wallGeometry(line: number[], rng: Rng): THREE.BufferGeometry[] {
  */
 export type RockDeps = { strokes: THREE.Texture; sunAt?: (p: N, n: N) => N };
 
-export function rockMaterial(s: Shared, deps: RockDeps, name: string): THREE.NodeMaterial {
+export function rockMaterial(s: Shared, deps: RockDeps, name: string, opts: { ao?: N } = {}): THREE.NodeMaterial {
   const { recipe } = s;
   const c3 = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
   const pw = T.positionWorld;
@@ -278,7 +285,7 @@ export function rockMaterial(s: Shared, deps: RockDeps, name: string): THREE.Nod
     base: stone,
     n: nw,
     vis: T.attribute("vis", "float").mul(deps.sunAt ? deps.sunAt(pw, nw) : 1),
-    ao: T.attribute("ao", "float"),
+    ao: opts.ao ?? T.attribute("ao", "float"),
     form: 0.5,
   });
 }
@@ -310,18 +317,15 @@ export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: P
   group.name = "props";
   const casters: THREE.Mesh[] = [];
 
-  // Stone: the rocks and the walls, one material, batched by tile.
+  // Stone. The rocks are merged by tile. The walls run to tens of thousands of stones, each
+  // a scaled, turned copy of one pebble, so they are instances: copied out, they were ten
+  // million vertices and a second of main thread, and as instances each stone is 22 floats.
+  // Tiles beyond LOD_NEAR draw a coarser pebble (update() picks, each frame).
   const stone = rockMaterial(s, deps, "stone");
-  const stones: { geo: THREE.BufferGeometry; x: number; z: number }[] = [];
-  for (const r of world.rocks) stones.push({ geo: rockGeometry(r), x: r.c[0], z: r.c[2] });
-  const wallRng = rng.fork("walls");
-  for (const l of world.walls) for (const g of wallGeometry(l, wallRng)) {
-    g.computeBoundingSphere();
-    const c = g.boundingSphere!.center;
-    stones.push({ geo: g, x: c.x, z: c.z });
-  }
+  const rocks: { geo: THREE.BufferGeometry; x: number; z: number }[] = [];
+  for (const r of world.rocks) rocks.push({ geo: rockGeometry(r), x: r.c[0], z: r.c[2] });
   let stoneVerts = 0;
-  for (const [key, list] of byTile(stones, (v) => [v.x, v.z])) {
+  for (const [key, list] of byTile(rocks, (v) => [v.x, v.z])) {
     const geo = concat(
       list.map((v) => v.geo),
       ["position", "normal", "facet", "ao"],
@@ -333,6 +337,64 @@ export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: P
     group.add(mesh);
     casters.push(mesh);
   }
+
+  const set: StoneSet = { matrices: [], facet: [], foot: [], top: [] };
+  const wallRng = rng.fork("walls");
+  for (const l of world.walls) wallStones(l, wallRng, set);
+  const foot = T.attribute("foot", "vec2");
+  const wallMat = rockMaterial(s, deps, "wall", { ao: T.clamp(T.positionWorld.y.sub(foot.x).mul(foot.y), 0.3, 1) });
+  const pebbles = [pebble(1), pebble(0)];
+  const lods: { near: THREE.InstancedMesh; far: THREE.InstancedMesh; center: THREE.Vector3; radius: number }[] = [];
+  const stoneCount = set.facet.length;
+  const ids: number[] = [];
+  for (let i = 0; i < stoneCount; i++) ids.push(i);
+  for (const [key, list] of byTile(ids, (i) => [set.top[i * 3], set.top[i * 3 + 2]])) {
+    const n = list.length;
+    const matrices = new Float32Array(n * 16);
+    const facet = new Float32Array(n);
+    const footA = new Float32Array(n * 2);
+    const vis = new Float32Array(n).fill(1);
+    list.forEach((id, j) => {
+      for (let k = 0; k < 16; k++) matrices[j * 16 + k] = set.matrices[id * 16 + k];
+      facet[j] = set.facet[id];
+      footA[j * 2] = set.foot[id * 2];
+      footA[j * 2 + 1] = set.foot[id * 2 + 1];
+      const tx = set.top[id * 3];
+      const ty = set.top[id * 3 + 1];
+      const tz = set.top[id * 3 + 2];
+      if ((tx - tree[0]) ** 2 + (tz - tree[2]) ** 2 < TREE_SHADE * TREE_SHADE) vis[j] = visibilityCPU(treeOcc, [tx, ty + 0.05, tz], sun);
+    });
+    const instanceMatrix = new THREE.InstancedBufferAttribute(matrices, 16);
+    const attrs = {
+      facet: new THREE.InstancedBufferAttribute(facet, 1),
+      foot: new THREE.InstancedBufferAttribute(footA, 2),
+      vis: new THREE.InstancedBufferAttribute(vis, 1),
+    };
+    const [near, far] = pebbles.map((p, lod) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", p.getAttribute("position"));
+      geo.setAttribute("normal", p.getAttribute("normal"));
+      for (const [name, a] of Object.entries(attrs)) geo.setAttribute(name, a);
+      const mesh = new THREE.InstancedMesh(geo, wallMat, n);
+      mesh.instanceMatrix = instanceMatrix;
+      mesh.computeBoundingSphere();
+      mesh.name = `wall:${key}:${lod ? "far" : "near"}`;
+      group.add(mesh);
+      return mesh;
+    });
+    far.visible = false;
+    stoneVerts += n * pebbles[0].attributes.position.count;
+    casters.push(near);
+    lods.push({ near, far, center: near.boundingSphere!.center.clone(), radius: near.boundingSphere!.radius });
+  }
+  /** Picks each wall tile's pebble for the camera: the coarse one where the nearest stone is far. */
+  const update = (camera: THREE.Camera) => {
+    for (const l of lods) {
+      const far = camera.position.distanceTo(l.center) - l.radius > LOD_NEAR;
+      l.near.visible = !far;
+      l.far.visible = far;
+    }
+  };
 
   // Built things: the bench, the gate and its posts, vertex-coloured, batched by tile.
   const built: { part: Part; x: number; z: number }[] = [];
@@ -411,5 +473,5 @@ export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: P
     group.add(mesh);
     casters.push(mesh);
   }
-  return { group, casters, stoneVerts };
+  return { group, casters, update, stats: { rocks: world.rocks.length, wallStones: stoneCount, wallTiles: lods.length, stoneVerts } };
 }

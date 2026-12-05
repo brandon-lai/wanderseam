@@ -142,13 +142,18 @@ export function createSunShadow(renderer: THREE.WebGPURenderer, sunDir: THREE.Ve
   depthMaterial.side = THREE.DoubleSide;
   depthMaterial.name = "sun-shadow-caster";
 
-  /** Make a mesh cast: a twin sharing its geometry (and skeleton), on the shadow layer only. */
+  /** Make a mesh cast: a twin sharing its geometry (and skeleton, or instances), on the shadow layer only. */
   const cast = (mesh: THREE.Mesh) => {
     let twin: THREE.Mesh;
     if ((mesh as THREE.SkinnedMesh).isSkinnedMesh) {
       const sm = mesh as THREE.SkinnedMesh;
       const t = new THREE.SkinnedMesh(sm.geometry, depthMaterial);
       t.bind(sm.skeleton, sm.bindMatrix);
+      twin = t;
+    } else if ((mesh as THREE.InstancedMesh).isInstancedMesh) {
+      const im = mesh as THREE.InstancedMesh;
+      const t = new THREE.InstancedMesh(im.geometry, depthMaterial, im.count);
+      t.instanceMatrix = im.instanceMatrix;
       twin = t;
     } else twin = new THREE.Mesh(mesh.geometry, depthMaterial);
     twin.name = `${mesh.name}:caster`;

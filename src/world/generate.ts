@@ -6,7 +6,7 @@ import { createNoise2, fbm, type Noise2 } from "./noise.ts";
 import { LONE_TREE_MEADOW, resolveRecipe, type PoiKind, type Recipe } from "./recipe.ts";
 import { createRng, type Rng } from "./rng.ts";
 import { makeRock, rockPlanes } from "./rocks.ts";
-import { aimAt, followFrame, scoreFrame, toPose, type Frame, type Scene, type Subject } from "./scorer.ts";
+import { aimAt, cast, followFrame, scoreFrame, toPose, type Frame, type Scene, type Subject } from "./scorer.ts";
 import { createTerrain, type Terrain } from "./terrain.ts";
 import { buildTreeModel } from "./tree.ts";
 import { EDGE, FAR, FLORA, NEAR, type Accent, type Arrival, type Box, type CamPose, type Poi, type Rock, type Seat, type Vec2, type Vec3, type World } from "./types.ts";
@@ -1189,10 +1189,39 @@ export function wideShot(scene: Scene, world: Pick<World, "pois">, fig: Vec3, fa
 }
 
 export function sitShot(scene: Scene, seatPos: Vec3, facing: number): CamPose {
-  // Behind and to one side of the sitter, low, looking where they look.
+  // Low, behind and to one side of the sitter, looking where they look. Sitting reads best
+  // 30 to 60 degrees off their back (straight behind hides the bent legs), so those angles
+  // get a small lead. When something stands behind them, as the trunk does at a tree's
+  // foot, the side and then the front are tried: the scorer sinks any frame that hides the
+  // sitter, so a clear view always beats a blocked one.
   const figure: Vec3 = [seatPos[0], seatPos[1] + 0.45, seatPos[2]];
+  // The scorer sees one point of the sitter, and the scene's spheres are rounder than a
+  // trunk's root flare: a sight line can graze past and still leave the sitter behind the
+  // bark. So the head and both sides of the body must be in sight too.
+  const hidden = (eye: Vec3): number => {
+    const dx = figure[0] - eye[0];
+    const dz = figure[2] - eye[2];
+    const h = Math.sqrt(dx * dx + dz * dz) || 1;
+    const sx = (-dz / h) * 0.4;
+    const sz = (dx / h) * 0.4;
+    let n = 0;
+    for (const p of [
+      [figure[0], seatPos[1] + 0.85, figure[2]],
+      [figure[0] + sx, figure[1], figure[2] + sz],
+      [figure[0] - sx, figure[1], figure[2] - sz],
+    ] as Vec3[]) {
+      const ex = p[0] - eye[0];
+      const ey = p[1] - eye[1];
+      const ez = p[2] - eye[2];
+      const d = Math.sqrt(ex * ex + ey * ey + ez * ez);
+      if (cast(scene, eye, [ex / d, ey / d, ez / d], d).t < d - 0.5) n++;
+    }
+    return n;
+  };
   let best: { f: Frame; s: number } | null = null;
-  for (const rel of [150, 210, 130, 230, 165, 195]) {
+  for (const rel of [140, 220, 125, 235, 160, 200, 105, 255, 80, 280, 50, 310]) {
+    const off = Math.abs(rel - 180);
+    const lead = off >= 30 && off <= 60 ? 0.3 : off > 60 ? (-0.2 * (off - 60)) / 70 : 0;
     for (const d of [8, 11, 14]) {
       for (const lift of [1.4, 2.4]) {
         const a = facing + (rel * PI) / 180;
@@ -1202,7 +1231,7 @@ export function sitShot(scene: Scene, seatPos: Vec3, facing: number): CamPose {
         const u = rel < 180 ? 0.64 : 0.36;
         const aim = aimAt(eye, figure, u, 0.68, 40);
         const f: Frame = { eye, yaw: aim.yaw, pitch: aim.pitch, fov: 40 };
-        const s = scoreFrame(scene, f, [], 12, 7, figure).score;
+        const s = scoreFrame(scene, f, [], 12, 7, figure).score + lead - 3 * hidden(eye);
         if (!best || s > best.s) best = { f, s };
       }
     }
