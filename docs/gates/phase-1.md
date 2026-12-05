@@ -506,7 +506,50 @@ gate judged at 1440×900:
   the shadow's two passes as two steps. Both change only how passes are timed. The passes
   are the same, and the stills re-render pixel-identical.
 
-TBD-PROD-CHECK
+Every commit after 55ff93e changes only tools, docs and the README, and none touches
+`src`, `public`, `index.html`, the Vite config or the package files: 500ba76, 2852c6e,
+6bcb90f, 1bb6e06, ba55c9f, de7e5d6, 34e7909, 0825598, 88637f0 and b622dc9. So production serves the
+bundle the speed walks ran.
+
+- **Live:** https://wanderseam.vercel.app. **Repo:** https://github.com/brandon-lai/wanderseam.
+- **Shipped by `git push`:** `phase-1` merged into `main` as d4694d2 (`--no-ff`; its tree is
+  the same as `phase-1`'s b622dc9, whose preview built green first). `vercel deploy` was
+  never run.
+- **SHA check for d4694d2,** at 23:23Z on 5 Dec:
+  - GitHub's commit status says "Vercel: success" ("Deployment has completed").
+  - The production deployment behind wanderseam.vercel.app is
+    dpl_BobQoKUZyRXxTcyzrKA2bpg7yEQA (source git, target production, ref main). Vercel's API
+    gives its commit as d4694d2, which equals HEAD.
+  - The push that adds this section repeats the check, and the Phase 1 report records it.
+- **The bundle:** production serves `main-DBiBfeSY.js` and `main-DI5w88gp.css`, the same
+  content-hashed files the speed walks ran.
+- **Smoke test:** `tools/smoke.sh` passed **49 of 49** on production (load average 4.0 to 4.8).
+  - **Phase 0's 33 checks:** routes, the real 404, the ship surfaces, the head tags, asset
+    caching, and that nothing outside the build output is served.
+  - **Phase 1 added 16.** Three check that the main bundle references the generator worker
+    and the physics chunks, and that both are served.
+  - The other 13 are `tools/smoke-play.mjs`, run in Chrome on this Mac's GPU against
+    production:
+
+    | Check | Result |
+    | --- | --- |
+    | WebGPU runs | WebGPU |
+    | The layout hash for `?seed=12345` equals this checkout's generator | c3f84640 = c3f84640 |
+    | No text on screen while playing (no HUD) | none |
+    | W walks at about 1.4 m/s, with keys working on focus and no click | 2.76 m in 2 s, grounded |
+    | Shift runs at about 4 m/s | top speed 3.96 m/s |
+    | Space hops and lands | left the ground, grounded after |
+    | E sits | on grass |
+    | Sitting pulls the camera back into the sit shot | sit shot |
+    | E stands up again | stands |
+    | The automated checks over the session | 0 failures in 612 steps and 612 frames |
+    | `?gl=2` runs on WebGL2 | WebGL2 |
+    | WebGL2 builds the same layout | c3f84640 = c3f84640 |
+    | Each load without `?seed=` draws a fresh seed | 4196039829, then 166047476 |
+- **The look test still repeats:** `?capture=1&view=0` to `3` on production, on WebGPU at
+  1440×900, built Phase 0's fixed seed (20251204, layout hash ff83106d) and rendered all
+  four composed views. I opened the four frames. They are on this Mac only, in
+  `local/p1/prod-check/`.
 
 ## Decisions
 
