@@ -124,7 +124,8 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   );
   const body = T.mix(litBody, c3(recipe.grassDry), vDry.mul(T.smoothstep(0.25, 0.9, along)));
   const lit = T.mix(T.mix(c3(recipe.grassDeep[2]), body, T.smoothstep(0.0, 0.55, along)), c3(recipe.grassTip), T.smoothstep(0.7, 1.0, along).mul(0.45));
-  const shade = T.mix(c3(recipe.grassDeep[1]), c3(recipe.grassDeep[0]), t);
+  // In shade the upper blades catch the sky, so a big cast shadow keeps its strokes.
+  const shade = T.mix(T.mix(c3(recipe.grassDeep[1]), c3(recipe.grassDeep[0]), t), c3(recipe.grassCool), T.smoothstep(0.45, 1, along).mul(0.4));
   const n = T.normalize(T.vec3(0, 1, 0).add(T.vec3(u.sunDir.x, 0, u.sunDir.z).mul(T.float(0.6).sub(along.mul(0.4)))));
   const material = makeSurface(s, {
     name: "grass",
@@ -135,6 +136,7 @@ export function createGrass(s: Shared, deps: GrassDeps) {
     n,
     plainNormal: true,
     vis: vVis,
+    castEdge: true,
     ao: T.mix(T.float(0.45), T.float(1), along),
     translucency: T.float(0.45).mul(along),
     opacity: tex.a,

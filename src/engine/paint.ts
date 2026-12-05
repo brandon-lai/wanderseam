@@ -40,14 +40,16 @@ export function createShared(recipe: Recipe, opts: { painterly: boolean }) {
     /** Wind strength (0 when frozen). */
     wind: T.uniform(1),
   };
-  return { recipe, sunDir, u, painterly, clouds: null as CloudShadows | null };
+  return { recipe, sunDir, u, painterly, clouds: null as CloudShadows | null, noise: null as THREE.Texture | null };
 }
 
 // Cloud shadows: large soft patches of shade drifting over the land. One tile of the
 // field spans CLOUD_TILE metres; the shadows drift with the wind and freeze with time.
 export const CLOUD_TILE = 520;
 export const CLOUD_DRIFT: [number, number] = [2.2, 1.1]; // metres per second
-const CLOUD_EDGE: [number, number] = [0.56, 0.68];
+// A cloud shadow's edge is a few metres wide and wanders a little (cloudLight), so the
+// brush paints it as one broken edge rather than smearing a wide gradient into a band.
+const CLOUD_EDGE: [number, number] = [0.585, 0.635];
 const CLOUD_DEPTH = 0.8;
 
 export type CloudShadows = { texture: THREE.Texture; offset: [number, number] };
@@ -70,8 +72,24 @@ export function cloudLight(s: Shared, worldPos: N): N {
   const { u } = s;
   const drift = T.vec2(CLOUD_DRIFT[0], CLOUD_DRIFT[1]).mul(u.time);
   const uv = worldPos.xz.sub(drift).div(CLOUD_TILE).add(T.vec2(s.clouds.offset[0], s.clouds.offset[1]));
-  const cover = T.smoothstep(CLOUD_EDGE[0], CLOUD_EDGE[1], T.texture(s.clouds.texture, uv).r);
+  const raw = T.texture(s.clouds.texture, uv).r;
+  const wobble = s.noise ? T.texture(s.noise, worldPos.xz.div(48)).b.sub(0.5).mul(0.05) : T.float(0);
+  const cover = T.smoothstep(CLOUD_EDGE[0], CLOUD_EDGE[1], raw.add(wobble));
   return T.float(1).sub(cover.mul(CLOUD_DEPTH));
+}
+
+/**
+ * A painted cast-shadow edge on the ground. The baked visibility is soft, and the brush
+ * smeared its gradient into a wide band, so it goes through a narrow threshold whose
+ * position wanders with a world-space noise (cells of about 0.9 m and 0.3 m): one decided,
+ * broken edge, and the crown's partial shade breaks into flecks of sun.
+ */
+export function shapeShadow(s: Shared, vis: N, worldPos: N): N {
+  if (!s.noise) return vis;
+  const a = T.texture(s.noise, worldPos.xz.div(7)).r;
+  const b = T.texture(s.noise, worldPos.xz.div(2.3)).g;
+  const n = a.add(b.mul(0.5)).div(1.5).sub(0.5);
+  return T.smoothstep(0.3, 0.7, vis.add(n.mul(0.4)));
 }
 
 /** Three soft bands: shadow, half-light, light. Returns 0, ~0.58 or 1 with smooth edges. */
@@ -101,13 +119,15 @@ export function paint(
     wrap?: number;
     haze?: boolean;
     form?: number;
+    castEdge?: boolean;
   },
 ): N {
   const { u } = s;
   const ndlRaw = T.dot(opts.n, u.sunDir);
   const wrap = opts.wrap ?? 0;
   const ndl = wrap ? ndlRaw.add(wrap).div(1 + wrap) : ndlRaw;
-  const vis = (opts.vis ?? T.float(1)).mul(cloudLight(s, opts.worldPos));
+  const cast = opts.vis && opts.castEdge ? shapeShadow(s, opts.vis, opts.worldPos) : (opts.vis ?? T.float(1));
+  const vis = cast.mul(cloudLight(s, opts.worldPos));
   const ao = opts.ao ?? T.float(1);
   const light = bands(ndl).mul(vis);
   let shadeCol = (opts.shade ?? opts.lit).mul(u.shadow).mul(T.mix(T.float(0.6), T.float(1), ao));
@@ -159,6 +179,8 @@ export type SurfaceSpec = {
   side?: THREE.Side;
   /** How much the brush should spare this surface's detail (0 to 1), written to the scene's detail mask. */
   detail?: N;
+  /** Ground receivers: give the cast shadow a painted edge (shapeShadow). */
+  castEdge?: boolean;
 };
 
 /**

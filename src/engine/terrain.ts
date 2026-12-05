@@ -188,6 +188,7 @@ export function createTerrain(layout: Layout, s: Shared, deps: TerrainDeps) {
     base: litF,
     n: nrm,
     vis: visF,
+    castEdge: true,
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.frustumCulled = false;

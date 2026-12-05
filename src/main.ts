@@ -159,6 +159,7 @@ async function start(sw: Switches) {
     weave: canvasWeave(sw.seed ^ 0x0b5e),
     noise: lowNoise(sw.seed ^ 0x51a7),
   };
+  s.noise = tex.noise;
   ws.stage = "height";
   const height = createHeightField(layout);
   const model = buildTreeModel(layout, rng.fork("tree"));

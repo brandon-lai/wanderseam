@@ -293,6 +293,7 @@ export function createFlowers(layout: Layout, rng: Rng, s: Shared, deps: FlowerD
     n: T.normalize(T.vec3(0, 1, 0).add(u.camForward.negate().mul(0.4))),
     plainNormal: true,
     vis: vVis,
+    castEdge: true,
     opacity: tex.a,
     side: THREE.DoubleSide,
     // Near dabs keep their shape through the brush; from the middle distance on they melt
