@@ -232,7 +232,7 @@ async function start(sw: Switches) {
   // Camera and controls.
   const viewIndex = sw.view ?? 0;
   const pose = viewPose(layout, viewIndex);
-  const camera = new THREE.PerspectiveCamera(pose.view.fov, 1, 0.3, 9000);
+  const camera = new THREE.PerspectiveCamera(pose.fov, 1, 0.3, 9000);
   camera.position.set(...pose.position);
   camera.lookAt(...pose.target);
   const controls = new OrbitControls(camera, canvas);
@@ -251,10 +251,23 @@ async function start(sw: Switches) {
   controls.rotateSpeed = 0.6;
   controls.zoomSpeed = 0.7;
   controls.enabled = !sw.capture;
-  controls.update();
-  if (camera.position.distanceTo(new THREE.Vector3(...pose.position)) > 0.01) {
-    console.warn(`[wanderseam] orbit limits moved view ${viewIndex} off its composed pose`);
-  }
+  // Until someone drags, the composed pose follows the frame's shape: a phone held
+  // upright turns toward the tree and widens (src/views.ts). After that the camera is
+  // theirs, and only the field of view keeps fitting the frame. resize() calls this.
+  let composed = true;
+  controls.addEventListener("start", () => (composed = false));
+  const fitView = (aspect: number) => {
+    const p = viewPose(layout, viewIndex, aspect);
+    camera.fov = p.fov;
+    if (!composed) return;
+    camera.position.set(...p.position);
+    controls.target.set(...p.target);
+    camera.lookAt(...p.target);
+    controls.update();
+    if (camera.position.distanceTo(new THREE.Vector3(...p.position)) > 0.01) {
+      console.warn(`[wanderseam] orbit limits moved view ${viewIndex} off its composed pose`);
+    }
+  };
 
   const post = painterly ? createPost(s, { weave: tex.weave, strokes: tex.strokes }, { brush: sw.brush ?? LONE_TREE_MEADOW.brush }) : null;
   ws.setBrush = (b: number) => post?.setBrush(Math.max(0, Math.min(1, b)));
@@ -270,6 +283,7 @@ async function start(sw: Switches) {
     renderer.setSize(cssW, cssH, false);
     renderer.getDrawingBufferSize(buffer);
     camera.aspect = buffer.x / buffer.y;
+    fitView(camera.aspect);
     camera.updateProjectionMatrix();
     post?.setSize(buffer.x, buffer.y);
     sceneH = buffer.y;
