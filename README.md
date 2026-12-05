@@ -110,7 +110,10 @@ This answers the PRD's open question "Name: Elsewhere, Seam, Rift, or something 
 - **One seeded random generator** (`src/rng.ts`, sfc32 seeded through splitmix32) feeds all
   generation from the start, so a world code will reproduce a world in Phase 4.
 - **Static site on Vercel**, deployed only by `git push`. No database, accounts or server,
-  and no secrets.
+  and no secrets. `vercel.json` pins the install (`npm ci`, so the lockfile is exact) and the
+  build (`npm run build`, which typechecks first), and caches the hashed assets for a year.
+  `.vercelignore` uses anchored patterns and keeps `/local` (the PRD and references) out of
+  any upload.
 - Rapier, the worker-thread generator and audio arrive in their phases.
 
 ### Palette and look

@@ -3,6 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "description": "A quiet 3D browser game of hand-painted landscapes, and a knife that cuts doorways between them.",
+  "homepage": "https://wanderseam.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brandon-lai/wanderseam.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
