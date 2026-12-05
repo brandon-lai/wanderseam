@@ -1,0 +1,37 @@
+You are judging a set of images. Look at every image file listed below, using your file-viewing tool on each one. Do not open, list or search any other file or folder, and do not run any commands.
+
+Images:
+/tmp/ws-gate-recheck-p1-M8ZcKI/d9d0b7c2.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/73787f39.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/8c7a9566.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/231178e0.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/e6182ee1.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/b7ad5eb0.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/538cd8bd.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/4cc3611e.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/5117b425.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/f970647b.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/c1442cd5.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/94b4cec7.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/908878d3.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/5fb12701.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/c4b25f3b.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/9e632ef6.jpg
+/tmp/ws-gate-recheck-p1-M8ZcKI/4b2089a2.jpg
+
+Answer two questions.
+
+Q1. Which of these images don't belong with the rest? Name each one, with one line on why.
+
+Q2. For each image: Could this sit in the same set? (yes or no)
+
+Reply in exactly this format and nothing else:
+
+Q1:
+- <filename>: <one line on why>
+(one line per image that doesn't belong; write "- none" if every image belongs)
+
+Q2:
+<filename>: yes
+<filename>: no
+(one line per image, every image listed exactly once, in the order given above)

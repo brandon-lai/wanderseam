@@ -1,0 +1,29 @@
+Q1:
+- 5fb12701.jpg: Coastal hydrangea path to the sea, not the lone-tree meadow.
+- 5117b425.jpg: Sleeping cat under a tree in a different illustrated style.
+- b7ad5eb0.jpg: Overhead boat on a flower-choked river, different scene.
+- 4b2089a2.jpg: Canoe on a forested mountain lake, not the meadow.
+- 73787f39.jpg: Rural train shelter and bicycle, unrelated setting.
+- e6182ee1.jpg: Generic impasto meadow; tree, rock, and style do not match the shared scene.
+- c1442cd5.jpg: Iris pond and birds under a dark green sky.
+- 538cd8bd.jpg: Moonlit night boat on a lake.
+- f970647b.jpg: Overhead lotus pond with a boat and koi.
+
+Q2:
+4cc3611e.jpg: yes
+c4b25f3b.jpg: yes
+d9d0b7c2.jpg: yes
+8c7a9566.jpg: yes
+9e632ef6.jpg: yes
+5fb12701.jpg: no
+94b4cec7.jpg: yes
+908878d3.jpg: yes
+5117b425.jpg: no
+b7ad5eb0.jpg: no
+4b2089a2.jpg: no
+231178e0.jpg: yes
+73787f39.jpg: no
+e6182ee1.jpg: no
+c1442cd5.jpg: no
+538cd8bd.jpg: no
+f970647b.jpg: no

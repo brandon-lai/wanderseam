@@ -1,0 +1,28 @@
+Q1:
+- 231178e0.jpg: Stylized 3D render with a faceted low-poly boulder, stiff cylindrical branches, outlined blob clouds, and a uniform synthetic canvas overlay rather than organic hand-painted detail.
+- 908878d3.jpg: Filtered 3D scene with pillowy dark-rimmed blob clouds, repetitive stamped wildflowers, simplified tree geometry, and an artificial screen-space canvas grid.
+- 94b4cec7.jpg: Raw untextured low-poly 3D render with flat dark-gray cloud silhouettes, cylindrical tree limbs, and plastic-shaded terrain.
+- 8c7a9566.jpg: Unfinished 3D viewport render with solid gray cloud cutouts, smooth Gouraud-shaded green hills, and repetitive blob bushes.
+- c4b25f3b.jpg: Painterly-filtered 3D render whose flat-faceted polygon rock, rigid cylindrical trunk forks, sticker-like outlined clouds, and uniform canvas filter betray the underlying low-poly scene.
+- d9d0b7c2.jpg: Stylized 3D render showing a stiff low-poly human mannequin and boxy prop, faceted gray rock, blobby clouds, and synthetic canvas grid texture.
+- 4cc3611e.jpg: Raw low-poly 3D render with flat dark-gray cloud silhouettes, smooth cylindrical tree branches, plastic terrain shading, and a blocky 3D character model.
+- 9e632ef6.jpg: Untextured 3D render with flat slate-gray cutout clouds, a sharp-edged low-poly boulder, and smooth plastic-shaded hills.
+
+Q2:
+5fb12701.jpg: yes
+e6182ee1.jpg: yes
+231178e0.jpg: no
+908878d3.jpg: no
+94b4cec7.jpg: no
+8c7a9566.jpg: no
+c4b25f3b.jpg: no
+d9d0b7c2.jpg: no
+c1442cd5.jpg: yes
+4cc3611e.jpg: no
+f970647b.jpg: yes
+73787f39.jpg: yes
+538cd8bd.jpg: yes
+9e632ef6.jpg: no
+5117b425.jpg: yes
+b7ad5eb0.jpg: yes
+4b2089a2.jpg: yes
