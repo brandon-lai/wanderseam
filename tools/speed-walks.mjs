@@ -227,7 +227,22 @@ function glStats(file) {
     lines.frame.push(p.frameAmortized);
   }
   const pack = (xs) => ({ n: xs.length, median: r3(median(xs)), p95: r3(percentile(xs, 95)) });
-  return { load: r.load, passes: Object.fromEntries(Object.entries(per).map(([k, xs]) => [k, pack(xs)])), lines: Object.fromEntries(Object.entries(lines).map(([k, xs]) => [k, pack(xs)])) };
+  // Each pass is timed alone, so a line's high poses may be the timing rather than the frame:
+  // check each line against the whole frame, timed at the same pose.
+  const corr = (a, b) => {
+    const ma = a.reduce((x, y) => x + y, 0) / a.length;
+    const mb = b.reduce((x, y) => x + y, 0) / b.length;
+    let n = 0, da = 0, db = 0;
+    for (let i = 0; i < a.length; i++) {
+      n += (a[i] - ma) * (b[i] - mb);
+      da += (a[i] - ma) ** 2;
+      db += (b[i] - mb) ** 2;
+    }
+    return r3(n / Math.sqrt(da * db));
+  };
+  const topPost = lines.post.map((v, i) => [v, lines.frame[i]]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(([post, frame]) => ({ post: r3(post), frame: r3(frame) }));
+  const check = { rScene: corr(lines.scene, lines.frame), rPost: corr(lines.post, lines.frame), topPost, frameMedian: r3(median(lines.frame)) };
+  return { load: r.load, passes: Object.fromEntries(Object.entries(per).map(([k, xs]) => [k, pack(xs)])), lines: Object.fromEntries(Object.entries(lines).map(([k, xs]) => [k, pack(xs)])), check };
 }
 
 const f2 = (v) => (Number.isFinite(v) ? v.toFixed(2) : "–");
@@ -340,6 +355,12 @@ function report() {
         const budget = BUDGET[k] ? `; ×${M1_AIR} for an M1 Air: ${f2(med * M1_AIR)} median, ${f2(p95 * M1_AIR)} p95, budget ${BUDGET[k]}` : "";
         t.push(`| ${label} | ${cell(src.map((x) => x.lines[k].median))} | ${cell(src.map((x) => x.lines[k].p95))}${budget} |`);
       }
+      const checks = cfg.gl ? src.map((x) => x.check).filter(Boolean) : [];
+      if (checks.length)
+        t.push(
+          ``,
+          `Does a line's spread show in the whole frame? Across each walk's ${POSES} poses, the correlation of the line with the whole frame timed at the same pose: terrain, foliage and flowers r = ${checks.map((c) => f2(c.rScene)).join(", ")}; post r = ${checks.map((c) => f2(c.rPost)).join(", ")}. At the two poses where post is highest in each walk (post ms, whole frame ms): ${checks.map((c) => c.topPost.map((p) => `${f2(p.post)}, ${f2(p.frame)}`).join(" and ") + ` (the walk's median frame ${f2(c.frameMedian)})`).join("; ")}.`,
+        );
       const slow = !cfg.gl && walks.map((w) => w.perf?.slow).filter(Boolean);
       if (slow?.length) {
         const by = {};
