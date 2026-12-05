@@ -1,0 +1,37 @@
+You are judging a set of images. Look at every image file listed below, using your file-viewing tool on each one. Do not open, list or search any other file or folder, and do not run any commands.
+
+Images:
+/tmp/ws-gate-gl2-cxIW9T/a07fe15e.jpg
+/tmp/ws-gate-gl2-cxIW9T/183bb278.jpg
+/tmp/ws-gate-gl2-cxIW9T/ba375ce3.jpg
+/tmp/ws-gate-gl2-cxIW9T/28c165cd.jpg
+/tmp/ws-gate-gl2-cxIW9T/8d9daedb.jpg
+/tmp/ws-gate-gl2-cxIW9T/92bac60e.jpg
+/tmp/ws-gate-gl2-cxIW9T/85e0c6a5.jpg
+/tmp/ws-gate-gl2-cxIW9T/5da1a84b.jpg
+/tmp/ws-gate-gl2-cxIW9T/7d9401d4.jpg
+/tmp/ws-gate-gl2-cxIW9T/11501b55.jpg
+/tmp/ws-gate-gl2-cxIW9T/d64854aa.jpg
+/tmp/ws-gate-gl2-cxIW9T/c9ac328e.jpg
+/tmp/ws-gate-gl2-cxIW9T/d54a6b5a.jpg
+/tmp/ws-gate-gl2-cxIW9T/c458179b.jpg
+/tmp/ws-gate-gl2-cxIW9T/85ab59fc.jpg
+/tmp/ws-gate-gl2-cxIW9T/3906c345.jpg
+/tmp/ws-gate-gl2-cxIW9T/a2ddd85b.jpg
+
+Answer two questions.
+
+Q1. Which of these images don't belong with the rest? Name each one, with one line on why.
+
+Q2. For each image: Could this sit in the same set? (yes or no)
+
+Reply in exactly this format and nothing else:
+
+Q1:
+- <filename>: <one line on why>
+(one line per image that doesn't belong; write "- none" if every image belongs)
+
+Q2:
+<filename>: yes
+<filename>: no
+(one line per image, every image listed exactly once, in the order given above)

@@ -1,0 +1,21 @@
+Q1:
+- none
+
+Q2:
+8d9daedb.jpg: yes
+a2ddd85b.jpg: yes
+28c165cd.jpg: yes
+d54a6b5a.jpg: yes
+5da1a84b.jpg: yes
+d64854aa.jpg: yes
+7d9401d4.jpg: yes
+92bac60e.jpg: yes
+3906c345.jpg: yes
+c9ac328e.jpg: yes
+85e0c6a5.jpg: yes
+a07fe15e.jpg: yes
+ba375ce3.jpg: yes
+c458179b.jpg: yes
+11501b55.jpg: yes
+85ab59fc.jpg: yes
+183bb278.jpg: yes

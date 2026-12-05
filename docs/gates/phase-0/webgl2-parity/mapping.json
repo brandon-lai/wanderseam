@@ -1,0 +1,213 @@
+{
+  "created": "2026-12-05T07:02:54.019Z",
+  "sharp": "0.35.6",
+  "encoding": "1170×658, lanczos3, JPEG quality 90, 4:2:0, no mozjpeg, metadata stripped",
+  "note": "Reference images and their source paths are not recorded; references appear by name only.",
+  "files": [
+    {
+      "file": "8d9daedb.jpg",
+      "identity": "control:view0",
+      "kind": "control",
+      "recordedAs": "control-view0-8d9daedb.jpg"
+    },
+    {
+      "file": "a2ddd85b.jpg",
+      "identity": "control:view1",
+      "kind": "control",
+      "recordedAs": "control-view1-a2ddd85b.jpg"
+    },
+    {
+      "file": "a07fe15e.jpg",
+      "identity": "control:view2",
+      "kind": "control",
+      "recordedAs": "control-view2-a07fe15e.jpg"
+    },
+    {
+      "file": "c9ac328e.jpg",
+      "identity": "control:view3",
+      "kind": "control",
+      "recordedAs": "control-view3-c9ac328e.jpg"
+    },
+    {
+      "file": "7d9401d4.jpg",
+      "identity": "engine:view0",
+      "kind": "engine",
+      "recordedAs": "engine-view0-7d9401d4.jpg"
+    },
+    {
+      "file": "c458179b.jpg",
+      "identity": "engine:view1",
+      "kind": "engine",
+      "recordedAs": "engine-view1-c458179b.jpg"
+    },
+    {
+      "file": "d64854aa.jpg",
+      "identity": "engine:view2",
+      "kind": "engine",
+      "recordedAs": "engine-view2-d64854aa.jpg"
+    },
+    {
+      "file": "85ab59fc.jpg",
+      "identity": "engine:view3",
+      "kind": "engine",
+      "recordedAs": "engine-view3-85ab59fc.jpg"
+    },
+    {
+      "file": "ba375ce3.jpg",
+      "identity": "reference:afternoon-shade",
+      "kind": "reference"
+    },
+    {
+      "file": "85e0c6a5.jpg",
+      "identity": "reference:country-halt",
+      "kind": "reference"
+    },
+    {
+      "file": "5da1a84b.jpg",
+      "identity": "reference:daisy-stream",
+      "kind": "reference"
+    },
+    {
+      "file": "11501b55.jpg",
+      "identity": "reference:hydrangea-coast",
+      "kind": "reference"
+    },
+    {
+      "file": "183bb278.jpg",
+      "identity": "reference:iris-marsh",
+      "kind": "reference"
+    },
+    {
+      "file": "28c165cd.jpg",
+      "identity": "reference:lone-tree-meadow",
+      "kind": "reference"
+    },
+    {
+      "file": "d54a6b5a.jpg",
+      "identity": "reference:lotus-pond",
+      "kind": "reference"
+    },
+    {
+      "file": "3906c345.jpg",
+      "identity": "reference:moonlit-lake",
+      "kind": "reference"
+    },
+    {
+      "file": "92bac60e.jpg",
+      "identity": "reference:red-canoe-lake",
+      "kind": "reference"
+    }
+  ],
+  "prompts": [
+    {
+      "judge": 1,
+      "order": [
+        "a07fe15e.jpg",
+        "183bb278.jpg",
+        "ba375ce3.jpg",
+        "28c165cd.jpg",
+        "8d9daedb.jpg",
+        "92bac60e.jpg",
+        "85e0c6a5.jpg",
+        "5da1a84b.jpg",
+        "7d9401d4.jpg",
+        "11501b55.jpg",
+        "d64854aa.jpg",
+        "c9ac328e.jpg",
+        "d54a6b5a.jpg",
+        "c458179b.jpg",
+        "85ab59fc.jpg",
+        "3906c345.jpg",
+        "a2ddd85b.jpg"
+      ]
+    },
+    {
+      "judge": 2,
+      "order": [
+        "8d9daedb.jpg",
+        "a2ddd85b.jpg",
+        "28c165cd.jpg",
+        "d54a6b5a.jpg",
+        "5da1a84b.jpg",
+        "d64854aa.jpg",
+        "7d9401d4.jpg",
+        "92bac60e.jpg",
+        "3906c345.jpg",
+        "c9ac328e.jpg",
+        "85e0c6a5.jpg",
+        "a07fe15e.jpg",
+        "ba375ce3.jpg",
+        "c458179b.jpg",
+        "11501b55.jpg",
+        "85ab59fc.jpg",
+        "183bb278.jpg"
+      ]
+    },
+    {
+      "judge": 3,
+      "order": [
+        "183bb278.jpg",
+        "8d9daedb.jpg",
+        "a2ddd85b.jpg",
+        "ba375ce3.jpg",
+        "d54a6b5a.jpg",
+        "3906c345.jpg",
+        "7d9401d4.jpg",
+        "11501b55.jpg",
+        "85e0c6a5.jpg",
+        "5da1a84b.jpg",
+        "92bac60e.jpg",
+        "c458179b.jpg",
+        "c9ac328e.jpg",
+        "28c165cd.jpg",
+        "a07fe15e.jpg",
+        "85ab59fc.jpg",
+        "d64854aa.jpg"
+      ]
+    },
+    {
+      "judge": 4,
+      "order": [
+        "85e0c6a5.jpg",
+        "a07fe15e.jpg",
+        "28c165cd.jpg",
+        "a2ddd85b.jpg",
+        "d54a6b5a.jpg",
+        "92bac60e.jpg",
+        "7d9401d4.jpg",
+        "3906c345.jpg",
+        "d64854aa.jpg",
+        "8d9daedb.jpg",
+        "c9ac328e.jpg",
+        "11501b55.jpg",
+        "c458179b.jpg",
+        "85ab59fc.jpg",
+        "ba375ce3.jpg",
+        "183bb278.jpg",
+        "5da1a84b.jpg"
+      ]
+    },
+    {
+      "judge": 5,
+      "order": [
+        "85e0c6a5.jpg",
+        "92bac60e.jpg",
+        "85ab59fc.jpg",
+        "d54a6b5a.jpg",
+        "ba375ce3.jpg",
+        "5da1a84b.jpg",
+        "8d9daedb.jpg",
+        "d64854aa.jpg",
+        "a2ddd85b.jpg",
+        "28c165cd.jpg",
+        "183bb278.jpg",
+        "11501b55.jpg",
+        "c9ac328e.jpg",
+        "a07fe15e.jpg",
+        "3906c345.jpg",
+        "c458179b.jpg",
+        "7d9401d4.jpg"
+      ]
+    }
+  ]
+}

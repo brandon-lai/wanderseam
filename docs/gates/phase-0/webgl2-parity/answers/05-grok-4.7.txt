@@ -1,0 +1,24 @@
+Q1:
+- 8d9daedb.jpg: Low-poly 3D game scene, not a painted pastoral illustration.
+- a2ddd85b.jpg: Low-poly 3D render, unlike the painted landscapes.
+- c9ac328e.jpg: Flat low-poly 3D meadow, not the painted style of the set.
+- a07fe15e.jpg: Low-poly 3D tree scene, not a painted illustration.
+
+Q2:
+85e0c6a5.jpg: yes
+92bac60e.jpg: yes
+85ab59fc.jpg: yes
+d54a6b5a.jpg: yes
+ba375ce3.jpg: yes
+5da1a84b.jpg: yes
+8d9daedb.jpg: no
+d64854aa.jpg: yes
+a2ddd85b.jpg: no
+28c165cd.jpg: yes
+183bb278.jpg: yes
+11501b55.jpg: yes
+c9ac328e.jpg: no
+a07fe15e.jpg: no
+3906c345.jpg: yes
+c458179b.jpg: yes
+7d9401d4.jpg: yes

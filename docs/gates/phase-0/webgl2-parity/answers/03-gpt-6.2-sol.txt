@@ -1,0 +1,24 @@
+Q1:
+- 8d9daedb.jpg: The smooth 3D tree and flat gray clouds look game-rendered rather than painted.
+- a2ddd85b.jpg: The faceted boulder and solid cloud silhouettes clash with the set’s painterly textures.
+- c9ac328e.jpg: The wide meadow has repetitive 3D vegetation and flat lighting instead of visible brushwork.
+- a07fe15e.jpg: The angular branches, faceted rock, and dark cloud cutouts give it a low-poly look.
+
+Q2:
+183bb278.jpg: yes
+8d9daedb.jpg: no
+a2ddd85b.jpg: no
+ba375ce3.jpg: yes
+d54a6b5a.jpg: yes
+3906c345.jpg: yes
+7d9401d4.jpg: yes
+11501b55.jpg: yes
+85e0c6a5.jpg: yes
+5da1a84b.jpg: yes
+92bac60e.jpg: yes
+c458179b.jpg: yes
+c9ac328e.jpg: no
+28c165cd.jpg: yes
+a07fe15e.jpg: no
+85ab59fc.jpg: yes
+d64854aa.jpg: yes

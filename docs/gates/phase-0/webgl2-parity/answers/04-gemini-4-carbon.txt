@@ -1,0 +1,28 @@
+Q1:
+- a07fe15e.jpg: Raw low-poly 3D viewport render with flat dark-grey cloud cutouts, plastic smooth-shaded terrain, and faceted rock geometry rather than a detailed 2D painting.
+- a2ddd85b.jpg: Unstyled low-poly 3D render with flat dark-grey cloud silhouettes, smooth plastic hills, and faceted polygon rock instead of rich painted illustration.
+- 7d9401d4.jpg: Stylized 3D game render with a blurry paint filter and uniform screen-space canvas grid over a cylindrical low-poly trunk, featureless grey rock blob, and stiff 3D mannequin.
+- d64854aa.jpg: Post-processed 3D scene with a flat tiled canvas texture, low-poly tube branches, smooth featureless boulder, and smeared flower dots lacking real painted detail.
+- 8d9daedb.jpg: Raw low-poly 3D render showing a stiff 3D character model, faceted grey rock, cylindrical trunk, and flat dark-grey cloud cutouts.
+- c9ac328e.jpg: Unstyled wide 3D viewport render with repetitive instanced shrubs, plastic Gouraud-shaded hills, and flat dark-grey cloud silhouettes.
+- c458179b.jpg: Filter-stylized 3D render with a uniform canvas-weave overlay, straight low-poly trunk/branches, smooth grey blob rock, and blurred grass lacking crisp botanical detail.
+- 85ab59fc.jpg: Filter-stylized 3D render of the same sparse hilltop asset with smeared paint-blob flowers, low-poly tree and rock, and a flat screen-wide canvas overlay.
+
+Q2:
+85e0c6a5.jpg: yes
+a07fe15e.jpg: no
+28c165cd.jpg: yes
+a2ddd85b.jpg: no
+d54a6b5a.jpg: yes
+92bac60e.jpg: yes
+7d9401d4.jpg: no
+3906c345.jpg: yes
+d64854aa.jpg: no
+8d9daedb.jpg: no
+c9ac328e.jpg: no
+11501b55.jpg: yes
+c458179b.jpg: no
+85ab59fc.jpg: no
+ba375ce3.jpg: yes
+183bb278.jpg: yes
+5da1a84b.jpg: yes
