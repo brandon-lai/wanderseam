@@ -4,9 +4,12 @@
 //
 //   W, H, DPR  viewport (default 1170×658 at DPR 2, the gate's size)
 //   EXPECT     refuse to save unless window.__ws.backend equals this (WebGPU, WebGL2, still)
-//   HEADLESS=1 run headless; the default is headed Chrome over CDP, because headless
-//              Chrome 158's Page.captureScreenshot never returns at DPR 2 with the full
-//              scene, on either backend (see docs/gates/phase-0.md)
+//   HEADLESS=1 run headless, as every gate capture does: headless Chrome here gets WebGPU
+//              on the real GPU, and its screenshots are the engine's exact pixels.
+//              Without it the tool drives headed Chrome, whose screenshots are
+//              colour-managed to the display (about 5% off). Very large screenshots
+//              (1440×900 at DPR 2) can stall the CDP session; take those at DPR 1 or
+//              with GRAB=1 (see docs/gates/phase-0.md, "Captures")
 //   NOGL=1     no GPU, no WebGL, no WebGPU (the still fallback)
 //   REDUCED=1  prefers-reduced-motion: reduce
 //   WAIT       readiness expression (default window.__ws && window.__ws.ready)
