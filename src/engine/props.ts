@@ -190,6 +190,7 @@ const _m = new THREE.Matrix4();
  * ground height and occlusion scale (the shade toward its foot), and the top of the stone.
  */
 function wallStones(line: number[], rng: Rng, out: StoneSet) {
+  const last = line.length - 8;
   for (let i = 0; i + 4 < line.length; i += 4) {
     const ax = line[i];
     const ay = line[i + 1];
@@ -202,19 +203,34 @@ function wallStones(line: number[], rng: Rng, out: StoneSet) {
     const len = Math.hypot(bx - ax, bz - az);
     const dir = [(bx - ax) / len, (bz - az) / len];
     const yaw = Math.atan2(-dir[1], dir[0]);
-    const h = (ah + bh) / 2;
+    // Courses are laid for the taller end; where the wall has tumbled lower along the segment
+    // its upper courses are gone, so the top steps down stone by stone (the colliders step
+    // with it, generate.ts).
+    const h = Math.max(ah, bh);
     const courses = Math.max(1, Math.round(h / 0.24));
     const ch = h / courses;
     for (let c = 0; c < courses; c++) {
-      let t = rng.range(-0.15, 0);
+      // The line's own ends are squared off: no stone hangs past its first or last point.
+      let t = i === 0 ? 0 : rng.range(-0.15, 0);
       const depth = 0.3 * (1 - (0.22 * c) / courses);
       while (t < 1) {
-        const sl = rng.range(0.32, 0.55) / len;
+        let sl = rng.range(0.32, 0.55) / len;
+        if (i === last && t + sl > 1) {
+          sl = 1 - t;
+          if (sl * len < 0.12) break;
+        }
         const mid = Math.min(1, t + sl / 2);
+        const here = ah + (bh - ah) * mid;
+        const lift = rng.range(-0.06, 0.06);
+        if (c > 0 && (c + 0.5) * ch > here + lift) {
+          t += sl;
+          continue;
+        }
         const x = ax + (bx - ax) * mid;
         const z = az + (bz - az) * mid;
         const ground = ay + (by - ay) * mid;
-        const cut = c === courses - 1 && rng.next() < 0.35 ? 0.7 : 1; // a few top stones missing their crown
+        const crown = (c + 1.5) * ch > here + lift; // the top course here
+        const cut = crown && rng.next() < 0.35 ? 0.7 : 1; // a few top stones missing their crown
         _e.set(rng.range(-0.12, 0.12), yaw + rng.range(-0.15, 0.15), rng.range(-0.1, 0.1));
         _q.setFromEuler(_e);
         _p.set(x + rng.range(-0.03, 0.03), ground + (c + 0.5) * ch - 0.05, z + rng.range(-0.03, 0.03));

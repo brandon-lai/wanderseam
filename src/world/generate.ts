@@ -592,7 +592,17 @@ function wall(
   let line: number[] = [];
   const made: number[][] = [];
   const flush = () => {
-    if (line.length >= 8) made.push(line);
+    if (line.length >= 8) {
+      // Every line's ends have tumbled: each steps down over its last two points to a low heap,
+      // so a walker rounding a wall's end passes rubble at shin height, not a stump at the
+      // hip that reads as the figure standing in the wall (round 1 of the gate, 9d242d).
+      const n = line.length / 4;
+      for (let k = 0; k < Math.min(2, n); k++) {
+        const top = full * (k === 0 ? 0.15 : 0.6);
+        for (const j of [k, n - 1 - k]) line[j * 4 + 3] = Math.min(line[j * 4 + 3], top);
+      }
+      made.push(line);
+    }
     line = [];
   };
   const phase = rng.range(0, 100);
@@ -612,18 +622,26 @@ function wall(
     z += sin(a) * 1.5;
   }
   flush();
-  // Colliders: one box per segment, from the lower end's ground up to the lower top.
+  // Colliders: boxes along each segment, from the lower end's ground up to the lower top. A
+  // segment whose height changes (a tumble) gets one box per 0.15 m of change, so the boxes
+  // step down with the stones' top (props.ts drops the upper courses the same way).
   for (const l of made) {
     walls.push(l);
     for (let i = 0; i + 4 < l.length; i += 4) {
-      const ax = l[i];
-      const az = l[i + 2];
-      const bx = l[i + 4];
-      const bz = l[i + 6];
-      const h = Math.min(l[i + 3], l[i + 7]);
-      const y = Math.min(l[i + 1], l[i + 5]);
-      const len = Math.sqrt(sq(bx - ax) + sq(bz - az));
-      boxes.push({ kind: "wall", c: [(ax + bx) / 2, y + h / 2 - 0.1, (az + bz) / 2], half: [len / 2 + 0.05, h / 2 + 0.1, 0.32], yaw: yawAlong(bx - ax, bz - az) });
+      const [ax, ay, az, ah, bx, by, bz, bh] = l.slice(i, i + 8);
+      const parts = Math.max(1, Math.ceil(Math.abs(bh - ah) / 0.15 - 1e-9));
+      for (let p = 0; p < parts; p++) {
+        const t0 = p / parts;
+        const t1 = (p + 1) / parts;
+        const x0 = ax + (bx - ax) * t0;
+        const z0 = az + (bz - az) * t0;
+        const x1 = ax + (bx - ax) * t1;
+        const z1 = az + (bz - az) * t1;
+        const h = Math.min(ah + (bh - ah) * t0, ah + (bh - ah) * t1);
+        const y = Math.min(ay + (by - ay) * t0, ay + (by - ay) * t1);
+        const len = Math.sqrt(sq(x1 - x0) + sq(z1 - z0));
+        boxes.push({ kind: "wall", c: [(x0 + x1) / 2, y + h / 2 - 0.1, (z0 + z1) / 2], half: [len / 2 + 0.05, h / 2 + 0.1, 0.32], yaw: yawAlong(x1 - x0, z1 - z0) });
+      }
     }
   }
 }
