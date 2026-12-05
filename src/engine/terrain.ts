@@ -138,19 +138,33 @@ export function createTerrain(layout: Layout, s: Shared, deps: TerrainDeps) {
   const nrm = T.normalize(T.attribute("normal", "vec3"));
   const tone = T.attribute("tone", "float");
 
-  // Stroke direction: along the fall line on slopes, across the view on flats, as a
-  // painter lays ground strokes.
+  // Triplanar brush strokes. Each axis projection lays its strokes along the fall line as
+  // it appears in that plane, as a painter lays ground strokes downhill, and the three are
+  // blended by the sharpened normal, so steep faces get strokes running down them instead
+  // of a top-down texture stretched into smears. On flats the top projection's strokes run
+  // across the view instead, since a flat has no fall line.
+  const strokesAlong = (coords: N, dir: N, salt: number) => {
+    const ang = T.atan(dir.y, dir.x).negate();
+    const a = T.texture(deps.strokes, rot2(coords.div(2.6).add(salt), ang)).r;
+    const b = T.texture(deps.strokes, rot2(coords.div(7.5).add(salt + 0.37), ang.add(0.25))).r;
+    return a.mul(0.6).add(b.mul(0.4));
+  };
   const slope = T.vec2(nrm.x, nrm.z);
   const slopeLen = T.length(slope);
   const view = T.normalize(pos.sub(T.cameraPosition).xz);
   const across = T.vec2(view.y.negate(), view.x);
   const flow = T.normalize(T.mix(across, slope.div(T.max(slopeLen, 1e-4)), T.smoothstep(0.04, 0.18, slopeLen)));
-  const ang = T.atan(flow.y, flow.x);
-  const uvA = rot2(pos.xz.div(2.6), ang.negate());
-  const uvB = rot2(pos.xz.div(7.5).add(0.37), ang.negate().add(0.25));
-  const sA = T.texture(deps.strokes, uvA);
-  const sB = T.texture(deps.strokes, uvB);
-  const stroke = sA.r.mul(0.6).add(sB.r.mul(0.4)).sub(0.5);
+  // The downhill tangent, n(n·up) − up. Its vertical part is kept below zero so the side
+  // planes' stroke direction stays defined on flats, where their weight is nil anyway.
+  const fall = nrm.mul(nrm.y).sub(T.vec3(0, 1, 0));
+  const fallY = T.min(fall.y, -1e-3);
+  const w4 = T.pow(T.abs(nrm), T.vec3(4));
+  const w = w4.div(w4.x.add(w4.y).add(w4.z));
+  const stroke = strokesAlong(pos.xz, flow, 0)
+    .mul(w.y)
+    .add(strokesAlong(pos.zy, T.vec2(fall.z, fallY), 0.41).mul(w.x))
+    .add(strokesAlong(pos.xy, T.vec2(fall.x, fallY), 0.83).mul(w.z))
+    .sub(0.5);
 
   const c = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
   const lit = T.mix(T.mix(c(recipe.grassDeep[0]), c(recipe.grassLit[1]), tone), c(recipe.grassLit[0]), T.smoothstep(0.6, 1, tone));
