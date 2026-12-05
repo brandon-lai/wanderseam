@@ -14,7 +14,7 @@ starts.
 | Phase | What | Gate | State |
 | --- | --- | --- | --- |
 | 0 · Look test | One static Lone Tree Meadow scene with an orbit camera | Screenshot sits beside the references without standing out | **passed** at round 1, 5 Dec 2026; live |
-| 1 · Walkable world | Character, camera, recipe system, generator, world edges | 10 minutes walking 3 seeds with no ugly or empty spot | not started |
+| 1 · Walkable world | Character, camera, recipe system, generator, world edges | 10 minutes walking 3 seeds with no ugly or empty spot | in progress on the `phase-1` branch |
 | 2 · The knife | Thread fabric, cut, tear and heal; the rift shows a flat colour | Cutting still feels good after 20 cuts in a row | not started |
 | 3 · Portals | Next-world warm-up, portal render, crossing and world swap | 50 crossings with no visible hitch or clipping | not started |
 | 4 · Content | Nine recipes, audio, postcards, world codes and links | A play test with five friends who get no instructions | not started |
@@ -66,17 +66,17 @@ All are harmless in production.
 
 | Switch | Effect |
 | --- | --- |
-| `?capture=1` | Fixed seed, frozen frame (no wind, no cloud drift), camera pose from `&view=N` (0 to 3). Screenshots repeat exactly. |
-| `&view=N` | Camera pose: 0 arrival, 1 from the shade side against the light, 2 low among the flowers, 3 wide from up the slope. Also works without `capture`. |
+| `?capture=1` | The look test: a fixed seed (20251204 unless `&seed=` is given), a frozen frame (no wind, no cloud drift), no walker and no camera input, and the composed pose from `&view=N`. Screenshots repeat exactly, so later phases can rerun the test. |
+| `&view=N` | With `capture`: composed view 0 to 3 from the generator (`captureViews` in `src/world/generate.ts`): 0 the arrival, 1 a quarter turn or more round the tree from it, 2 low among the flowers, 3 wide from farther out. |
 | `?gl=2` | Forces the WebGL2 backend. |
 | `?perf=1` | Overlay with frame time, per-pass GPU timings (timestamp queries where available), backend name and resolution scale. Also on `window.__ws.perf`. On WebGPU each frame is drawn three times, which holds the GPU at its full clock, and the timings are per draw, so they agree with `tools/bench.mjs` ([evidence](docs/gates/phase-1/perf-overlay.md)). |
 | `&sustain=N` | With `?perf=1` on WebGPU: draws per frame, 1 to 8 (default 3). `sustain=1` draws once and shows wall time at the live clock, about twice the bench on this Mac. |
 | `&brush=B` | Brush strength from 0 (gouache) to 1 (impasto). Lone Tree Meadow is 1. |
 | `&painterly=0` | The gate's control: plain lit three.js, no painterly pipeline. |
-| `&seed=N` | Seed for the one random generator. |
+| `&seed=N` | The world's seed. Without it, each load draws a fresh random seed. |
 | `&scale=S` | Overrides the internal resolution scale (0.25 to 1). |
 | `&still=1` | Shows the still fallback as if no GPU backend were available. |
-| `&flowers=N` | Flower count, for budget tests: 0 to 2,000,000 (default 320,000). |
+| `&flowers=0` | No flowers, for budget tests. |
 
 ## Decisions
 
@@ -111,14 +111,15 @@ This answers the PRD's open question "Name: Elsewhere, Seam, Rift, or something 
 - **TypeScript and Vite**, plain DOM and CSS. It isn't React: the page is a canvas, and UI
   arrives in Phase 4 as native `<dialog>` and popover, keeping the token discipline in plain
   CSS.
-- **One seeded random generator** (`src/rng.ts`, sfc32 seeded through splitmix32) feeds all
-  generation from the start, so a world code will reproduce a world in Phase 4.
+- **One seeded random generator** (`src/world/rng.ts`, sfc32 seeded through splitmix32)
+  feeds all generation from the start, so a world code will reproduce a world in Phase 4.
 - **Static site on Vercel**, deployed only by `git push`. No database, accounts or server,
   and no secrets. `vercel.json` pins the install (`npm ci`, so the lockfile is exact) and the
   build (`npm run build`, which typechecks first), and caches the hashed assets for a year.
   `.vercelignore` uses anchored patterns and keeps `/local` (the PRD and references) out of
   any upload.
-- Rapier, the worker-thread generator and audio arrive in their phases.
+- **Rapier** (`@dimforge/rapier3d-compat`, WASM) for the walker, from Phase 1, as the PRD
+  specifies. The generator runs in a Web Worker. Audio arrives in Phase 4.
 
 ### Palette and look
 
@@ -168,33 +169,63 @@ Tried and rejected: steeper swells (24 m) made coverage worse (18.0%) and looked
 longer walls alone left it at 15.2%. The outer ring was the last empty place: walls and
 clusters stopped short of it, so they now reach the edge band.
 
+### Playing (Phase 1)
+
+| Decision | Why |
+| --- | --- |
+| **Mouse look is a left-button drag, with no pointer lock.** The wheel or a trackpad pinch zooms. The right button does nothing yet. | Phase 2 draws the knife by holding the right button and cuts by dragging the left while it's drawn, so the left drag can't be taken for good and the right button must stay free. Pointer lock would hide the cursor that aims the cut, and Chrome shows a banner when it starts. |
+| **Keys:** WASD or the arrows move relative to the camera, Shift runs while held, Space hops, and E sits and stands. `,` and `.` turn the camera, and `-` and `=` zoom it. | The camera keys are for anyone without a mouse. A key tapped and released between two frames still counts once, because a quick W tap while sitting was being missed. Keys listen on the window, so they work as soon as the page has focus. |
+| **Gamepad,** standard mapping only: the left stick moves, the right stick looks, clicking the left stick runs until the stick returns to rest, A hops, X sits, and the d-pad zooms. | From the PRD's controls table. Pads without the standard mapping are ignored, because their axes come in no fixed order, and a trigger resting at −1 read as a stick would spin the camera. |
+| **Rapier runs one kinematic capsule** (0.25 m radius, 1.7 m tall) at a fixed 60 Hz. The land near the walker is one heightfield, each rock a convex hull, walls, benches and posts are boxes, and the tree's wood is capsules. Grass and flowers never collide. | The PRD names Rapier. Every collider comes from the worker's deterministic world data, so a seed collides the same way on every device. The leaf clumps go in a group only the camera sees, so you walk under the canopy. |
+| **Autostep is off: the hop does steps and rocks.** Grounded means touching ground of 35° or less. Steeper ground lets the fall speed build into a gentle slide, and a hop only leaves from walkable ground. | Autostep climbed rock shoulders too steep to stand on and then slid off, so the walker bobbed at 11% of rock feet. Rapier also calls a capsule on a 44–70° face grounded, which let hops chain up a boulder. Hops now land on 95–100% of rocks up to 0.45 m tall. |
+| **A walker at rest sleeps** until it's asked to move. | Rapier resolved gravity's push into a 2° slope as a creep of about 0.1 mm/s. That woke the frame loop about once a second, so a still scene never stopped drawing. |
+| **The edge curves you back, and is never a wall.** From 530 m out (measured as a rounded square, (x⁴ + z⁴)^¼, from the centre) the heading turns back toward the core, harder the further out you go. A clamp at 580 m is only a backstop, and the steering never reaches it. | The PRD's "the path gently curves you back". Removing the outward part of the heading held a walker against the edge, which is an invisible wall by another name. |
+| **Rapier loads after the first paint.** The download starts while the world builds, and the colliders are built as small jobs, yielding to the browser between them. If physics fails, the arrival view stays on screen. | The painting arrives first and the walker takes over from it. The longest job is about 28 ms. A failure leaves a painting to look at, not a broken page. |
+| **The camera:** behind and above with a soft lag (0.16 s across, 0.28 s up). At the default zoom the figure is 1/10 of the frame's height (measured 0.103 walking). Zoom runs from 0.42× to 2.6× that distance and stays where you leave it. | The PRD's size and lag. The share is set by distance and field of view together, so it holds on any screen shape. |
+| **The camera never clips.** A 0.42 m ball round the eye is kept clear of everything. When the view to the figure is blocked, the camera first climbs over the obstruction or ducks under the canopy. If that doesn't clear it, it swings round the side, 12° to 80°, trying the last side first. Only when nothing clears does it close in. | Closing in first put the camera 0.67 m behind a figure with its back to the trunk, and the shirt filled the frame. Swinging keeps 23 m and the 1/10 share. Look input cancels a swing and holds off new ones for 1.5 s, so the player always wins. |
+| **Composed shots come from the view scorer in the worker:** the arrival, the idle wide shot and the sit shot. After 6 s standing idle, the camera drifts for 7 s into a wide shot of the nearest point of interest. Any input brings it back. | The PRD's rule 6 and the idle drift. The arrival holds until the first input, so the opening is a composed painting, not a camera chasing a figure. The figure faces the tree in it. |
+| **Sitting (E, or X on a pad)** takes the nearest seat within 1.8 m: a bench, a rock of sitting height, the foot of the tree or the boulder (back to it), or else flat grass under 10°. The camera pulls back over 2.5 s. | The sit shot prefers three-quarter angles from behind, 30–60° off the sitter's back, because straight behind hides the bent legs. It drops any eye that can't see the head and both sides of the body: on seed 1 the first tree-foot shot looked at the sitter through the trunk. |
+| **Reduced motion keeps walking unchanged.** The world holds still: no wind, no cloud drift, and no camera lag. The arrival, the idle wide shot and the sit shot are cuts, where the painting dips to bare canvas over 180 ms and back over 220 ms instead of moving. Swings snap. The figure's own idle motion holds 1.5 s after it stops, and then frames are drawn only when something changes. | Camera moves you don't make are what reduced motion asks to remove. Walking, the walk cycle and looking around are your own input, so they stay. Nothing is killed globally: the page's own fades stay as opacity. |
+| **First load shows bare primed canvas.** The page background is the recipe's primed canvas with its weave, and when the first frame is ready the painting fades in over it in 1400 ms (400 ms under reduced motion). There is no spinner and no progress bar. | The PRD forbids spinners and loading screens. A painting arriving on its canvas is the world's own metaphor, and the same canvas is what the world's edge fades to. Ready to play takes 1.3–1.7 s on this Mac. |
+| **The handover from painting to play is sliced.** Field walls are instances of one pebble per tile, with a 20-face pebble beyond 90 m, and the heavy steps yield in between. | Measuring found one 1397 ms main-thread task: every wall stone (41,304 on seed 1) was a cloned mesh. The longest task is now about 115 ms. |
+
 ## Engine
 
-Phase 0 draws one static scene, but each part is built the way later phases need it: one
-material system for both backends, everything generated from the seed, and per-pass GPU
-timing from the first frame. The pipeline step by step is in the
-[gate report](docs/gates/phase-0.md#the-painterly-pipeline-as-built-prd-p13), and the brush
-rules are in [DESIGN.md](DESIGN.md).
+Each part is built the way later phases need it: one material system for both backends,
+every world generated from its seed in a worker, and per-pass GPU timing from the first
+frame. The painterly pipeline step by step is in the
+[Phase 0 gate report](docs/gates/phase-0.md#the-painterly-pipeline-as-built-prd-p13), and the
+brush rules are in [DESIGN.md](DESIGN.md).
+
+**The world** (`src/world/`, run in a Web Worker and, for the tools, in Node):
 
 | Module | What it does |
 | --- | --- |
-| `src/rng.ts` | The one seeded generator: sfc32, seeded through splitmix32. Named forks (`rng.fork("flowers")`) derive from the seed and the name, so adding a feature never reshuffles another. |
-| `src/noise.ts` | Seeded gradient noise and fractal sums on the CPU, for heights and scatter. |
-| `src/engine/recipe.ts` | Lone Tree Meadow as data. Every colour is a palette step from DESIGN.md. Phase 1's recipe system generalises it. |
-| `src/engine/layout.ts` | The world's shape for a seed: terrain height, and where the tree, boulder, rucksack and figure stand. |
-| `src/engine/paint.ts` | The shared painterly lighting, in TSL: three soft diffuse bands, the recipe's shadow colour multiplied into albedo, cast and cloud shadows, back-light through foliage, aerial haze. |
-| `src/engine/terrain.ts` | A polar ground grid out to 5 km, with triplanar brush strokes laid along the fall line. |
-| `src/engine/grass.ts` | Tall grass as camera-centred rings of painted tuft cards that keep their size on screen. |
-| `src/engine/flowers.ts` | 320,000 wildflower dabs in drifts, culled on the GPU every frame. |
-| `src/engine/tree.ts` | The huge tree: trunk, limbs, and about 25 clumps of leaf-dab cards with their normals bent outward. |
-| `src/engine/woods.ts` | Distant copses and hedgerows, each a painted card lit as a soft sphere. |
-| `src/engine/props.ts` | The boulder, the figure and the vermilion rucksack, modelled in code. |
-| `src/engine/sky.ts` | The painted dome, and 17 cumulus cards with normals baked from about 100 spheres each. |
-| `src/engine/shadow.ts` | Sun shadows from analytic occluders, with a one-time GPU bake for the ground. |
-| `src/engine/textures.ts` | Every brush stroke, dab, weave and paper grain, drawn procedurally with canvas 2D. |
-| `src/engine/post.ts` | The post chain: structure tensor, anisotropic Kuwahara, stroke directions per brush cell, strokes, relief, grade, vignette, grain. |
-| `src/engine/perf.ts` | Per-pass GPU timing for `?perf=1` and the bench. |
-| `src/views.ts`, `src/switches.ts`, `src/main.ts` | The composed camera poses, the URL switches, and the renderer, loop and fallbacks. |
+| `recipe.ts` | A recipe is data: every field PRD p.11 lists, plus the shadow colour and grade. Only Lone Tree Meadow is filled in; fields Phase 1 can't draw (water, ambient life, sound) are typed and carried, never faked. |
+| `generate.ts` | The one seeded generator: terrain, the footpath, flora maps, points of interest, rocks, walls, seats, the accent, the tree, distant woods, the arrival, and the layout hash. |
+| `terrain.ts`, `noise.ts`, `edge.ts` | Heights from layered noise steered by the recipe's terrain type; the world's rounded-square outline and the edge band. |
+| `scorer.ts` | The view scorer, which picks the arrival, the idle wide shot, the sit shot and the look test's views. |
+| `rng.ts`, `dmath.ts`, `bits.ts` | sfc32 seeded through splitmix32, with named forks; maths from + − × ÷ and `sqrt` only, so every browser builds the same bytes; FNV-1a and half floats. |
+| `worker.ts`, `client.ts`, `grid.ts`, `types.ts` | The worker, the main thread's promise API over it, the bilinear samplers, and the world's data types. |
+
+**The painting** (`src/engine/`) and **the player** (`src/play/`):
+
+| Module | What it does |
+| --- | --- |
+| `engine/paint.ts` | The shared painterly lighting, in TSL: three soft diffuse bands, the recipe's shadow colour multiplied into albedo, cast and cloud shadows, back-light through foliage, aerial haze. |
+| `engine/terrain.ts` | The ground: a camera-centred geometry clipmap over the generated grids out to about 10 km, with triplanar brush strokes, the path, and the edge's pencil and bare canvas. |
+| `engine/grass.ts`, `engine/flowers.ts` | Tall grass and wildflowers as camera-centred rings over the generator's flora map, thinned by a blue-noise threshold. Flowers are culled on the GPU each frame. |
+| `engine/tree.ts`, `engine/woods.ts` | The huge tree (smooth limb chains, leaf-dab clumps) and the distant woods of the horizon band. |
+| `engine/props.ts`, `engine/character.ts` | Rocks painted in planes, walls, the gate, the bench and the accent; the walker, one skinned low-poly figure animated in code. |
+| `engine/sky.ts` | The painted dome and cumulus cards with normals baked from about 100 spheres each. |
+| `engine/sunshadow.ts`, `engine/shadow.ts` | Real sun shadow maps for everything near the player that moves or stands; the tree's analytic shadow. |
+| `engine/textures.ts` | Every brush stroke, dab, weave and paper grain, drawn procedurally with canvas 2D. |
+| `engine/post.ts` | The post chain: structure tensor, anisotropic Kuwahara, stroke directions per brush cell, strokes, relief, grade, vignette, grain. |
+| `engine/perf.ts` | Per-pass GPU timing for `?perf=1` and the bench. |
+| `play/input.ts`, `play/player.ts` | Keyboard, mouse and gamepad into one intent a frame; the player's fixed steps, sitting and the idle wide shot. |
+| `play/walker.ts`, `play/physics.ts` | Movement on Rapier: speeds, the hop, slopes, slides and the edge's curve back. |
+| `play/rig.ts` | The third-person camera and its composed shots. |
+| `switches.ts`, `main.ts` | The URL switches, and the renderer, loop, handover and fallbacks. |
 
 ### Engine decisions
 
@@ -213,13 +244,22 @@ rules are in [DESIGN.md](DESIGN.md).
   read once per brush cell brought it to 1.16 ms. Then 29 taps replaced 49: the filter fell
   from 0.60 to 0.20 ms, which looks like a register cliff, and crops at the gate's size are
   the same by eye.
-- **Shadows are analytic, not shadow maps.** Everything that casts a shadow here stands
-  still, so canopy clumps, wood, the boulder and the figure are soft spheres and capsules,
-  and the ground is baked once. Phase 1's moving character will need real shadow maps.
+- **The tree's shadow is analytic; everything else casts through a shadow map.** The tree
+  stands still and its canopy is a density, not a surface, so its clumps and wood stay soft
+  spheres and capsules, with the ground under it baked once. The walker, rocks, walls and
+  props cast through a real sun shadow map that follows the camera (`sunshadow.ts`), with a
+  painted edge before the brush.
 - **Flowers are culled by a compute pass and drawn with one indirect draw on WebGPU.**
-  WebGL2 has neither, so there the same keep rule runs in the vertex stage. The flowers are
-  split into 10×10 chunks, each sorted by rank, and each frame draws only the prefix of each
-  visible chunk that could pass the rule, instead of all 320,000.
+  The meadow holds millions, so each frame considers only 81,920 candidates in
+  camera-centred rings whose cells double in size outward, each a pure function of its
+  world cell, so nothing swims. WebGL2 has no compute, so there the same keep rule runs in
+  the vertex stage and culled flowers collapse before rasterisation.
+- **Grass and flowers are thinned by blue noise.** Each sits at a random point in its own
+  cell, and a cell keeps it when a 64×64 void-and-cluster threshold (Ulichney 1993, built
+  in 16 ms at startup) falls under the flora map's density. White noise there clumped the
+  survivors and left bald gaps wherever the meadow thinned; blue noise spreads them the
+  way a painter would, at the same counts. The worker's density maps decide how much; the
+  blue noise only decides which cell, so the layout hash doesn't see it.
 - **On WebGL2 the sky draws inside the world pass.** Every render into the multisampled
   scene target ends in a resolve, so a separate sky pass made ANGLE store, resolve and
   reload the whole target: about 0.8 ms of the sky's 1.2 ms.
@@ -228,16 +268,18 @@ rules are in [DESIGN.md](DESIGN.md).
   Only the control, which draws straight to the canvas as stock three.js, asks for it. An
   opaque canvas keeps the page from showing through alpha-to-coverage edges.
 - **The ground is triplanar, though this meadow barely shows it.** Measured, it changes the
-  gate views by at most 1/255: the meadow is gentle and tall grass hides the near ground. It
-  is there for Phase 1, when the camera walks close to steep ground.
+  Phase 0 views by at most 1/255. Seen up close from the walking camera in Phase 1 it shows
+  no stretching, seams or tiling, because the steepest generated ground is 13.7–16.4° on
+  seeds 1 to 3 and the top projection carries almost all the weight. Steeper recipes arrive
+  in Phase 4; recheck there.
 - **Portrait screens widen the view instead of cropping it.** The field of view keeps at
-  least 28 degrees across (up to 60 degrees tall), and the arrival pose turns about 3.5
-  degrees toward the tree, so a phone held upright still shows the tree and the figure.
-  The still fallback has a tall version below a 4:5 aspect for the same reason.
+  least 28 degrees across (up to 60 degrees tall), so a phone held upright still shows the
+  figure and what it walks toward. The still fallback has a tall version below a 4:5 aspect
+  for the same reason.
 - **Rendering stops when the tab is hidden or the canvas is off-screen**
   (`visibilitychange` and an IntersectionObserver).
-- **`?capture=1` always uses seed 20251204,** so every capture and gate image repeats
-  exactly.
+- **`?capture=1` uses seed 20251204 unless `&seed=` is given,** so every capture and gate
+  image repeats exactly.
 - **The og image is the arrival view,** rendered by the engine, never a reference.
 - **WebGL2 passes are timed by fence-amortizing, not timer queries.** On ANGLE-Metal in
   Chrome the timer queries read cumulative times, so each pass is repeated between two GPU
@@ -246,6 +288,26 @@ rules are in [DESIGN.md](DESIGN.md).
 ### Found by rendering
 
 Each of these was found by looking at a frame or measuring one, not by the type checker:
+
+Phase 1:
+
+- The generated meadow was 38.0% empty views by `tools/view-coverage.mjs`, and rendered
+  empty spots showed bald "golf-green" patches; [Filling a kilometre of
+  meadow](#filling-a-kilometre-of-meadow-phase-1) has what changed (15.2%).
+- The engine ignored the recipe's cloud cover, so 15–47% of the ground was in cloud shade
+  depending on the seed, and large flat dark areas read as empty.
+- One 1397 ms main-thread task at the handover: every wall stone was a cloned mesh. Now
+  instances, and the longest task is about 115 ms.
+- Standing with its back to the trunk, the follow camera closed in to 0.67 m and the shirt
+  filled the frame. It now swings round the trunk and keeps 23 m.
+- The first tree-foot sit shot looked at the sitter through the trunk.
+- Under reduced motion frames never stopped: Rapier's slope creep woke the loop about once a
+  second. The walker now sleeps at rest.
+- The reduced-motion sit shot showed a hard seam a third of the way up the trunk, where its
+  two segments met. Each limb chain is now one smooth tube.
+- A quick W tap while sitting was missed: keydown and keyup both landed between two frames.
+
+Phase 0:
 
 - The orbit controls' limits silently clamped every composed pose, so early captures all
   came from a raised camera. The limits were widened, and the page now warns if a pose moves.
