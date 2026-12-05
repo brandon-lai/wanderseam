@@ -76,16 +76,45 @@ export function median(xs: number[]): number {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
-/** A synchronous per-pass timer for WebGL2 without timer queries. */
-export function finishTimer(renderer: THREE.WebGPURenderer) {
-  const gl = (renderer.backend as unknown as BackendWithTimers).gl;
+export type Step = [label: string, run: () => void];
+
+/** Waits until the GPU has finished everything submitted so far. */
+export async function gpuIdle(renderer: THREE.WebGPURenderer): Promise<void> {
+  const b = renderer.backend as unknown as BackendWithTimers & { device?: GPUDevice };
+  if (b.isWebGPUBackend && b.device) await b.device.queue.onSubmittedWorkDone();
+  else b.gl?.finish();
+}
+
+/**
+ * One frame with the GPU drained between passes, so no pass overlaps the next. A
+ * tile-based GPU (every Apple GPU) starts a pass's vertex work while the previous pass
+ * is still shading, and pipelined timestamps then charge each pass for the wait. With
+ * timer queries the times are GPU timestamps; without them (WebGL2 with no
+ * EXT_disjoint_timer_query_webgl2) they are wall time around gl.finish(), which also
+ * counts driver submission and so reads a little high.
+ */
+export async function serialFrame(
+  renderer: THREE.WebGPURenderer,
+  steps: Step[],
+  inspector: PassInspector,
+  timestamps: boolean,
+): Promise<PassTimes> {
   const out: PassTimes = {};
-  const around = (label: string, run: () => void) => {
-    gl?.finish();
+  await gpuIdle(renderer);
+  for (const [label, run] of steps) {
     const t0 = performance.now();
     run();
-    gl?.finish();
-    out[label] = (out[label] ?? 0) + performance.now() - t0;
-  };
-  return { out, around, available: !!gl };
+    await gpuIdle(renderer);
+    if (!timestamps) out[label] = (out[label] ?? 0) + performance.now() - t0;
+  }
+  return timestamps ? collectGpu(renderer, inspector) : out;
+}
+
+/** Wall time for one pipelined frame: encode, submit and wait for the GPU to finish. */
+export async function wallFrame(renderer: THREE.WebGPURenderer, steps: Step[]): Promise<number> {
+  await gpuIdle(renderer);
+  const t0 = performance.now();
+  for (const [, run] of steps) run();
+  await gpuIdle(renderer);
+  return performance.now() - t0;
 }

@@ -232,6 +232,50 @@ export function groundStrokes(seed: number): THREE.Texture {
  * Canvas weave, tileable: over-under threads with uneven thickness. R = thread relief
  * (0.5 mean), sampled at screen resolution in the composite.
  */
+/** Tileable value noise: a random lattice with the given period, smoothly interpolated. */
+function periodicNoise(rng: Rng, size: number, period: number): Float32Array {
+  const lat = Array.from({ length: period * period }, () => rng.next());
+  const out = new Float32Array(size * size);
+  const cell = size / period;
+  const ease = (t: number) => t * t * (3 - 2 * t);
+  for (let y = 0; y < size; y++) {
+    const gy = y / cell;
+    const y0 = Math.floor(gy);
+    const ty = ease(gy - y0);
+    const r0 = (y0 % period) * period;
+    const r1 = ((y0 + 1) % period) * period;
+    for (let x = 0; x < size; x++) {
+      const gx = x / cell;
+      const x0 = Math.floor(gx);
+      const tx = ease(gx - x0);
+      const c0 = x0 % period;
+      const c1 = (x0 + 1) % period;
+      const a = lat[r0 + c0] + (lat[r0 + c1] - lat[r0 + c0]) * tx;
+      const b = lat[r1 + c0] + (lat[r1 + c1] - lat[r1 + c0]) * tx;
+      out[y * size + x] = a + (b - a) * ty;
+    }
+  }
+  return out;
+}
+
+/** Cold-press paper: soft bumps a few texels across over a fine tooth, in 0..1, tileable. */
+function paperGrain(rng: Rng, size: number): Float32Array {
+  const octaves: [number, number][] = [
+    [16, 0.45],
+    [32, 0.3],
+    [64, 0.17],
+    [128, 0.08],
+  ];
+  const out = new Float32Array(size * size);
+  for (const [period, amp] of octaves) {
+    const n = periodicNoise(rng, size, period);
+    for (let i = 0; i < out.length; i++) out[i] += (n[i] - 0.5) * amp;
+  }
+  // Bumps catch light on their crowns: a soft curve keeps the crowns broad.
+  for (let i = 0; i < out.length; i++) out[i] = Math.max(0, Math.min(1, 0.5 + out[i] * 1.6));
+  return out;
+}
+
 export function canvasWeave(seed: number): THREE.Texture {
   const rng = createRng(seed);
   const S = 256;
@@ -242,6 +286,7 @@ export function canvasWeave(seed: number): THREE.Texture {
   const weft = Array.from({ length: threads }, () => rng.range(0.75, 1.25));
   const slub = Array.from({ length: threads * 8 }, () => rng.range(0.85, 1.15));
   const p = S / threads;
+  const paper = paperGrain(rng, S);
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
       const tx = Math.floor(x / p);
@@ -259,7 +304,7 @@ export function canvasWeave(seed: number): THREE.Texture {
       const h = Math.max(0, Math.min(1, prof * bump * s * 0.85 + 0.1 * rng.next()));
       const i = (y * S + x) * 4;
       img.data[i] = Math.round(h * 255);
-      img.data[i + 1] = 0;
+      img.data[i + 1] = Math.round(paper[y * S + x] * 255);
       img.data[i + 2] = 0;
       img.data[i + 3] = 255;
     }

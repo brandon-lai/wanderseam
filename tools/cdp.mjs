@@ -22,7 +22,7 @@ import { join } from "node:path";
 const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function launch({ gpu = true, headed = false, webgl = true } = {}) {
+export async function launch({ gpu = true, headed = false, webgl = true, windowSize = [1600, 1000], forceDpr = 0 } = {}) {
   const port = 9200 + Math.floor(Math.random() * 700);
   const profile = mkdtempSync(join(tmpdir(), "ws-cdp-"));
   const flags = [
@@ -47,10 +47,13 @@ export async function launch({ gpu = true, headed = false, webgl = true } = {}) 
     "--no-default-browser-check",
     `--remote-debugging-port=${port}`,
     `--user-data-dir=${profile}`,
-    "--window-size=1600,1000",
+    `--window-size=${windowSize[0]},${windowSize[1]}`,
+    ...(forceDpr ? [`--force-device-scale-factor=${forceDpr}`] : []),
     "about:blank",
   ];
-  const chrome = spawn(CHROME, flags, { stdio: "ignore" });
+  const logFd = process.env.CHROME_LOG ? (await import("node:fs")).openSync(process.env.CHROME_LOG, "w") : "ignore";
+  if (process.env.CHROME_LOG) flags.splice(flags.length - 1, 0, "--enable-logging=stderr", "--v=0");
+  const chrome = spawn(CHROME, flags, { stdio: ["ignore", logFd, logFd] });
 
   let version;
   for (let i = 0; i < 80; i++) {
@@ -110,12 +113,19 @@ export async function launch({ gpu = true, headed = false, webgl = true } = {}) 
     if (reduced) {
       await s("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
     }
-    const evaluate = async (expression) => {
-      const r = await s("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+    const evaluate = async (expression, timeoutMs = 30000) => {
+      let timer;
+      const r = await Promise.race([
+        s("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }),
+        new Promise((_, rej) => {
+          timer = setTimeout(() => rej(new Error(`evaluate timed out after ${timeoutMs} ms: ${expression.slice(0, 80)}\n${logs.slice(-20).join("\n")}`)), timeoutMs);
+        }),
+      ]).finally(() => clearTimeout(timer));
       if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
       return r.result.value;
     };
     return {
+      targetId,
       logs,
       send: s,
       evaluate,
@@ -126,9 +136,10 @@ export async function launch({ gpu = true, headed = false, webgl = true } = {}) 
         const t0 = Date.now();
         while (Date.now() - t0 < timeoutMs) {
           try {
-            if (await evaluate(`!!(${expr})`)) return true;
-          } catch {
-            // The page is still loading.
+            if (await evaluate(`!!(${expr})`, 5000)) return true;
+          } catch (e) {
+            // The page is still loading, or its main thread is busy.
+            if (process.env.DEBUG) console.error(String(e).slice(0, 200));
           }
           await sleep(100);
         }
@@ -162,7 +173,7 @@ export async function launch({ gpu = true, headed = false, webgl = true } = {}) 
     } catch {}
   }
 
-  return { page, close, version: version.Browser };
+  return { page, close, send, version: version.Browser };
 }
 
 // CLI: one page, one expression, optional screenshot.

@@ -15,7 +15,17 @@ import { createGrass } from "./engine/grass";
 import { createFlowers, FLOWER_DEFAULT } from "./engine/flowers";
 import { createSky } from "./engine/sky";
 import { createPost } from "./engine/post";
-import { PassInspector, budgetLines, collectGpu, finishTimer, gpuTimersAvailable, median, type PassTimes } from "./engine/perf";
+import {
+  PassInspector,
+  budgetLines,
+  collectGpu,
+  gpuTimersAvailable,
+  median,
+  serialFrame,
+  wallFrame,
+  type PassTimes,
+  type Step,
+} from "./engine/perf";
 
 // Phase 0: one static painting, Lone Tree Meadow, with an orbit camera. There is no
 // HUD and nothing to press: the page is the canvas.
@@ -29,6 +39,8 @@ type Bench = {
   drawingBuffer: [number, number];
   scene: [number, number];
   timer: "timestamp-query" | "gl.finish";
+  /** Wall time of one pipelined frame, from the first encode to the GPU going idle. */
+  frameWall: number;
   medians: PassTimes & { scene: number; sky: number; post: number; total: number };
 };
 
@@ -38,6 +50,7 @@ type WS = {
   painterly: boolean;
   frame: number;
   paused: boolean;
+  stage: string;
   error?: string;
   stats?: Record<string, unknown>;
   perf?: PassTimes;
@@ -51,7 +64,7 @@ declare global {
   }
 }
 
-const ws: WS = { ready: false, backend: "starting", painterly: true, frame: 0, paused: false };
+const ws: WS = { ready: false, backend: "starting", painterly: true, frame: 0, paused: false, stage: "boot" };
 window.__ws = ws;
 
 function showStill(reason: string) {
@@ -61,6 +74,7 @@ function showStill(reason: string) {
   if (still) still.hidden = false;
   ws.backend = "still";
   ws.error = reason;
+  ws.stage = "ready";
   ws.ready = true;
 }
 
@@ -96,9 +110,11 @@ async function start(sw: Switches) {
     trackTimestamp: sw.perf,
     powerPreference: "high-performance",
   });
+  ws.stage = "renderer";
   await renderer.init();
   const isWebGPU = !!(renderer.backend as unknown as { isWebGPUBackend?: boolean }).isWebGPUBackend;
   ws.backend = isWebGPU ? "WebGPU" : "WebGL2";
+  (window as unknown as { __wsRenderer: unknown }).__wsRenderer = renderer;
   const inspector = new PassInspector();
   if (sw.perf) renderer.inspector = inspector;
 
@@ -112,9 +128,11 @@ async function start(sw: Switches) {
   renderer.setPixelRatio(dpr);
 
   // The world.
+  ws.stage = "layout";
   const layout = createLayout(sw.seed);
   const rng = createRng(sw.seed).fork("scene");
   const s = createShared(LONE_TREE_MEADOW, { painterly });
+  ws.stage = "textures";
   const tex = {
     grass: grassAtlas(sw.seed ^ 0x9e37),
     leaf: leafAtlas(sw.seed ^ 0x51ed),
@@ -122,25 +140,30 @@ async function start(sw: Switches) {
     strokes: groundStrokes(sw.seed ^ 0x7c15),
     weave: canvasWeave(sw.seed ^ 0x0b5e),
   };
+  ws.stage = "height";
   const height = createHeightField(layout);
   const model = buildTreeModel(layout, rng.fork("tree"));
   const treeOcc = treeOccluders(model);
   const propOcc = propOccluders(layout);
   const occ = { spheres: [...treeOcc.spheres, ...propOcc.spheres], capsules: [...treeOcc.capsules, ...propOcc.capsules] };
+  ws.stage = "shadow";
   const shadowRT = bakeGroundShadow(renderer, occ, s.sunDir, height.texture, height.uvOf);
   const shadowDeps = { shadowTex: shadowRT.texture, shadowUv };
 
+  ws.stage = "scene";
   const world = new THREE.Scene();
   world.name = "world";
   const terrain = createTerrain(layout, s, { strokes: tex.strokes, ...shadowDeps });
   const tree = createTree(model, occ, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes });
   const props = createProps(layout, treeOcc, s, rng.fork("props"), { strokes: tex.strokes });
   const grass = createGrass(s, { atlas: tex.grass, height, ...shadowDeps });
-  const flowers = createFlowers(layout, rng.fork("flowers"), s, { atlas: tex.flower, height, ...shadowDeps }, {
-    webgpu: isWebGPU,
-    count: sw.flowers ?? FLOWER_DEFAULT,
-  });
-  world.add(terrain.mesh, tree.group, props.group, grass.mesh, flowers.mesh);
+  const flowerCount = sw.flowers ?? FLOWER_DEFAULT;
+  const flowers =
+    flowerCount > 0
+      ? createFlowers(layout, rng.fork("flowers"), s, { atlas: tex.flower, height, ...shadowDeps }, { webgpu: isWebGPU, count: flowerCount })
+      : null;
+  world.add(terrain.mesh, tree.group, props.group, grass.mesh);
+  if (flowers) world.add(flowers.mesh);
   const sky = createSky(s, rng.fork("sky"), { strokes: tex.strokes });
 
   if (!painterly) {
@@ -221,23 +244,32 @@ async function start(sw: Switches) {
     s.u.camUp.value.copy(basis.y);
     s.u.camForward.value.copy(basis.z).negate();
     s.u.pixelScale.value = sceneH / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
-    flowers.update(camera);
+    flowers?.update(camera);
   };
 
-  type Around = (label: string, run: () => void) => void;
-  const direct: Around = (_l, run) => run();
-  const renderFrame = (around: Around = direct) => {
+  // A frame is a list of labelled passes, so the bench can time each one alone.
+  const steps: Step[] = [];
+  if (flowers?.computeNodes.length) steps.push(["flowers:cull", () => renderer.compute(flowers.computeNodes)]);
+  steps.push(
+    [
+      "world",
+      () => {
+        renderer.setRenderTarget(post ? post.sceneRT : null);
+        renderer.autoClear = true;
+        renderer.render(world, camera);
+        renderer.autoClear = false;
+      },
+    ],
+    ["sky", () => renderer.render(sky.scene, camera)],
+  );
+  if (post) steps.push(...post.steps(renderer));
+  const renderFrame = () => {
     updateFrame();
-    if (flowers.computeNodes.length) around("flowers:cull", () => renderer.compute(flowers.computeNodes));
-    renderer.setRenderTarget(post ? post.sceneRT : null);
-    renderer.autoClear = true;
-    around("world", () => renderer.render(world, camera));
-    renderer.autoClear = false;
-    around("sky", () => renderer.render(sky.scene, camera));
-    if (post) post.render(renderer, around === direct ? undefined : around);
+    for (const [, run] of steps) run();
     ws.frame++;
   };
 
+  ws.stage = "compile";
   renderer.setRenderTarget(post ? post.sceneRT : null);
   await renderer.compileAsync(world, camera);
   await renderer.compileAsync(sky.scene, camera);
@@ -315,23 +347,20 @@ async function start(sw: Switches) {
     run();
   }).observe(canvas);
 
-  ws.bench = async (frames = 60) => {
+  ws.bench = async (frames = 30) => {
     benching = true;
     run();
     renderFrame();
     await collectGpu(renderer, inspector); // flush anything pending
-    const useTimestamps = gpuTimersAvailable(renderer);
+    const timestamps = gpuTimersAvailable(renderer);
     const samples: PassTimes[] = [];
+    const walls: number[] = [];
     for (let i = 0; i < frames; i++) {
-      if (useTimestamps) {
-        renderFrame();
-        samples.push(await collectGpu(renderer, inspector));
-      } else {
-        const ft = finishTimer(renderer);
-        renderFrame(ft.around);
-        samples.push(ft.out);
-      }
-      await new Promise((r) => setTimeout(r, 0));
+      updateFrame();
+      samples.push(await serialFrame(renderer, steps, inspector, timestamps));
+      walls.push(await wallFrame(renderer, steps));
+      if (timestamps) await collectGpu(renderer, inspector); // drop the pipelined frame's queries
+      ws.frame += 2;
     }
     benching = false;
     run();
@@ -344,7 +373,8 @@ async function start(sw: Switches) {
       frames,
       drawingBuffer: [buffer.x, buffer.y],
       scene: (ws.stats?.scene as [number, number]) ?? [buffer.x, buffer.y],
-      timer: useTimestamps ? "timestamp-query" : "gl.finish",
+      timer: timestamps ? "timestamp-query" : "gl.finish",
+      frameWall: median(walls),
       medians: {
         ...medians,
         scene: median(lines.map((l) => l.scene)),
@@ -356,12 +386,13 @@ async function start(sw: Switches) {
     return result;
   };
 
+  ws.stage = "warm";
   // A few frames so every pipeline and texture is warm before anyone looks.
   for (let i = 0; i < 3; i++) renderFrame();
   ws.stats = {
     ...(ws.stats ?? {}),
     grassTufts: grass.tufts,
-    flowers: flowers.count,
+    flowers: flowers?.count ?? 0,
     leafCards: tree.cards,
     cloudPuffs: sky.puffs,
     frozen,
@@ -371,6 +402,7 @@ async function start(sw: Switches) {
   };
   run();
   await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+  ws.stage = "ready";
   ws.ready = true;
 }
 
