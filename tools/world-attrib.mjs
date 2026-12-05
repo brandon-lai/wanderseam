@@ -7,7 +7,9 @@
 //
 //   node tools/world-attrib.mjs <seed> <walk-dir> [poses=8] [out.json] [base-url]
 //   GL=2 for the WebGL2 path (fence-amortized bench); W and H for the viewport (1440×900);
-//   FROM and TO, in seconds from the walk's first frame, to take the poses from one stretch.
+//   FROM and TO, in seconds from the walk's first frame, to take the poses from one stretch;
+//   SLOW=1, with a perf walk's folder, to take them from its slowest 5% of frames on the
+//   terrain, foliage and flowers line instead (spread evenly through them in time).
 //
 // It also counts each group's draw calls in one frame (window.__ws.grab renders one), since
 // WebGL2's fence-amortized times include the command encoding as well as the GPU's work, and
@@ -40,13 +42,29 @@ const start = rows[0][0];
 const t0 = start + Number(process.env.FROM ?? 0) * 1000;
 const t1 = process.env.TO ? start + Number(process.env.TO) * 1000 : rows[rows.length - 1][0];
 const picks = [];
-for (let i = 0; i < N; i++) {
-  const t = t0 + ((i + 0.5) / N) * (t1 - t0);
-  picks.push(rows.reduce((a, r) => (Math.abs(r[0] - t) < Math.abs(a[0] - t) ? r : a)));
-}
+if (process.env.SLOW === "1") {
+  // The perf rows carry the renderer's frame number, and the trace has one row per frame from
+  // the start of recording, so they line up at a constant offset (as in speed-walks.mjs).
+  const all = readFileSync(join(walkDir, "trace.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  const perf = readFileSync(join(walkDir, "perf.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((f) => "world" in f.passes);
+  const scene = (f) => (f.passes.shadow ?? 0) + (f.passes.world ?? 0) + (f.passes["flowers:cull"] ?? 0);
+  const offset = perf.at(-1).frame - (all.length - 1);
+  const sorted = perf.map(scene).sort((a, b) => a - b);
+  const cut = sorted[Math.floor(0.95 * (sorted.length - 1))];
+  const slow = perf
+    .filter((f) => scene(f) >= cut)
+    .map((f) => all[f.frame - offset])
+    .filter((r) => r && Number.isFinite(r[7]) && Number.isFinite(r[10]) && r[0] >= t0 && r[0] <= t1);
+  for (let i = 0; i < N; i++) picks.push(slow[Math.floor(((i + 0.5) / N) * slow.length)]);
+  console.log(`slowest 5%: cut ${cut.toFixed(3)} ms, ${slow.length} frames`);
+} else
+  for (let i = 0; i < N; i++) {
+    const t = t0 + ((i + 0.5) / N) * (t1 - t0);
+    picks.push(rows.reduce((a, r) => (Math.abs(r[0] - t) < Math.abs(a[0] - t) ? r : a)));
+  }
 
 const b = await openBrowser();
-const out = { seed, gl, viewport: [W, H_], window: [r3((t0 - start) / 1000), r3((t1 - start) / 1000)], load: [loadavg()], tree: null, poses: [] };
+const out = { seed, gl, viewport: [W, H_], poses_from: process.env.SLOW === "1" ? "the walk's slowest 5% of frames on the scene line" : "even times", window: [r3((t0 - start) / 1000), r3((t1 - start) / 1000)], load: [loadavg()], tree: null, poses: [] };
 try {
   const page = await b.page({ width: W, height: H_, dpr: 1 });
   await page.send("Page.addScriptToEvaluateOnNewDocument", {

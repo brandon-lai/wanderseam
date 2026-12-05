@@ -386,7 +386,7 @@ function report() {
   const perSeed = seeds
     .map((seed) => [seed, all.filter((w) => w.seed === seed).map((w) => w.genMs).filter(Number.isFinite)])
     .filter(([, xs]) => xs.length);
-  if (perSeed.length) md.push(`Generation per seed, median of its loads: ${perSeed.map(([seed, xs]) => `${seed} ${f2(median(xs))} ms (${xs.length} loads)`).join(", ")}.`, ``);
+  if (perSeed.length) md.push(`Generation per seed, median of its loads: ${perSeed.map(([seed, xs]) => `${seed} ${f2(median(xs))} ms (${xs.length} load${xs.length === 1 ? "" : "s"})`).join(", ")}.`, ``);
   const phases = [...new Set(all.flatMap((w) => Object.keys(w.handover?.mainMs ?? {})))];
   if (phases.length) {
     const jobs = all.map((w) => w.handover?.longestPhysicsJobMs).filter(Number.isFinite);
