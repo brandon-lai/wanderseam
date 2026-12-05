@@ -1,0 +1,17 @@
+# Every pattern is anchored with a leading "/", so it only matches at the repo root
+# (an unanchored "docs" would also drop any src/**/docs).
+#
+# Deploys come from git push only. This file is the backstop if the working directory is
+# ever uploaded: /local holds the PRD, the reference images and the gate sheets, which
+# must never reach Vercel, and .env files never ship.
+/local
+/.env
+/.env.*
+!/.env.example
+/node_modules
+/dist
+/tmp
+# Not needed to build the site: the build reads index.html, 404.html, src, public, the
+# package files, tsconfig.json and vite.config.ts.
+/docs
+/tools
