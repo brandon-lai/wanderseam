@@ -1,0 +1,54 @@
+You are judging still frames from a quiet, painterly third-person walking game: a small figure in a straw hat crossing a wide meadow with one huge tree, where at the world's far edge the painting fades on purpose to pencil underdrawing and then to bare canvas.
+
+Look at every contact sheet listed below, using your file-viewing tool on each one. Each sheet holds up to four frames, each with its six-character ID in the strip beneath it. Do not open, list or search any other file or folder, and do not run any commands.
+
+Sheets (path, then the IDs on it):
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/1f3f0851.jpg  107c43 3d9a7b 7456d6 025707
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/b0667547.jpg  13ec90 9099a4 b1bfd2 d01aa8
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/3f81aa01.jpg  ff94bb afb285 a6af6c e7e2db
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/3dc78909.jpg  96db98 680850 7d9e1b bc2847
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/ed51a640.jpg  06515c 8c4041 51d39d a161e9
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/a7594435.jpg  275d64 70a8f5 bd6fa7 efb1bb
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/1e85d3eb.jpg  48a89d 129332 299765 d49280
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/708f8c0c.jpg  4ba09a 9df5d0 c72dbf 656482
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/67f53f2c.jpg  e2da04 44a343 0874a5 758d0d
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/b175a7aa.jpg  0a32b0 b2dc4f ec9165 4ffda1
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/f828b8cb.jpg  732a80 d964b6 10aba8 636cd1
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/b42e5379.jpg  a1c71e b3f644 a934b8 a70d0a
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/b8eebf2d.jpg  590315 3a63ec 27b0ac 558de9
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/ce603902.jpg  2db8ae 14ae53 ee5a4a 6f5046
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/27a94adc.jpg  ffad86 bd5e12 b36fd9 f8f54b
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/34d85774.jpg  9993e2 37e4bb 84ebeb ee2773
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/f4811b9b.jpg  5c4f9a 6d5cd4 ba783b 8dbba6
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/f6214b14.jpg  43a47a 4d5d63 cc7533 43ea72
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/f1c8b37f.jpg  a4f716 f184a9 bd8c98 adb0b2
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/9fb16e39.jpg  6a34f6 03e3e7 32cf99 08e8cb
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/8737aaf3.jpg  2e92cc e7cd07 906c49 732d7a
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/b1a15fd4.jpg  69d5d6 63d259 76670d f86550
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/d70d498f.jpg  fab660 e155ac 898aa3 7548b2
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/3b3de3af.jpg  7849ce e4eb24 c5304f 17f8ff
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/80a4f2e4.jpg  101eec b5ce97 e89fae 038a87
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/d7a7001d.jpg  3fe8e7 fb30ea eb88b0 e7d0bf
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/438679e0.jpg  94fa8b 201019 6c143e 35258c
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/fcfe20ef.jpg  b33d29 9642d1 3de4b6 ee8d13
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/9314ac45.jpg  cf873e ab1ad4 e18137 7555a1
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/5f052741.jpg  289a1a 0b6bda 026482 1146f4
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/b7c615cc.jpg  7ca592 c00db1 da354d 60f5d3
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/0a1a1b94.jpg  39b9a6 cf32fb 499d6c 63673c
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/21a12235.jpg  d81127 849267 a5cf32 927f1c
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/a776dab3.jpg  44f1c4 04dc3f cbd7ab 867aa2
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/eb035249.jpg  0d74e4 91feb4 e318b9 747845
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/07ff7b1c.jpg  085e50 eb3959 b8f8de 690e49
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/6328e9e4.jpg  6d2379 af2c2d 5ebb2c f40a91
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/35178a6e.jpg  e27208 d5231e d860c8 be213c
+/tmp/ws-gate1-r2-1890345785-j04-mdS8lM/8cc85087.jpg  448ae9 50a6c0 f969dc
+
+For each frame, decide whether it is:
+- ok: it could be a frame of a finished, good-looking game of this kind;
+- ugly: something in it looks wrong or unpleasant, for example broken or missing graphics, the camera inside or clipping through something, harsh or glitchy rendering, or an awkward or unreadable view;
+- empty: a large part of it shows nothing worth looking at, such as bare featureless ground or a blank area (the sky and the deliberate pencil-and-canvas edge don't count).
+
+Reply in exactly this format and nothing else, one line per frame, every ID exactly once:
+<ID>: ok
+<ID>: ugly - <one line on why>
+<ID>: empty - <one line on why>

@@ -1,12 +1,12 @@
 import * as THREE from "three/webgpu";
-import type { Vec3 } from "./layout";
+import type { Vec3 } from "../world/types";
 import { T, type N } from "./paint";
 
-// Sun shadows without shadow maps. Everything that casts a shadow in this scene is still,
-// so its occluders are analytic: canopy clumps are soft spheres with dappled density,
-// wood and the figure are capsules, the boulder and rucksack are dense spheres. The ground
-// gets a one-time GPU bake; leaf cards and wood vertices get the same test on the CPU.
-// A dynamic character arrives in Phase 1 and will need real shadow maps then.
+// The tree's still shadow without shadow maps. Its occluders are analytic: canopy clumps are
+// soft spheres with dappled density and the wood is capsules. The ground within
+// SHADOW_EXTENT of the trunk gets a one-time GPU bake; leaf cards and wood vertices get the
+// same test on the CPU. Everything else (rocks, props, the walker) casts through the moving
+// shadow map in sunshadow.ts.
 
 export const SHADOW_EXTENT = 80; // ± metres
 export const SHADOW_RES = 1024;
@@ -123,8 +123,38 @@ function visibilityNode(occ: Occluders, p: N, L: N): N {
   return vis;
 }
 
-/** uv in the shadow texture for a world xz. */
-export const shadowUv = (xz: N) => xz.add(SHADOW_EXTENT).div(2 * SHADOW_EXTENT);
+/** The baked shadow: a square SHADOW_EXTENT either way of its centre (the tree's trunk). */
+export type GroundShadow = {
+  texture: THREE.Texture;
+  center: [number, number];
+  /** uv in the texture for a world xz. */
+  uv: (xz: N) => N;
+  /** Visibility at a world xz: the bake inside its square, full sun outside. */
+  vis: (xz: N) => N;
+};
+
+function frame(center: [number, number]) {
+  const c = T.vec2(center[0], center[1]);
+  const uv = (xz: N) => xz.sub(c).add(SHADOW_EXTENT).div(2 * SHADOW_EXTENT);
+  const inside = (xz: N) => {
+    const d = T.abs(xz.sub(c));
+    return T.step(T.max(d.x, d.y), SHADOW_EXTENT - 1);
+  };
+  return { uv, inside };
+}
+
+/**
+ * The baked still shadows at a point above the ground (the walker under the tree): the
+ * ground value where the point's own sun ray lands, since that ray passes through the
+ * point on its way up to the canopy.
+ */
+export function stillVisAt(gs: GroundShadow, sunDir: THREE.Vector3, groundAt: (xz: N) => N) {
+  const L = sunDir.clone().normalize();
+  return (p: N): N => {
+    const t = T.max(p.y.sub(groundAt(p.xz)), 0).div(L.y);
+    return gs.vis(p.xz.sub(T.vec2(L.x, L.z).mul(t)));
+  };
+}
 
 /**
  * Bake ground visibility into a texture: for each texel, the ground point under it is
@@ -135,9 +165,9 @@ export function bakeGroundShadow(
   renderer: THREE.WebGPURenderer,
   occ: Occluders,
   sunDir: THREE.Vector3,
-  heightTex: THREE.Texture,
-  heightUv: (xz: N) => N,
-): THREE.RenderTarget {
+  heightAt: (xz: N) => N,
+  center: [number, number],
+): GroundShadow {
   const rt = new THREE.RenderTarget(SHADOW_RES, SHADOW_RES, {
     type: THREE.HalfFloatType,
     depthBuffer: false,
@@ -146,8 +176,8 @@ export function bakeGroundShadow(
     magFilter: THREE.LinearFilter,
   });
   rt.texture.name = "ground-shadow";
-  const xz = T.screenUV.mul(2 * SHADOW_EXTENT).sub(SHADOW_EXTENT);
-  const h = T.texture(heightTex, heightUv(xz)).r;
+  const xz = T.screenUV.mul(2 * SHADOW_EXTENT).sub(SHADOW_EXTENT).add(T.vec2(center[0], center[1]));
+  const h = heightAt(xz);
   const p = T.vec3(xz.x, h.add(0.02), xz.y);
   const L = sunDir.clone().normalize();
   // Tangent frame around the sun direction for the disc samples.
@@ -172,5 +202,12 @@ export function bakeGroundShadow(
   quad.render(renderer);
   renderer.setRenderTarget(prev);
   material.dispose();
-  return rt;
+  const f = frame(center);
+  const texture = rt.texture;
+  return {
+    texture,
+    center,
+    uv: f.uv,
+    vis: (xz: N) => T.mix(T.float(1), T.texture(texture, f.uv(xz)).r, f.inside(xz)),
+  };
 }

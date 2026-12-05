@@ -1,44 +1,23 @@
 import * as THREE from "three/webgpu";
-import type { Layout } from "./layout";
-import type { Rng } from "../rng";
+import type { World } from "../world/types";
 import { T, type Shared, makeSurface } from "./paint";
 
-// Distant woods: copses and hedgerows on the far hills, each tree mass one painted card
-// facing the camera and lit as a soft sphere, so every mass has a sunlit cap and a shaded
-// side. Spacing grows with distance so a mass keeps a similar size on screen. The meadow
-// itself stays empty: its one tree is the subject.
+// Distant woods: copses and hedgerows on the far hills of the horizon band, each tree mass
+// one painted card facing the camera and lit as a soft sphere, so every mass has a sunlit
+// cap and a shaded side. The generator places them (world.woods: x, y, z, size, tone and
+// atlas variant per card), spaced wider with distance so a mass keeps a similar size on
+// screen. The walkable meadow itself stays open: its one tree is the subject.
 
-const R0 = 330;
-const R1 = 1600;
-
-export function createWoods(layout: Layout, s: Shared, rng: Rng, deps: { leafAtlas: THREE.Texture }) {
+export function createWoods(w: World, s: Shared, deps: { leafAtlas: THREE.Texture }) {
   const { recipe, u } = s;
-  const out: number[] = [];
-  let r = R0;
-  while (r < R1) {
-    const ds = Math.max(8, 0.012 * r);
-    const n = Math.floor((2 * Math.PI * r) / ds);
-    const a0 = rng.next() * Math.PI * 2;
-    for (let i = 0; i < n; i++) {
-      const a = a0 + ((i + rng.range(-0.4, 0.4)) * 2 * Math.PI) / n;
-      const rr = r + rng.range(-0.45, 0.45) * ds;
-      const x = Math.cos(a) * rr;
-      const z = Math.sin(a) * rr;
-      const w = layout.woods(x, z);
-      if (w <= 0 || rng.next() > w) continue;
-      const size = ds * rng.range(0.6, 0.9);
-      out.push(x, layout.height(x, z) + size * 0.35, z, size, rng.next(), rng.int(0, 3), 0, 0);
-    }
-    r += ds;
-  }
-  const count = out.length / 8;
+  const src = w.woods;
+  const count = src.length / 6;
   const a = new Float32Array(count * 4);
   const b = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) {
-    for (let j = 0; j < 4; j++) {
-      a[i * 4 + j] = out[i * 8 + j];
-      b[i * 4 + j] = out[i * 8 + 4 + j];
-    }
+    a.set(src.subarray(i * 6, i * 6 + 4), i * 4);
+    b[i * 4] = src[i * 6 + 4];
+    b[i * 4 + 1] = src[i * 6 + 5];
   }
   const iA = T.instancedBufferAttribute(new THREE.InstancedBufferAttribute(a, 4));
   const iB = T.instancedBufferAttribute(new THREE.InstancedBufferAttribute(b, 4));

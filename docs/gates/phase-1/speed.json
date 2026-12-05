@@ -1,0 +1,1835 @@
+{
+ "generated": "2026-12-05T23:06:35.632Z",
+ "base": "http://localhost:5392/",
+ "seeds": [
+  648952733,
+  3775892196,
+  1890345785
+ ],
+ "minutes": 10,
+ "configs": {
+  "gpu1": {
+   "label": "WebGPU, DPR 1",
+   "gl": null,
+   "dpr": 1,
+   "walks": [
+    {
+     "seed": 648952733,
+     "sha": "55ff93e",
+     "backend": "WebGPU",
+     "seconds": 601.51,
+     "frames": 36092,
+     "frameMs": {
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "dropped": 0
+     },
+     "simMs": {
+      "median": 0.5,
+      "p95": 0.8,
+      "p99": 1,
+      "max": 5.5
+     },
+     "load": {
+      "min": 18.86,
+      "median": 22.525,
+      "max": 26.83
+     },
+     "genMs": 760.9000000059605,
+     "handover": {
+      "longestTaskMs": 121,
+      "worldToPlayMs": 555.3000000119209,
+      "physicsMs": 127.30000001192093,
+      "longestPhysicsJobMs": 42.5,
+      "mainMs": {
+       "look+ground": 10.6,
+       "maps": 0.1,
+       "shadow": 48,
+       "terrain": 5.3,
+       "tree": 41.9,
+       "props": 116.2,
+       "character": 4.3,
+       "woods": 0.9,
+       "grass": 0.5,
+       "flowers": 0.6,
+       "sky+post+setup": 110.4,
+       "compile": 54.8,
+       "overlay+hook": 0.1,
+       "warm 3 frames": 28.3
+      }
+     },
+     "checks": 0,
+     "perf": {
+      "seconds": 601.506,
+      "frames": 29873,
+      "load": {
+       "min": 18.69,
+       "median": 23.45,
+       "max": 29.58
+      },
+      "passes": {
+       "shadow": {
+        "n": 29872,
+        "median": 0.239,
+        "p95": 0.318
+       },
+       "flowers:cull": {
+        "n": 29872,
+        "median": 0,
+        "p95": 0
+       },
+       "world": {
+        "n": 29872,
+        "median": 1.824,
+        "p95": 2.48
+       },
+       "sky": {
+        "n": 29872,
+        "median": 0.424,
+        "p95": 0.494
+       },
+       "post:prep": {
+        "n": 29872,
+        "median": 0.086,
+        "p95": 0.102
+       },
+       "post:tensor": {
+        "n": 29872,
+        "median": 0.029,
+        "p95": 0.044
+       },
+       "post:blurH": {
+        "n": 29872,
+        "median": 0.029,
+        "p95": 0.038
+       },
+       "post:blurV": {
+        "n": 29872,
+        "median": 0.027,
+        "p95": 0.033
+       },
+       "post:kuwahara": {
+        "n": 29872,
+        "median": 0.2,
+        "p95": 0.234
+       },
+       "post:cells": {
+        "n": 29872,
+        "median": 0.016,
+        "p95": 0.049
+       },
+       "post:brush": {
+        "n": 29872,
+        "median": 0.359,
+        "p95": 0.427
+       }
+      },
+      "lines": {
+       "scene": {
+        "n": 29872,
+        "median": 2.08,
+        "p95": 2.74
+       },
+       "sky": {
+        "n": 29872,
+        "median": 0.424,
+        "p95": 0.494
+       },
+       "post": {
+        "n": 29872,
+        "median": 0.758,
+        "p95": 0.851
+       },
+       "total": {
+        "n": 29872,
+        "median": 3.293,
+        "p95": 3.947
+       },
+       "frame": {
+        "n": 29872,
+        "median": 3.293,
+        "p95": 3.947
+       }
+      }
+     }
+    },
+    {
+     "seed": 3775892196,
+     "sha": "500ba76",
+     "backend": "WebGPU",
+     "seconds": 601.508,
+     "frames": 36092,
+     "frameMs": {
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "dropped": 0
+     },
+     "simMs": {
+      "median": 0.6,
+      "p95": 0.9,
+      "p99": 1,
+      "max": 3.9
+     },
+     "load": {
+      "min": 15.79,
+      "median": 21.365,
+      "max": 27.6
+     },
+     "genMs": 725.9000000059605,
+     "handover": {
+      "longestTaskMs": 119,
+      "worldToPlayMs": 512.6999999880791,
+      "physicsMs": 109.59999999403954,
+      "longestPhysicsJobMs": 30.80000001192093,
+      "mainMs": {
+       "look+ground": 9.5,
+       "maps": 0.1,
+       "shadow": 45.8,
+       "terrain": 5.1,
+       "tree": 39.6,
+       "props": 104.6,
+       "character": 4.4,
+       "woods": 0.8,
+       "grass": 0.4,
+       "flowers": 0.6,
+       "sky+post+setup": 109.1,
+       "compile": 50.1,
+       "overlay+hook": 0.1,
+       "warm 3 frames": 27.5
+      }
+     },
+     "checks": 0,
+     "perf": {
+      "seconds": 601.51,
+      "frames": 31236,
+      "load": {
+       "min": 18.92,
+       "median": 24.73,
+       "max": 30.37
+      },
+      "passes": {
+       "shadow": {
+        "n": 31235,
+        "median": 0.249,
+        "p95": 0.312
+       },
+       "flowers:cull": {
+        "n": 31235,
+        "median": 0,
+        "p95": 0
+       },
+       "world": {
+        "n": 31235,
+        "median": 1.632,
+        "p95": 2.168
+       },
+       "sky": {
+        "n": 31235,
+        "median": 0.418,
+        "p95": 0.494
+       },
+       "post:prep": {
+        "n": 31235,
+        "median": 0.086,
+        "p95": 0.106
+       },
+       "post:tensor": {
+        "n": 31235,
+        "median": 0.029,
+        "p95": 0.047
+       },
+       "post:blurH": {
+        "n": 31235,
+        "median": 0.029,
+        "p95": 0.045
+       },
+       "post:blurV": {
+        "n": 31235,
+        "median": 0.027,
+        "p95": 0.034
+       },
+       "post:kuwahara": {
+        "n": 31235,
+        "median": 0.2,
+        "p95": 0.236
+       },
+       "post:cells": {
+        "n": 31235,
+        "median": 0.016,
+        "p95": 0.05
+       },
+       "post:brush": {
+        "n": 31235,
+        "median": 0.373,
+        "p95": 0.438
+       }
+      },
+      "lines": {
+       "scene": {
+        "n": 31235,
+        "median": 1.884,
+        "p95": 2.431
+       },
+       "sky": {
+        "n": 31235,
+        "median": 0.418,
+        "p95": 0.494
+       },
+       "post": {
+        "n": 31235,
+        "median": 0.785,
+        "p95": 0.869
+       },
+       "total": {
+        "n": 31235,
+        "median": 3.083,
+        "p95": 3.662
+       },
+       "frame": {
+        "n": 31235,
+        "median": 3.083,
+        "p95": 3.662
+       }
+      }
+     }
+    },
+    {
+     "seed": 1890345785,
+     "sha": "de7e5d6",
+     "backend": "WebGPU",
+     "seconds": 601.509,
+     "frames": 36091,
+     "frameMs": {
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "dropped": 0
+     },
+     "simMs": {
+      "median": 0.5,
+      "p95": 0.8,
+      "p99": 1,
+      "max": 1.9
+     },
+     "load": {
+      "min": 8.71,
+      "median": 10.87,
+      "max": 19.72
+     },
+     "genMs": 739.5999999940395,
+     "handover": {
+      "longestTaskMs": 121,
+      "worldToPlayMs": 539.9000000059605,
+      "physicsMs": 113.7000000178814,
+      "longestPhysicsJobMs": 33.099999994039536,
+      "mainMs": {
+       "look+ground": 10,
+       "maps": 0.1,
+       "shadow": 49.7,
+       "terrain": 4.7,
+       "tree": 48.9,
+       "props": 107.7,
+       "character": 4.6,
+       "woods": 0.8,
+       "grass": 0.5,
+       "flowers": 0.5,
+       "sky+post+setup": 110.7,
+       "compile": 51.9,
+       "overlay+hook": 0.1,
+       "warm 3 frames": 29.5
+      }
+     },
+     "checks": 0,
+     "perf": {
+      "seconds": 601.507,
+      "frames": 29040,
+      "load": {
+       "min": 11.64,
+       "median": 23.925,
+       "max": 31.56
+      },
+      "passes": {
+       "shadow": {
+        "n": 29039,
+        "median": 0.244,
+        "p95": 0.317
+       },
+       "flowers:cull": {
+        "n": 29039,
+        "median": 0,
+        "p95": 0
+       },
+       "world": {
+        "n": 29039,
+        "median": 1.951,
+        "p95": 2.321
+       },
+       "sky": {
+        "n": 29039,
+        "median": 0.42,
+        "p95": 0.49
+       },
+       "post:prep": {
+        "n": 29039,
+        "median": 0.085,
+        "p95": 0.102
+       },
+       "post:tensor": {
+        "n": 29039,
+        "median": 0.029,
+        "p95": 0.043
+       },
+       "post:blurH": {
+        "n": 29039,
+        "median": 0.029,
+        "p95": 0.037
+       },
+       "post:blurV": {
+        "n": 29039,
+        "median": 0.028,
+        "p95": 0.033
+       },
+       "post:kuwahara": {
+        "n": 29039,
+        "median": 0.2,
+        "p95": 0.233
+       },
+       "post:cells": {
+        "n": 29039,
+        "median": 0.016,
+        "p95": 0.049
+       },
+       "post:brush": {
+        "n": 29039,
+        "median": 0.358,
+        "p95": 0.423
+       }
+      },
+      "lines": {
+       "scene": {
+        "n": 29039,
+        "median": 2.207,
+        "p95": 2.578
+       },
+       "sky": {
+        "n": 29039,
+        "median": 0.42,
+        "p95": 0.49
+       },
+       "post": {
+        "n": 29039,
+        "median": 0.757,
+        "p95": 0.839
+       },
+       "total": {
+        "n": 29039,
+        "median": 3.405,
+        "p95": 3.781
+       },
+       "frame": {
+        "n": 29039,
+        "median": 3.405,
+        "p95": 3.781
+       }
+      }
+     }
+    }
+   ]
+  },
+  "gpu2": {
+   "label": "WebGPU, DPR 2",
+   "gl": null,
+   "dpr": 2,
+   "walks": [
+    {
+     "seed": 648952733,
+     "sha": "de7e5d6",
+     "backend": "WebGPU",
+     "seconds": 601.507,
+     "frames": 36092,
+     "frameMs": {
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "dropped": 0
+     },
+     "simMs": {
+      "median": 0.5,
+      "p95": 0.8,
+      "p99": 0.9,
+      "max": 2.9
+     },
+     "load": {
+      "min": 18.67,
+      "median": 25.4,
+      "max": 29.65
+     },
+     "genMs": 742.5999999940395,
+     "handover": {
+      "longestTaskMs": 118,
+      "worldToPlayMs": 525.2999999821186,
+      "physicsMs": 114.39999997615814,
+      "longestPhysicsJobMs": 33.099999994039536,
+      "mainMs": {
+       "look+ground": 9.8,
+       "maps": 0.1,
+       "shadow": 46.9,
+       "terrain": 4.9,
+       "tree": 37.4,
+       "props": 112.6,
+       "character": 4.5,
+       "woods": 0.8,
+       "grass": 0.4,
+       "flowers": 0.6,
+       "sky+post+setup": 107.7,
+       "compile": 51.5,
+       "overlay+hook": 0,
+       "warm 3 frames": 28.2
+      }
+     },
+     "checks": 0,
+     "perf": {
+      "seconds": 601.508,
+      "frames": 29842,
+      "load": {
+       "min": 18.36,
+       "median": 22.805,
+       "max": 28
+      },
+      "passes": {
+       "shadow": {
+        "n": 29841,
+        "median": 0.238,
+        "p95": 0.317
+       },
+       "flowers:cull": {
+        "n": 29841,
+        "median": 0,
+        "p95": 0
+       },
+       "world": {
+        "n": 29841,
+        "median": 1.831,
+        "p95": 2.484
+       },
+       "sky": {
+        "n": 29841,
+        "median": 0.432,
+        "p95": 0.509
+       },
+       "post:prep": {
+        "n": 29841,
+        "median": 0.087,
+        "p95": 0.104
+       },
+       "post:tensor": {
+        "n": 29841,
+        "median": 0.029,
+        "p95": 0.046
+       },
+       "post:blurH": {
+        "n": 29841,
+        "median": 0.028,
+        "p95": 0.039
+       },
+       "post:blurV": {
+        "n": 29841,
+        "median": 0.027,
+        "p95": 0.033
+       },
+       "post:kuwahara": {
+        "n": 29841,
+        "median": 0.201,
+        "p95": 0.235
+       },
+       "post:cells": {
+        "n": 29841,
+        "median": 0.021,
+        "p95": 0.055
+       },
+       "post:brush": {
+        "n": 29841,
+        "median": 0.341,
+        "p95": 0.408
+       }
+      },
+      "lines": {
+       "scene": {
+        "n": 29841,
+        "median": 2.089,
+        "p95": 2.74
+       },
+       "sky": {
+        "n": 29841,
+        "median": 0.432,
+        "p95": 0.509
+       },
+       "post": {
+        "n": 29841,
+        "median": 0.747,
+        "p95": 0.838
+       },
+       "total": {
+        "n": 29841,
+        "median": 3.298,
+        "p95": 3.945
+       },
+       "frame": {
+        "n": 29841,
+        "median": 3.298,
+        "p95": 3.945
+       }
+      }
+     }
+    },
+    {
+     "seed": 3775892196,
+     "sha": "34e7909",
+     "backend": "WebGPU",
+     "seconds": 601.508,
+     "frames": 36091,
+     "frameMs": {
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "dropped": 0
+     },
+     "simMs": {
+      "median": 0.6,
+      "p95": 0.8,
+      "p99": 1,
+      "max": 3.8
+     },
+     "load": {
+      "min": 13.08,
+      "median": 18.12,
+      "max": 23.97
+     },
+     "genMs": 722.8999999761581,
+     "handover": {
+      "longestTaskMs": 121,
+      "worldToPlayMs": 524.5,
+      "physicsMs": 111.5,
+      "longestPhysicsJobMs": 30.799999982118607,
+      "mainMs": {
+       "look+ground": 10,
+       "maps": 0,
+       "shadow": 44.5,
+       "terrain": 4.3,
+       "tree": 41.1,
+       "props": 107.8,
+       "character": 4.2,
+       "woods": 0.8,
+       "grass": 0.5,
+       "flowers": 0.5,
+       "sky+post+setup": 110.5,
+       "compile": 53.1,
+       "overlay+hook": 0.1,
+       "warm 3 frames": 29.2
+      }
+     },
+     "checks": 0,
+     "perf": {
+      "seconds": 601.507,
+      "frames": 31778,
+      "load": {
+       "min": 11.69,
+       "median": 16.81,
+       "max": 21.1
+      },
+      "passes": {
+       "shadow": {
+        "n": 31777,
+        "median": 0.239,
+        "p95": 0.306
+       },
+       "flowers:cull": {
+        "n": 31777,
+        "median": 0,
+        "p95": 0
+       },
+       "world": {
+        "n": 31777,
+        "median": 1.614,
+        "p95": 2.136
+       },
+       "sky": {
+        "n": 31777,
+        "median": 0.412,
+        "p95": 0.49
+       },
+       "post:prep": {
+        "n": 31777,
+        "median": 0.085,
+        "p95": 0.103
+       },
+       "post:tensor": {
+        "n": 31777,
+        "median": 0.029,
+        "p95": 0.046
+       },
+       "post:blurH": {
+        "n": 31777,
+        "median": 0.029,
+        "p95": 0.039
+       },
+       "post:blurV": {
+        "n": 31777,
+        "median": 0.027,
+        "p95": 0.033
+       },
+       "post:kuwahara": {
+        "n": 31777,
+        "median": 0.201,
+        "p95": 0.236
+       },
+       "post:cells": {
+        "n": 31777,
+        "median": 0.021,
+        "p95": 0.054
+       },
+       "post:brush": {
+        "n": 31777,
+        "median": 0.342,
+        "p95": 0.41
+       }
+      },
+      "lines": {
+       "scene": {
+        "n": 31777,
+        "median": 1.865,
+        "p95": 2.397
+       },
+       "sky": {
+        "n": 31777,
+        "median": 0.412,
+        "p95": 0.49
+       },
+       "post": {
+        "n": 31777,
+        "median": 0.749,
+        "p95": 0.845
+       },
+       "total": {
+        "n": 31777,
+        "median": 3.048,
+        "p95": 3.588
+       },
+       "frame": {
+        "n": 31777,
+        "median": 3.048,
+        "p95": 3.588
+       }
+      }
+     }
+    },
+    {
+     "seed": 1890345785,
+     "sha": "34e7909",
+     "backend": "WebGPU",
+     "seconds": 601.506,
+     "frames": 36091,
+     "frameMs": {
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "dropped": 0
+     },
+     "simMs": {
+      "median": 0.5,
+      "p95": 0.8,
+      "p99": 1,
+      "max": 3.8
+     },
+     "load": {
+      "min": 5.25,
+      "median": 18.095,
+      "max": 23.4
+     },
+     "genMs": 731,
+     "handover": {
+      "longestTaskMs": 121,
+      "worldToPlayMs": 548.0999999940395,
+      "physicsMs": 119.09999999403954,
+      "longestPhysicsJobMs": 37.80000001192093,
+      "mainMs": {
+       "look+ground": 10,
+       "maps": 0.1,
+       "shadow": 49.8,
+       "terrain": 4.1,
+       "tree": 48.9,
+       "props": 107.2,
+       "character": 4.5,
+       "woods": 0.9,
+       "grass": 0.5,
+       "flowers": 0.8,
+       "sky+post+setup": 110.5,
+       "compile": 55.2,
+       "overlay+hook": 0.2,
+       "warm 3 frames": 29.2
+      }
+     },
+     "checks": 0,
+     "perf": {
+      "seconds": 601.51,
+      "frames": 28869,
+      "load": {
+       "min": 3.3,
+       "median": 4.835,
+       "max": 7.59
+      },
+      "passes": {
+       "shadow": {
+        "n": 28868,
+        "median": 0.256,
+        "p95": 0.318
+       },
+       "flowers:cull": {
+        "n": 28868,
+        "median": 0,
+        "p95": 0
+       },
+       "world": {
+        "n": 28868,
+        "median": 1.975,
+        "p95": 2.349
+       },
+       "sky": {
+        "n": 28868,
+        "median": 0.414,
+        "p95": 0.483
+       },
+       "post:prep": {
+        "n": 28868,
+        "median": 0.083,
+        "p95": 0.098
+       },
+       "post:tensor": {
+        "n": 28868,
+        "median": 0.029,
+        "p95": 0.046
+       },
+       "post:blurH": {
+        "n": 28868,
+        "median": 0.029,
+        "p95": 0.037
+       },
+       "post:blurV": {
+        "n": 28868,
+        "median": 0.028,
+        "p95": 0.033
+       },
+       "post:kuwahara": {
+        "n": 28868,
+        "median": 0.2,
+        "p95": 0.233
+       },
+       "post:cells": {
+        "n": 28868,
+        "median": 0.021,
+        "p95": 0.053
+       },
+       "post:brush": {
+        "n": 28868,
+        "median": 0.352,
+        "p95": 0.411
+       }
+      },
+      "lines": {
+       "scene": {
+        "n": 28868,
+        "median": 2.238,
+        "p95": 2.606
+       },
+       "sky": {
+        "n": 28868,
+        "median": 0.414,
+        "p95": 0.483
+       },
+       "post": {
+        "n": 28868,
+        "median": 0.766,
+        "p95": 0.833
+       },
+       "total": {
+        "n": 28868,
+        "median": 3.425,
+        "p95": 3.784
+       },
+       "frame": {
+        "n": 28868,
+        "median": 3.425,
+        "p95": 3.784
+       }
+      }
+     }
+    }
+   ]
+  },
+  "gl1": {
+   "label": "WebGL2, DPR 1",
+   "gl": 2,
+   "dpr": 1,
+   "walks": [
+    {
+     "seed": 648952733,
+     "sha": "500ba76",
+     "backend": "WebGL2",
+     "seconds": 601.511,
+     "frames": 36091,
+     "frameMs": {
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 33.4,
+      "dropped": 1
+     },
+     "simMs": {
+      "median": 0.3,
+      "p95": 0.7,
+      "p99": 0.9,
+      "max": 2.9
+     },
+     "load": {
+      "min": 19.35,
+      "median": 24.38,
+      "max": 31.88
+     },
+     "genMs": 740,
+     "handover": {
+      "longestTaskMs": 124,
+      "worldToPlayMs": 643.7999999821186,
+      "physicsMs": 115.39999997615814,
+      "longestPhysicsJobMs": 35.70000001788139,
+      "mainMs": {
+       "look+ground": 9.6,
+       "maps": 0.2,
+       "shadow": 103.4,
+       "terrain": 4.4,
+       "tree": 38.5,
+       "props": 108.8,
+       "character": 4.2,
+       "woods": 0.9,
+       "grass": 0.5,
+       "flowers": 0.3,
+       "sky+post+setup": 114.4,
+       "compile": 58.8,
+       "overlay+hook": 0.1,
+       "warm 3 frames": 78.5
+      }
+     },
+     "checks": 0,
+     "glPasses": {
+      "load": [
+       [
+        24.69,
+        24.09,
+        23.41
+       ],
+       [
+        20.2,
+        22.64,
+        22.91
+       ]
+      ],
+      "passes": {
+       "shadow": {
+        "n": 24,
+        "median": 0.538,
+        "p95": 0.903
+       },
+       "world": {
+        "n": 24,
+        "median": 3.133,
+        "p95": 3.7
+       },
+       "post:prep": {
+        "n": 24,
+        "median": 0.152,
+        "p95": 0.197
+       },
+       "post:tensor": {
+        "n": 24,
+        "median": 0.057,
+        "p95": 0.2
+       },
+       "post:blurH": {
+        "n": 24,
+        "median": 0.058,
+        "p95": 0.187
+       },
+       "post:blurV": {
+        "n": 24,
+        "median": 0.057,
+        "p95": 0.067
+       },
+       "post:kuwahara": {
+        "n": 24,
+        "median": 0.23,
+        "p95": 0.467
+       },
+       "post:cells": {
+        "n": 24,
+        "median": 0.043,
+        "p95": 0.193
+       },
+       "post:brush": {
+        "n": 24,
+        "median": 0.417,
+        "p95": 0.497
+       },
+       "sky": {
+        "n": 24,
+        "median": 0,
+        "p95": 0.11
+       }
+      },
+      "lines": {
+       "scene": {
+        "n": 24,
+        "median": 3.768,
+        "p95": 4.453
+       },
+       "sky": {
+        "n": 24,
+        "median": 0,
+        "p95": 0.11
+       },
+       "post": {
+        "n": 24,
+        "median": 1.012,
+        "p95": 1.607
+       },
+       "total": {
+        "n": 24,
+        "median": 4.793,
+        "p95": 6.673
+       },
+       "frame": {
+        "n": 24,
+        "median": 5.053,
+        "p95": 5.7
+       }
+      },
+      "check": {
+       "rScene": 0.569,
+       "rPost": 0.059,
+       "topPost": [
+        {
+         "post": 2.953,
+         "frame": 5.08
+        },
+        {
+         "post": 1.607,
+         "frame": 5.193
+        }
+       ],
+       "frameMedian": 5.053
+      }
+     }
+    },
+    {
+     "seed": 3775892196,
+     "sha": "34e7909",
+     "backend": "WebGL2",
+     "seconds": 601.508,
+     "frames": 36091,
+     "frameMs": {
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 33.2,
+      "dropped": 1
+     },
+     "simMs": {
+      "median": 0.3,
+      "p95": 0.8,
+      "p99": 1,
+      "max": 2.5
+     },
+     "load": {
+      "min": 3.2,
+      "median": 3.855,
+      "max": 4.35
+     },
+     "genMs": 726,
+     "handover": {
+      "longestTaskMs": 127,
+      "worldToPlayMs": 630.3999999761581,
+      "physicsMs": 109.39999997615814,
+      "longestPhysicsJobMs": 31.69999998807907,
+      "mainMs": {
+       "look+ground": 10,
+       "maps": 0.1,
+       "shadow": 95.4,
+       "terrain": 4.2,
+       "tree": 38.3,
+       "props": 101.9,
+       "character": 4.1,
+       "woods": 0.7,
+       "grass": 0.5,
+       "flowers": 0.5,
+       "sky+post+setup": 117.1,
+       "compile": 59.5,
+       "overlay+hook": 0.1,
+       "warm 3 frames": 82.7
+      }
+     },
+     "checks": 0,
+     "glPasses": {
+      "load": [
+       [
+        4.19,
+        4.1,
+        6.88
+       ],
+       [
+        4.06,
+        4.06,
+        6.58
+       ]
+      ],
+      "passes": {
+       "shadow": {
+        "n": 24,
+        "median": 0.49,
+        "p95": 0.657
+       },
+       "world": {
+        "n": 24,
+        "median": 2.902,
+        "p95": 3.427
+       },
+       "post:prep": {
+        "n": 24,
+        "median": 0.143,
+        "p95": 0.347
+       },
+       "post:tensor": {
+        "n": 24,
+        "median": 0.057,
+        "p95": 0.063
+       },
+       "post:blurH": {
+        "n": 24,
+        "median": 0.058,
+        "p95": 0.067
+       },
+       "post:blurV": {
+        "n": 24,
+        "median": 0.057,
+        "p95": 0.07
+       },
+       "post:kuwahara": {
+        "n": 24,
+        "median": 0.223,
+        "p95": 0.247
+       },
+       "post:cells": {
+        "n": 24,
+        "median": 0.043,
+        "p95": 0.057
+       },
+       "post:brush": {
+        "n": 24,
+        "median": 0.42,
+        "p95": 0.437
+       },
+       "sky": {
+        "n": 24,
+        "median": 0.013,
+        "p95": 0.083
+       }
+      },
+      "lines": {
+       "scene": {
+        "n": 24,
+        "median": 3.375,
+        "p95": 4.053
+       },
+       "sky": {
+        "n": 24,
+        "median": 0.013,
+        "p95": 0.083
+       },
+       "post": {
+        "n": 24,
+        "median": 0.998,
+        "p95": 1.457
+       },
+       "total": {
+        "n": 24,
+        "median": 4.382,
+        "p95": 6.31
+       },
+       "frame": {
+        "n": 24,
+        "median": 4.712,
+        "p95": 5.377
+       }
+      },
+      "check": {
+       "rScene": 0.574,
+       "rPost": 0.129,
+       "topPost": [
+        {
+         "post": 2.637,
+         "frame": 4.99
+        },
+        {
+         "post": 1.457,
+         "frame": 4.883
+        }
+       ],
+       "frameMedian": 4.712
+      }
+     }
+    },
+    {
+     "seed": 1890345785,
+     "sha": "34e7909",
+     "backend": "WebGL2",
+     "seconds": 601.506,
+     "frames": 36092,
+     "frameMs": {
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "dropped": 0
+     },
+     "simMs": {
+      "median": 0.3,
+      "p95": 0.7,
+      "p99": 0.9,
+      "max": 2.1
+     },
+     "load": {
+      "min": 2.24,
+      "median": 3.455,
+      "max": 4.99
+     },
+     "genMs": 734.8000000119209,
+     "handover": {
+      "longestTaskMs": 122,
+      "worldToPlayMs": 635.3000000119209,
+      "physicsMs": 108.5,
+      "longestPhysicsJobMs": 30.299999982118607,
+      "mainMs": {
+       "look+ground": 10,
+       "maps": 0.1,
+       "shadow": 109.7,
+       "terrain": 4.2,
+       "tree": 47.6,
+       "props": 107.1,
+       "character": 4.5,
+       "woods": 0.8,
+       "grass": 0.5,
+       "flowers": 0.5,
+       "sky+post+setup": 111.7,
+       "compile": 58.1,
+       "overlay+hook": 0,
+       "warm 3 frames": 66.3
+      }
+     },
+     "checks": 0,
+     "glPasses": {
+      "load": [
+       [
+        3.96,
+        3.62,
+        4.99
+       ],
+       [
+        4.52,
+        3.87,
+        4.94
+       ]
+      ],
+      "passes": {
+       "shadow": {
+        "n": 24,
+        "median": 0.565,
+        "p95": 0.66
+       },
+       "world": {
+        "n": 24,
+        "median": 3.147,
+        "p95": 3.433
+       },
+       "post:prep": {
+        "n": 24,
+        "median": 0.143,
+        "p95": 0.18
+       },
+       "post:tensor": {
+        "n": 24,
+        "median": 0.058,
+        "p95": 0.077
+       },
+       "post:blurH": {
+        "n": 24,
+        "median": 0.057,
+        "p95": 0.073
+       },
+       "post:blurV": {
+        "n": 24,
+        "median": 0.057,
+        "p95": 0.07
+       },
+       "post:kuwahara": {
+        "n": 24,
+        "median": 0.223,
+        "p95": 0.243
+       },
+       "post:cells": {
+        "n": 24,
+        "median": 0.043,
+        "p95": 0.233
+       },
+       "post:brush": {
+        "n": 24,
+        "median": 0.423,
+        "p95": 0.48
+       },
+       "sky": {
+        "n": 24,
+        "median": 0.005,
+        "p95": 0.057
+       }
+      },
+      "lines": {
+       "scene": {
+        "n": 24,
+        "median": 3.717,
+        "p95": 4.08
+       },
+       "sky": {
+        "n": 24,
+        "median": 0.005,
+        "p95": 0.057
+       },
+       "post": {
+        "n": 24,
+        "median": 1.01,
+        "p95": 1.47
+       },
+       "total": {
+        "n": 24,
+        "median": 4.753,
+        "p95": 5.977
+       },
+       "frame": {
+        "n": 24,
+        "median": 5.055,
+        "p95": 5.523
+       }
+      },
+      "check": {
+       "rScene": 0.478,
+       "rPost": 0.184,
+       "topPost": [
+        {
+         "post": 2.693,
+         "frame": 5.31
+        },
+        {
+         "post": 1.47,
+         "frame": 5.013
+        }
+       ],
+       "frameMedian": 5.055
+      }
+     }
+    }
+   ]
+  },
+  "gl2": {
+   "label": "WebGL2, DPR 2",
+   "gl": 2,
+   "dpr": 2,
+   "walks": [
+    {
+     "seed": 648952733,
+     "sha": "34e7909",
+     "backend": "WebGL2",
+     "seconds": 601.506,
+     "frames": 36090,
+     "frameMs": {
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 33.3,
+      "dropped": 1
+     },
+     "simMs": {
+      "median": 0.3,
+      "p95": 0.7,
+      "p99": 0.9,
+      "max": 2.1
+     },
+     "load": {
+      "min": 2.59,
+      "median": 3.695,
+      "max": 4.56
+     },
+     "genMs": 745,
+     "handover": {
+      "longestTaskMs": 128,
+      "worldToPlayMs": 629.0999999940395,
+      "physicsMs": 109.7000000178814,
+      "longestPhysicsJobMs": 31,
+      "mainMs": {
+       "look+ground": 10.2,
+       "maps": 0,
+       "shadow": 97,
+       "terrain": 4.4,
+       "tree": 37.8,
+       "props": 109.7,
+       "character": 4.1,
+       "woods": 0.8,
+       "grass": 0.4,
+       "flowers": 0.4,
+       "sky+post+setup": 118.4,
+       "compile": 64,
+       "overlay+hook": 0.1,
+       "warm 3 frames": 66.4
+      }
+     },
+     "checks": 0,
+     "glPasses": {
+      "load": [
+       [
+        3.46,
+        3.65,
+        4.22
+       ],
+       [
+        3.57,
+        3.65,
+        4.16
+       ]
+      ],
+      "passes": {
+       "shadow": {
+        "n": 24,
+        "median": 0.568,
+        "p95": 0.763
+       },
+       "world": {
+        "n": 24,
+        "median": 3.083,
+        "p95": 3.71
+       },
+       "post:prep": {
+        "n": 24,
+        "median": 0.143,
+        "p95": 0.203
+       },
+       "post:tensor": {
+        "n": 24,
+        "median": 0.058,
+        "p95": 0.073
+       },
+       "post:blurH": {
+        "n": 24,
+        "median": 0.057,
+        "p95": 0.073
+       },
+       "post:blurV": {
+        "n": 24,
+        "median": 0.057,
+        "p95": 0.07
+       },
+       "post:kuwahara": {
+        "n": 24,
+        "median": 0.227,
+        "p95": 0.237
+       },
+       "post:cells": {
+        "n": 24,
+        "median": 0.045,
+        "p95": 0.187
+       },
+       "post:brush": {
+        "n": 24,
+        "median": 0.403,
+        "p95": 0.433
+       },
+       "sky": {
+        "n": 24,
+        "median": 0,
+        "p95": 0.097
+       }
+      },
+      "lines": {
+       "scene": {
+        "n": 24,
+        "median": 3.757,
+        "p95": 4.46
+       },
+       "sky": {
+        "n": 24,
+        "median": 0,
+        "p95": 0.097
+       },
+       "post": {
+        "n": 24,
+        "median": 0.997,
+        "p95": 1.66
+       },
+       "total": {
+        "n": 24,
+        "median": 4.757,
+        "p95": 5.79
+       },
+       "frame": {
+        "n": 24,
+        "median": 4.99,
+        "p95": 5.94
+       }
+      },
+      "check": {
+       "rScene": 0.671,
+       "rPost": -0.016,
+       "topPost": [
+        {
+         "post": 1.667,
+         "frame": 4.65
+        },
+        {
+         "post": 1.66,
+         "frame": 5.287
+        }
+       ],
+       "frameMedian": 4.99
+      }
+     }
+    },
+    {
+     "seed": 3775892196,
+     "sha": "34e7909",
+     "backend": "WebGL2",
+     "seconds": 601.507,
+     "frames": 36092,
+     "frameMs": {
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "dropped": 0
+     },
+     "simMs": {
+      "median": 0.3,
+      "p95": 0.8,
+      "p99": 0.9,
+      "max": 3
+     },
+     "load": {
+      "min": 2.98,
+      "median": 3.995,
+      "max": 4.63
+     },
+     "genMs": 732.5,
+     "handover": {
+      "longestTaskMs": 126,
+      "worldToPlayMs": 609.1999999880791,
+      "physicsMs": 106.5,
+      "longestPhysicsJobMs": 30.099999994039536,
+      "mainMs": {
+       "look+ground": 9.9,
+       "maps": 0.1,
+       "shadow": 93,
+       "terrain": 4.7,
+       "tree": 37.8,
+       "props": 102.3,
+       "character": 4.2,
+       "woods": 0.7,
+       "grass": 0.5,
+       "flowers": 0.4,
+       "sky+post+setup": 116.6,
+       "compile": 61.6,
+       "overlay+hook": 0,
+       "warm 3 frames": 65.5
+      }
+     },
+     "checks": 0,
+     "glPasses": {
+      "load": [
+       [
+        4.33,
+        4,
+        4.07
+       ],
+       [
+        4.8,
+        4.23,
+        4.15
+       ]
+      ],
+      "passes": {
+       "shadow": {
+        "n": 24,
+        "median": 0.487,
+        "p95": 0.66
+       },
+       "world": {
+        "n": 24,
+        "median": 2.913,
+        "p95": 3.433
+       },
+       "post:prep": {
+        "n": 24,
+        "median": 0.148,
+        "p95": 0.237
+       },
+       "post:tensor": {
+        "n": 24,
+        "median": 0.06,
+        "p95": 0.073
+       },
+       "post:blurH": {
+        "n": 24,
+        "median": 0.057,
+        "p95": 0.193
+       },
+       "post:blurV": {
+        "n": 24,
+        "median": 0.06,
+        "p95": 0.193
+       },
+       "post:kuwahara": {
+        "n": 24,
+        "median": 0.227,
+        "p95": 0.273
+       },
+       "post:cells": {
+        "n": 24,
+        "median": 0.043,
+        "p95": 0.187
+       },
+       "post:brush": {
+        "n": 24,
+        "median": 0.403,
+        "p95": 0.477
+       },
+       "sky": {
+        "n": 24,
+        "median": 0.002,
+        "p95": 0.073
+       }
+      },
+      "lines": {
+       "scene": {
+        "n": 24,
+        "median": 3.378,
+        "p95": 3.883
+       },
+       "sky": {
+        "n": 24,
+        "median": 0.002,
+        "p95": 0.073
+       },
+       "post": {
+        "n": 24,
+        "median": 0.998,
+        "p95": 1.873
+       },
+       "total": {
+        "n": 24,
+        "median": 4.373,
+        "p95": 6.553
+       },
+       "frame": {
+        "n": 24,
+        "median": 4.68,
+        "p95": 5.317
+       }
+      },
+      "check": {
+       "rScene": 0.912,
+       "rPost": 0.454,
+       "topPost": [
+        {
+         "post": 2.67,
+         "frame": 5.317
+        },
+        {
+         "post": 1.873,
+         "frame": 4.96
+        }
+       ],
+       "frameMedian": 4.68
+      }
+     }
+    },
+    {
+     "seed": 1890345785,
+     "sha": "34e7909",
+     "backend": "WebGL2",
+     "seconds": 601.507,
+     "frames": 36092,
+     "frameMs": {
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "dropped": 0
+     },
+     "simMs": {
+      "median": 0.3,
+      "p95": 0.7,
+      "p99": 0.9,
+      "max": 2
+     },
+     "load": {
+      "min": 2.84,
+      "median": 3.86,
+      "max": 4.82
+     },
+     "genMs": 747.6000000238419,
+     "handover": {
+      "longestTaskMs": 125,
+      "worldToPlayMs": 629.5999999940395,
+      "physicsMs": 109.2999999821186,
+      "longestPhysicsJobMs": 30.600000023841858,
+      "mainMs": {
+       "look+ground": 9.9,
+       "maps": 0.1,
+       "shadow": 102.2,
+       "terrain": 4,
+       "tree": 46,
+       "props": 104,
+       "character": 4.4,
+       "woods": 0.7,
+       "grass": 0.5,
+       "flowers": 0.5,
+       "sky+post+setup": 115.7,
+       "compile": 60.8,
+       "overlay+hook": 0.1,
+       "warm 3 frames": 63.4
+      }
+     },
+     "checks": 0,
+     "glPasses": {
+      "load": [
+       [
+        2.95,
+        3.67,
+        3.91
+       ],
+       [
+        3.86,
+        3.79,
+        3.93
+       ]
+      ],
+      "passes": {
+       "shadow": {
+        "n": 24,
+        "median": 0.565,
+        "p95": 0.697
+       },
+       "world": {
+        "n": 24,
+        "median": 3.135,
+        "p95": 3.403
+       },
+       "post:prep": {
+        "n": 24,
+        "median": 0.143,
+        "p95": 0.2
+       },
+       "post:tensor": {
+        "n": 24,
+        "median": 0.06,
+        "p95": 0.2
+       },
+       "post:blurH": {
+        "n": 24,
+        "median": 0.057,
+        "p95": 0.19
+       },
+       "post:blurV": {
+        "n": 24,
+        "median": 0.057,
+        "p95": 0.197
+       },
+       "post:kuwahara": {
+        "n": 24,
+        "median": 0.227,
+        "p95": 0.283
+       },
+       "post:cells": {
+        "n": 24,
+        "median": 0.043,
+        "p95": 0.193
+       },
+       "post:brush": {
+        "n": 24,
+        "median": 0.402,
+        "p95": 0.42
+       },
+       "sky": {
+        "n": 24,
+        "median": 0.002,
+        "p95": 0.07
+       }
+      },
+      "lines": {
+       "scene": {
+        "n": 24,
+        "median": 3.685,
+        "p95": 4.067
+       },
+       "sky": {
+        "n": 24,
+        "median": 0.002,
+        "p95": 0.07
+       },
+       "post": {
+        "n": 24,
+        "median": 0.987,
+        "p95": 1.703
+       },
+       "total": {
+        "n": 24,
+        "median": 4.717,
+        "p95": 5.603
+       },
+       "frame": {
+        "n": 24,
+        "median": 5.035,
+        "p95": 5.483
+       }
+      },
+      "check": {
+       "rScene": 0.248,
+       "rPost": -0.064,
+       "topPost": [
+        {
+         "post": 2.067,
+         "frame": 5.027
+        },
+        {
+         "post": 1.703,
+         "frame": 5.03
+        }
+       ],
+       "frameMedian": 5.035
+      }
+     }
+    }
+   ]
+  }
+ },
+ "build": "Build: every walk loaded main-DBiBfeSY.js from dist/ (built 2026-12-05T19:43:21Z; the first walk started 2026-12-05T19:53:52Z). Each walk records the checkout's HEAD when it started: 55ff93e, 500ba76, 2852c6e, de7e5d6, 34e7909. The commits between them changed only tools and docs."
+}

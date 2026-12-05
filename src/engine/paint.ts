@@ -1,6 +1,7 @@
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import type { Recipe, Rgb } from "./recipe";
+import { CLOUD_THRESHOLD } from "./textures";
 
 // Shared painterly lighting, written once in TSL and used by every surface: soft stepped
 // diffuse in three bands, cast-shadow visibility and drifting cloud shadows, the recipe's
@@ -39,18 +40,22 @@ export function createShared(recipe: Recipe, opts: { painterly: boolean }) {
     pixelScale: T.uniform(900 / 0.728),
     /** Wind strength (0 when frozen). */
     wind: T.uniform(1),
+    /** Where the cloud-shadow field sits at time 0, in tiles; composed per view (main.ts). */
+    cloudOffset: T.uniform(new THREE.Vector2()),
   };
-  return { recipe, sunDir, u, painterly, clouds: null as CloudShadows | null };
+  return { recipe, sunDir, u, painterly, clouds: null as CloudShadows | null, noise: null as THREE.Texture | null };
 }
 
 // Cloud shadows: large soft patches of shade drifting over the land. One tile of the
 // field spans CLOUD_TILE metres; the shadows drift with the wind and freeze with time.
 export const CLOUD_TILE = 520;
 export const CLOUD_DRIFT: [number, number] = [2.2, 1.1]; // metres per second
-const CLOUD_EDGE: [number, number] = [0.56, 0.68];
-const CLOUD_DEPTH = 0.8;
+// A cloud shadow's edge is a few metres wide and wanders a little (cloudLight), so the
+// brush paints it as one broken edge rather than smearing a wide gradient into a band.
+const CLOUD_EDGE: [number, number] = [CLOUD_THRESHOLD - 0.025, CLOUD_THRESHOLD + 0.025];
+const CLOUD_DEPTH = 0.6;
 
-export type CloudShadows = { texture: THREE.Texture; offset: [number, number] };
+export type CloudShadows = { texture: THREE.Texture };
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -69,9 +74,25 @@ export function cloudLight(s: Shared, worldPos: N): N {
   if (!s.clouds) return T.float(1);
   const { u } = s;
   const drift = T.vec2(CLOUD_DRIFT[0], CLOUD_DRIFT[1]).mul(u.time);
-  const uv = worldPos.xz.sub(drift).div(CLOUD_TILE).add(T.vec2(s.clouds.offset[0], s.clouds.offset[1]));
-  const cover = T.smoothstep(CLOUD_EDGE[0], CLOUD_EDGE[1], T.texture(s.clouds.texture, uv).r);
+  const uv = worldPos.xz.sub(drift).div(CLOUD_TILE).add(u.cloudOffset);
+  const raw = T.texture(s.clouds.texture, uv).r;
+  const wobble = s.noise ? T.texture(s.noise, worldPos.xz.div(48)).b.sub(0.5).mul(0.05) : T.float(0);
+  const cover = T.smoothstep(CLOUD_EDGE[0], CLOUD_EDGE[1], raw.add(wobble));
   return T.float(1).sub(cover.mul(CLOUD_DEPTH));
+}
+
+/**
+ * A painted cast-shadow edge on the ground. The baked visibility is soft, and the brush
+ * smeared its gradient into a wide band, so it goes through a narrow threshold whose
+ * position wanders with a world-space noise (cells of about 0.9 m and 0.3 m): one decided,
+ * broken edge, and the crown's partial shade breaks into flecks of sun.
+ */
+export function shapeShadow(s: Shared, vis: N, worldPos: N): N {
+  if (!s.noise) return vis;
+  const a = T.texture(s.noise, worldPos.xz.div(7)).r;
+  const b = T.texture(s.noise, worldPos.xz.div(2.3)).g;
+  const n = a.add(b.mul(0.5)).div(1.5).sub(0.5);
+  return T.smoothstep(0.3, 0.7, vis.add(n.mul(0.4)));
 }
 
 /** Three soft bands: shadow, half-light, light. Returns 0, ~0.58 or 1 with smooth edges. */
@@ -101,13 +122,15 @@ export function paint(
     wrap?: number;
     haze?: boolean;
     form?: number;
+    castEdge?: boolean;
   },
 ): N {
   const { u } = s;
   const ndlRaw = T.dot(opts.n, u.sunDir);
   const wrap = opts.wrap ?? 0;
   const ndl = wrap ? ndlRaw.add(wrap).div(1 + wrap) : ndlRaw;
-  const vis = (opts.vis ?? T.float(1)).mul(cloudLight(s, opts.worldPos));
+  const cast = opts.vis && opts.castEdge ? shapeShadow(s, opts.vis, opts.worldPos) : (opts.vis ?? T.float(1));
+  const vis = cast.mul(cloudLight(s, opts.worldPos));
   const ao = opts.ao ?? T.float(1);
   const light = bands(ndl).mul(vis);
   let shadeCol = (opts.shade ?? opts.lit).mul(u.shadow).mul(T.mix(T.float(0.6), T.float(1), ao));
@@ -157,6 +180,10 @@ export type SurfaceSpec = {
   opacity?: N;
   alphaTest?: number;
   side?: THREE.Side;
+  /** How much the brush should spare this surface's detail (0 to 1), written to the scene's detail mask. */
+  detail?: N;
+  /** Ground receivers: give the cast shadow a painted edge (shapeShadow). */
+  castEdge?: boolean;
 };
 
 /**
@@ -184,6 +211,7 @@ export function makeSurface(s: Shared, spec: SurfaceSpec): THREE.NodeMaterial {
     // material (three's WebGL canvas always has alpha, and soft coverage edges would show the page).
     m.alphaToCoverage = s.painterly;
   }
+  if (spec.detail && s.painterly) m.mrtNode = T.mrt({ detail: spec.detail });
   m.side = spec.side ?? THREE.FrontSide;
   m.fog = false;
   m.name = spec.name;
@@ -191,6 +219,24 @@ export function makeSurface(s: Shared, spec: SurfaceSpec): THREE.NodeMaterial {
 }
 
 /** Integer-ish hash of a float seed to [0, 1). */
+/**
+ * The colour a wildflower drift shows from a distance: each patch of about ten metres
+ * favours one colour by the same rule as the flower sprites (flowers.ts), mixed 3:2 with
+ * the meadow's overall mix. `vertex` reads the noise at level 0 (no derivatives there).
+ */
+export function driftTint(s: Shared, xz: N, vertex = false): N {
+  const pal = s.recipe.flowers;
+  const c = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
+  const drift = vertex ? T.textureLevel(s.noise, xz.div(96), 0) : T.texture(s.noise, xz.div(96));
+  const patch = T.select(
+    drift.g.lessThan(0.532),
+    c(pal[0]),
+    T.select(drift.g.lessThan(0.663), c(pal[3]), T.select(drift.b.lessThan(0.5), c(pal[1]), c(pal[4]))),
+  );
+  const mean = c(pal[0]).mul(0.56).add(c(pal[1]).mul(0.14)).add(c(pal[3]).mul(0.2)).add(c(pal[4]).mul(0.1));
+  return T.mix(mean, patch, 0.8);
+}
+
 export function hash11(x: N): N {
   return T.fract(T.sin(x.mul(127.1).add(311.7)).mul(43758.5453));
 }

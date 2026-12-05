@@ -1,0 +1,8 @@
+load 3.55 3.73 3.67
+seed 648952733: e714116b == e714116b  gen 1011.1 ms / 982 ms  (pois 0.9, near 403.7, far 168.3, path 1.9, props 19.2, tree 2.3, seats 0.3, flora 292.9, woods 12.4, arrival 63.6, hash 16.2)  pois lone-tree,boulder,gate,bench,cairn  rocks 230  seats 80  walls 143  path 900  woods 7657
+seed 3775892196: 9731d081 == 9731d081  gen 978.3 ms / 980.7 ms  (pois 0.5, near 403.5, far 165.2, path 2.1, props 16, tree 1.2, seats 0.3, flora 307.6, woods 11.3, arrival 57.3, hash 15.7)  pois lone-tree,boulder,outcrop,bench  rocks 220  seats 82  walls 111  path 940  woods 8065
+seed 1890345785: ef3664f5 == ef3664f5  gen 973 ms / 977 ms  (pois 0.5, near 406.5, far 168.1, path 0.6, props 15, tree 1.9, seats 0.1, flora 306, woods 10.8, arrival 52.2, hash 15.1)  pois lone-tree,boulder,outcrop,outcrop,bench,cairn  rocks 232  seats 80  walls 134  path 1187  woods 7947
+jsc seed 648952733: e714116b == V8  gen 929.9 ms
+jsc seed 3775892196: 9731d081 == V8  gen 1686.1 ms
+jsc seed 1890345785: ef3664f5 == V8  gen 963.2 ms
+DETERMINISTIC

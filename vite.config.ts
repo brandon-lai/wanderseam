@@ -8,7 +8,9 @@ export default defineConfig({
   build: {
     target: "es2022",
     assetsInlineLimit: 0,
-    chunkSizeWarningLimit: 1600,
+    // three's WebGPU build is about 1.5 MB; Rapier's compat build carries its WASM inline as
+    // base64 (4.3 MB raw, 1.65 MB gzipped), loaded on its own after the first frame.
+    chunkSizeWarningLimit: 4500,
     rolldownOptions: {
       input: {
         main: resolve(import.meta.dirname, "index.html"),
@@ -16,6 +18,8 @@ export default defineConfig({
       },
     },
   },
+  // The world generator runs in a module worker (src/world/worker.ts).
+  worker: { format: "es" },
   server: { host: "127.0.0.1", strictPort: true },
   preview: { host: "127.0.0.1", strictPort: true },
 });

@@ -129,6 +129,15 @@ export async function launch({ gpu = true, headed = false, webgl = true, windowS
       logs,
       send: s,
       evaluate,
+      /** Calls fn(method, params) for every CDP event on this page (e.g. Page.screencastFrame);
+       *  returns a function that stops listening. */
+      on(fn) {
+        const l = (msg) => {
+          if (msg.sessionId === sessionId) fn(msg.method, msg.params);
+        };
+        listeners.add(l);
+        return () => listeners.delete(l);
+      },
       async goto(url) {
         await s("Page.navigate", { url });
       },

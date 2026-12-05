@@ -1,14 +1,23 @@
 import * as THREE from "three/webgpu";
-import type { Layout, Vec3 } from "./layout";
-import type { TreeModel } from "./tree";
-import type { Rng } from "../rng";
+import type { Box, Rock, Vec3, World } from "../world/types";
+import { createRng, type Rng } from "../world/rng";
 import type { Rgb } from "./recipe";
-import { T, type Shared, makeSurface } from "./paint";
+import { T, type N, type Shared, makeSurface } from "./paint";
 import { visibilityCPU, type Occluders } from "./shadow";
 
-// The set dressing: the boulder beside the tree, one small figure seen from behind out in
-// the meadow, and a vermilion rucksack left leaning on the trunk, the scene's one warm
-// accent. All modelled here in code. The figure is a prop with no controller.
+// The set dressing the generator placed: rocks painted in planes (field stones, the
+// boulder, outcrops, cairns, stepping stones), dry-stone walls, the gate and its posts,
+// the bench, and the one warm accent, a rucksack set down against a point of interest.
+// All modelled here in code from the world's data; the colliders are the same shapes.
+//
+// Everything is batched into a few meshes per 160 m tile (the wall stones as instances),
+// so the main pass and the shadow pass can skip tiles out of view. Cast shadows come from
+// the sun shadow map (sunshadow.ts); the tree's dappled shadow is baked near the tree (per
+// vertex, or per wall stone), since the tree and these props stand still.
+
+const TILE = 160;
+const TREE_SHADE = 60; // metres from the trunk within which the tree's shadow is baked
+const LOD_NEAR = 90; // metres from the camera to a wall tile's nearest stone before it draws the coarse pebble
 
 type Part = { geo: THREE.BufferGeometry; color: Rgb };
 
@@ -51,26 +60,6 @@ function merge(parts: Part[]): THREE.BufferGeometry {
   return out;
 }
 
-function placed(geo: THREE.BufferGeometry, m: THREE.Matrix4): THREE.BufferGeometry {
-  return geo.applyMatrix4(m);
-}
-
-/** A tapered limb between two points. */
-function limb(a: Vec3, b: Vec3, ra: number, rb: number, seg = 8): THREE.BufferGeometry {
-  const A = new THREE.Vector3(...a);
-  const B = new THREE.Vector3(...b);
-  const len = A.distanceTo(B);
-  const g = new THREE.CylinderGeometry(rb, ra, len, seg, 1, false);
-  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
-  const m = new THREE.Matrix4().compose(A.clone().add(B).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1));
-  return placed(g, m);
-}
-
-function ellipsoid(c: Vec3, r: Vec3, w = 12, h = 8): THREE.BufferGeometry {
-  const g = new THREE.SphereGeometry(1, w, h);
-  return placed(g, new THREE.Matrix4().compose(new THREE.Vector3(...c), new THREE.Quaternion(), new THREE.Vector3(...r)));
-}
-
 /** A soft box: a sphere pushed toward a cube (a superellipsoid), for padded fabric. */
 function softBox(c: Vec3, r: Vec3, square = 0.55, w = 16, h = 12): THREE.BufferGeometry {
   const g = new THREE.SphereGeometry(1, w, h);
@@ -81,230 +70,395 @@ function softBox(c: Vec3, r: Vec3, square = 0.55, w = 16, h = 12): THREE.BufferG
   return g;
 }
 
-/** Per-vertex sun visibility from the scene's occluders, baked once. */
-function bakeVis(geo: THREE.BufferGeometry, occ: Occluders, sun: Vec3, skipOwn = 0.05) {
+/** Per-vertex sun visibility under the tree, baked once; 1 beyond the tree's reach. */
+function bakeVis(geo: THREE.BufferGeometry, occ: Occluders, sun: Vec3, tree: Vec3, skipOwn = 0.05) {
   const p = geo.attributes.position;
   const n = geo.attributes.normal;
-  const vis = new Float32Array(p.count);
+  const vis = new Float32Array(p.count).fill(1);
   for (let i = 0; i < p.count; i++) {
+    const dx = p.getX(i) - tree[0];
+    const dz = p.getZ(i) - tree[2];
+    if (dx * dx + dz * dz > TREE_SHADE * TREE_SHADE) continue;
     const q: Vec3 = [p.getX(i) + n.getX(i) * skipOwn, p.getY(i) + n.getY(i) * skipOwn, p.getZ(i) + n.getZ(i) * skipOwn];
     vis[i] = visibilityCPU(occ, q, sun);
   }
   geo.setAttribute("vis", new THREE.BufferAttribute(vis, 1));
 }
 
-const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+/** Concatenates non-indexed geometries that share the named attributes. */
+function concat(geos: THREE.BufferGeometry[], names: string[]): THREE.BufferGeometry {
+  const out = new THREE.BufferGeometry();
+  for (const name of names) {
+    const size = geos[0].getAttribute(name).itemSize;
+    const total = geos.reduce((t, g) => t + g.getAttribute(name).count, 0);
+    const arr = new Float32Array(total * size);
+    let o = 0;
+    for (const g of geos) {
+      const a = g.getAttribute(name).array as Float32Array;
+      arr.set(a, o);
+      o += a.length;
+    }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, size));
+  }
+  out.computeBoundingSphere();
+  return out;
+}
 
-export type PackPose = { matrix: THREE.Matrix4; center: Vec3 };
+const tileOf = (x: number, z: number) => `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
+
+function byTile<V>(items: V[], at: (v: V) => [number, number]): Map<string, V[]> {
+  const m = new Map<string, V[]>();
+  for (const it of items) {
+    const [x, z] = at(it);
+    const k = tileOf(x, z);
+    const l = m.get(k);
+    if (l) l.push(it);
+    else m.set(k, [it]);
+  }
+  return m;
+}
+
+/**
+ * A rock painted in planes, the way a painter blocks one in: a sphere cut by the
+ * generator's planes into broad flat facets. Each plane keeps one flat normal and one value
+ * of its own, so it reads as a single stroke of paint, and the narrow facets where two
+ * planes meet read as the chamfered edges between strokes.
+ */
+export function rockGeometry(rock: Rock): THREE.BufferGeometry {
+  const geo = new THREE.IcosahedronGeometry(1, rock.detail); // non-indexed: one normal per triangle
+  const pl = rock.planes;
+  const p = geo.attributes.position;
+  const owner = new Int16Array(p.count).fill(-1);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize();
+    let r = 1;
+    for (let k = 0; k < pl.length; k += 5) {
+      const c = v.x * pl[k] + v.y * pl[k + 1] + v.z * pl[k + 2];
+      if (c * r > pl[k + 3]) {
+        r = pl[k + 3] / c;
+        owner[i] = k / 5;
+      }
+    }
+    v.multiplyScalar(r);
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  // The same transform as the collider (world/rocks.ts rockToWorld).
+  const m = new THREE.Matrix4().compose(
+    new THREE.Vector3(...rock.c),
+    new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rock.yaw),
+    new THREE.Vector3(...rock.r),
+  );
+  geo.applyMatrix4(m);
+  geo.computeVertexNormals();
+  // One value per plane; the chamfers between planes take a value from their own facing.
+  const facet = new Float32Array(p.count);
+  const nrm = geo.attributes.normal;
+  for (let t = 0; t < p.count; t += 3) {
+    const o = owner[t];
+    let val: number;
+    if (o >= 0 && owner[t + 1] === o && owner[t + 2] === o) val = pl[o * 5 + 4];
+    else {
+      const key = Math.round(nrm.getX(t) * 3) * 73 + Math.round(nrm.getY(t) * 3) * 19 + Math.round(nrm.getZ(t) * 3) * 7;
+      val = (((Math.sin(key * 12.9898) * 43758.5453) % 1) + 1) % 1;
+      val = val * 2 - 1;
+    }
+    facet[t] = facet[t + 1] = facet[t + 2] = val;
+  }
+  geo.setAttribute("facet", new THREE.BufferAttribute(facet, 1));
+  // Occlusion toward the ground where the rock meets the grass.
+  const bottom = rock.c[1] - rock.r[1];
+  const ao = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) ao[i] = Math.min(1, Math.max(0.25, (p.getY(i) - bottom) / (rock.r[1] * 1.1)));
+  geo.setAttribute("ao", new THREE.BufferAttribute(ao, 1));
+  geo.deleteAttribute("uv");
+  return geo;
+}
+
+/** Wall stones, as instances of one pebble: a matrix, a value, and the occlusion at the foot. */
+type StoneSet = { matrices: number[]; facet: number[]; foot: number[]; top: number[] };
+
+const _q = new THREE.Quaternion();
+const _e = new THREE.Euler();
+const _p = new THREE.Vector3();
+const _sc = new THREE.Vector3();
+const _m = new THREE.Matrix4();
+
+/**
+ * A dry-stone wall: courses of flat stones along the generator's line, each a scaled and
+ * turned copy of one pebble. Appends each stone to `out`: its matrix, its value, its wall's
+ * ground height and occlusion scale (the shade toward its foot), and the top of the stone.
+ */
+function wallStones(line: number[], rng: Rng, out: StoneSet) {
+  const last = line.length - 8;
+  for (let i = 0; i + 4 < line.length; i += 4) {
+    const ax = line[i];
+    const ay = line[i + 1];
+    const az = line[i + 2];
+    const ah = line[i + 3];
+    const bx = line[i + 4];
+    const by = line[i + 5];
+    const bz = line[i + 6];
+    const bh = line[i + 7];
+    const len = Math.hypot(bx - ax, bz - az);
+    const dir = [(bx - ax) / len, (bz - az) / len];
+    const yaw = Math.atan2(-dir[1], dir[0]);
+    // Courses are laid for the taller end; where the wall has tumbled lower along the segment
+    // its upper courses are gone, so the top steps down stone by stone (the colliders step
+    // with it, generate.ts).
+    const h = Math.max(ah, bh);
+    const courses = Math.max(1, Math.round(h / 0.24));
+    const ch = h / courses;
+    for (let c = 0; c < courses; c++) {
+      // The line's own ends are squared off: no stone hangs past its first or last point.
+      let t = i === 0 ? 0 : rng.range(-0.15, 0);
+      const depth = 0.3 * (1 - (0.22 * c) / courses);
+      while (t < 1) {
+        let sl = rng.range(0.32, 0.55) / len;
+        if (i === last && t + sl > 1) {
+          sl = 1 - t;
+          if (sl * len < 0.12) break;
+        }
+        const mid = Math.min(1, t + sl / 2);
+        const here = ah + (bh - ah) * mid;
+        const lift = rng.range(-0.06, 0.06);
+        if (c > 0 && (c + 0.5) * ch > here + lift) {
+          t += sl;
+          continue;
+        }
+        const x = ax + (bx - ax) * mid;
+        const z = az + (bz - az) * mid;
+        const ground = ay + (by - ay) * mid;
+        const crown = (c + 1.5) * ch > here + lift; // the top course here
+        const cut = crown && rng.next() < 0.35 ? 0.7 : 1; // a few top stones missing their crown
+        _e.set(rng.range(-0.12, 0.12), yaw + rng.range(-0.15, 0.15), rng.range(-0.1, 0.1));
+        _q.setFromEuler(_e);
+        _p.set(x + rng.range(-0.03, 0.03), ground + (c + 0.5) * ch - 0.05, z + rng.range(-0.03, 0.03));
+        _sc.set((sl * len) / 2 + 0.03, (ch / 2) * cut * rng.range(0.95, 1.15), depth * rng.range(0.9, 1.08));
+        _m.compose(_p, _q, _sc);
+        for (let k = 0; k < 16; k++) out.matrices.push(_m.elements[k]);
+        out.facet.push(rng.range(-1, 1));
+        out.foot.push(ground, 1 / (h * 1.1));
+        out.top.push(_p.x, _p.y + _sc.y, _p.z);
+        t += sl;
+      }
+    }
+  }
+}
+
+/** One pebble, flat-shaded: every face keeps its own normal, and instancing turns it with the stone. */
+function pebble(detail: number): THREE.BufferGeometry {
+  const g = new THREE.IcosahedronGeometry(1, detail);
+  g.deleteAttribute("uv");
+  g.computeVertexNormals(); // non-indexed, so these are the face normals
+  return g;
+}
+
+/**
+ * The rock's paint: warm stone on the planes in light and a cool stone in shade that turns
+ * bluer as a plane faces the sky, a value of its own on each plane, broad brush marks
+ * across the planes, and moss on the planes that face up.
+ */
+export type RockDeps = { strokes: THREE.Texture; sunAt?: (p: N, n: N) => N };
+
+export function rockMaterial(s: Shared, deps: RockDeps, name: string, opts: { ao?: N } = {}): THREE.NodeMaterial {
+  const { recipe } = s;
+  const c3 = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
+  const pw = T.positionWorld;
+  const nw = T.normalize(T.normalWorld);
+  const w = T.abs(nw);
+  const wsum = w.x.add(w.y).add(w.z);
+  const tri = T.texture(deps.strokes, pw.zy.div(2.2))
+    .r.mul(w.x)
+    .add(T.texture(deps.strokes, pw.xz.div(2.2).add(0.31)).r.mul(w.y))
+    .add(T.texture(deps.strokes, pw.xy.div(2.2).add(0.67)).r.mul(w.z))
+    .div(wsum)
+    .sub(0.5);
+  const facet = T.attribute("facet", "float");
+  // Each plane its own value, and the planes facing the sun lighter even in shade (the sunlit
+  // meadow bounces into them): a painter states a rock in planes, never as a smooth dome.
+  const sunH = T.normalize(T.vec3(s.sunDir.x, 0, s.sunDir.z));
+  const turn = T.dot(nw, sunH);
+  const k = T.float(1).add(facet.mul(0.22)).add(tri.mul(0.3));
+  const up = nw.y.mul(0.5).add(0.5);
+  const moss = T.smoothstep(0.62, 0.85, nw.y).mul(T.smoothstep(0.42, 0.58, T.texture(deps.strokes, pw.xz.div(3.1)).g));
+  const stone = c3(recipe.stone);
+  const warm = stone.mul(T.vec3(1.06, 1.0, 0.86));
+  // Red-heavy, so that under the recipe's cyan shadow colour the rock lands on a cool
+  // blue-grey rather than teal; bluer as the plane turns toward the sky.
+  const cool = stone.mul(T.mix(T.vec3(1.16, 0.55, 0.56), T.vec3(0.98, 0.62, 0.8), up));
+  const lit = T.mix(warm, c3(recipe.grassLit[1]), moss.mul(0.6)).mul(k);
+  // In shade the sides fall well below the sky-facing top, so the stone sits down into the
+  // shadow with the meadow instead of glowing grey out of it.
+  const shade = T.mix(cool, c3(recipe.grassDeep[2]), moss.mul(0.55))
+    .mul(k)
+    .mul(T.float(1).add(turn.mul(0.22)))
+    .mul(T.mix(0.62, 1.04, T.smoothstep(-0.15, 0.85, nw.y)));
+  return makeSurface(s, {
+    name,
+    lit,
+    shade,
+    base: stone,
+    n: nw,
+    vis: T.attribute("vis", "float").mul(deps.sunAt ? deps.sunAt(pw, nw) : 1),
+    ao: opts.ao ?? T.attribute("ao", "float"),
+    form: 0.5,
+  });
+}
 
 // Rucksack size in metres: width, height, depth.
 const PACK = { w: 0.44, h: 0.64, d: 0.3 };
-const PACK_LEAN = (16 * Math.PI) / 180;
 
-/**
- * Where the rucksack leans: on the trunk, in a gap between roots, on the side facing
- * `layout.pack.toward` and turned about 40% of the way toward the sun so its face is lit.
- */
-export function packPose(layout: Layout, model: TreeModel, sun: Vec3): PackPose {
-  const B = model.base;
-  const trunk = model.wood[0];
-  const toCam = Math.atan2(layout.pack.toward[1] - B[2], layout.pack.toward[0] - B[0]);
-  const turn = wrapAngle(Math.atan2(sun[2], sun[0]) - toCam);
-  const roots = model.wood.filter((w) => w.a[1] > B[1] && w.b[1] < B[1]).map((w) => Math.atan2(w.b[2] - B[2], w.b[0] - B[0]));
-  let az = toCam;
-  let best = -Infinity;
-  for (let i = 0; i <= 32; i++) {
-    const t = i / 32;
-    const a = toCam + turn * t;
-    const clear = Math.min(...roots.map((r) => Math.abs(wrapAngle(a - r))));
-    const score = 2 * Math.min(clear, 0.55) - Math.abs(t - 0.4);
-    if (score > best) {
-      best = score;
-      az = a;
-    }
-  }
-  // Trunk axis and radius at the height where the pack's top touches the bark.
-  const touchY = PACK.h * Math.cos(PACK_LEAN);
-  const tt = (B[1] + touchY - trunk.a[1]) / (trunk.b[1] - trunk.a[1]);
-  const ax = trunk.a[0] + (trunk.b[0] - trunk.a[0]) * tt;
-  const az0 = trunk.a[2] + (trunk.b[2] - trunk.a[2]) * tt;
-  const rTrunk = trunk.ra + (trunk.rb - trunk.ra) * tt;
-  const out = [Math.cos(az), Math.sin(az)];
-  const dist = rTrunk + PACK.h * Math.sin(PACK_LEAN) + 0.03;
-  const x = ax + out[0] * dist;
-  const z = az0 + out[1] * dist;
-  const y = layout.height(x, z) - 0.03;
-  // Local frame: +y up the pack, +z out of its face, back panel on z = 0.
-  const yaw = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(out[0], 0, out[1]));
-  const lean = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -PACK_LEAN);
-  const twist = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.12);
-  const q = yaw.multiply(twist).multiply(lean);
-  const matrix = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1));
-  const c = new THREE.Vector3(0, PACK.h * 0.5, PACK.d * 0.5).applyMatrix4(matrix);
-  return { matrix, center: [c.x, c.y, c.z] };
+/** The gate's leaf in its box's frame: two stiles, five rails and a diagonal brace. */
+function gateLeaf(b: Box): THREE.BufferGeometry[] {
+  const [hx, hy, hz] = b.half;
+  const parts: THREE.BufferGeometry[] = [];
+  for (const sx of [-1, 1]) parts.push(softBox([sx * (hx - 0.05), 0, 0], [0.055, hy, hz], 0.3, 8, 6));
+  for (let k = 0; k < 5; k++) parts.push(softBox([0, -hy + 0.06 + (k * (2 * hy - 0.12)) / 4, 0], [hx - 0.05, 0.04, hz * 0.7], 0.3, 10, 6));
+  const brace = softBox([0, 0, 0], [Math.hypot(2 * hx - 0.2, 2 * hy - 0.12) / 2, 0.04, hz * 0.6], 0.3, 10, 6);
+  brace.rotateZ(Math.atan2(2 * hy - 0.12, 2 * hx - 0.2));
+  parts.push(brace);
+  return parts;
 }
 
-export function propOccluders(layout: Layout, model: TreeModel, sun: Vec3): Occluders {
-  const b = layout.boulder;
-  const f = layout.figure;
-  const pack = packPose(layout, model, sun);
-  const spheres = [
-    { c: [b.center[0], b.center[1] - 0.2, b.center[2]] as Vec3, r: b.radius * 0.82, density: 6, dapple: 0 },
-    { c: pack.center, r: 0.3, density: 6, dapple: 0 },
-  ];
-  const fb = f.base;
-  const capsules = [
-    { a: [fb[0], fb[1] + 0.05, fb[2]] as Vec3, b: [fb[0], fb[1] + 1.45, fb[2]] as Vec3, r: 0.17 },
-    { a: [fb[0], fb[1] + 1.5, fb[2]] as Vec3, b: [fb[0], fb[1] + 1.72, fb[2]] as Vec3, r: 0.13 },
-  ];
-  return { spheres, capsules };
-}
-
-export type PropDeps = { strokes: THREE.Texture };
+export type PropDeps = RockDeps;
 
 /** treeOcc: only the tree's occluders, so no prop shadows itself. */
-export function createProps(layout: Layout, model: TreeModel, treeOcc: Occluders, s: Shared, rng: Rng, deps: PropDeps) {
+export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: PropDeps) {
   const { recipe } = s;
   const sun: Vec3 = [s.sunDir.x, s.sunDir.y, s.sunDir.z];
-  const c3 = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
+  const tree = world.tree.base;
+  const rng = createRng(world.seed ^ 0x51ab).fork("props");
   const group = new THREE.Group();
   group.name = "props";
+  const casters: THREE.Mesh[] = [];
 
-  // Boulder: a sphere cut by a dozen random planes into weathered facets, then softened
-  // with a few long waves, squashed and sunk into the ground.
-  {
-    const b = layout.boulder;
-    const geo = new THREE.IcosahedronGeometry(1, 12);
-    const planes: { n: THREE.Vector3; d: number }[] = [];
-    for (let i = 0; i < 13; i++) {
-      const z = rng.range(-0.6, 1);
-      const a = rng.next() * Math.PI * 2;
-      const q = Math.sqrt(1 - z * z);
-      planes.push({ n: new THREE.Vector3(q * Math.cos(a), z, q * Math.sin(a)), d: rng.range(0.72, 0.9) });
-    }
-    const waves = Array.from({ length: 6 }, () => ({
-      k: new THREE.Vector3(rng.normal(), rng.normal(), rng.normal()).multiplyScalar(1.6),
-      ph: rng.next() * 6.283,
-      a: rng.range(0.015, 0.035),
-    }));
-    const p = geo.attributes.position;
-    const v = new THREE.Vector3();
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i).normalize();
-      let r = 1;
-      for (const pl of planes) {
-        const c = v.dot(pl.n);
-        if (c * r > pl.d) r = pl.d / c;
-      }
-      for (const w of waves) r += w.a * Math.sin(v.dot(w.k) + w.ph);
-      v.multiplyScalar(r);
-      p.setXYZ(i, v.x, v.y, v.z);
-    }
-    geo.computeVertexNormals();
-    const m = new THREE.Matrix4().compose(
-      new THREE.Vector3(...b.center),
-      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rng.next() * 6.283),
-      new THREE.Vector3(b.radius * 1.12, b.radius * 0.62, b.radius * 0.9),
+  // Stone. The rocks are merged by tile. The walls run to tens of thousands of stones, each
+  // a scaled, turned copy of one pebble, so they are instances: copied out, they were ten
+  // million vertices and a second of main thread, and as instances each stone is 22 floats.
+  // Tiles beyond LOD_NEAR draw a coarser pebble (update() picks, each frame).
+  const stone = rockMaterial(s, deps, "stone");
+  const rocks: { geo: THREE.BufferGeometry; x: number; z: number }[] = [];
+  for (const r of world.rocks) rocks.push({ geo: rockGeometry(r), x: r.c[0], z: r.c[2] });
+  let stoneVerts = 0;
+  for (const [key, list] of byTile(rocks, (v) => [v.x, v.z])) {
+    const geo = concat(
+      list.map((v) => v.geo),
+      ["position", "normal", "facet", "ao"],
     );
-    geo.applyMatrix4(m);
-    geo.computeVertexNormals();
-    // Occlusion toward the ground where the rock meets the grass.
-    const ao = new Float32Array(p.count);
-    for (let i = 0; i < p.count; i++) {
-      const y = p.getY(i) - (b.center[1] - b.radius * 0.62);
-      ao[i] = Math.min(1, Math.max(0.25, y / (b.radius * 0.7)));
-    }
-    geo.setAttribute("ao", new THREE.BufferAttribute(ao, 1));
-    bakeVis(geo, treeOcc, sun);
+    bakeVis(geo, treeOcc, sun, tree);
+    stoneVerts += geo.attributes.position.count;
+    const mesh = new THREE.Mesh(geo, stone);
+    mesh.name = `stone:${key}`;
+    group.add(mesh);
+    casters.push(mesh);
+  }
 
-    const pw = T.positionWorld;
-    const nw = T.normalize(T.normalWorld);
-    const w = T.abs(nw);
-    const wsum = w.x.add(w.y).add(w.z);
-    const tri = T.texture(deps.strokes, pw.zy.div(1.3))
-      .r.mul(w.x)
-      .add(T.texture(deps.strokes, pw.xz.div(1.3).add(0.31)).r.mul(w.y))
-      .add(T.texture(deps.strokes, pw.xy.div(1.3).add(0.67)).r.mul(w.z))
-      .div(wsum)
-      .sub(0.5);
-    const k = T.float(1).add(tri.mul(0.55));
-    const moss = T.smoothstep(0.55, 0.9, nw.y).mul(T.smoothstep(0.45, 0.6, T.texture(deps.strokes, pw.xz.div(3.1)).g));
-    const lit = T.mix(c3(recipe.stone), c3(recipe.grassLit[1]), moss.mul(0.55)).mul(k);
-    // The shade albedo is red-heavy so that, under the recipe's cyan shadow colour, the
-    // rock reads as a cool blue-grey rather than teal.
-    const shade = T.mix(c3(recipe.stone).mul(T.vec3(1.1, 0.53, 0.62)), c3(recipe.grassDeep[2]), moss.mul(0.5)).mul(k);
+  const set: StoneSet = { matrices: [], facet: [], foot: [], top: [] };
+  const wallRng = rng.fork("walls");
+  for (const l of world.walls) wallStones(l, wallRng, set);
+  const foot = T.attribute("foot", "vec2");
+  const wallMat = rockMaterial(s, deps, "wall", { ao: T.clamp(T.positionWorld.y.sub(foot.x).mul(foot.y), 0.3, 1) });
+  const pebbles = [pebble(1), pebble(0)];
+  const lods: { near: THREE.InstancedMesh; far: THREE.InstancedMesh; center: THREE.Vector3; radius: number }[] = [];
+  const stoneCount = set.facet.length;
+  const ids: number[] = [];
+  for (let i = 0; i < stoneCount; i++) ids.push(i);
+  for (const [key, list] of byTile(ids, (i) => [set.top[i * 3], set.top[i * 3 + 2]])) {
+    const n = list.length;
+    const matrices = new Float32Array(n * 16);
+    const facet = new Float32Array(n);
+    const footA = new Float32Array(n * 2);
+    const vis = new Float32Array(n).fill(1);
+    list.forEach((id, j) => {
+      for (let k = 0; k < 16; k++) matrices[j * 16 + k] = set.matrices[id * 16 + k];
+      facet[j] = set.facet[id];
+      footA[j * 2] = set.foot[id * 2];
+      footA[j * 2 + 1] = set.foot[id * 2 + 1];
+      const tx = set.top[id * 3];
+      const ty = set.top[id * 3 + 1];
+      const tz = set.top[id * 3 + 2];
+      if ((tx - tree[0]) ** 2 + (tz - tree[2]) ** 2 < TREE_SHADE * TREE_SHADE) vis[j] = visibilityCPU(treeOcc, [tx, ty + 0.05, tz], sun);
+    });
+    const instanceMatrix = new THREE.InstancedBufferAttribute(matrices, 16);
+    const attrs = {
+      facet: new THREE.InstancedBufferAttribute(facet, 1),
+      foot: new THREE.InstancedBufferAttribute(footA, 2),
+      vis: new THREE.InstancedBufferAttribute(vis, 1),
+    };
+    const [near, far] = pebbles.map((p, lod) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", p.getAttribute("position"));
+      geo.setAttribute("normal", p.getAttribute("normal"));
+      for (const [name, a] of Object.entries(attrs)) geo.setAttribute(name, a);
+      const mesh = new THREE.InstancedMesh(geo, wallMat, n);
+      mesh.instanceMatrix = instanceMatrix;
+      mesh.computeBoundingSphere();
+      mesh.name = `wall:${key}:${lod ? "far" : "near"}`;
+      group.add(mesh);
+      return mesh;
+    });
+    far.visible = false;
+    stoneVerts += n * pebbles[0].attributes.position.count;
+    casters.push(near);
+    lods.push({ near, far, center: near.boundingSphere!.center.clone(), radius: near.boundingSphere!.radius });
+  }
+  /** Picks each wall tile's pebble for the camera: the coarse one where the nearest stone is far. */
+  const update = (camera: THREE.Camera) => {
+    for (const l of lods) {
+      const far = camera.position.distanceTo(l.center) - l.radius > LOD_NEAR;
+      l.near.visible = !far;
+      l.far.visible = far;
+    }
+  };
+
+  // Built things: the bench, the gate and its posts, vertex-coloured, batched by tile.
+  const built: { part: Part; x: number; z: number }[] = [];
+  const timber = (k: number): Rgb => [recipe.timber[0] * k, recipe.timber[1] * k, recipe.timber[2] * k];
+  const stoneCol = (k: number): Rgb => [recipe.stone[0] * k, recipe.stone[1] * k, recipe.stone[2] * k];
+  for (const b of world.boxes) {
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(...b.c), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.yaw), new THREE.Vector3(1, 1, 1));
+    const add = (geo: THREE.BufferGeometry, color: Rgb) => {
+      geo.applyMatrix4(m);
+      built.push({ part: { geo, color }, x: b.c[0], z: b.c[2] });
+    };
+    const [hx, hy, hz] = b.half;
+    if (b.kind === "bench-seat") {
+      // Two planks with a gap, a little apart in value.
+      for (const sz of [-1, 1]) add(softBox([0, 0, sz * hz * 0.52], [hx, hy, hz * 0.46], 0.28, 12, 6), timber(rng.range(0.9, 1.08)));
+    } else if (b.kind === "bench-leg") add(softBox([0, 0, 0], [hx, hy, hz], 0.45, 10, 8), stoneCol(rng.range(0.85, 1.0)));
+    else if (b.kind === "post") add(softBox([0, 0, 0], [hx, hy, hz], 0.3, 8, 10), timber(rng.range(0.78, 0.92)));
+    else if (b.kind === "gate-rail") for (const g of gateLeaf(b)) add(g, timber(rng.range(0.92, 1.1)));
+  }
+  for (const [key, list] of byTile(built, (v) => [v.x, v.z])) {
+    const geo = merge(list.map((v) => v.part));
+    bakeVis(geo, treeOcc, sun, tree);
+    const col = T.attribute("color", "vec3");
+    const grain = T.texture(deps.strokes, T.positionWorld.xz.add(T.positionWorld.y).div(1.3)).r.sub(0.5);
+    const k = T.float(1).add(grain.mul(0.35));
     const mat = makeSurface(s, {
-      name: "boulder",
-      lit,
-      shade,
-      base: c3(recipe.stone),
-      n: nw,
-      vis: T.attribute("vis", "float"),
-      ao: T.attribute("ao", "float"),
+      name: `built:${key}`,
+      lit: col.mul(k),
+      shade: col.mul(k).mul(0.92),
+      base: col,
+      n: T.normalize(T.normalWorld),
+      vis: T.attribute("vis", "float").mul(deps.sunAt ? deps.sunAt(T.positionWorld, T.normalize(T.normalWorld)) : 1),
       form: 0.4,
     });
     const mesh = new THREE.Mesh(geo, mat);
-    mesh.name = "boulder";
+    mesh.name = `built:${key}`;
     group.add(mesh);
+    casters.push(mesh);
   }
 
-  // The figure and the rucksack share one vertex-coloured material.
-  const parts: Part[] = [];
+  // The rucksack, the world's one warm accent (PRD rule 4), vertex-coloured: a padded body,
+  // a top flap, a front pocket, side pockets and a rolled cream mat strapped on top, set
+  // down upright and leaning back a little against what it rests by.
   {
-    const f = layout.figure;
-    const H = f.height / 1.74;
-    const fig: Part[] = [];
-    const add = (geo: THREE.BufferGeometry, color: Rgb) => fig.push({ geo, color });
-    // Legs, weight a little on the right, trousers to the ankle.
-    add(limb([0.095, 0.08, 0.02], [0.1, 0.86, 0], 0.058, 0.082), recipe.trousers);
-    add(limb([-0.11, 0.08, -0.05], [-0.095, 0.86, 0], 0.058, 0.082), recipe.trousers);
-    add(ellipsoid([0.095, 0.045, 0.06], [0.055, 0.045, 0.12]), recipe.hair);
-    add(ellipsoid([-0.11, 0.045, 0.01], [0.055, 0.045, 0.12]), recipe.hair);
-    add(ellipsoid([0, 0.9, 0], [0.18, 0.12, 0.12]), recipe.trousers);
-    // Shirt: a lathe torso, slightly flattened front to back, hanging loose at the hip.
-    const prof = [
-      [0.0, 0.82],
-      [0.185, 0.82],
-      [0.18, 0.95],
-      [0.17, 1.08],
-      [0.19, 1.25],
-      [0.205, 1.38],
-      [0.15, 1.45],
-      [0.06, 1.49],
-      [0.0, 1.5],
-    ].map(([r, y]) => new THREE.Vector2(r, y));
-    const torso = new THREE.LatheGeometry(prof, 14);
-    torso.applyMatrix4(new THREE.Matrix4().makeScale(1, 1, 0.68));
-    torso.computeVertexNormals();
-    add(torso, recipe.shirt);
-    // Arms: shirt sleeves rolled to the elbow, then forearms and hands.
-    add(limb([0.21, 1.4, 0], [0.25, 1.12, -0.02], 0.062, 0.055), recipe.shirt);
-    add(limb([-0.21, 1.4, 0], [-0.25, 1.12, 0.01], 0.062, 0.055), recipe.shirt);
-    add(limb([0.25, 1.12, -0.02], [0.27, 0.86, 0.04], 0.045, 0.036), recipe.skin);
-    add(limb([-0.25, 1.12, 0.01], [-0.265, 0.86, 0.05], 0.045, 0.036), recipe.skin);
-    add(ellipsoid([0.272, 0.81, 0.05], [0.035, 0.05, 0.03]), recipe.skin);
-    add(ellipsoid([-0.267, 0.81, 0.06], [0.035, 0.05, 0.03]), recipe.skin);
-    add(limb([0, 1.47, 0], [0, 1.56, 0.01], 0.05, 0.045), recipe.skin);
-    add(ellipsoid([0, 1.61, 0.01], [0.092, 0.11, 0.1]), recipe.skin);
-    add(ellipsoid([0, 1.62, -0.012], [0.095, 0.1, 0.095]), recipe.hair);
-    // Straw hat: a wide brim and a low crown with a band.
-    add(new THREE.CylinderGeometry(0.215, 0.225, 0.016, 18).translate(0, 1.69, 0), recipe.straw);
-    add(new THREE.CylinderGeometry(0.095, 0.105, 0.1, 14).translate(0, 1.745, 0), recipe.straw);
-    add(new THREE.CylinderGeometry(0.106, 0.106, 0.022, 14).translate(0, 1.705, 0), recipe.trousers);
-    const m = new THREE.Matrix4().compose(
-      new THREE.Vector3(f.base[0], f.base[1] - 0.04, f.base[2]),
-      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), f.facing),
-      new THREE.Vector3(H, H, H),
-    );
-    for (const p of fig) {
-      p.geo.applyMatrix4(m);
-      parts.push(p);
-    }
-  }
-  {
-    // The rucksack: a padded body, a top flap, a front pocket, side pockets and a rolled
-    // cream mat strapped on top. Vermilion is the frame's one warm accent (PRD rule 4).
-    const pose = packPose(layout, model, sun);
+    const a = world.accent;
+    const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a.yaw);
+    const lean = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -a.lean);
+    const matrix = new THREE.Matrix4().compose(new THREE.Vector3(...a.pos), yaw.multiply(lean), new THREE.Vector3(1, 1, 1));
     const { w, h, d } = PACK;
     const pack: Part[] = [
       { geo: softBox([0, h * 0.45, d * 0.5], [w * 0.5, h * 0.45, d * 0.5]), color: recipe.accent },
@@ -317,25 +471,23 @@ export function createProps(layout: Layout, model: TreeModel, treeOcc: Occluders
         color: recipe.mat,
       },
     ];
-    for (const p of pack) {
-      p.geo.applyMatrix4(pose.matrix);
-      parts.push(p);
-    }
+    for (const p of pack) p.geo.applyMatrix4(matrix);
+    const geo = merge(pack);
+    bakeVis(geo, treeOcc, sun, tree);
+    const col = T.attribute("color", "vec3");
+    const mat = makeSurface(s, {
+      name: "pack",
+      lit: col,
+      shade: col,
+      n: T.normalize(T.normalWorld),
+      vis: T.attribute("vis", "float").mul(deps.sunAt ? deps.sunAt(T.positionWorld, T.normalize(T.normalWorld)) : 1),
+      translucency: T.float(0.25),
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.name = "pack";
+    group.add(mesh);
+    casters.push(mesh);
   }
-  const geo = merge(parts);
-  bakeVis(geo, treeOcc, sun);
-  const col = T.attribute("color", "vec3");
-  const mat = makeSurface(s, {
-    name: "figure-pack",
-    lit: col,
-    shade: col,
-    n: T.normalize(T.normalWorld),
-    vis: T.attribute("vis", "float"),
-    translucency: T.float(0.25),
-    side: THREE.DoubleSide,
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.name = "figure-pack";
-  group.add(mesh);
-  return { group };
+  return { group, casters, update, stats: { rocks: world.rocks.length, wallStones: stoneCount, wallTiles: lods.length, stoneVerts } };
 }

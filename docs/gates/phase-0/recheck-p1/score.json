@@ -1,0 +1,696 @@
+{
+  "result": "PASS",
+  "validJudges": [
+    {
+      "number": 1,
+      "model": "claude-opus-5.5"
+    },
+    {
+      "number": 2,
+      "model": "claude-sonnet-5.5"
+    },
+    {
+      "number": 3,
+      "model": "gpt-6.2-sol"
+    },
+    {
+      "number": 4,
+      "model": "gemini-4-carbon"
+    },
+    {
+      "number": 5,
+      "model": "grok-4.7"
+    }
+  ],
+  "substitutesUsed": [],
+  "unscorable": [],
+  "majority": 3,
+  "controlsSingledOut": 4,
+  "enginesSingledOut": [],
+  "referencesSingledOut": [],
+  "rows": [
+    {
+      "file": "d9d0b7c2.jpg",
+      "identity": "engine:view0",
+      "kind": "engine",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": false,
+          "q2": "yes"
+        }
+      ],
+      "count": 1,
+      "majority": false
+    },
+    {
+      "file": "c4b25f3b.jpg",
+      "identity": "engine:view1",
+      "kind": "engine",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": false,
+          "q2": "yes"
+        }
+      ],
+      "count": 1,
+      "majority": false
+    },
+    {
+      "file": "231178e0.jpg",
+      "identity": "engine:view2",
+      "kind": "engine",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": false,
+          "q2": "yes"
+        }
+      ],
+      "count": 1,
+      "majority": false
+    },
+    {
+      "file": "908878d3.jpg",
+      "identity": "engine:view3",
+      "kind": "engine",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": false,
+          "q2": "yes"
+        }
+      ],
+      "count": 1,
+      "majority": false
+    },
+    {
+      "file": "4cc3611e.jpg",
+      "identity": "control:view0",
+      "kind": "control",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": false,
+          "q2": "yes"
+        }
+      ],
+      "count": 4,
+      "majority": true
+    },
+    {
+      "file": "9e632ef6.jpg",
+      "identity": "control:view1",
+      "kind": "control",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": false,
+          "q2": "yes"
+        }
+      ],
+      "count": 4,
+      "majority": true
+    },
+    {
+      "file": "94b4cec7.jpg",
+      "identity": "control:view2",
+      "kind": "control",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": false,
+          "q2": "yes"
+        }
+      ],
+      "count": 4,
+      "majority": true
+    },
+    {
+      "file": "8c7a9566.jpg",
+      "identity": "control:view3",
+      "kind": "control",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": true,
+          "q2": "no"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": false,
+          "q2": "yes"
+        }
+      ],
+      "count": 4,
+      "majority": true
+    },
+    {
+      "file": "5117b425.jpg",
+      "identity": "reference:afternoon-shade",
+      "kind": "reference",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": true,
+          "q2": "no"
+        }
+      ],
+      "count": 1,
+      "majority": false
+    },
+    {
+      "file": "73787f39.jpg",
+      "identity": "reference:country-halt",
+      "kind": "reference",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": true,
+          "q2": "no"
+        }
+      ],
+      "count": 1,
+      "majority": false
+    },
+    {
+      "file": "b7ad5eb0.jpg",
+      "identity": "reference:daisy-stream",
+      "kind": "reference",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": true,
+          "q2": "no"
+        }
+      ],
+      "count": 1,
+      "majority": false
+    },
+    {
+      "file": "5fb12701.jpg",
+      "identity": "reference:hydrangea-coast",
+      "kind": "reference",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": true,
+          "q2": "no"
+        }
+      ],
+      "count": 1,
+      "majority": false
+    },
+    {
+      "file": "c1442cd5.jpg",
+      "identity": "reference:iris-marsh",
+      "kind": "reference",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": true,
+          "q2": "no"
+        }
+      ],
+      "count": 1,
+      "majority": false
+    },
+    {
+      "file": "e6182ee1.jpg",
+      "identity": "reference:lone-tree-meadow",
+      "kind": "reference",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": true,
+          "q2": "no"
+        }
+      ],
+      "count": 1,
+      "majority": false
+    },
+    {
+      "file": "f970647b.jpg",
+      "identity": "reference:lotus-pond",
+      "kind": "reference",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": true,
+          "q2": "no"
+        }
+      ],
+      "count": 1,
+      "majority": false
+    },
+    {
+      "file": "538cd8bd.jpg",
+      "identity": "reference:moonlit-lake",
+      "kind": "reference",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": true,
+          "q2": "no"
+        }
+      ],
+      "count": 1,
+      "majority": false
+    },
+    {
+      "file": "4b2089a2.jpg",
+      "identity": "reference:red-canoe-lake",
+      "kind": "reference",
+      "per": [
+        {
+          "judge": 1,
+          "model": "claude-opus-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 2,
+          "model": "claude-sonnet-5.5",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 3,
+          "model": "gpt-6.2-sol",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 4,
+          "model": "gemini-4-carbon",
+          "q1": false,
+          "q2": "yes"
+        },
+        {
+          "judge": 5,
+          "model": "grok-4.7",
+          "q1": true,
+          "q2": "no"
+        }
+      ],
+      "count": 1,
+      "majority": false
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+ "round": 2,
+ "revision": 1,
+ "gateCommit": "00545ebd7ae9cf627e1601ab1a14abe18e5cbf11",
+ "gateCommitAt": "2026-12-05T17:53:12Z",
+ "distBuiltAt": "2026-12-05T17:39:35Z",
+ "build": "npm run build (tsc --noEmit && vite build) at 17:39:35Z on the tree that was then committed as c4b1019..0bd5734 (the game changes and their docs); 00545eb adds only tools/speed-walks.mjs and tools/p1-captures.mjs, which are not part of the build",
+ "buildCheck": "Before the round, vite build of a clean checkout of 0bd5734 into a scratch directory gave byte-identical index.html and assets to this dist.",
+ "served": "vite preview of that dist on http://localhost:5392/ (the same files Vercel serves; vite preview does not apply vercel.json headers)",
+ "files": {
+  "index.html": {
+   "bytes": 4145,
+   "sha256": "6790df74cccd00b71957020b6eb0d01971de9e01c2080952c3f4ef5898ca5767"
+  },
+  "404.html": {
+   "bytes": 1979,
+   "sha256": "2874196fdd8867c38bcbfdf6824816dc0a1a98881a79964213bfc1bd6600b687"
+  },
+  "assets/main-DI5w88gp.css": {
+   "bytes": 8720,
+   "sha256": "3c798a506bf5db25186b8d1e6e70a584e21ff41cd04347d3caa5d28553807b2a"
+  },
+  "assets/main-DqNak6NC.js": {
+   "bytes": 1086196,
+   "sha256": "9baa67fb52172699f77d0958a704ae9cab8085bf26a979394ab3b3c884363512"
+  },
+  "assets/notFound-BnFsNIAM.css": {
+   "bytes": 8751,
+   "sha256": "4642c12e0376b59046dc11be9425583d48fd74fba6adb3eb411b6441ff702ea2"
+  },
+  "assets/rapier-BVOi10Q1.js": {
+   "bytes": 4335102,
+   "sha256": "58a8922d3adf25537a69c88397c37724fefafe3373c765c5d1341c6ac2a3e79b"
+  },
+  "assets/worker-9NfVTt-U.js": {
+   "bytes": 50932,
+   "sha256": "7a62984a01b25efa01dc3f7dc63f2bc67a7eae1de0d9f4f1ef95c76d1abbb4ea"
+  }
+ },
+ "shaNote": "walk.mjs and views.mjs record `git rev-parse --short HEAD` of the checkout when they start. This file is committed after 00545eb, so the round-2 summaries record that later commit, which adds only this file. The dist was not rebuilt during the round.",
+ "sanityRun": "Before the round, the new build was walked once on seed 3, which is not a gate seed (local/p1/sanity/r2pre): 0 automated failures over 36,092 frames, 0 image failures, 0 over the 91-view sweep. Between the rounds, gate seeds were rendered only at the poses of round 1's flagged frames (899f00 and 9d242d on 1890345785, 8f65f4 on 3775892196, 10cad3 on 1890345785 read from its round-1 trace, not rendered), to find each cause and check each fix; no gate walk or sweep was run, and the fixes are rules for every world, not edits to these seeds."
+}

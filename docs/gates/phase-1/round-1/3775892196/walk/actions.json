@@ -1,0 +1,291 @@
+[
+ {
+  "name": "arrival-idle",
+  "at": 0,
+  "end": 8.003,
+  "result": {
+   "mode": "arrival",
+   "zoom": 1,
+   "distance": 19.138,
+   "pitchDeg": 1.479,
+   "sitting": null,
+   "feet": [
+    176.942,
+    -8.723,
+    -102.28
+   ]
+  }
+ },
+ {
+  "name": "orbit",
+  "at": 8.003,
+  "end": 19.048,
+  "result": {
+   "mode": "follow",
+   "zoom": 1,
+   "distance": 23.722,
+   "pitchDeg": -5,
+   "sitting": null,
+   "feet": [
+    176.942,
+    -8.723,
+    -102.28
+   ]
+  }
+ },
+ {
+  "name": "zoom",
+  "at": 19.048,
+  "end": 28.966,
+  "result": {
+   "wide": {
+    "mode": "follow",
+    "zoom": 2.054,
+    "distance": 48.73,
+    "pitchDeg": -5,
+    "sitting": null,
+    "feet": [
+     176.942,
+     -8.723,
+     -102.28
+    ]
+   },
+   "close": {
+    "mode": "follow",
+    "zoom": 0.698,
+    "distance": 16.55,
+    "pitchDeg": -5,
+    "sitting": null,
+    "feet": [
+     176.942,
+     -8.723,
+     -102.28
+    ]
+   }
+  }
+ },
+ {
+  "name": "poi:lone-tree",
+  "at": 28.978,
+  "end": 50.997,
+  "result": {
+   "distance": 86,
+   "run": true,
+   "hopEvery": 0,
+   "ok": true,
+   "reason": "arrived",
+   "ms": 19965,
+   "recoveries": 0,
+   "hops": 0,
+   "left": 13.955
+  }
+ },
+ {
+  "name": "idle-wide",
+  "at": 50.997,
+  "end": 64.998,
+  "result": {
+   "mode": "wide",
+   "zoom": 1,
+   "distance": 56.004,
+   "pitchDeg": 6.029,
+   "sitting": null,
+   "feet": [
+    234.105,
+    -6.879,
+    -57.956
+   ]
+  }
+ },
+ {
+  "name": "poi:boulder",
+  "at": 64.999,
+  "end": 83.729,
+  "result": {
+   "distance": 68.069,
+   "run": true,
+   "hopEvery": 3,
+   "ok": true,
+   "reason": "arrived",
+   "ms": 16727,
+   "recoveries": 0,
+   "hops": 5,
+   "left": 7.424
+  }
+ },
+ {
+  "name": "poi:outcrop",
+  "at": 83.729,
+  "end": 240.923,
+  "result": {
+   "distance": 622.001,
+   "run": true,
+   "hopEvery": 0,
+   "ok": true,
+   "reason": "arrived",
+   "ms": 155182,
+   "recoveries": 0,
+   "hops": 0,
+   "left": 7.484
+  }
+ },
+ {
+  "name": "hop-onto-rock",
+  "at": 240.923,
+  "end": 291.803,
+  "result": {
+   "rock": [
+    -208.272,
+    -5.208,
+    216.132
+   ],
+   "rise": 0.33,
+   "approached": true,
+   "hopped": true,
+   "onTop": true,
+   "stillOn": true
+  }
+ },
+ {
+  "name": "open-ground",
+  "at": 291.803,
+  "end": 340.62,
+  "result": {
+   "to": [
+    -213.5,
+    146.5
+   ],
+   "distance": 70.159,
+   "ok": true,
+   "reason": "arrived",
+   "ms": 48811
+  }
+ },
+ {
+  "name": "poi:bench",
+  "at": 340.622,
+  "end": 482.167,
+  "result": {
+   "distance": 544.418,
+   "run": true,
+   "hopEvery": 3,
+   "ok": true,
+   "reason": "arrived",
+   "ms": 139538,
+   "recoveries": 0,
+   "hops": 46,
+   "left": 3.574
+  }
+ },
+ {
+  "name": "sit",
+  "at": 482.167,
+  "end": 498.287,
+  "result": {
+   "seat": {
+    "kind": "bench",
+    "pos": [
+     -255.938,
+     7.318,
+     -394.283
+    ]
+   },
+   "walked": true,
+   "reason": "arrived",
+   "reach": 1.199,
+   "sat": {
+    "how": "p.tap('KeyE')",
+    "kind": "bench",
+    "cam": {
+     "mode": "sit",
+     "zoom": 1,
+     "distance": 16.163,
+     "pitchDeg": 0.603,
+     "sitting": "bench",
+     "feet": [
+      -256.735,
+      6.844,
+      -395.179
+     ]
+    }
+   },
+   "onSeat": true,
+   "shot": {
+    "mode": "sit",
+    "zoom": 1,
+    "distance": 11.004,
+    "pitchDeg": 6.163,
+    "sitting": "bench",
+    "feet": [
+     -256.735,
+     6.844,
+     -395.179
+    ]
+   },
+   "stoodUp": true
+  }
+ },
+ {
+  "name": "edge",
+  "at": 498.288,
+  "end": 563.183,
+  "result": {
+   "dir": [
+    0,
+    -1
+   ],
+   "to": [
+    -256.5,
+    -494.5
+   ],
+   "ok": true,
+   "reason": "arrived",
+   "walkOut": {
+    "maxEdge": 516.136,
+    "steps": 721,
+    "feet": [
+     -256.592,
+     1.966,
+     -509.251
+    ]
+   },
+   "runOut": {
+    "maxEdge": 558.151,
+    "steps": 1201,
+    "feet": [
+     -208.816,
+     2.689,
+     -555.108
+    ]
+   },
+   "endEdge": 558.153,
+   "endSteer": 0.684
+  }
+ },
+ {
+  "name": "wander-0",
+  "at": 563.183,
+  "end": 563.19,
+  "result": {
+   "skipped": "no free point"
+  }
+ },
+ {
+  "name": "wander-1",
+  "at": 563.19,
+  "end": 600.001,
+  "result": {
+   "to": [
+    -181.5,
+    -449.5
+   ],
+   "run": false,
+   "hopEvery": 0,
+   "ok": false,
+   "reason": "stopped",
+   "ms": 36810,
+   "recoveries": 0,
+   "hops": 0
+  }
+ }
+]

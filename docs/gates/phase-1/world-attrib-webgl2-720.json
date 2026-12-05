@@ -1,0 +1,3000 @@
+{
+ "seed": 648952733,
+ "gl": 2,
+ "viewport": [
+  720,
+  450
+ ],
+ "poses_from": "even times",
+ "window": [
+  0,
+  601.493
+ ],
+ "load": [
+  [
+   5.13,
+   4.22,
+   4.01
+  ],
+  [
+   3.77,
+   4.17,
+   4.03
+  ]
+ ],
+ "tree": {
+  "name": "world",
+  "type": "Scene",
+  "visible": true,
+  "count": null,
+  "verts": 0,
+  "instanced": false,
+  "children": [
+   {
+    "name": "terrain",
+    "type": "Group",
+    "visible": true,
+    "count": null,
+    "verts": 0,
+    "instanced": false,
+    "children": [
+     {
+      "name": "terrain:0",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 98304,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:1",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:1",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:1",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:2",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:2",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:2",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:2",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:3",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:3",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:3",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:3",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:4",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:4",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:4",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:4",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:5",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:5",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:5",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:5",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:6",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:6",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:6",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:6",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:7",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:7",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:7",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "terrain:7",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1,
+      "verts": 73728,
+      "instanced": false,
+      "children": []
+     }
+    ]
+   },
+   {
+    "name": "tree",
+    "type": "Group",
+    "visible": true,
+    "count": null,
+    "verts": 0,
+    "instanced": false,
+    "children": [
+     {
+      "name": "wood",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 39480,
+      "instanced": false,
+      "children": []
+     },
+     {
+      "name": "leaves",
+      "type": "Mesh",
+      "visible": true,
+      "count": 2676,
+      "verts": 6,
+      "instanced": false,
+      "children": []
+     }
+    ]
+   },
+   {
+    "name": "props",
+    "type": "Group",
+    "visible": true,
+    "count": null,
+    "verts": 0,
+    "instanced": false,
+    "children": [
+     {
+      "name": "stone:0,-2",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 9000,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:0,-2:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 9000,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-3,-2",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 16980,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-3,-2:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 16980,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-2,-1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 6300,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-2,-1:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 6300,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-3,2",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 6300,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-3,2:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 6300,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:1,-4",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 5340,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:1,-4:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 5340,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-2,1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 9720,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-2,1:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 9720,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:0,-3",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 11220,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:0,-3:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 11220,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:0,-4",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 1920,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:0,-4:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 1920,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:2,-1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 13980,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:2,-1:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 13980,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-1,-1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 6840,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-1,-1:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 6840,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:0,1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 18060,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:0,1:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 18060,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-2,-3",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 10800,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-2,-3:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 10800,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-1,1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 7800,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-1,1:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 7800,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:1,1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 8340,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:1,1:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 8340,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:1,-2",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 8760,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:1,-2:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 8760,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:0,-1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 5340,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:0,-1:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 5340,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-4,-1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 4500,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-4,-1:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 4500,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-1,0",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 6300,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-1,0:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 6300,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:2,-2",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 5880,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:2,-2:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 5880,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-1,3",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 6420,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-1,3:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 6420,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-1,-3",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 9300,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-1,-3:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 9300,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:2,-3",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 5340,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:2,-3:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 5340,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:2,2",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 5340,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:2,2:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 5340,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:1,3",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 2460,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:1,3:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 2460,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-3,-3",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 3420,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-3,-3:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 3420,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:0,2",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 8340,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:0,2:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 8340,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-1,2",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 7260,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-1,2:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 7260,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:1,0",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 8220,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:1,0:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 8220,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-2,-2",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 7380,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-2,-2:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 7380,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:0,0",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 4380,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:0,0:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 4380,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-1,-2",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 5340,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-1,-2:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 5340,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:1,2",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 6300,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:1,2:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 6300,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-2,2",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 3420,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-2,2:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 3420,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-3,1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 960,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-3,1:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 960,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-3,-1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 3840,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-3,-1:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 3840,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:3,1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 960,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:3,1:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 960,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:-2,0",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 1920,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:-2,0:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 1920,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "stone:2,1",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 960,
+      "instanced": false,
+      "children": [
+       {
+        "name": "stone:2,1:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 960,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:1,0:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 2002,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:1,0:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 2002,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:1,0:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 2002,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-2,0:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 3233,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-2,0:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 3233,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-2,0:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 3233,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-2,1:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1339,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-2,1:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1339,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-2,1:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1339,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:2,1:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 480,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:2,1:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 480,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:2,1:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 480,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:2,2:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1760,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:2,2:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1760,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:2,2:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1760,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:2,3:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 218,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:2,3:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 218,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:2,3:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 218,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:0,-1:near",
+      "type": "Mesh",
+      "visible": true,
+      "count": 2953,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:0,-1:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 2953,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:0,-1:far",
+      "type": "Mesh",
+      "visible": false,
+      "count": 2953,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-1,-1:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 4327,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-1,-1:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 4327,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-1,-1:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 4327,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-1,-2:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 3941,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-1,-2:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 3941,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-1,-2:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 3941,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:0,2:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 2479,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:0,2:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 2479,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:0,2:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 2479,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-1,2:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 966,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-1,2:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 966,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-1,2:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 966,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-1,1:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1979,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-1,1:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1979,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-1,1:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1979,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:0,1:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 3818,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:0,1:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 3818,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:0,1:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 3818,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-2,2:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1957,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-2,2:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1957,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-2,2:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1957,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:0,0:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1875,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:0,0:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1875,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:0,0:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1875,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-2,-1:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 567,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-2,-1:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 567,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-2,-1:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 567,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-3,-1:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 322,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-3,-1:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 322,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-3,-1:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 322,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-3,-2:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1446,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-3,-2:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1446,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-3,-2:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1446,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:3,0:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 143,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:3,0:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 143,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:3,0:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 143,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:2,0:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1677,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:2,0:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1677,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:2,0:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1677,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:0,-3:near",
+      "type": "Mesh",
+      "visible": true,
+      "count": 2039,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:0,-3:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 2039,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:0,-3:far",
+      "type": "Mesh",
+      "visible": false,
+      "count": 2039,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:0,-2:near",
+      "type": "Mesh",
+      "visible": true,
+      "count": 2962,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:0,-2:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 2962,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:0,-2:far",
+      "type": "Mesh",
+      "visible": false,
+      "count": 2962,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-1,0:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 284,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-1,0:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 284,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-1,0:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 284,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:2,-1:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1374,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:2,-1:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1374,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:2,-1:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1374,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:2,-2:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 1756,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:2,-2:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1756,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:2,-2:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1756,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:2,-3:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 729,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:2,-3:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 729,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:2,-3:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 729,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-1,-3:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 220,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-1,-3:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 220,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-1,-3:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 220,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-2,3:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 603,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-2,3:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 603,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-2,3:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 603,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:0,-4:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 565,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:0,-4:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 565,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:0,-4:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 565,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:-1,-4:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 160,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:-1,-4:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 160,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:-1,-4:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 160,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:1,-3:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 240,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:1,-3:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 240,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:1,-3:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 240,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "wall:1,-4:near",
+      "type": "Mesh",
+      "visible": false,
+      "count": 382,
+      "verts": 240,
+      "instanced": true,
+      "children": [
+       {
+        "name": "wall:1,-4:near:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 382,
+        "verts": 240,
+        "instanced": true,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "wall:1,-4:far",
+      "type": "Mesh",
+      "visible": true,
+      "count": 382,
+      "verts": 60,
+      "instanced": true,
+      "children": []
+     },
+     {
+      "name": "built:1,0",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 3144,
+      "instanced": false,
+      "children": [
+       {
+        "name": "built:1,0:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 3144,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "built:-2,-3",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 1560,
+      "instanced": false,
+      "children": [
+       {
+        "name": "built:-2,-3:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 1560,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     },
+     {
+      "name": "pack",
+      "type": "Mesh",
+      "visible": true,
+      "count": 1,
+      "verts": 5424,
+      "instanced": false,
+      "children": [
+       {
+        "name": "pack:caster",
+        "type": "Mesh",
+        "visible": true,
+        "count": 1,
+        "verts": 5424,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "character",
+    "type": "Group",
+    "visible": true,
+    "count": null,
+    "verts": 0,
+    "instanced": false,
+    "children": [
+     {
+      "name": "figure",
+      "type": "SkinnedMesh",
+      "visible": true,
+      "count": 1,
+      "verts": 6522,
+      "instanced": false,
+      "children": [
+       {
+        "name": "root",
+        "type": "Bone",
+        "visible": true,
+        "count": null,
+        "verts": 0,
+        "instanced": false,
+        "children": 1
+       },
+       {
+        "name": "figure:caster",
+        "type": "SkinnedMesh",
+        "visible": true,
+        "count": 1,
+        "verts": 6522,
+        "instanced": false,
+        "children": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "woods",
+    "type": "Mesh",
+    "visible": true,
+    "count": 7657,
+    "verts": 6,
+    "instanced": false,
+    "children": []
+   },
+   {
+    "name": "grass",
+    "type": "Mesh",
+    "visible": true,
+    "count": 98304,
+    "verts": 18,
+    "instanced": false,
+    "children": []
+   },
+   {
+    "name": "flowers",
+    "type": "Mesh",
+    "visible": true,
+    "count": 81920,
+    "verts": 6,
+    "instanced": false,
+    "children": []
+   },
+   {
+    "name": "dome",
+    "type": "Mesh",
+    "visible": true,
+    "count": 1,
+    "verts": 11904,
+    "instanced": false,
+    "children": []
+   },
+   {
+    "name": "clouds",
+    "type": "Mesh",
+    "visible": true,
+    "count": 16,
+    "verts": 6,
+    "instanced": false,
+    "children": []
+   }
+  ]
+ },
+ "poses": [
+  {
+   "t": 75.18,
+   "eye": [
+    190.606,
+    -3.754,
+    -25.975
+   ],
+   "feet": [
+    179.676,
+    -9.294,
+    -45.85
+   ],
+   "runs": {
+    "all": {
+     "shadow": 0.6666666666666666,
+     "world": 1.9366666664679846,
+     "post:prep": 0.05666666626930237,
+     "post:tensor": 0.043333332737286887,
+     "post:blurH": 0.05999999940395355,
+     "post:blurV": 0.0600000003973643,
+     "post:kuwahara": 0.0799999992052714,
+     "post:cells": 0.0399999996026357,
+     "post:brush": 0.13000000019868216,
+     "sky": 0.07666666706403102,
+     "scene": 2.603333333134651,
+     "post": 0.4699999978144964,
+     "total": 3.1499999980131785,
+     "frameAmortized": 2.9133333335320155,
+     "frameWall": 7.549999997019768,
+     "draws": 89,
+     "issueMs": 0.9000000059604645
+    },
+    "terrain": {
+     "shadow": 0.6499999990065892,
+     "world": 1.7066666662693024,
+     "post:prep": 0.05666666726271311,
+     "post:tensor": 0.06666666666666667,
+     "post:blurH": 0.05333333412806193,
+     "post:blurV": 0.03666666746139526,
+     "post:kuwahara": 0.08666666646798452,
+     "post:cells": 0.05333333313465118,
+     "post:brush": 0.13000000019868216,
+     "sky": 0.01000000039736415,
+     "scene": 2.356666665275892,
+     "post": 0.4833333353201549,
+     "total": 2.8500000009934108,
+     "frameAmortized": 2.556666667262713,
+     "frameWall": 4.549999997019768,
+     "draws": 81,
+     "issueMs": 0.5
+    },
+    "tree": {
+     "shadow": 0.6499999990065892,
+     "world": 2.646666666865349,
+     "post:prep": 0.04333333373069763,
+     "post:tensor": 0.04000000059604645,
+     "post:blurH": 0.05666666726271311,
+     "post:blurV": 0.04000000059604645,
+     "post:kuwahara": 0.09333333373069763,
+     "post:cells": 0.05333333313465118,
+     "post:brush": 0.13000000019868216,
+     "sky": 0,
+     "scene": 3.296666665871938,
+     "post": 0.4566666692495346,
+     "total": 3.753333335121473,
+     "frameAmortized": 2.8899999996026358,
+     "frameWall": 5.149999991059303,
+     "draws": 87,
+     "issueMs": 0.4000000059604645
+    },
+    "props": {
+     "shadow": 0.26999999980131784,
+     "world": 1.6833333333333333,
+     "post:prep": 0.0600000003973643,
+     "post:tensor": 0.05333333313465118,
+     "post:blurH": 0.0399999996026357,
+     "post:blurV": 0.043333332737286887,
+     "post:kuwahara": 0.08333333333333333,
+     "post:cells": 0.0600000003973643,
+     "post:brush": 0.14333333273728688,
+     "sky": 0.04333333373069759,
+     "scene": 1.9533333331346512,
+     "post": 0.4833333323399226,
+     "total": 2.4799999992052713,
+     "frameAmortized": 2.3833333333333333,
+     "frameWall": 3.4500000029802322,
+     "draws": 26,
+     "issueMs": 0.29999998211860657
+    },
+    "character": {
+     "shadow": 0.6533333331346511,
+     "world": 2.006666667262713,
+     "post:prep": 0.05999999940395355,
+     "post:tensor": 0.06999999980131785,
+     "post:blurH": 0.0399999996026357,
+     "post:blurV": 0.03666666746139526,
+     "post:kuwahara": 0.08000000019868216,
+     "post:cells": 0.04000000059604645,
+     "post:brush": 0.13333333333333333,
+     "sky": 0,
+     "scene": 2.660000000397364,
+     "post": 0.46000000039736433,
+     "total": 3.1200000007947284,
+     "frameAmortized": 2.933333333333333,
+     "frameWall": 4.9000000059604645,
+     "draws": 87,
+     "issueMs": 0.5
+    },
+    "woods": {
+     "shadow": 0.656666667262713,
+     "world": 2.010000000397364,
+     "post:prep": 0.0600000003973643,
+     "post:tensor": 0.03666666646798452,
+     "post:blurH": 0.05333333313465118,
+     "post:blurV": 0.05333333313465118,
+     "post:kuwahara": 0.09333333373069763,
+     "post:cells": 0.03666666746139526,
+     "post:brush": 0.13000000019868216,
+     "sky": 0,
+     "scene": 2.666666667660077,
+     "post": 0.46333333452542624,
+     "total": 3.1300000021855032,
+     "frameAmortized": 3.3433333337306976,
+     "frameWall": 4.6500000059604645,
+     "draws": 88,
+     "issueMs": 0.5
+    },
+    "grass": {
+     "shadow": 0.6399999996026356,
+     "world": 1.7333333333333334,
+     "post:prep": 0.05999999940395355,
+     "post:tensor": 0.03666666646798452,
+     "post:blurH": 0.05666666626930237,
+     "post:blurV": 0.0399999996026357,
+     "post:kuwahara": 0.08000000019868216,
+     "post:cells": 0.04333333373069763,
+     "post:brush": 0.1366666664679845,
+     "sky": 0,
+     "scene": 2.373333332935969,
+     "post": 0.4533333321412404,
+     "total": 2.8266666650772097,
+     "frameAmortized": 2.6199999998013177,
+     "frameWall": 4.799999997019768,
+     "draws": 88,
+     "issueMs": 0.5
+    },
+    "flowers": {
+     "shadow": 0.6566666682561239,
+     "world": 1.3300000001986823,
+     "post:prep": 0.05666666626930237,
+     "post:tensor": 0.03666666746139526,
+     "post:blurH": 0.03666666646798452,
+     "post:blurV": 0.0399999996026357,
+     "post:kuwahara": 0.07666666706403097,
+     "post:cells": 0.05666666626930237,
+     "post:brush": 0.15,
+     "sky": 0.030000000198681986,
+     "scene": 1.9866666684548062,
+     "post": 0.4533333331346512,
+     "total": 2.470000001788139,
+     "frameAmortized": 2.3,
+     "frameWall": 4.450000002980232,
+     "draws": 88,
+     "issueMs": 0.4000000059604645
+    },
+    "dome": {
+     "shadow": 0.6400000005960464,
+     "world": 1.9433333337306977,
+     "post:prep": 0.046666665871938066,
+     "post:tensor": 0.04000000059604645,
+     "post:blurH": 0.0399999996026357,
+     "post:blurV": 0.04000000059604645,
+     "post:kuwahara": 0.08666666646798452,
+     "post:cells": 0.05666666626930237,
+     "post:brush": 0.1399999996026357,
+     "sky": 0.10000000000000009,
+     "scene": 2.583333334326744,
+     "post": 0.44999999900658927,
+     "total": 3.1333333333333337,
+     "frameAmortized": 2.926666667064031,
+     "frameWall": 4.850000023841858,
+     "draws": 88,
+     "issueMs": 0.4000000059604645
+    },
+    "clouds": {
+     "shadow": 0.6533333331346511,
+     "world": 2.05,
+     "post:prep": 0.05333333313465118,
+     "post:tensor": 0.0399999996026357,
+     "post:blurH": 0.0399999996026357,
+     "post:blurV": 0.04000000059604645,
+     "post:kuwahara": 0.09333333273728689,
+     "post:cells": 0.03666666646798452,
+     "post:brush": 0.1399999996026357,
+     "sky": 0,
+     "scene": 2.703333333134651,
+     "post": 0.4433333317438761,
+     "total": 3.146666664878527,
+     "frameAmortized": 2.9600000003973643,
+     "frameWall": 4.6500000059604645,
+     "draws": 87,
+     "issueMs": 0.5
+    },
+    "all2": {
+     "shadow": 0.6699999998013179,
+     "world": 1.9733333339293797,
+     "post:prep": 0.3966666668653488,
+     "post:tensor": 0.06999999980131785,
+     "post:blurH": 0.07333333392937978,
+     "post:blurV": 0.08333333333333333,
+     "post:kuwahara": 0.12666666706403096,
+     "post:cells": 0.06666666666666667,
+     "post:brush": 0.2,
+     "sky": 0.03333333333333344,
+     "scene": 2.6433333337306975,
+     "post": 1.0166666676600775,
+     "total": 3.693333334724108,
+     "frameAmortized": 2.926666667064031,
+     "frameWall": 4.700000017881393,
+     "draws": 89,
+     "issueMs": 0.4000000059604645
+    }
+   }
+  },
+  {
+   "t": 225.558,
+   "eye": [
+    84.147,
+    7.098,
+    -255.668
+   ],
+   "feet": [
+    61.184,
+    1.868,
+    -250.607
+   ],
+   "runs": {
+    "all": {
+     "shadow": 0.7366666664679845,
+     "world": 2.4066666662693024,
+     "post:prep": 0.05666666726271311,
+     "post:tensor": 0.04000000059604645,
+     "post:blurH": 0.05666666726271311,
+     "post:blurV": 0.0399999996026357,
+     "post:kuwahara": 0.0899999996026357,
+     "post:cells": 0.0600000003973643,
+     "post:brush": 0.14000000059604645,
+     "sky": 0,
+     "scene": 3.1433333327372868,
+     "post": 0.4833333353201548,
+     "total": 3.6266666680574415,
+     "frameAmortized": 3.480000000198682,
+     "frameWall": 5.850000008940697,
+     "draws": 87,
+     "issueMs": 0.7999999821186066
+    },
+    "terrain": {
+     "shadow": 0.7466666658719381,
+     "world": 1.9166666666666667,
+     "post:prep": 0.06999999980131785,
+     "post:tensor": 0.05666666726271311,
+     "post:blurH": 0.04000000059604645,
+     "post:blurV": 0.04333333373069763,
+     "post:kuwahara": 0.08000000019868216,
+     "post:cells": 0.04000000059604645,
+     "post:brush": 0.13333333333333333,
+     "sky": 0.0033333331346510064,
+     "scene": 2.663333332538605,
+     "post": 0.46333333551883693,
+     "total": 3.1300000011920925,
+     "frameAmortized": 2.913333332538605,
+     "frameWall": 5.049999997019768,
+     "draws": 79,
+     "issueMs": 0.4000000059604645
+    },
+    "tree": {
+     "shadow": 0.75,
+     "world": 2.4466666668653487,
+     "post:prep": 0.05666666726271311,
+     "post:tensor": 0.05333333313465118,
+     "post:blurH": 0.06666666666666667,
+     "post:blurV": 0.06999999980131785,
+     "post:kuwahara": 0.07666666607062021,
+     "post:cells": 0.05333333412806193,
+     "post:brush": 0.1366666664679845,
+     "sky": 0,
+     "scene": 3.1966666668653487,
+     "post": 0.5133333335320155,
+     "total": 3.7100000003973643,
+     "frameAmortized": 3.489999999602636,
+     "frameWall": 5.6500000059604645,
+     "draws": 86,
+     "issueMs": 0.4000000059604645
+    },
+    "props": {
+     "shadow": 0.27333333392937975,
+     "world": 2.010000000397364,
+     "post:prep": 0.04333333373069763,
+     "post:tensor": 0.04000000059604645,
+     "post:blurH": 0.05333333412806193,
+     "post:blurV": 0.05333333313465118,
+     "post:kuwahara": 0.07666666607062021,
+     "post:cells": 0.05999999940395355,
+     "post:brush": 0.13666666746139527,
+     "sky": 0,
+     "scene": 2.283333334326744,
+     "post": 0.46333333452542624,
+     "total": 2.7466666688521704,
+     "frameAmortized": 2.683333333333333,
+     "frameWall": 4.049999997019768,
+     "draws": 25,
+     "issueMs": 0.20000001788139343
+    },
+    "character": {
+     "shadow": 0.7300000001986822,
+     "world": 2.4766666660706202,
+     "post:prep": 0.06333333353201548,
+     "post:tensor": 0.05666666726271311,
+     "post:blurH": 0.05333333313465118,
+     "post:blurV": 0.05666666626930237,
+     "post:kuwahara": 0.09333333273728689,
+     "post:cells": 0.04000000059604645,
+     "post:brush": 0.13333333333333333,
+     "sky": 0,
+     "scene": 3.206666666269302,
+     "post": 0.49666666686534877,
+     "total": 3.703333333134651,
+     "frameAmortized": 3.4833333333333334,
+     "frameWall": 5.899999991059303,
+     "draws": 85,
+     "issueMs": 0.5
+    },
+    "woods": {
+     "shadow": 0.7533333331346512,
+     "world": 2.396666666865349,
+     "post:prep": 0.05666666726271311,
+     "post:tensor": 0.06999999980131785,
+     "post:blurH": 0.06999999980131785,
+     "post:blurV": 0.05333333412806193,
+     "post:kuwahara": 0.07666666706403097,
+     "post:cells": 0.05333333313465118,
+     "post:brush": 0.1366666664679845,
+     "sky": 0,
+     "scene": 3.1500000000000004,
+     "post": 0.5166666676600774,
+     "total": 3.6666666676600776,
+     "frameAmortized": 3.4733333329359692,
+     "frameWall": 5.649999991059303,
+     "draws": 86,
+     "issueMs": 0.5
+    },
+    "grass": {
+     "shadow": 0.7466666668653488,
+     "world": 2.080000000198682,
+     "post:prep": 0.05666666626930237,
+     "post:tensor": 0.05333333313465118,
+     "post:blurH": 0.06999999980131785,
+     "post:blurV": 0.05,
+     "post:kuwahara": 0.07666666706403097,
+     "post:cells": 0.0399999996026357,
+     "post:brush": 0.14666666686534882,
+     "sky": 0,
+     "scene": 2.826666667064031,
+     "post": 0.49333333273728686,
+     "total": 3.319999999801318,
+     "frameAmortized": 3,
+     "frameWall": 5.100000008940697,
+     "draws": 86,
+     "issueMs": 0.4000000059604645
+    },
+    "flowers": {
+     "shadow": 0.7333333343267441,
+     "world": 1.7800000001986822,
+     "post:prep": 0.05999999940395355,
+     "post:tensor": 0.05666666626930237,
+     "post:blurH": 0.05666666626930237,
+     "post:blurV": 0.05333333313465118,
+     "post:kuwahara": 0.07666666706403097,
+     "post:cells": 0.0399999996026357,
+     "post:brush": 0.1366666664679845,
+     "sky": 0,
+     "scene": 2.5133333345254263,
+     "post": 0.4799999982118607,
+     "total": 2.993333332737287,
+     "frameAmortized": 2.843333332737287,
+     "frameWall": 4.850000008940697,
+     "draws": 86,
+     "issueMs": 0.5
+    },
+    "dome": {
+     "shadow": 0.7433333327372869,
+     "world": 2.469999999801318,
+     "post:prep": 0.05999999940395355,
+     "post:tensor": 0.05666666726271311,
+     "post:blurH": 0.05333333313465118,
+     "post:blurV": 0.05666666726271311,
+     "post:kuwahara": 0.07666666706403097,
+     "post:cells": 0.06666666666666667,
+     "post:brush": 0.13333333333333333,
+     "sky": 0,
+     "scene": 3.2133333325386046,
+     "post": 0.5033333341280619,
+     "total": 3.716666666666667,
+     "frameAmortized": 3.476666667064031,
+     "frameWall": 5.200000017881393,
+     "draws": 86,
+     "issueMs": 0.5
+    },
+    "clouds": {
+     "shadow": 0.773333332935969,
+     "world": 2.373333332935969,
+     "post:prep": 0.046666666865348816,
+     "post:tensor": 0.04333333373069763,
+     "post:blurH": 0.043333332737286887,
+     "post:blurV": 0.046666666865348816,
+     "post:kuwahara": 0.08333333333333333,
+     "post:cells": 0.043333332737286887,
+     "post:brush": 0.14000000059604645,
+     "sky": 0.07666666706403102,
+     "scene": 3.146666665871938,
+     "post": 0.44666666686534884,
+     "total": 3.669999999801318,
+     "frameAmortized": 3.4700000007947285,
+     "frameWall": 7.75,
+     "draws": 85,
+     "issueMs": 1.5999999940395355
+    },
+    "all2": {
+     "shadow": 0.7166666666666667,
+     "world": 2.3666666666666667,
+     "post:prep": 0.05999999940395355,
+     "post:tensor": 0.04333333373069763,
+     "post:blurH": 0.04333333373069763,
+     "post:blurV": 0.04333333373069763,
+     "post:kuwahara": 0.08666666646798452,
+     "post:cells": 0.05666666626930237,
+     "post:brush": 0.15,
+     "sky": 0.01000000039736415,
+     "scene": 3.0833333333333335,
+     "post": 0.4833333333333334,
+     "total": 3.576666667064031,
+     "frameAmortized": 3.546666665871938,
+     "frameWall": 5.899999991059303,
+     "draws": 87,
+     "issueMs": 0.5
+    }
+   }
+  },
+  {
+   "t": 375.935,
+   "eye": [
+    -294.655,
+    6.202,
+    -402.05
+   ],
+   "feet": [
+    -296.504,
+    4.698,
+    -387.634
+   ],
+   "runs": {
+    "all": {
+     "shadow": 0.29999999900658925,
+     "world": 1.8833333333333333,
+     "post:prep": 0.05,
+     "post:tensor": 0.04333333373069763,
+     "post:blurH": 0.046666666865348816,
+     "post:blurV": 0.05333333313465118,
+     "post:kuwahara": 0.08666666746139526,
+     "post:cells": 0.046666666865348816,
+     "post:brush": 0.13666666746139527,
+     "sky": 0,
+     "scene": 2.1833333323399224,
+     "post": 0.463333335518837,
+     "total": 2.6466666678587596,
+     "frameAmortized": 2.6866666664679846,
+     "frameWall": 4.300000011920929,
+     "draws": 97,
+     "issueMs": 0.5999999940395355
+    },
+    "terrain": {
+     "shadow": 0.2933333327372869,
+     "world": 1.6599999994039536,
+     "post:prep": 0.05,
+     "post:tensor": 0.046666665871938066,
+     "post:blurH": 0.05333333313465118,
+     "post:blurV": 0.06999999980131785,
+     "post:kuwahara": 0.08333333333333333,
+     "post:cells": 0.046666666865348816,
+     "post:brush": 0.14333333373069762,
+     "sky": 0,
+     "scene": 1.9533333321412405,
+     "post": 0.49333333273728686,
+     "total": 2.4466666648785274,
+     "frameAmortized": 2.3899999996026358,
+     "frameWall": 4.25,
+     "draws": 89,
+     "issueMs": 0.4000000059604645
+    },
+    "tree": {
+     "shadow": 0.2933333327372869,
+     "world": 1.9333333333333333,
+     "post:prep": 0.046666666865348816,
+     "post:tensor": 0.05666666626930237,
+     "post:blurH": 0.05,
+     "post:blurV": 0.046666666865348816,
+     "post:kuwahara": 0.09333333373069763,
+     "post:cells": 0.06999999980131785,
+     "post:brush": 0.14333333373069762,
+     "sky": 0,
+     "scene": 2.2266666660706202,
+     "post": 0.5066666672627131,
+     "total": 2.7333333333333334,
+     "frameAmortized": 2.693333332737287,
+     "frameWall": 4.5,
+     "draws": 96,
+     "issueMs": 0.5
+    },
+    "props": {
+     "shadow": 0.39000000059604645,
+     "world": 1.5866666674613952,
+     "post:prep": 0.0600000003973643,
+     "post:tensor": 0.0399999996026357,
+     "post:blurH": 0.05666666626930237,
+     "post:blurV": 0.05333333313465118,
+     "post:kuwahara": 0.08333333333333333,
+     "post:cells": 0.0399999996026357,
+     "post:brush": 0.12999999920527142,
+     "sky": 0.009999999403953685,
+     "scene": 1.9766666680574416,
+     "post": 0.46333333154519396,
+     "total": 2.4499999990065895,
+     "frameAmortized": 2.2333333333333334,
+     "frameWall": 5.200000002980232,
+     "draws": 25,
+     "issueMs": 0.4000000059604645
+    },
+    "character": {
+     "shadow": 0.28666666646798455,
+     "world": 1.8600000003973642,
+     "post:prep": 0.0600000003973643,
+     "post:tensor": 0.0399999996026357,
+     "post:blurH": 0.05,
+     "post:blurV": 0.04000000059604645,
+     "post:kuwahara": 0.08333333333333333,
+     "post:cells": 0.04000000059604645,
+     "post:brush": 0.1399999996026357,
+     "sky": 0.03999999960263567,
+     "scene": 2.146666666865349,
+     "post": 0.453333334128062,
+     "total": 2.6400000005960464,
+     "frameAmortized": 2.6666666666666665,
+     "frameWall": 4.299999982118607,
+     "draws": 95,
+     "issueMs": 0.5999999940395355
+    },
+    "woods": {
+     "shadow": 0.2966666668653488,
+     "world": 1.823333332935969,
+     "post:prep": 0.05666666726271311,
+     "post:tensor": 0.05666666626930237,
+     "post:blurH": 0.05333333313465118,
+     "post:blurV": 0.05,
+     "post:kuwahara": 0.07666666706403097,
+     "post:cells": 0.05666666626930237,
+     "post:brush": 0.14666666686534882,
+     "sky": 0.0466666678587595,
+     "scene": 2.119999999801318,
+     "post": 0.4966666668653489,
+     "total": 2.6633333345254266,
+     "frameAmortized": 2.6166666666666667,
+     "frameWall": 4.5999999940395355,
+     "draws": 96,
+     "issueMs": 0.5999999940395355
+    },
+    "grass": {
+     "shadow": 0.3,
+     "world": 1.619999999801318,
+     "post:prep": 0.07333333293596904,
+     "post:tensor": 0.0399999996026357,
+     "post:blurH": 0.03666666646798452,
+     "post:blurV": 0.04333333373069763,
+     "post:kuwahara": 0.08000000019868216,
+     "post:cells": 0.04000000059604645,
+     "post:brush": 0.1366666664679845,
+     "sky": 0,
+     "scene": 1.919999999801318,
+     "post": 0.44999999999999996,
+     "total": 2.369999999801318,
+     "frameAmortized": 2.336666667461395,
+     "frameWall": 3.5499999970197678,
+     "draws": 96,
+     "issueMs": 0.5999999940395355
+    },
+    "flowers": {
+     "shadow": 0.3,
+     "world": 1.25,
+     "post:prep": 0.05333333313465118,
+     "post:tensor": 0.05666666726271311,
+     "post:blurH": 0.0399999996026357,
+     "post:blurV": 0.05666666626930237,
+     "post:kuwahara": 0.09333333273728689,
+     "post:cells": 0.0399999996026357,
+     "post:brush": 0.13333333333333333,
+     "sky": 0,
+     "scene": 1.55,
+     "post": 0.4733333319425582,
+     "total": 2.0233333319425584,
+     "frameAmortized": 2.030000000198682,
+     "frameWall": 3.7000000029802322,
+     "draws": 96,
+     "issueMs": 0.4000000059604645
+    },
+    "dome": {
+     "shadow": 0.2933333327372869,
+     "world": 1.9133333335320155,
+     "post:prep": 0.05666666726271311,
+     "post:tensor": 0.04000000059604645,
+     "post:blurH": 0.05333333412806193,
+     "post:blurV": 0.04000000059604645,
+     "post:kuwahara": 0.08333333333333333,
+     "post:cells": 0.043333332737286887,
+     "post:brush": 0.13333333333333333,
+     "sky": 0,
+     "scene": 2.206666666269302,
+     "post": 0.45000000198682155,
+     "total": 2.6566666682561237,
+     "frameAmortized": 2.6666666666666665,
+     "frameWall": 4.300000011920929,
+     "draws": 96,
+     "issueMs": 0.5
+    },
+    "clouds": {
+     "shadow": 0.3,
+     "world": 1.8066666662693023,
+     "post:prep": 0.06666666666666667,
+     "post:tensor": 0.05333333412806193,
+     "post:blurH": 0.04000000059604645,
+     "post:blurV": 0.0399999996026357,
+     "post:kuwahara": 0.08333333333333333,
+     "post:cells": 0.0399999996026357,
+     "post:brush": 0.15,
+     "sky": 0.023333333929379974,
+     "scene": 2.106666666269302,
+     "post": 0.4733333339293798,
+     "total": 2.603333334128062,
+     "frameAmortized": 2.6600000003973645,
+     "frameWall": 4.199999988079071,
+     "draws": 95,
+     "issueMs": 0.5
+    },
+    "all2": {
+     "shadow": 0.30666666726271313,
+     "world": 1.8666666666666667,
+     "post:prep": 0.05666666726271311,
+     "post:tensor": 0.05333333313465118,
+     "post:blurH": 0.0399999996026357,
+     "post:blurV": 0.03666666746139526,
+     "post:kuwahara": 0.07666666706403097,
+     "post:cells": 0.0399999996026357,
+     "post:brush": 0.1533333331346512,
+     "sky": 0.03000000019868221,
+     "scene": 2.1733333339293797,
+     "post": 0.45666666726271316,
+     "total": 2.660000001390775,
+     "frameAmortized": 3.3399999996026355,
+     "frameWall": 4.5999999940395355,
+     "draws": 97,
+     "issueMs": 0.4000000059604645
+    }
+   }
+  },
+  {
+   "t": 526.312,
+   "eye": [
+    -490.177,
+    2.357,
+    -194.417
+   ],
+   "feet": [
+    -467.689,
+    -3.036,
+    -188.692
+   ],
+   "runs": {
+    "all": {
+     "shadow": 0.38666666646798453,
+     "world": 2.296666666865349,
+     "post:prep": 0.05666666726271311,
+     "post:tensor": 0.05666666626930237,
+     "post:blurH": 0.05333333313465118,
+     "post:blurV": 0.0399999996026357,
+     "post:kuwahara": 0.08000000019868216,
+     "post:cells": 0.03666666746139526,
+     "post:brush": 0.14000000059604645,
+     "sky": 0.10666666626930255,
+     "scene": 2.6833333333333336,
+     "post": 0.4633333345254262,
+     "total": 3.253333334128062,
+     "frameAmortized": 3.413333332538605,
+     "frameWall": 5.450000002980232,
+     "draws": 116,
+     "issueMs": 0.699999988079071
+    },
+    "terrain": {
+     "shadow": 0.3766666660706202,
+     "world": 2.1666666666666665,
+     "post:prep": 0.04333333373069763,
+     "post:tensor": 0.05666666626930237,
+     "post:blurH": 0.05,
+     "post:blurV": 0.03666666646798452,
+     "post:kuwahara": 0.07666666706403097,
+     "post:cells": 0.0399999996026357,
+     "post:brush": 0.12333333293596903,
+     "sky": 0,
+     "scene": 2.5433333327372867,
+     "post": 0.4266666660706202,
+     "total": 2.969999998807907,
+     "frameAmortized": 2.996666666865349,
+     "frameWall": 5.149999991059303,
+     "draws": 108,
+     "issueMs": 0.5999999940395355
+    },
+    "tree": {
+     "shadow": 0.3766666680574417,
+     "world": 2.303333334128062,
+     "post:prep": 0.05999999940395355,
+     "post:tensor": 0.043333332737286887,
+     "post:blurH": 0.04000000059604645,
+     "post:blurV": 0.04333333373069763,
+     "post:kuwahara": 0.0899999996026357,
+     "post:cells": 0.0399999996026357,
+     "post:brush": 0.13666666746139527,
+     "sky": 0.07666666607062034,
+     "scene": 2.6800000021855035,
+     "post": 0.45333333313465124,
+     "total": 3.210000001390775,
+     "frameAmortized": 3.3833333333333333,
+     "frameWall": 5,
+     "draws": 114,
+     "issueMs": 0.6000000238418579
+    },
+    "props": {
+     "shadow": 0.27666666607062024,
+     "world": 1.8066666672627132,
+     "post:prep": 0.05666666726271311,
+     "post:tensor": 0.03666666646798452,
+     "post:blurH": 0.0399999996026357,
+     "post:blurV": 0.0399999996026357,
+     "post:kuwahara": 0.09333333273728689,
+     "post:cells": 0.05999999940395355,
+     "post:brush": 0.1399999996026357,
+     "sky": 0.01666666567325592,
+     "scene": 2.0833333333333335,
+     "post": 0.4666666646798452,
+     "total": 2.5666666636864344,
+     "frameAmortized": 2.523333332935969,
+     "frameWall": 3.7999999821186066,
+     "draws": 26,
+     "issueMs": 0.29999998211860657
+    },
+    "character": {
+     "shadow": 0.39000000059604645,
+     "world": 2.3599999994039536,
+     "post:prep": 0.04000000059604645,
+     "post:tensor": 0.03666666646798452,
+     "post:blurH": 0.04333333373069763,
+     "post:blurV": 0.043333332737286887,
+     "post:kuwahara": 0.08333333333333333,
+     "post:cells": 0.0399999996026357,
+     "post:brush": 0.1366666664679845,
+     "sky": 0,
+     "scene": 2.75,
+     "post": 0.4233333329359691,
+     "total": 3.173333332935969,
+     "frameAmortized": 3.4133333335320155,
+     "frameWall": 5.299999997019768,
+     "draws": 114,
+     "issueMs": 0.5999999940395355
+    },
+    "woods": {
+     "shadow": 0.3833333323399226,
+     "world": 2.413333332538605,
+     "post:prep": 0.04000000059604645,
+     "post:tensor": 0.0399999996026357,
+     "post:blurH": 0.04000000059604645,
+     "post:blurV": 0.0399999996026357,
+     "post:kuwahara": 0.07666666706403097,
+     "post:cells": 0.0399999996026357,
+     "post:brush": 0.13000000019868216,
+     "sky": 0.0033333341280616935,
+     "scene": 2.7966666648785274,
+     "post": 0.40666666726271317,
+     "total": 3.206666666269302,
+     "frameAmortized": 3.3933333327372868,
+     "frameWall": 5.299999997019768,
+     "draws": 115,
+     "issueMs": 0.699999988079071
+    },
+    "grass": {
+     "shadow": 0.37333333293596904,
+     "world": 2.2,
+     "post:prep": 0.0600000003973643,
+     "post:tensor": 0.043333332737286887,
+     "post:blurH": 0.05666666626930237,
+     "post:blurV": 0.04000000059604645,
+     "post:kuwahara": 0.08333333333333333,
+     "post:cells": 0.03666666646798452,
+     "post:brush": 0.13333333333333333,
+     "sky": 0,
+     "scene": 2.5733333329359693,
+     "post": 0.4533333331346512,
+     "total": 3.0266666660706205,
+     "frameAmortized": 3.1100000003973642,
+     "frameWall": 5.1500000059604645,
+     "draws": 115,
+     "issueMs": 0.5999999940395355
+    },
+    "flowers": {
+     "shadow": 0.38666666646798453,
+     "world": 1.823333332935969,
+     "post:prep": 0.04333333373069763,
+     "post:tensor": 0.046666665871938066,
+     "post:blurH": 0.046666666865348816,
+     "post:blurV": 0.046666665871938066,
+     "post:kuwahara": 0.08666666646798452,
+     "post:cells": 0.043333332737286887,
+     "post:brush": 0.14333333373069762,
+     "sky": 0.04999999999999982,
+     "scene": 2.2099999994039536,
+     "post": 0.4566666652758916,
+     "total": 2.716666664679845,
+     "frameAmortized": 2.8133333325386047,
+     "frameWall": 4.4000000059604645,
+     "draws": 115,
+     "issueMs": 0.699999988079071
+    },
+    "dome": {
+     "shadow": 0.40999999940395354,
+     "world": 3.330000000198682,
+     "post:prep": 0.05666666626930237,
+     "post:tensor": 0.05666666626930237,
+     "post:blurH": 0.05333333313465118,
+     "post:blurV": 0.05333333313465118,
+     "post:kuwahara": 0.07666666706403097,
+     "post:cells": 0.04333333373069763,
+     "post:brush": 0.1399999996026357,
+     "sky": 0,
+     "scene": 3.7399999996026354,
+     "post": 0.4799999992052714,
+     "total": 4.219999998807907,
+     "frameAmortized": 3.493333332737287,
+     "frameWall": 5.75,
+     "draws": 115,
+     "issueMs": 0.5999999940395355
+    },
+    "clouds": {
+     "shadow": 0.3833333333333333,
+     "world": 2.3266666660706203,
+     "post:prep": 0.046666666865348816,
+     "post:tensor": 0.04000000059604645,
+     "post:blurH": 0.04333333373069763,
+     "post:blurV": 0.0399999996026357,
+     "post:kuwahara": 0.08000000019868216,
+     "post:cells": 0.04000000059604645,
+     "post:brush": 0.1399999996026357,
+     "sky": 0.1466666668653489,
+     "scene": 2.7099999994039536,
+     "post": 0.4300000011920929,
+     "total": 3.2866666674613954,
+     "frameAmortized": 3.4033333331346514,
+     "frameWall": 5.4000000059604645,
+     "draws": 114,
+     "issueMs": 0.5999999940395355
+    },
+    "all2": {
+     "shadow": 0.3699999998013178,
+     "world": 2.373333332935969,
+     "post:prep": 0.06333333353201548,
+     "post:tensor": 0.05666666626930237,
+     "post:blurH": 0.04333333373069763,
+     "post:blurV": 0.043333332737286887,
+     "post:kuwahara": 0.10333333313465118,
+     "post:cells": 0.043333332737286887,
+     "post:brush": 0.1399999996026357,
+     "sky": 0,
+     "scene": 2.743333332737287,
+     "post": 0.4933333317438761,
+     "total": 3.236666664481163,
+     "frameAmortized": 3.413333332538605,
+     "frameWall": 5.350000008940697,
+     "draws": 116,
+     "issueMs": 0.5999999940395355
+    }
+   }
+  }
+ ]
+}

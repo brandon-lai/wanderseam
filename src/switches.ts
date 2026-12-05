@@ -1,28 +1,38 @@
 // URL switches. All of them are harmless in production: they change what is drawn for
 // testing and never unlock anything.
 //
-//   ?capture=1   fixed seed, frozen time, camera pose from &view=N, no orbit input
-//   &view=N      camera pose 0..3 (src/views.ts); also works without capture
+//   ?capture=1   the look test: fixed seed (DEFAULT_SEED unless &seed= is given), frozen
+//                time, the composed camera pose from &view=N, no camera input
+//   &view=N      with capture: composed view 0..3 (0 = the arrival; world/generate.ts captureViews)
 //   ?gl=2        force the WebGL2 backend
 //   ?perf=1      frame time, per-pass GPU timings, backend and resolution scale
+//   &sustain=N   with perf on WebGPU: draw every frame N times (1 to 8, default 6), which
+//                saturates the GPU so it holds its full clock, and show GPU time per draw;
+//                sustain=1 shows wall time at the live clock (docs/gates/phase-1/perf-overlay.md)
 //   &brush=B     brush strength override, 0 (gouache) to 1 (impasto)
 //   &painterly=0 the control: plain lit three.js, no painterly pipeline
-//   &seed=N      world seed
+//   &seed=N      world seed (otherwise each load draws a fresh random one)
 //   &scale=S     internal resolution scale override, 0.25 to 1
 //   &still=1     show the still fallback, as if neither WebGPU nor WebGL2 existed
-//   &flowers=N   flower count override (budget tests)
+//   &flowers=0   no flowers (budget tests)
+//   &flora=0     a planted frame for the Phase 1 gate's judges: no grass and no flowers
+//   &hole=x,z,r  a planted frame: a hole of radius r metres in the land at x, z, with the sky
+//                showing through it (the land is drawn only; nothing collides differently)
 
 export type Switches = {
   capture: boolean;
   view: number | null;
   gl2: boolean;
   perf: boolean;
+  sustain: number;
   brush: number | null;
   painterly: boolean;
   seed: number;
   scale: number | null;
   still: boolean;
   flowers: number | null;
+  flora: boolean;
+  hole: [number, number, number] | null;
   reducedMotion: boolean;
 };
 
@@ -35,6 +45,16 @@ function num(params: URLSearchParams, key: string): number | null {
   return Number.isFinite(v) ? v : null;
 }
 
+function hole(params: URLSearchParams): [number, number, number] | null {
+  const v = (params.get("hole") ?? "").split(",").map(Number);
+  if (v.length !== 3 || !v.every(Number.isFinite) || v[2] <= 0) return null;
+  return [v[0], v[1], Math.min(v[2], 100)];
+}
+
+function randomSeed(): number {
+  return crypto.getRandomValues(new Uint32Array(1))[0];
+}
+
 export function readSwitches(search = location.search): Switches {
   const params = new URLSearchParams(search);
   const capture = params.get("capture") === "1";
@@ -43,17 +63,22 @@ export function readSwitches(search = location.search): Switches {
   const scale = num(params, "scale");
   const seed = num(params, "seed");
   const flowers = num(params, "flowers");
+  const sustain = num(params, "sustain");
+  const perf = params.get("perf") === "1";
   return {
     capture,
     view: view === null ? null : Math.max(0, Math.min(3, Math.round(view))),
     gl2: params.get("gl") === "2",
-    perf: params.get("perf") === "1",
+    perf,
+    sustain: perf ? Math.max(1, Math.min(8, Math.round(sustain ?? 6))) : 1,
     brush: brush === null ? null : Math.max(0, Math.min(1, brush)),
     painterly: params.get("painterly") !== "0",
-    seed: capture || seed === null ? DEFAULT_SEED : Math.floor(seed) >>> 0,
+    seed: seed !== null ? Math.floor(seed) >>> 0 : capture ? DEFAULT_SEED : randomSeed(),
     scale: scale === null ? null : Math.max(0.25, Math.min(1, scale)),
     still: params.get("still") === "1",
     flowers: flowers === null ? null : Math.max(0, Math.min(2_000_000, Math.floor(flowers))),
+    flora: params.get("flora") !== "0",
+    hole: hole(params),
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
   };
 }

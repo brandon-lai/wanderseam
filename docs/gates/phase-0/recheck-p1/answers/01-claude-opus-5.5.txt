@@ -1,0 +1,24 @@
+Q1:
+- 9e632ef6.jpg: Plain 3D render with flat, dark-teal cutout clouds and smeared terrain. It has none of the painted look the others share.
+- 4cc3611e.jpg: Plain 3D render with a flat gray cloud shape and plastic-looking terrain, not painted.
+- 8c7a9566.jpg: Plain 3D render with a flat gray cloud and no painted texture.
+- 94b4cec7.jpg: Plain 3D render with dark-teal cutout clouds and flat shading, unlike the painted images.
+
+Q2:
+9e632ef6.jpg: no
+c4b25f3b.jpg: yes
+231178e0.jpg: yes
+b7ad5eb0.jpg: yes
+5117b425.jpg: yes
+f970647b.jpg: yes
+c1442cd5.jpg: yes
+908878d3.jpg: yes
+4cc3611e.jpg: no
+e6182ee1.jpg: yes
+4b2089a2.jpg: yes
+8c7a9566.jpg: no
+94b4cec7.jpg: no
+538cd8bd.jpg: yes
+5fb12701.jpg: yes
+73787f39.jpg: yes
+d9d0b7c2.jpg: yes

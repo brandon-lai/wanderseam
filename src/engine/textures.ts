@@ -1,5 +1,6 @@
 import * as THREE from "three/webgpu";
-import { createRng, type Rng } from "../rng";
+import { createRng, type Rng } from "../world/rng";
+import { exp as dexp } from "../world/dmath";
 
 // Procedural brush textures, drawn with canvas 2D from the seeded generator. Nothing here
 // is sampled or traced from any image: every stroke, dab and thread is generated.
@@ -313,17 +314,144 @@ export function canvasWeave(seed: number): THREE.Texture {
   return toTexture(c, { repeat: true });
 }
 
+/**
+ * Four independent soft value-noise fields in RGBA, tileable, eight cells across: the
+ * post chain's low-frequency variation, one texture fetch instead of several noise calls.
+ */
+export function lowNoise(seed: number): THREE.DataTexture {
+  const rng = createRng(seed);
+  const S = 128;
+  const ch = [0, 1, 2, 3].map(() => periodicNoise(rng, S, 8));
+  const data = new Uint8Array(S * S * 4);
+  for (let i = 0; i < S * S; i++) for (let k = 0; k < 4; k++) data[i * 4 + k] = Math.round(ch[k][i] * 255);
+  const texture = new THREE.DataTexture(data, S, S, THREE.RGBAFormat, THREE.UnsignedByteType);
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+export const BLUE_N = 64;
+
+/**
+ * Void-and-cluster ranks (Ulichney 1993) on a BLUE_N² torus: every rank once, ordered so
+ * that the first k cells, for any k, are as evenly spread as cells can be. Built from a
+ * fixed seed with + − × ÷ and dmath's exp only, so every device gets the same matrix.
+ */
+export function blueNoiseRanks(n = BLUE_N, seed = 0xb10e): Uint16Array {
+  const N = n * n;
+  const SIGMA = 1.5;
+  const R = 6;
+  const W = 2 * R + 1;
+  const kernel = new Float64Array(W * W);
+  for (let dy = -R; dy <= R; dy++)
+    for (let dx = -R; dx <= R; dx++) kernel[(dy + R) * W + dx + R] = dexp(-(dx * dx + dy * dy) / (2 * SIGMA * SIGMA));
+  const on = new Uint8Array(N);
+  const energy = new Float64Array(N);
+  const splat = (i: number, sign: number) => {
+    const x = i % n;
+    const y = (i - x) / n;
+    for (let dy = -R; dy <= R; dy++) {
+      const row = ((y + dy + n) % n) * n;
+      for (let dx = -R; dx <= R; dx++) energy[row + ((x + dx + n) % n)] += sign * kernel[(dy + R) * W + dx + R];
+    }
+  };
+  const tightest = () => {
+    let best = -1;
+    for (let i = 0; i < N; i++) if (on[i] && (best < 0 || energy[i] > energy[best])) best = i;
+    return best;
+  };
+  const largestVoid = () => {
+    let best = -1;
+    for (let i = 0; i < N; i++) if (!on[i] && (best < 0 || energy[i] < energy[best])) best = i;
+    return best;
+  };
+  // A random start with a tenth of the cells on, relaxed until moving the tightest cluster
+  // into the largest void would put it straight back.
+  const rng = createRng(seed);
+  const start = Math.floor(N / 10);
+  for (let placed = 0; placed < start; ) {
+    const i = Math.floor(rng.next() * N);
+    if (on[i]) continue;
+    on[i] = 1;
+    splat(i, 1);
+    placed++;
+  }
+  for (let guard = 0; guard < N; guard++) {
+    const c = tightest();
+    on[c] = 0;
+    splat(c, -1);
+    const v = largestVoid();
+    on[v] = 1;
+    splat(v, 1);
+    if (v === c) break;
+  }
+  const ranks = new Uint16Array(N);
+  const startOn = on.slice();
+  const startEnergy = energy.slice();
+  // The start's own cells take the ranks below it, tightest first from the top...
+  for (let r = start - 1; r >= 0; r--) {
+    const c = tightest();
+    on[c] = 0;
+    splat(c, -1);
+    ranks[c] = r;
+  }
+  // ...and every other cell fills the largest void left, in order.
+  on.set(startOn);
+  energy.set(startEnergy);
+  for (let r = start; r < N; r++) {
+    const v = largestVoid();
+    on[v] = 1;
+    splat(v, 1);
+    ranks[v] = r;
+  }
+  return ranks;
+}
+
+/**
+ * The blue-noise thresholds grass and flowers are thinned by: rank / N in R, nearest and
+ * repeating, so cell (i, j) reads its threshold at ((i, j) + 0.5) / BLUE_N. A cell is kept
+ * when its threshold is below the flora density there, so a thin stretch of meadow gets
+ * evenly scattered flowers instead of white noise's clumps and gaps.
+ */
+export function blueNoise(): THREE.DataTexture {
+  const ranks = blueNoiseRanks();
+  const N = BLUE_N * BLUE_N;
+  const data = new Uint8Array(N * 4);
+  for (let i = 0; i < N; i++) {
+    const v = Math.floor((ranks[i] * 256) / N);
+    data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = v;
+    data[i * 4 + 3] = 255;
+  }
+  const texture = new THREE.DataTexture(data, BLUE_N, BLUE_N, THREE.RGBAFormat, THREE.UnsignedByteType);
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.NearestFilter;
+  texture.magFilter = THREE.NearestFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export type CloudShadowField = {
   texture: THREE.DataTexture;
   /** The texture's own value at uv (bilinear, repeating), for placing shadows on the CPU. */
   sample: (u: number, v: number) => number;
 };
 
+/** Where cloudLight (paint.ts) puts the middle of a cloud shadow's edge, in field units. */
+export const CLOUD_THRESHOLD = 0.61;
+
 /**
  * Cloud shadows on the land: a soft, tileable field of large blobs in R, 0..1. The CPU
- * copy is the quantised texture itself, so CPU lookups match what the GPU samples.
+ * copy is the quantised texture itself, so CPU lookups match what the GPU samples. The
+ * field is shifted so that `cover` of it (the recipe's share of ground under cloud shadow)
+ * lies above CLOUD_THRESHOLD.
  */
-export function cloudShadowField(seed: number): CloudShadowField {
+export function cloudShadowField(seed: number, cover: number): CloudShadowField {
   const rng = createRng(seed);
   const S = 256;
   const octaves: [number, number][] = [
@@ -336,10 +464,12 @@ export function cloudShadowField(seed: number): CloudShadowField {
     const n = periodicNoise(rng, S, period);
     for (let i = 0; i < f.length; i++) f[i] += (n[i] - 0.5) * amp;
   }
+  const sorted = Float32Array.from(f).sort();
+  const at1 = sorted[Math.min(f.length - 1, Math.max(0, Math.round((1 - cover) * f.length)))];
   const q = new Uint8Array(S * S);
   const data = new Uint8Array(S * S * 4);
   for (let i = 0; i < f.length; i++) {
-    q[i] = Math.round(Math.max(0, Math.min(1, 0.5 + f[i] * 2.2)) * 255);
+    q[i] = Math.round(Math.max(0, Math.min(1, CLOUD_THRESHOLD + (f[i] - at1) * 2.2)) * 255);
     data[i * 4] = q[i];
     data[i * 4 + 3] = 255;
   }

@@ -16,6 +16,9 @@
   --primary-text: var(--vermilion-200);
   --focus: var(--cream-100);
   --weave: oklch(0.972 0.013 90 / 0.045);
+  /* Bare primed canvas, the ground the painting sits on (the recipe's canvas colour). */
+  --primed: color-mix(in oklab, var(--cream-100) 75%, var(--ochre-100));
+  --primed-weave: oklch(0.55 0.03 75 / 0.07);
   --underdrawing: var(--cobalt-300);
 
   --font-sans: "Alegreya Sans", "Gill Sans", "Segoe UI", system-ui, sans-serif;

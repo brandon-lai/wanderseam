@@ -1,0 +1,113 @@
+{
+ "at": "2026-12-05T18:54:22.146Z",
+ "sha": "b9dae1b",
+ "base": "http://localhost:5392/",
+ "load": [
+  [
+   3.29,
+   3.76,
+   3.67
+  ],
+  [
+   3.92,
+   3.82,
+   3.69
+  ]
+ ],
+ "seeds": [
+  {
+   "seed": 648952733,
+   "node": "e714116b",
+   "builds": [
+    {
+     "backend": "WebGPU",
+     "hash": "e714116b",
+     "genMs": 726.1999999880791
+    },
+    {
+     "backend": "WebGPU",
+     "hash": "e714116b",
+     "genMs": 716.5999999940395
+    },
+    {
+     "backend": "WebGL2",
+     "hash": "e714116b",
+     "genMs": 720.1999999880791
+    },
+    {
+     "backend": "WebGL2",
+     "hash": "e714116b",
+     "genMs": 722.1999999880791
+    }
+   ],
+   "same": true,
+   "backends": [
+    "WebGPU",
+    "WebGL2"
+   ]
+  },
+  {
+   "seed": 3775892196,
+   "node": "9731d081",
+   "builds": [
+    {
+     "backend": "WebGPU",
+     "hash": "9731d081",
+     "genMs": 708
+    },
+    {
+     "backend": "WebGPU",
+     "hash": "9731d081",
+     "genMs": 696.8000000119209
+    },
+    {
+     "backend": "WebGL2",
+     "hash": "9731d081",
+     "genMs": 700.2999999821186
+    },
+    {
+     "backend": "WebGL2",
+     "hash": "9731d081",
+     "genMs": 708.9000000059605
+    }
+   ],
+   "same": true,
+   "backends": [
+    "WebGPU",
+    "WebGL2"
+   ]
+  },
+  {
+   "seed": 1890345785,
+   "node": "ef3664f5",
+   "builds": [
+    {
+     "backend": "WebGPU",
+     "hash": "ef3664f5",
+     "genMs": 715.5
+    },
+    {
+     "backend": "WebGPU",
+     "hash": "ef3664f5",
+     "genMs": 717.5
+    },
+    {
+     "backend": "WebGL2",
+     "hash": "ef3664f5",
+     "genMs": 718.5
+    },
+    {
+     "backend": "WebGL2",
+     "hash": "ef3664f5",
+     "genMs": 742.3000000119209
+    }
+   ],
+   "same": true,
+   "backends": [
+    "WebGPU",
+    "WebGL2"
+   ]
+  }
+ ],
+ "ok": true
+}

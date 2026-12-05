@@ -1,0 +1,34 @@
+{
+ "thresholds": {
+  "darkMax": 10,
+  "darkPixels": 40,
+  "flatSd": 2,
+  "skyB": 200,
+  "skyBminusR": 25,
+  "canvasR": 225,
+  "canvasG": 215,
+  "canvasRminusB": 12,
+  "belowDeg": 5,
+  "holeBlocks": 6,
+  "flatBlocks": 120
+ },
+ "frames": 36082,
+ "failed": 0,
+ "byCheck": {
+  "black": 0,
+  "hole": 0,
+  "flat": 0
+ },
+ "max": {
+  "dark": 0,
+  "hole": 0,
+  "flat": 50
+ },
+ "flatHist": {
+  "0-9": 34390,
+  "10-19": 1199,
+  "20-49": 492,
+  "50-99": 1
+ },
+ "evidence": []
+}
