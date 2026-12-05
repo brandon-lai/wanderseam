@@ -19,6 +19,7 @@
   --underdrawing: var(--cobalt-300);
 
   --font-sans: "Alegreya Sans", "Gill Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
   --text-display: min(40px, 6vw + 12px);
   --text-title: 24px;
   --text-body: 18px;

@@ -47,22 +47,28 @@
         aria-label="A painted meadow in late-morning light: one huge tree on a gentle rise with a red rucksack against its trunk, a boulder nearby, and a small figure in a straw hat standing in the tall grass among wildflowers. Drag to look around."
       ></canvas>
       <figure class="still" id="still" hidden>
-        <img
-          src="/still.jpg"
-          width="1600"
-          height="1000"
-          alt="A painted meadow in late-morning light: one huge tree on a gentle rise with a red rucksack against its trunk, a boulder nearby, and a small figure in a straw hat standing in the tall grass among wildflowers."
-        />
-        <figcaption>This browser can't paint the meadow live, so here it is as a still.</figcaption>
-      </figure>
-      <noscript>
-        <figure class="still">
+        <picture>
+          <source media="(max-aspect-ratio: 4/5)" srcset="/still-tall.jpg" width="780" height="1688" />
           <img
             src="/still.jpg"
             width="1600"
             height="1000"
             alt="A painted meadow in late-morning light: one huge tree on a gentle rise with a red rucksack against its trunk, a boulder nearby, and a small figure in a straw hat standing in the tall grass among wildflowers."
           />
+        </picture>
+        <figcaption>This browser can't paint the meadow live, so here it is as a still.</figcaption>
+      </figure>
+      <noscript>
+        <figure class="still">
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset="/still-tall.jpg" width="780" height="1688" />
+            <img
+              src="/still.jpg"
+              width="1600"
+              height="1000"
+              alt="A painted meadow in late-morning light: one huge tree on a gentle rise with a red rucksack against its trunk, a boulder nearby, and a small figure in a straw hat standing in the tall grass among wildflowers."
+            />
+          </picture>
           <figcaption>The meadow paints itself live with JavaScript on, so here it is as a still.</figcaption>
         </figure>
       </noscript>
