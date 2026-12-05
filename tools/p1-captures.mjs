@@ -8,14 +8,16 @@
 // Per backend and width (1440×900, 768×1024, 390×844, all at DPR 1), one page:
 //   arrival  the composed view the world opens on, before any input
 //   walk     2.5 s into holding W, the follow camera behind the walker
-//   poi      walking up to the point of interest the rucksack rests against
+//   poi      walking up to the landmark, the lone tree, from 44 m out
+//   accent   walking up to the point of interest the rucksack (the warm accent) rests against
 //   sit      E at a bench (or the foot of the tree), 3 s into the camera's pull-back
 //   wide     standing still 14 s: the idle drift into the wide shot of the nearest view
 //   edge     standing at edge distance 535 m, facing out, where the painting runs out
 // then a second page with prefers-reduced-motion: reduce:
 //   reduced-arrival, reduced-walk, reduced-sit (the sit shot is a cut there)
-// Each capture is the next screencast frame (the composited page, JPEG q90), and its line in
-// DIR/captures.json has the hook's state: backend, camera mode, figure share, feet, edge.
+// Each capture is the next screencast frame (the composited page, JPEG q90). A settled
+// reduced-motion scene draws no new frame, so there it is a screenshot of the page ("via").
+// Its line in DIR/captures.json has the hook's state: backend, camera mode, feet, edge.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -54,11 +56,20 @@ async function open(b, w, backend, reduced) {
 }
 
 async function keep(o, name) {
-  const fr = await o.sc.next(Date.now() + 30, 5000);
+  let buf;
+  let via = "screencast";
+  try {
+    buf = (await o.sc.next(Date.now() + 30, 4000)).buf;
+  } catch {
+    // Under reduced motion a settled scene draws no new frame (main.ts draws only on
+    // change), so the screencast stays quiet: what is on screen is already the shot.
+    buf = await o.page.shot(null, { format: "jpeg", quality: 90 });
+    via = "screenshot";
+  }
   const file = `${o.backend}-${o.w}-${name}.jpg`;
-  writeFileSync(join(out, file), fr.buf);
+  writeFileSync(join(out, file), buf);
   const s = await o.H("p.state()");
-  const line = { file, backend: o.backend, width: o.w, reduced: o.reduced, mode: s.camera.mode, feet: s.feet, edge: s.edge, sitting: !!s.sitting, speed: s.speed };
+  const line = { file, via, backend: o.backend, width: o.w, reduced: o.reduced, mode: s.camera.mode, feet: s.feet, edge: s.edge, sitting: !!s.sitting, speed: s.speed };
   shots.push(line);
   log(file, line.mode, "edge", r3(s.edge));
   return line;
@@ -112,19 +123,21 @@ try {
 
       const accent = await o.H("p.accent()");
       const pois = await o.H("p.pois()");
-      const poi = pois[accent.poi] ?? pois[0];
-      // 14 m out from the rucksack's landmark, on the rucksack's side, then walk in 3 s.
-      const ax = accent.pos[0] - poi.pos[0];
-      const az = accent.pos[2] - poi.pos[2];
-      const al = Math.hypot(ax, az) || 1;
-      const sx = poi.pos[0] + (ax / al) * 14;
-      const sz = poi.pos[2] + (az / al) * 14;
-      await o.H(`p.place(${sx}, ${sz}, ${r3(Math.atan2(-az, -ax) / DEG)})`);
-      await sleep(800);
-      await hold(o, "KeyW", 3000);
-      await keep(o, "poi");
-      await o.H("p.release()");
-      await sleep(800);
+      // Walk toward `poi` for 3 s from `d` m out on the rucksack's side of it.
+      const approach = async (poi, d, name) => {
+        const ax = accent.pos[0] - poi.pos[0];
+        const az = accent.pos[2] - poi.pos[2];
+        const al = Math.hypot(ax, az) || 1;
+        await o.H(`p.place(${poi.pos[0] + (ax / al) * d}, ${poi.pos[2] + (az / al) * d}, ${r3(Math.atan2(-az, -ax) / DEG)})`);
+        await sleep(800);
+        await hold(o, "KeyW", 3000);
+        await keep(o, name);
+        await o.H("p.release()");
+        await sleep(800);
+      };
+      // The point of interest is the landmark, the lone tree; the warm accent gets its own.
+      await approach(pois.find((q) => q.kind === "lone-tree") ?? pois[0], 44, "poi");
+      await approach(pois[accent.poi] ?? pois[0], 14, "accent");
 
       await sitShot(o, "sit");
 
