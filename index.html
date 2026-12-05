@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Wanderseam · Lone Tree Meadow</title>
+    <meta
+      name="description"
+      content="A quiet browser game of hand-painted landscapes, where a knife cuts doorways between worlds. This first painting is Lone Tree Meadow, late morning."
+    />
+    <meta name="theme-color" content="#192b81" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/alegreya-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Wanderseam" />
+    <meta property="og:title" content="Wanderseam · Lone Tree Meadow" />
+    <meta
+      property="og:description"
+      content="A quiet browser game of hand-painted landscapes. This first painting is Lone Tree Meadow, late morning."
+    />
+    <meta property="og:url" content="https://wanderseam.vercel.app/" />
+    <meta property="og:image" content="https://wanderseam.vercel.app/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A painted meadow in late-morning light: one huge tree on a rise, a boulder and a red parasol at its foot, and a small figure in a straw hat in the tall grass."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Wanderseam · Lone Tree Meadow" />
+    <meta name="twitter:image" content="https://wanderseam.vercel.app/og.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="A painted meadow in late-morning light: one huge tree on a rise, a boulder and a red parasol at its foot, and a small figure in a straw hat in the tall grass."
+    />
+    <link rel="stylesheet" href="/src/styles/world.css" />
+  </head>
+  <body>
+    <main class="world">
+      <h1 class="visually-hidden">Wanderseam: Lone Tree Meadow</h1>
+      <canvas
+        id="world"
+        role="img"
+        aria-label="A painted meadow in late-morning light: one huge tree on a gentle rise, a boulder and a red parasol at its foot, and a small figure in a straw hat standing in the tall grass. Drag to look around."
+      ></canvas>
+      <figure class="still" id="still" hidden>
+        <img
+          src="/still.jpg"
+          width="1600"
+          height="1000"
+          alt="A painted meadow in late-morning light: one huge tree on a gentle rise, a boulder and a red parasol at its foot, and a small figure in a straw hat standing in the tall grass."
+        />
+        <figcaption>This browser can't paint the meadow live, so here it is as a still.</figcaption>
+      </figure>
+      <noscript>
+        <figure class="still">
+          <img
+            src="/still.jpg"
+            width="1600"
+            height="1000"
+            alt="A painted meadow in late-morning light: one huge tree on a gentle rise, a boulder and a red parasol at its foot, and a small figure in a straw hat standing in the tall grass."
+          />
+          <figcaption>The meadow paints itself live with JavaScript on, so here it is as a still.</figcaption>
+        </figure>
+      </noscript>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
