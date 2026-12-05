@@ -301,10 +301,20 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     // laid over the smeared meadow, not a blob.
     const b = u.brush;
     const sharp = T.sqrt(T.clamp(sceneTex.sample(uv).rgb, 0, 1));
-    const p = T.mix(paintTex.sample(uv).rgb, sharp, detailTex.sample(uv).r.mul(T.mix(0.35, 0.6, b)));
+    const pc = paintTex.sample(uv).rgb;
+    const pxp = paintTex.sample(uv.add(T.vec2(u.halfTexel.x, 0))).rgb;
+    const pxm = paintTex.sample(uv.sub(T.vec2(u.halfTexel.x, 0))).rgb;
+    const pyp = paintTex.sample(uv.add(T.vec2(0, u.halfTexel.y))).rgb;
+    const pym = paintTex.sample(uv.sub(T.vec2(0, u.halfTexel.y))).rgb;
+    // A light brush has a small kernel whose hard sector choices step by one filter texel
+    // (two pixels at DPR 1), so toward brush 0 the paint is softened by the same four
+    // taps the relief reads anyway.
+    const soft = pc.mul(2).add(pxp).add(pxm).add(pyp).add(pym).div(6);
+    const paint = T.mix(pc, soft, T.float(1).sub(b).mul(0.7));
+    const p = T.mix(paint, sharp, detailTex.sample(uv).r.mul(T.mix(0.35, 0.6, b)));
     const lum = (c: N) => T.dot(c, T.vec3(0.299, 0.587, 0.114));
-    const hx = lum(paintTex.sample(uv.add(T.vec2(u.halfTexel.x, 0))).rgb).sub(lum(paintTex.sample(uv.sub(T.vec2(u.halfTexel.x, 0))).rgb));
-    const hy = lum(paintTex.sample(uv.add(T.vec2(0, u.halfTexel.y))).rgb).sub(lum(paintTex.sample(uv.sub(T.vec2(0, u.halfTexel.y))).rgb));
+    const hx = lum(pxp).sub(lum(pxm));
+    const hy = lum(pyp).sub(lum(pym));
     const streakAmt = T.mix(T.float(0.3), T.float(1), b).mul(u.strokes);
     let col: N = p.mul(T.float(1).add(streak.mul(streakAmt)));
     // Relief: a ridge rises where the paint brightens, so its light-facing side catches
@@ -358,7 +368,9 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
   let filterHeight = 1;
   const updateRadius = () => {
     const b = u.brush.value as number;
-    u.radius.value = (2.5 + (7 - 2.5) * b) * (filterHeight / REF_HEIGHT);
+    // Never below 1.6 filter texels: under that the sectors are a texel or two wide and the
+    // filter only aliases edges (brush 0 at DPR 1 was 1.25).
+    u.radius.value = Math.max(1.6, (2.5 + (7 - 2.5) * b) * (filterHeight / REF_HEIGHT));
     u.q.value = 8 + 2 * b;
   };
   const setBrush = (b: number) => {
