@@ -296,9 +296,21 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     col = T.mix(col, col.mul(shadowTint), vig);
     // Nothing reaches black: the floor is the recipe's darkest hue.
     col = floor.add(T.vec3(1).sub(floor).mul(T.clamp(col, 0, 1)));
-    // Canvas weave, or paper grain toward gouache, fixed to the frame; then dither.
-    const grainTex = T.texture(deps.weave, refPx.div(320));
-    const grain = T.mix(grainTex.g.sub(0.5).mul(0.05), grainTex.r.sub(0.5).mul(0.09), b);
+    // Canvas weave, or paper grain toward gouache, fixed to the frame; then dither. A
+    // single tiled weave read as a uniform screen grid, so the threads wobble, two weaves
+    // at different pitch and angle trade places across the canvas, the tooth comes and
+    // goes in broad patches, and thick paint (a ridge, a strong stroke) fills it.
+    const lf = T.mx_noise_float(T.vec3(refPx.div(210), 0.5));
+    const lf2 = T.mx_noise_float(T.vec3(refPx.div(130), 3.7));
+    const warp = T.vec2(lf2, T.mx_noise_float(T.vec3(refPx.div(90), 7.3))).mul(0.022);
+    const wA = T.texture(deps.weave, refPx.div(320).add(warp));
+    const rot = T.vec2(refPx.x.mul(0.993).sub(refPx.y.mul(0.122)), refPx.x.mul(0.122).add(refPx.y.mul(0.993)));
+    const wB = T.texture(deps.weave, rot.div(291).add(warp.yx).add(0.37));
+    const grainTex = T.mix(wA, wB, T.smoothstep(-0.18, 0.18, lf));
+    const tooth = T.mix(0.35, 1.3, T.smoothstep(-0.3, 0.3, lf2))
+      .mul(T.float(1).sub(T.smoothstep(0.012, 0.06, T.abs(shade)).mul(0.7)))
+      .mul(T.float(1).sub(T.smoothstep(0.12, 0.32, T.abs(streak.mul(streakAmt))).mul(0.5)));
+    const grain = T.mix(grainTex.g.sub(0.5).mul(0.05), grainTex.r.sub(0.5).mul(0.085).mul(tooth), b);
     const n = T.fract(T.sin(T.dot(T.floor(uv.mul(u.size)), T.vec2(12.9898, 78.233))).mul(43758.5453));
     return T.vec4(col.mul(T.float(1).add(grain)).add(n.sub(0.5).div(255)), 1);
   })();
