@@ -5,10 +5,13 @@
 //   node tools/bench.mjs http://127.0.0.1:5391/
 //
 // Each run is a fresh page with ?capture=1&perf=1, waits for __ws.ready, reads the
-// 1-minute load average, then calls __ws.bench(FRAMES): every frame is rendered once with
-// the GPU drained between passes (per-pass times) and once pipelined (frame wall time).
-// The report is the median over runs of each run's per-pass median, with every run's
-// load average alongside, because other projects share this GPU.
+// 1-minute load average, then calls __ws.bench(FRAMES). On WebGPU every frame is rendered
+// once with the GPU drained between passes (per-pass GPU timestamps) and once pipelined
+// (frame wall time). On both backends each pass is then run 30 times between two GPU waits
+// (amortized per-pass time); that is the per-pass method on WebGL2, whose timer queries
+// don't time one pass in Chrome on a Mac (src/engine/perf.ts). The report is the median
+// over runs of each run's medians, with every run's load average alongside, because other
+// projects share this GPU.
 
 import { execSync } from "node:child_process";
 import { launch } from "./cdp.mjs";
@@ -60,7 +63,9 @@ const out = {
   scene: runs[0].scene,
   loads: runs.map((r) => r.load1),
   frameWall: +median(runs.map((r) => r.frameWall)).toFixed(3),
-  perRun: runs.map((r) => ({ load1: r.load1, frameWall: +r.frameWall.toFixed(3), ...Object.fromEntries(Object.entries(r.medians).map(([k, v]) => [k, +v.toFixed(3)])) })),
+  frameAmortized: +median(runs.map((r) => r.frameAmortized)).toFixed(3),
+  perRun: runs.map((r) => ({ load1: r.load1, frameWall: +r.frameWall.toFixed(3), frameAmortized: +r.frameAmortized.toFixed(3), ...Object.fromEntries(Object.entries(r.medians).map(([k, v]) => [k, +v.toFixed(3)])) })),
   median: med,
+  amortized: Object.fromEntries(Object.keys(runs[0].amortized).map((k) => [k, +median(runs.map((r) => r.amortized[k] ?? 0)).toFixed(3)])),
 };
 console.log(JSON.stringify(out, null, 2));

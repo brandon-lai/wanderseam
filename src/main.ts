@@ -18,6 +18,8 @@ import { createSky } from "./engine/sky";
 import { createPost } from "./engine/post";
 import {
   PassInspector,
+  amortized,
+  amortizedPasses,
   budgetLines,
   collectGpu,
   gpuTimersAvailable,
@@ -42,9 +44,15 @@ type Bench = {
   frames: number;
   drawingBuffer: [number, number];
   scene: [number, number];
-  timer: "timestamp-query" | "gl.finish";
+  /** How `medians` was timed: GPU timestamps (WebGPU), or each pass run 30 times between
+   *  two fence waits (WebGL2, whose timer queries don't time one pass; see engine/perf.ts). */
+  timer: "timestamp-query" | "fence-amortized";
   /** Wall time of one pipelined frame, from the first encode to the GPU going idle. */
   frameWall: number;
+  /** Milliseconds per frame with 30 frames in flight between two GPU waits. */
+  frameAmortized: number;
+  /** Per-pass amortized times on either backend (on WebGPU, a cross-check of `medians`). */
+  amortized: PassTimes;
   medians: PassTimes & { scene: number; sky: number; post: number; total: number };
 };
 
@@ -116,7 +124,8 @@ async function start(sw: Switches) {
     // (alpha below 1) let the page show through the control's foliage.
     alpha: false,
     forceWebGL: !webgpu,
-    trackTimestamp: sw.perf,
+    // WebGPU only: WebGL2 timer queries don't time one pass in Chrome on a Mac (engine/perf.ts).
+    trackTimestamp: sw.perf && webgpu,
     powerPreference: "high-performance",
   });
   ws.stage = "renderer";
@@ -337,7 +346,7 @@ async function start(sw: Switches) {
     overlay.textContent = [
       `${ws.backend}${painterly ? "" : " · control"}`,
       `frame ${median(frameMs).toFixed(2)} ms`,
-      `gpu   ${g.total.toFixed(2)} ms`,
+      `gpu   ${g.total.toFixed(2)} ms${isWebGPU ? "" : " (each pass timed once at load)"}`,
       `  terrain+foliage+flowers ${g.scene.toFixed(2)}`,
       `  sky ${g.sky.toFixed(2)}`,
       `  post ${g.post.toFixed(2)}`,
@@ -391,40 +400,50 @@ async function start(sw: Switches) {
   ws.bench = async (frames = 30) => {
     benching = true;
     run();
-    renderFrame();
-    await collectGpu(renderer, inspector); // flush anything pending
-    const timestamps = gpuTimersAvailable(renderer);
-    const samples: PassTimes[] = [];
-    const walls: number[] = [];
-    for (let i = 0; i < frames; i++) {
-      updateFrame();
-      samples.push(await serialFrame(renderer, steps, inspector, timestamps));
-      walls.push(await wallFrame(renderer, steps));
-      if (timestamps) await collectGpu(renderer, inspector); // drop the pipelined frame's queries
-      ws.frame += 2;
+    try {
+      renderFrame();
+      await collectGpu(renderer, inspector); // flush anything pending
+      const timestamps = gpuTimersAvailable(renderer);
+      const samples: PassTimes[] = [];
+      const walls: number[] = [];
+      for (let i = 0; i < frames; i++) {
+        updateFrame();
+        if (timestamps) samples.push(await serialFrame(renderer, steps, inspector));
+        walls.push(await wallFrame(renderer, steps));
+        if (timestamps) await collectGpu(renderer, inspector); // drop the pipelined frame's queries
+        ws.frame += 2;
+      }
+      const passes = await amortizedPasses(renderer, steps);
+      const frameAmortized = await amortized(renderer, () => {
+        for (const [, run] of steps) run();
+      });
+      if (!timestamps) samples.push(passes);
+      const keys = [...new Set(samples.flatMap((x) => Object.keys(x)))];
+      const medians: Record<string, number> = {};
+      for (const k of keys) medians[k] = median(samples.map((x) => x[k] ?? 0));
+      const lines = samples.map(budgetLines);
+      const result: Bench = {
+        backend: ws.backend,
+        frames,
+        drawingBuffer: [buffer.x, buffer.y],
+        scene: (ws.stats?.scene as [number, number]) ?? [buffer.x, buffer.y],
+        timer: timestamps ? "timestamp-query" : "fence-amortized",
+        frameWall: median(walls),
+        frameAmortized,
+        amortized: passes,
+        medians: {
+          ...medians,
+          scene: median(lines.map((l) => l.scene)),
+          sky: median(lines.map((l) => l.sky)),
+          post: median(lines.map((l) => l.post)),
+          total: median(lines.map((l) => l.total)),
+        },
+      };
+      return result;
+    } finally {
+      benching = false;
+      run();
     }
-    benching = false;
-    run();
-    const keys = [...new Set(samples.flatMap((x) => Object.keys(x)))];
-    const medians: Record<string, number> = {};
-    for (const k of keys) medians[k] = median(samples.map((x) => x[k] ?? 0));
-    const lines = samples.map(budgetLines);
-    const result: Bench = {
-      backend: ws.backend,
-      frames,
-      drawingBuffer: [buffer.x, buffer.y],
-      scene: (ws.stats?.scene as [number, number]) ?? [buffer.x, buffer.y],
-      timer: timestamps ? "timestamp-query" : "gl.finish",
-      frameWall: median(walls),
-      medians: {
-        ...medians,
-        scene: median(lines.map((l) => l.scene)),
-        sky: median(lines.map((l) => l.sky)),
-        post: median(lines.map((l) => l.post)),
-        total: median(lines.map((l) => l.total)),
-      },
-    };
-    return result;
   };
 
   // The gate's captures use this, because headless Chrome's screenshot never returns at
@@ -488,6 +507,10 @@ async function start(sw: Switches) {
   await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
   ws.stage = "ready";
   ws.ready = true;
+  if (sw.perf && !isWebGPU && !sw.capture) {
+    // WebGL2 has no per-pass GPU timer here, so the overlay shows one fence-timed bench.
+    setTimeout(() => void ws.bench?.(5).then((r) => (ws.perf = r.amortized)), 1500);
+  }
 }
 
 const switches = readSwitches();

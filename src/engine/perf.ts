@@ -1,11 +1,17 @@
 import * as THREE from "three/webgpu";
 
-// Per-pass GPU timing for ?perf=1. three's renderer reports every render and compute
-// pass to an inspector with a unique id; this one remembers which pass each id belongs
-// to (by the scene's or quad's name), and after a frame the timestamp queries are
-// resolved and summed per pass. When the backend has no timer queries (WebGL2 without
-// EXT_disjoint_timer_query_webgl2), bench() falls back to gl.finish() around each pass,
-// which also counts driver submission, so it reads a little high.
+// Per-pass GPU timing for ?perf=1 and __ws.bench().
+//
+// WebGPU: three's renderer reports every render and compute pass to an inspector with a
+// unique id; this one remembers which pass each id belongs to (by the scene's or quad's
+// name), and after a frame the timestamp queries are resolved and summed per pass.
+//
+// WebGL2 gets no timer queries, because in Chrome on a Mac (ANGLE on Metal) they don't
+// time one pass: measured on this scene, every pass read 2.6 to 3.9 ms, rising pass by pass,
+// including a 0.02 ms blur. And gl.finish() returns before the GPU is done (0.1 ms for a
+// frame that takes about 6 ms), so it can't fence a pass either. On WebGL2 a pass is timed
+// by running it N times between two waits on a fence sync object, which gives its
+// throughput time; the same method runs on WebGPU as a cross-check of the timestamps.
 
 export type PassTimes = Record<string, number>;
 
@@ -32,7 +38,7 @@ type BackendWithTimers = {
 export function gpuTimersAvailable(renderer: THREE.WebGPURenderer): boolean {
   const b = renderer.backend as unknown as BackendWithTimers;
   const pool = b.timestampQueryPool?.render;
-  return !!b.trackTimestamp && !!pool && pool.trackTimestamp !== false;
+  return !!b.isWebGPUBackend && !!b.trackTimestamp && !!pool && pool.trackTimestamp !== false;
 }
 
 /** Resolve outstanding timestamp queries and sum them per pass label. */
@@ -78,36 +84,45 @@ export function median(xs: number[]): number {
 
 export type Step = [label: string, run: () => void];
 
+// A fence can only signal between tasks, so the wait yields with a message, which isn't
+// clamped the way setTimeout is.
+const nextTask = () =>
+  new Promise<void>((resolve) => {
+    const c = new MessageChannel();
+    c.port1.onmessage = () => resolve();
+    c.port2.postMessage(0);
+  });
+
 /** Waits until the GPU has finished everything submitted so far. */
 export async function gpuIdle(renderer: THREE.WebGPURenderer): Promise<void> {
   const b = renderer.backend as unknown as BackendWithTimers & { device?: GPUDevice };
-  if (b.isWebGPUBackend && b.device) await b.device.queue.onSubmittedWorkDone();
-  else b.gl?.finish();
+  if (b.isWebGPUBackend && b.device) return b.device.queue.onSubmittedWorkDone();
+  const gl = b.gl;
+  const sync = gl?.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!gl || !sync) return;
+  gl.flush();
+  do await nextTask();
+  while (gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED);
+  gl.deleteSync(sync);
 }
 
 /**
- * One frame with the GPU drained between passes, so no pass overlaps the next. A
- * tile-based GPU (every Apple GPU) starts a pass's vertex work while the previous pass
- * is still shading, and pipelined timestamps then charge each pass for the wait. With
- * timer queries the times are GPU timestamps; without them (WebGL2 with no
- * EXT_disjoint_timer_query_webgl2) they are wall time around gl.finish(), which also
- * counts driver submission and so reads a little high.
+ * One frame with the GPU drained between passes, so no pass overlaps the next, timed by
+ * GPU timestamps (WebGPU only). A tile-based GPU (every Apple GPU) starts a pass's vertex
+ * work while the previous pass is still shading, and pipelined timestamps then charge each
+ * pass for the wait.
  */
 export async function serialFrame(
   renderer: THREE.WebGPURenderer,
   steps: Step[],
   inspector: PassInspector,
-  timestamps: boolean,
 ): Promise<PassTimes> {
-  const out: PassTimes = {};
   await gpuIdle(renderer);
-  for (const [label, run] of steps) {
-    const t0 = performance.now();
+  for (const [, run] of steps) {
     run();
     await gpuIdle(renderer);
-    if (!timestamps) out[label] = (out[label] ?? 0) + performance.now() - t0;
   }
-  return timestamps ? collectGpu(renderer, inspector) : out;
+  return collectGpu(renderer, inspector);
 }
 
 /** Wall time for one pipelined frame: encode, submit and wait for the GPU to finish. */
@@ -117,4 +132,31 @@ export async function wallFrame(renderer: THREE.WebGPURenderer, steps: Step[]): 
   for (const [, run] of steps) run();
   await gpuIdle(renderer);
   return performance.now() - t0;
+}
+
+/** Milliseconds per run of `work`, run n times between two GPU waits; the median of k tries. */
+export async function amortized(renderer: THREE.WebGPURenderer, work: () => void, n = 30, k = 5): Promise<number> {
+  const b = renderer.backend as unknown as BackendWithTimers;
+  const gl = b.isWebGPUBackend ? null : b.gl;
+  const tries: number[] = [];
+  for (let j = 0; j < k; j++) {
+    await gpuIdle(renderer);
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) {
+      work();
+      // Without a flush, ANGLE merges the repeats of a full-screen pass into one Metal render
+      // pass, and the GPU's hidden-surface removal then shades only the last of them.
+      gl?.flush();
+    }
+    await gpuIdle(renderer);
+    tries.push((performance.now() - t0) / n);
+  }
+  return median(tries);
+}
+
+/** Each pass's amortized time, summed per label. */
+export async function amortizedPasses(renderer: THREE.WebGPURenderer, steps: Step[], n = 30, k = 5): Promise<PassTimes> {
+  const out: PassTimes = {};
+  for (const [label, run] of steps) out[label] = (out[label] ?? 0) + (await amortized(renderer, run, n, k));
+  return out;
 }
