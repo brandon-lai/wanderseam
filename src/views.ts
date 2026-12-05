@@ -22,8 +22,9 @@ export const VIEWS: View[] = [
   { name: "shade", eye: [19, -22, 2.4], look: [-2, 2, 7.5], fov: 46 },
   // Down among the flowers, looking up the slope at the tree.
   { name: "flowers", eye: [-6, -30, 1.2], look: [0, 0, 9], fov: 42 },
-  // From up the slope: the whole tree on its shoulder above the valley.
-  { name: "hillside", eye: [-75, -100, 5], look: [8, 10, 6], fov: 36 },
+  // From down the meadow, low in a drift of flowers: the flowers frame the foreground,
+  // the whole tree stands on its rise against the cumulus, and the valley runs out behind.
+  { name: "rise", eye: [-50, -62, 1.4], look: [6, 8, 7], fov: 36 },
 ];
 
 export function viewPose(layout: Layout, index: number) {

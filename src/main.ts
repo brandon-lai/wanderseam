@@ -223,7 +223,7 @@ async function start(sw: Switches) {
   controls.enablePan = false;
   // The limits must admit every composed pose, or update() silently moves the camera
   // off it: the arrival and flowers views look up at the tree (polar 94 and 106
-  // degrees) and the hillside view stands 205 m from its target. The ground clamp in
+  // degrees) and the rise view stands about 90 m from its target. The ground clamp in
   // the loop keeps an orbiting camera above the land instead.
   controls.minDistance = 8;
   controls.maxDistance = 220;

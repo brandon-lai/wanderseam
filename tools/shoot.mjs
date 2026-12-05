@@ -64,7 +64,8 @@ try {
           }),
         ]);
       }
-      console.log(JSON.stringify({ name, file, url, ...st }));
+      const warnings = p.logs.filter((l) => /^\[(warning|error|exception)\]/.test(l));
+      console.log(JSON.stringify({ name, file, url, ...st, warnings }));
     } catch (e) {
       failed++;
       console.log(JSON.stringify({ name, url, error: String(e).slice(0, 400) }));

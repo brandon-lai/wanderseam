@@ -71,12 +71,16 @@ export function createLayout(seed: number): Layout {
   const meadowTone = (x: number, z: number) =>
     Math.min(1, Math.max(0, 0.55 + 0.75 * fbm(nE, x / 55, z / 55, 3) + 0.15 * nE(x / 9, z / 9)));
 
-  // Drifts wherever the noise puts them, plus two placed by hand: one in the arrival
-  // view's foreground (its framing) and one around the low flowers view's lens.
+  // Drifts wherever the noise puts them, plus some placed by hand as framing: in the
+  // arrival view's foreground, around the low flowers view's lens and in front of the
+  // rise view's lens. Each is [x, z, radius] in metres.
   const DRIFTS: [number, number, number][] = [
     [-26.5, -12.2, 4.5],
+    [-25.0, -17.2, 3.0],
     [-17.3, -15.7, 3.5],
     [-4.2, -21.2, 4.0],
+    [-44.5, -55.0, 4.5],
+    [-52.0, -63.5, 5.0],
   ];
   const flowerDensity = (x: number, z: number) => {
     const patches = fbm(nE, x / 23 + 40, z / 23 - 13, 3);
