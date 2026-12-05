@@ -74,8 +74,8 @@ each edge difference over a few pixels.
 The pattern matches round 1:
 - **J4 (gemini-4-carbon)** again singled out all four engine captures as filtered 3D
   renders. It named the same cues as in round 1: the canvas grid, the polygonal trunk, the
-  grey boulder, the stiff figure and the smeared flowers. These are listed under "Before
-  Phase 1" in `../../phase-0.md`.
+  grey boulder, the stiff figure, the smeared flowers and the blurred grass. These are
+  listed under "Before Phase 1" in `../../phase-0.md`.
 - **J2 (claude-sonnet-5.5)** answered "none" and "yes" for all seventeen images, controls
   included. So it scored nothing, and it couldn't tell the control apart either.
 - **J1, J3 and J5** placed every engine capture with the paintings and singled out every
