@@ -20,7 +20,13 @@ const ROWS = 4;
 const ATLAS = 1024;
 const BASE_V = 0.05; // the flat base, as a share of the cell height
 
-export type SkyDeps = { strokes: THREE.Texture };
+export type SkyDeps = {
+  strokes: THREE.Texture;
+  /** Azimuth (atan2(z, x), radians) of the arrival view's tall sculpted cumulus (rule 6). */
+  heroAz: number;
+  /** Azimuth of the tree's canopy as the arrival view sees it; high cloud keeps clear of it. */
+  canopyAz: number;
+};
 
 type Puff = { u: number; v: number; z: number; r: number };
 type SpriteKind = { towers: number; bodyW: number; bodyH: number; towerH: [number, number]; towerW: [number, number] };
@@ -288,13 +294,9 @@ function dilate(m: Uint8Array, R: number) {
 
 type Cloud = { az: number; dist: number; width: number; base: number; sprite: number; flip: number };
 
-// Azimuth (atan2(z, x), radians) the arrival view looks along; one tall cumulus is placed
-// to the right of it so the arrival view always has its large sculpted cloud (rule 6).
-const HERO_AZ = (62 * Math.PI) / 180;
-// Azimuth of the tree's canopy as the arrival view sees it.
-const CANOPY_AZ = (30 * Math.PI) / 180;
-
-function layoutClouds(rng: Rng): Cloud[] {
+// The arrival view always has its large sculpted cloud: main.ts places it a little right
+// of where the arrival camera looks (heroAz).
+function layoutClouds(rng: Rng, HERO_AZ: number, CANOPY_AZ: number): Cloud[] {
   const clouds: Cloud[] = [{ az: HERO_AZ, dist: 6600, width: 3400, base: 380, sprite: 0, flip: 1 }];
   const off = (a: number, c: number) => Math.abs(Math.atan2(Math.sin(a - c), Math.cos(a - c)));
   const far = (a: number) => off(a, HERO_AZ) > 0.3;
@@ -360,7 +362,7 @@ export function createSky(s: Shared, rng: Rng, deps: SkyDeps) {
 
   // Clouds
   const atlas = cloudAtlas(rng.fork("cloud-atlas"));
-  const clouds = layoutClouds(rng.fork("clouds"));
+  const clouds = layoutClouds(rng.fork("clouds"), deps.heroAz, deps.canopyAz);
   const A = new Float32Array(clouds.length * 4);
   const B = new Float32Array(clouds.length * 4);
   clouds.forEach((c, i) => {

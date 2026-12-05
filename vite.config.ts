@@ -16,6 +16,8 @@ export default defineConfig({
       },
     },
   },
+  // The world generator runs in a module worker (src/world/worker.ts).
+  worker: { format: "es" },
   server: { host: "127.0.0.1", strictPort: true },
   preview: { host: "127.0.0.1", strictPort: true },
 });

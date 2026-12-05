@@ -1,13 +1,15 @@
 import * as THREE from "three/webgpu";
 import { T, type N, type Shared, makeSurface } from "./paint";
-import type { HeightField } from "./terrain";
+import type { GroundShadow } from "./shadow";
+import type { WorldMaps } from "./terrain";
 
 // Tall grass as camera-centred rings of painted tuft cards. Ring k has cells of
 // c0·2^k metres on a G×G grid around the camera, so tufts keep a near-constant size on
 // screen from the near field to the horizon; neighbouring rings cross-fade by dropping
 // tufts at random rather than by shrinking all of them. Every tuft is a pure function of
 // its world cell, so nothing swims as the camera moves. One vertex shader serves both
-// backends.
+// backends. The generator's flora map decides where it grows and how tall: lush hollows,
+// thin dry rises, a worn line along the path, and nothing past the edge of the painting.
 
 const G = 128;
 const RINGS = 6;
@@ -15,9 +17,8 @@ const C0 = 0.25;
 
 export type GrassDeps = {
   atlas: THREE.Texture;
-  height: HeightField;
-  shadowTex: THREE.Texture;
-  shadowUv: (xz: N) => N;
+  maps: WorldMaps;
+  groundShadow: GroundShadow;
   /** Sun visibility on the ground from the moving shadow map (sunshadow.ts). */
   sunGround?: (xz: N) => N;
   /** The tree's xz: grass is short in the shade under it, so the roots and the rucksack show. */
@@ -60,13 +61,15 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   const inner = cellSize.mul(G / 4 - 2);
   const fadeOut = T.float(1).sub(T.smoothstep(outer.mul(0.78), outer, d));
   const fadeIn = T.select(ring.lessThan(0.5), T.float(1), T.smoothstep(inner.mul(0.78), inner, d));
-  // Keep inside the height texture, fading out before its edge.
-  const box = T.max(T.abs(root2.x), T.abs(root2.y));
-  const fadeBox = T.float(1).sub(T.smoothstep(200, 246, box));
-  const weight = fadeOut.mul(fadeIn).mul(fadeBox);
+  // The flora map: G is how lush the grass is (0 on the worn path and past the painted
+  // edge), B the distance to the path over 8 m, A how dry the ground is.
+  const fl = T.textureLevel(deps.maps.flora, deps.maps.floraUv(root2), 0);
+  const lush = fl.g;
+  const pathD = fl.b.mul(8);
+  const weight = fadeOut.mul(fadeIn).mul(T.smoothstep(0.08, 0.7, lush));
   const keep = T.smoothstep(r3, r3.add(0.15), weight);
 
-  const hs = T.texture(deps.height.texture, deps.height.uvOf(root2));
+  const hs = T.textureLevel(deps.maps.near, deps.maps.nearUv(root2), 0);
   const ground = hs.r;
   // Clumps: tufts within about a metre and a half share a tone shift, and about one clump
   // in six is drier toward its tips, so the meadow reads as clumps of grass, not a pile.
@@ -74,13 +77,18 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   const c1 = rand(clumpCell, 97);
   const c2 = rand(clumpCell, 131);
   const tone = T.clamp(hs.a.add(r4.sub(0.5).mul(0.2)).add(c1.sub(0.5).mul(0.34)), 0, 1);
-  const dry = T.smoothstep(0.8, 0.95, c2).mul(0.6);
+  const dry = T.max(T.smoothstep(0.8, 0.95, c2).mul(0.6), T.smoothstep(0.35, 0.95, fl.a).mul(0.4));
 
   const corner = T.attribute("position", "vec3").xy; // x in ±0.5, y in ±0.5
   const cy = corner.y.add(0.5);
   const width = cellSize.mul(1.55).mul(T.mix(0.8, 1.25, r2));
   const underTree = T.smoothstep(2.5, 6.5, T.length(root2.sub(T.vec2(deps.tree[0], deps.tree[1]))));
-  const height = T.mix(0.42, 0.95, r5).mul(T.float(1).add(ring.mul(0.12))).mul(T.mix(0.35, 1, underTree));
+  const verge = T.mix(0.4, 1, T.smoothstep(0.6, 2.4, pathD));
+  const height = T.mix(0.42, 0.95, r5)
+    .mul(T.float(1).add(ring.mul(0.12)))
+    .mul(T.mix(0.35, 1, underTree))
+    .mul(T.mix(0.6, 1.08, lush))
+    .mul(verge);
   // Face the camera around the vertical axis, with a little random yaw.
   const toCam = T.normalize(cam.sub(root2));
   const yaw = r1.sub(0.5).mul(0.9);
@@ -106,8 +114,7 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   // meets the ground, meadow tone, height along the blade.
   const above = cy.mul(height);
   const shadowP = T.vec2(world.x, world.z).sub(T.vec2(u.sunDir.x, u.sunDir.z).mul(above.div(u.sunDir.y)));
-  const inside = T.step(T.max(T.abs(shadowP.x), T.abs(shadowP.y)), 79);
-  const vis = T.mix(T.float(1), T.texture(deps.shadowTex, deps.shadowUv(shadowP)).r, inside).mul(deps.sunGround ? deps.sunGround(shadowP) : 1);
+  const vis = deps.groundShadow.vis(shadowP).mul(deps.sunGround ? deps.sunGround(shadowP) : 1);
   const vVis = T.varying(vis);
   const vTone = T.varying(tone);
   const vVariant = T.varying(T.floor(r4.mul(3.999)));

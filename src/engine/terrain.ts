@@ -1,144 +1,181 @@
 import * as THREE from "three/webgpu";
-import type { Layout, Vec3 } from "./layout";
+import { WOBBLE_K0, WOBBLE_TERMS } from "../world/edge";
+import { NEAR_BLEND } from "../world/grid";
+import { FAR, FLORA, NEAR, type World } from "../world/types";
 import { T, type N, type Shared, makeSurface, rot2 } from "./paint";
+import type { GroundShadow } from "./shadow";
 
-// The ground: a polar grid centred on the tree out to 5 km, with radial spacing growing
-// with distance so the horizon keeps its shape at a fixed vertex budget. Heights come
-// from the layout on the CPU. A 512² height texture around the tree gives the grass and
-// flowers their ground height in the vertex stage.
+// The ground: a camera-centred geometry clipmap over the generated grids. Level k is a
+// 129×129 grid of 1.25·2^k metre cells centred near the camera (snapped to twice its cell,
+// so its vertices sit on the next level's grid), with a hole where level k−1 lies; eight
+// levels reach about 10 km. Heights are read in the vertex stage from the world's near grid
+// (the 1.25 m walkable core, 1280 m across) and far grid (32 m, 16 km), blended by the same
+// rule the collider and the scorer use (world/grid.ts). Near its outer edge each level's
+// odd vertices slide onto the straight line between their even neighbours, so they meet
+// the coarser level without a crack, and the slide follows the camera smoothly.
+//
+// At the world's edge the painting runs out: the dabs thin and drop away, the blue-pencil
+// underdrawing (contours and hatching) shows through, then bare primed canvas; well out in
+// the horizon band the paint comes back for the far hills.
 
-export const HEIGHT_EXTENT = 256; // ± metres covered by the height texture
-export const HEIGHT_RES = 512;
+export const CLIP_LEVELS = 8;
+const HALF = 64; // quads either side of a level's centre
 
-export type HeightField = {
-  texture: THREE.DataTexture;
-  /** world xz → height-texture uv */
-  uvOf: (p: N) => N;
-  /** The same bilinear height on the CPU, in metres. */
-  sample: (x: number, z: number) => number;
+export type WorldMaps = {
+  near: THREE.DataTexture;
+  far: THREE.DataTexture;
+  flora: THREE.DataTexture;
+  nearUv: (xz: N) => N;
+  farUv: (xz: N) => N;
+  floraUv: (xz: N) => N;
+  /** Share of the far grid at xz: 0 in the core, 1 past 630 m. */
+  farShare: (xz: N) => N;
+  /** Ground height at xz, near and far grids blended (texture fetches at level 0, any stage). */
+  height: (xz: N) => N;
+  /** Ground height from the near grid alone: the grass, flowers and shadows live in the core. */
+  nearHeight: (xz: N) => N;
+  /** Ground normal at xz, blended like the height. */
+  normal: (xz: N) => N;
 };
 
-export function createHeightField(layout: Layout): HeightField {
-  const n = HEIGHT_RES;
-  const cell = (2 * HEIGHT_EXTENT) / (n - 1);
-  const h = new Float32Array(n * n);
-  for (let j = 0; j < n; j++) {
-    const z = -HEIGHT_EXTENT + j * cell;
-    for (let i = 0; i < n; i++) h[j * n + i] = layout.height(-HEIGHT_EXTENT + i * cell, z);
-  }
-  const data = new Uint16Array(n * n * 4);
-  for (let j = 0; j < n; j++) {
-    for (let i = 0; i < n; i++) {
-      const k = j * n + i;
-      const hl = h[j * n + Math.max(0, i - 1)];
-      const hr = h[j * n + Math.min(n - 1, i + 1)];
-      const hd = h[Math.max(0, j - 1) * n + i];
-      const hu = h[Math.min(n - 1, j + 1) * n + i];
-      const nx = -(hr - hl);
-      const nz = -(hu - hd);
-      const ny = 2 * cell;
-      const l = Math.hypot(nx, ny, nz);
-      const x = -HEIGHT_EXTENT + i * cell;
-      const z = -HEIGHT_EXTENT + j * cell;
-      data[k * 4] = THREE.DataUtils.toHalfFloat(h[k]);
-      data[k * 4 + 1] = THREE.DataUtils.toHalfFloat(nx / l);
-      data[k * 4 + 2] = THREE.DataUtils.toHalfFloat(nz / l);
-      data[k * 4 + 3] = THREE.DataUtils.toHalfFloat(layout.meadowTone(x, z));
-    }
-  }
-  const texture = new THREE.DataTexture(data, n, n, THREE.RGBAFormat, THREE.HalfFloatType);
-  texture.minFilter = THREE.LinearFilter;
-  texture.magFilter = THREE.LinearFilter;
-  texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;
-  texture.generateMipmaps = false;
-  texture.colorSpace = THREE.NoColorSpace;
-  texture.needsUpdate = true;
-  // Texel centres sit on the sample points.
-  const uvOf = (p: N) =>
-    p.add(HEIGHT_EXTENT).div(2 * HEIGHT_EXTENT).mul((n - 1) / n).add(0.5 / n);
-  const sample = (x: number, z: number) => {
-    const fx = Math.min(n - 1, Math.max(0, (x + HEIGHT_EXTENT) / cell));
-    const fz = Math.min(n - 1, Math.max(0, (z + HEIGHT_EXTENT) / cell));
-    const i = Math.min(n - 2, Math.floor(fx));
-    const j = Math.min(n - 2, Math.floor(fz));
-    const u = fx - i;
-    const v = fz - j;
-    const a = h[j * n + i];
-    const b = h[j * n + i + 1];
-    const c = h[(j + 1) * n + i];
-    const d = h[(j + 1) * n + i + 1];
-    return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
-  };
-  return { texture, uvOf, sample };
+function dataTexture(data: Uint16Array | Uint8Array, n: number, type: THREE.TextureDataType, name: string) {
+  const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat, type);
+  t.minFilter = THREE.LinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  t.generateMipmaps = false;
+  t.colorSpace = THREE.NoColorSpace;
+  t.name = name;
+  t.needsUpdate = true;
+  return t;
 }
 
-/** Polar terrain geometry with per-vertex height, normal and meadow tone. */
-function polarGeometry(layout: Layout): THREE.BufferGeometry {
-  const radii: number[] = [0];
-  let r = 0;
-  while (r < 5200) {
-    r += Math.max(1.1, 0.021 * r);
-    radii.push(r);
-  }
-  const segs = 384;
-  const positions: number[] = [];
-  const normals: number[] = [];
-  const tones: number[] = [];
-  const woods: number[] = [];
-  const index: number[] = [];
-  // centre vertex
-  const push = (x: number, z: number) => {
-    const y = layout.height(x, z);
-    const nn: Vec3 = layout.normal(x, z);
-    positions.push(x, y, z);
-    normals.push(nn[0], nn[1], nn[2]);
-    tones.push(layout.meadowTone(x, z));
-    woods.push(layout.woods(x, z));
+export function createWorldMaps(world: World): WorldMaps {
+  const near = dataTexture(world.near.tex, NEAR.n, THREE.HalfFloatType, "near");
+  const far = dataTexture(world.far.tex, FAR.n, THREE.HalfFloatType, "far");
+  const flora = dataTexture(world.flora, FLORA.n, THREE.UnsignedByteType, "flora");
+  // Vertex grids: a sample point is a texel centre.
+  const nearUv = (xz: N) => xz.add(NEAR.half).div(NEAR.step).add(0.5).div(NEAR.n);
+  const farUv = (xz: N) => xz.add(FAR.half).div(FAR.step).add(0.5).div(FAR.n);
+  const floraUv = (xz: N) => xz.add(FLORA.half).div(2 * FLORA.half);
+  const farShare = (xz: N) => {
+    const x2 = xz.x.mul(xz.x);
+    const z2 = xz.y.mul(xz.y);
+    const e = T.sqrt(T.sqrt(x2.mul(x2).add(z2.mul(z2))));
+    return T.smoothstep(NEAR_BLEND[0], NEAR_BLEND[1], e);
   };
-  push(0, 0);
-  for (let ring = 1; ring < radii.length; ring++) {
-    const rr = radii[ring];
-    for (let s = 0; s < segs; s++) {
-      const a = (s / segs) * Math.PI * 2;
-      push(Math.cos(a) * rr, Math.sin(a) * rr);
+  const nearHeight = (xz: N) => T.textureLevel(near, nearUv(xz), 0).r;
+  const height = (xz: N) => T.mix(nearHeight(xz), T.textureLevel(far, farUv(xz), 0).r, farShare(xz));
+  const normal = (xz: N) => {
+    const a = T.textureLevel(near, nearUv(xz), 0);
+    const b = T.textureLevel(far, farUv(xz), 0);
+    const t = T.mix(T.vec2(a.g, a.b), T.vec2(b.g, b.b), farShare(xz));
+    const y = T.sqrt(T.max(T.float(1).sub(T.dot(t, t)), 0.0001));
+    return T.normalize(T.vec3(t.x, y, t.y));
+  };
+  return { near, far, flora, nearUv, farUv, floraUv, farShare, height, nearHeight, normal };
+}
+
+/**
+ * The quads of one level, as an index list over the shared 129×129 vertex grid. Level 0 is
+ * whole; the others leave out the 64×64 quads where the finer level lies, which sits at an
+ * offset (ox, oz) of 0 or 1 cells from this level's centre (both are snapped with floor).
+ * Every quad is cut along its (−,−) to (+,+) diagonal, which the morph below assumes.
+ */
+function levelIndex(hole: [number, number] | null): number[] {
+  const n = 2 * HALF + 1;
+  const idx: number[] = [];
+  for (let j = 0; j < 2 * HALF; j++) {
+    for (let i = 0; i < 2 * HALF; i++) {
+      if (hole) {
+        const qi = i - HALF;
+        const qj = j - HALF;
+        if (qi >= hole[0] - HALF / 2 && qi < hole[0] + HALF / 2 && qj >= hole[1] - HALF / 2 && qj < hole[1] + HALF / 2) continue;
+      }
+      const a = j * n + i;
+      const b = a + 1;
+      const c = a + n;
+      const d = c + 1;
+      // Counter-clockwise seen from above (+y), with x right and z toward the viewer.
+      idx.push(a, c, d, a, d, b);
     }
   }
-  for (let s = 0; s < segs; s++) {
-    index.push(0, 1 + ((s + 1) % segs), 1 + s);
-  }
-  for (let ring = 1; ring < radii.length - 1; ring++) {
-    const a0 = 1 + (ring - 1) * segs;
-    const b0 = 1 + ring * segs;
-    for (let s = 0; s < segs; s++) {
-      const s1 = (s + 1) % segs;
-      index.push(a0 + s, a0 + s1, b0 + s);
-      index.push(a0 + s1, b0 + s1, b0 + s);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
-  g.setAttribute("tone", new THREE.Float32BufferAttribute(tones, 1));
-  g.setAttribute("woods", new THREE.Float32BufferAttribute(woods, 1));
-  g.setIndex(index);
-  g.computeBoundingSphere();
-  return g;
+  return idx;
 }
 
 export type TerrainDeps = {
   strokes: THREE.Texture;
-  shadowTex: THREE.Texture;
-  shadowUv: (p: N) => N;
+  weave: THREE.Texture;
+  groundShadow: GroundShadow;
   /** Sun visibility on the ground from the moving shadow map (sunshadow.ts). */
   sunGround?: (xz: N) => N;
+  /** How worn the footpath is, 0 to 1 (the recipe's path.wear; 0 with no path). */
+  pathWear: number;
+  /** Path width in metres. */
+  pathWidth: number;
 };
 
-export function createTerrain(layout: Layout, s: Shared, deps: TerrainDeps) {
-  const geometry = polarGeometry(layout);
+export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: TerrainDeps) {
   const { recipe } = s;
+  const c = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
+
+  // Shared vertex grid: integer cell coordinates in [−64, 64].
+  const n = 2 * HALF + 1;
+  const grid = new Float32Array(n * n * 3);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) grid.set([i - HALF, 0, j - HALF], (j * n + i) * 3);
+  const position = new THREE.BufferAttribute(grid, 3);
+  const geometries: THREE.BufferGeometry[] = [];
+  const make = (hole: [number, number] | null) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", position);
+    g.setIndex(levelIndex(hole));
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+    geometries.push(g);
+    return g;
+  };
+  const whole = make(null);
+  const holes: THREE.BufferGeometry[] = [];
+  for (const oz of [0, 1]) for (const ox of [0, 1]) holes.push(make([ox, oz]));
+
+  // Per-level data, set per draw: centre x, z, cell size, level.
+  const lvl = T.uniform(new THREE.Vector4()).onObjectUpdate(({ object }: { object: THREE.Object3D }) => object.userData.lvl as THREE.Vector4);
+  const camXZ = T.uniform(new THREE.Vector2());
+  const g = T.attribute("position", "vec3").xz;
+  const cell = lvl.z;
+  const p0 = T.vec2(lvl.x, lvl.y).add(g.mul(cell));
+  // The slide toward the coarser level: none within 52 cells of the camera, whole by 62, so
+  // every vertex on the outer ring (62 to 66 cells away) lies on the coarser level's edges.
+  const cheb = T.max(T.abs(p0.x.sub(camXZ.x)), T.abs(p0.y.sub(camXZ.y))).div(cell);
+  const morph = T.clamp(cheb.sub(52).div(10), 0, 1).mul(T.step(lvl.w, CLIP_LEVELS - 1.5));
+  const odd = T.fract(g.mul(0.5)).mul(2);
+  const off = odd.mul(cell);
+  const hFine = maps.height(p0);
+  const hCoarse = maps.height(p0.sub(off)).add(maps.height(p0.add(off))).mul(0.5);
+  const y = T.mix(hFine, hCoarse, morph);
+  const positionNode = T.vec3(p0.x, y, p0.y);
+
+  // Edge distance with the seed's wobble (world/edge.ts), per vertex: it changes over
+  // hundreds of metres.
+  const w = world.edgeWobble;
+  const x2 = p0.x.mul(p0.x);
+  const z2 = p0.y.mul(p0.y);
+  const sq = T.sqrt(T.sqrt(x2.mul(x2).add(z2.mul(z2))));
+  const th = T.atan(p0.y, p0.x);
+  let wob: N = T.float(0);
+  for (let i = 0; i < WOBBLE_TERMS; i++) wob = wob.add(T.sin(th.mul(WOBBLE_K0 + i).add(w.phase[i])).mul(w.amp[i]));
+  const vEdge = T.varying(sq.add(wob.mul(T.smoothstep(0, 1, sq))));
+
+  // ---- Surface ------------------------------------------------------------------------
   const pos = T.positionWorld;
-  const nrm = T.normalize(T.attribute("normal", "vec3"));
-  const tone = T.attribute("tone", "float");
+  const xz = pos.xz;
+  const nrm = maps.normal(xz);
+  const nearTex = T.texture(maps.near, maps.nearUv(xz));
+  const farTex = T.texture(maps.far, maps.farUv(xz));
+  const fs = maps.farShare(xz);
+  const tone = T.mix(nearTex.a, T.float(0.55), fs);
+  const woodsMask = T.mix(T.float(0), farTex.a, fs);
+  const flora = T.texture(maps.flora, maps.floraUv(xz));
+  const inCore = T.float(1).sub(fs);
 
   // Triplanar brush strokes. Each axis projection lays its strokes along the fall line as
   // it appears in that plane, as a painter lays ground strokes downhill, and the three are
@@ -156,44 +193,129 @@ export function createTerrain(layout: Layout, s: Shared, deps: TerrainDeps) {
   const view = T.normalize(pos.sub(T.cameraPosition).xz);
   const across = T.vec2(view.y.negate(), view.x);
   const flow = T.normalize(T.mix(across, slope.div(T.max(slopeLen, 1e-4)), T.smoothstep(0.04, 0.18, slopeLen)));
-  // The downhill tangent, n(n·up) − up. Its vertical part is kept below zero so the side
-  // planes' stroke direction stays defined on flats, where their weight is nil anyway.
   const fall = nrm.mul(nrm.y).sub(T.vec3(0, 1, 0));
   const fallY = T.min(fall.y, -1e-3);
   const w4 = T.pow(T.abs(nrm), T.vec3(4));
-  const w = w4.div(w4.x.add(w4.y).add(w4.z));
-  const stroke = strokesAlong(pos.xz, flow, 0)
-    .mul(w.y)
-    .add(strokesAlong(pos.zy, T.vec2(fall.z, fallY), 0.41).mul(w.x))
-    .add(strokesAlong(pos.xy, T.vec2(fall.x, fallY), 0.83).mul(w.z))
+  const wt = w4.div(w4.x.add(w4.y).add(w4.z));
+  const stroke = strokesAlong(xz, flow, 0)
+    .mul(wt.y)
+    .add(strokesAlong(pos.zy, T.vec2(fall.z, fallY), 0.41).mul(wt.x))
+    .add(strokesAlong(pos.xy, T.vec2(fall.x, fallY), 0.83).mul(wt.z))
     .sub(0.5);
 
-  const c = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
-  const lit = T.mix(T.mix(c(recipe.grassDeep[0]), c(recipe.grassLit[1]), tone), c(recipe.grassLit[0]), T.smoothstep(0.6, 1, tone));
-  const shade = T.mix(c(recipe.grassDeep[1]), c(recipe.grassDeep[0]), tone);
+  let lit: N = T.mix(T.mix(c(recipe.grassDeep[0]), c(recipe.grassLit[1]), tone), c(recipe.grassLit[0]), T.smoothstep(0.6, 1, tone));
+  let shade: N = T.mix(c(recipe.grassDeep[1]), c(recipe.grassDeep[0]), tone);
+  // Drier ground leans toward straw.
+  const dry = flora.a.mul(inCore).mul(0.28);
+  lit = T.mix(lit, c(recipe.grassDry), dry);
+  shade = T.mix(shade, T.mix(c(recipe.grassDry), shade, 0.5), dry);
+  // The footpath's worn earth, its edge broken by the strokes.
+  if (deps.pathWear > 0) {
+    const pd = flora.b.mul(8);
+    const worn = T.float(1).sub(T.smoothstep(deps.pathWidth * 0.3, deps.pathWidth * 0.75, pd.add(stroke.mul(0.6))));
+    const k = worn.mul(deps.pathWear).mul(inCore);
+    lit = T.mix(lit, c(recipe.earth), k);
+    shade = T.mix(shade, c(recipe.earth).mul(0.8), k);
+  }
   // Ground under the distant woods darkens to their leaf colour, broken up by large dabs
   // so copse edges read as painted rather than traced.
-  const dab = T.texture(deps.strokes, pos.xz.div(90)).g.sub(0.5);
-  const woods = T.smoothstep(0.2, 0.6, T.attribute("woods", "float").add(dab.mul(0.5)));
-  const litF = T.mix(lit, c(recipe.leaf[0]), woods.mul(0.8));
-  const shadeF = T.mix(shade, c(recipe.leaf[1]), woods.mul(0.8));
+  const dab = T.texture(deps.strokes, xz.div(90)).g.sub(0.5);
+  const woods = T.smoothstep(0.2, 0.6, woodsMask.add(dab.mul(0.5)));
+  lit = T.mix(lit, c(recipe.leaf[0]), woods.mul(0.8));
+  shade = T.mix(shade, c(recipe.leaf[1]), woods.mul(0.8));
   const k = T.float(1).add(stroke.mul(0.5));
 
-  const vis = T.texture(deps.shadowTex, deps.shadowUv(pos.xz)).r;
-  const inShadowArea = T.step(T.max(T.abs(pos.x), T.abs(pos.z)), 79);
-  const visF = T.mix(T.float(1), vis, inShadowArea).mul(deps.sunGround ? deps.sunGround(pos.xz) : 1);
+  const visF = deps.groundShadow.vis(xz).mul(deps.sunGround ? deps.sunGround(xz) : 1);
+
+  // ---- Where the painting runs out ----------------------------------------------------
+  // Paint coverage: the dabs drop out one by one as e passes 528 to 578 (each dab's stroke
+  // value against a rising threshold), then come back from 660 m for the horizon band.
+  const e = vEdge;
+  const dabValue = T.texture(deps.strokes, rot2(xz.div(3.4), T.float(0.6))).r.mul(0.65).add(T.texture(deps.strokes, xz.div(11)).g.mul(0.35));
+  const out = T.smoothstep(528, 578, e).mul(T.float(1).sub(T.smoothstep(660, 900, e)));
+  const need = T.mix(T.float(-0.15), T.float(1.15), out);
+  const coverage = T.smoothstep(need.sub(0.06), need.add(0.06), dabValue);
+  // Blue-pencil underdrawing: contour lines every 1.5 m of height and hatching on the
+  // shaded side, each a constant pixel width, fading out across the canvas band.
+  const hgt = pos.y;
+  const contourD = T.abs(T.fract(hgt.div(1.5).add(0.5)).sub(0.5)).mul(1.5);
+  const contourW = T.max(T.fwidth(hgt), 1e-4);
+  const contour = T.float(1).sub(T.smoothstep(contourW.mul(0.6), contourW.mul(1.6), contourD));
+  const hu = xz.x.add(xz.y).mul(0.7071);
+  const hatchD = T.abs(T.fract(hu.div(0.55)).sub(0.5)).mul(0.55);
+  const hatchW = T.max(T.fwidth(hu), 1e-4);
+  const hatchFade = T.float(1).sub(T.smoothstep(0.05, 0.16, hatchW));
+  const ndl = T.dot(nrm, s.u.sunDir);
+  const hatch = T.float(1).sub(T.smoothstep(hatchW.mul(0.5), hatchW.mul(1.4), hatchD)).mul(T.smoothstep(0.55, 0.25, ndl)).mul(hatchFade);
+  const pencilZone = T.smoothstep(536, 562, e).mul(T.float(1).sub(T.smoothstep(608, 646, e)));
+  const pencil = T.max(contour.mul(0.8), hatch.mul(0.55)).mul(pencilZone);
+  const weave = T.texture(deps.weave, xz.div(1.7)).r;
+  const canvasCol = c(recipe.canvas).mul(T.float(0.95).add(weave.mul(0.07)));
+  const bare = T.mix(canvasCol, c(recipe.pencil), pencil.mul(0.85));
 
   const material = makeSurface(s, {
     name: "terrain",
-    lit: litF.mul(k),
-    shade: shadeF.mul(k),
-    base: litF,
+    position: positionNode,
+    lit: lit.mul(k),
+    shade: shade.mul(k),
+    base: T.mix(bare, lit, coverage),
     n: nrm,
+    plainNormal: true,
     vis: visF,
     castEdge: true,
+    // The pencil lines keep their edge through the brush.
+    detail: pencil.mul(T.float(1).sub(coverage)),
   });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.frustumCulled = false;
-  mesh.name = "terrain";
-  return { mesh, material, geometry };
+  if (s.painterly) {
+    // Bare canvas is not lit: it is the surface the painting sits on. A little of the
+    // haze keeps it in the scene's depth.
+    const hazeK = T.float(1).sub(T.exp(T.length(pos.sub(T.cameraPosition)).div(s.u.hazeDistance).negate())).mul(0.4);
+    const bareCol = T.mix(bare, s.u.haze, hazeK);
+    (material as THREE.MeshBasicNodeMaterial).colorNode = T.mix(bareCol, (material as THREE.MeshBasicNodeMaterial).colorNode, coverage);
+  }
+
+  const group = new THREE.Group();
+  group.name = "terrain";
+  type Level = { whole?: THREE.Mesh; holes?: THREE.Mesh[] };
+  const levels: Level[] = [];
+  const meshFor = (geo: THREE.BufferGeometry, k: number) => {
+    const m = new THREE.Mesh(geo, material);
+    m.frustumCulled = false;
+    m.matrixAutoUpdate = false;
+    m.userData.lvl = new THREE.Vector4(0, 0, NEAR.step * 2 ** k, k);
+    m.name = `terrain:${k}`;
+    group.add(m);
+    return m;
+  };
+  for (let k = 0; k < CLIP_LEVELS; k++) {
+    if (k === 0) levels.push({ whole: meshFor(whole, 0) });
+    else levels.push({ holes: holes.map((h) => meshFor(h, k)) });
+  }
+
+  /** Re-centres the levels on the camera. Cheap; call every frame the camera moved. */
+  const update = (camera: THREE.Camera) => {
+    const cx = camera.position.x;
+    const cz = camera.position.z;
+    camXZ.value.set(cx, cz);
+    let prev: [number, number] = [0, 0];
+    for (let k = 0; k < CLIP_LEVELS; k++) {
+      const cellK = NEAR.step * 2 ** k;
+      const ox = Math.floor(cx / (2 * cellK)) * 2 * cellK;
+      const oz = Math.floor(cz / (2 * cellK)) * 2 * cellK;
+      const L = levels[k];
+      if (L.whole) L.whole.userData.lvl.set(ox, oz, cellK, k);
+      if (L.holes) {
+        const hx = Math.round((prev[0] - ox) / cellK);
+        const hz = Math.round((prev[1] - oz) / cellK);
+        L.holes.forEach((m, i) => {
+          const on = i === hz * 2 + hx;
+          m.visible = on;
+          if (on) m.userData.lvl.set(ox, oz, cellK, k);
+        });
+      }
+      prev = [ox, oz];
+    }
+  };
+  update(new THREE.PerspectiveCamera());
+  return { mesh: group, material, update, edge: vEdge };
 }

@@ -1,7 +1,7 @@
 import { toHalf, Fnv } from "./bits.ts";
 import { atan2, cos, exp, PI, sin, smoothstep, TAU } from "./dmath.ts";
 import { edgeDistance, makeWobble } from "./edge.ts";
-import { sampleGrid, worldHeight } from "./grid.ts";
+import { sampleFlora, sampleGrid, worldHeight } from "./grid.ts";
 import { createNoise2, fbm, type Noise2 } from "./noise.ts";
 import { LONE_TREE_MEADOW, resolveRecipe, type PoiKind, type Recipe } from "./recipe.ts";
 import { createRng, type Rng } from "./rng.ts";
@@ -951,14 +951,6 @@ function bakeFlora(recipe: Recipe, pois: Placed[], rocks: Rock[], path: Path, eA
   return out;
 }
 
-export function sampleFlora(flora: Uint8Array, x: number, z: number, channel: number): number {
-  const { n, half } = FLORA;
-  const step = (2 * half) / n;
-  const ix = Math.floor((x + half) / step);
-  const iz = Math.floor((z + half) / step);
-  if (ix < 0 || iz < 0 || ix >= n || iz >= n) return 0;
-  return flora[(iz * n + ix) * 4 + channel] / 255;
-}
 
 // ---------------------------------------------------------------------------------------------
 // Woods on the far hills: rings out from the core, spacing growing with distance so a mass

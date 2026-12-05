@@ -2,20 +2,20 @@ import * as THREE from "three/webgpu";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { readSwitches, type Switches } from "./switches";
 import { createRng } from "./world/rng";
-import { viewPose } from "./views";
-import { createLayout } from "./engine/layout";
-import { LONE_TREE_MEADOW } from "./engine/recipe";
-import { T, composeCloudShadows, createShared, type N } from "./engine/paint";
+import { createGround, createWorldClient } from "./world/client";
+import { LONE_TREE_MEADOW, RECIPES, lookAt } from "./world/recipe";
+import type { CamPose, Vec3 } from "./world/types";
+import { composeCloudShadows, createShared } from "./engine/paint";
 import { canvasWeave, lowNoise, cloudShadowField, flowerAtlas, grassAtlas, groundStrokes, leafAtlas } from "./engine/textures";
-import { createHeightField, createTerrain } from "./engine/terrain";
-import { buildTreeModel, createTree, treeOccluders } from "./engine/tree";
+import { createTerrain, createWorldMaps } from "./engine/terrain";
+import { createTree, treeOccluders } from "./engine/tree";
 import { createProps } from "./engine/props";
 import { createWoods } from "./engine/woods";
-import { bakeGroundShadow, shadowUv, stillVisAt } from "./engine/shadow";
+import { bakeGroundShadow, stillVisAt } from "./engine/shadow";
 import { createCharacter } from "./engine/character";
 import { createSunShadow } from "./engine/sunshadow";
 import { createGrass } from "./engine/grass";
-import { createFlowers, FLOWER_DEFAULT } from "./engine/flowers";
+import { createFlowers } from "./engine/flowers";
 import { createSky } from "./engine/sky";
 import { createPost } from "./engine/post";
 import {
@@ -35,14 +35,27 @@ import {
   type Step,
 } from "./engine/perf";
 
-// Phase 0: one static painting, Lone Tree Meadow, with an orbit camera. There is no
-// HUD and nothing to press: the page is the canvas.
+// One world at a time, built from a seed by the generator in a worker (src/world), painted
+// by the engine (src/engine). There is no HUD and no text in play: the page is the canvas.
 
 // The canvas and the painterly passes run at no more than this many pixels. On a high-DPR
 // screen the browser scales the finished painting up; the brush work is softer than a device
 // pixel anyway.
 const SCENE_PIXEL_CAP = 1.3e6;
 const FROZEN_TIME = 7.3; // seconds of world time shown when motion is frozen
+const DEG = Math.PI / 180;
+/** The narrowest horizontal field of view a frame keeps, in degrees. */
+const MIN_HFOV = 28;
+/** How far a tall frame may widen its vertical field of view to keep MIN_HFOV. */
+const MAX_VFOV = 60;
+/** Landscape frames keep the composed field of view; a tall one widens to keep MIN_HFOV across. */
+function fitFov(fov: number, aspect: number): number {
+  const keep = (2 * Math.atan(Math.tan((MIN_HFOV / 2) * DEG) / aspect)) / DEG;
+  return Math.max(fov, Math.min(keep, MAX_VFOV));
+}
+/** While the first world builds, the page is bare primed canvas; the painting fades in over it. */
+const PAINT_IN_MS = 1400;
+const PAINT_IN_REDUCED_MS = 400;
 
 type Bench = {
   backend: string;
@@ -70,6 +83,10 @@ type WS = {
   stage: string;
   error?: string;
   stats?: Record<string, unknown>;
+  /** The world's seed, layout hash and generation time in the worker (ms). */
+  seed?: number;
+  hash?: string;
+  genMs?: number;
   perf?: PassTimes;
   /** ?perf=1 on WebGPU: medians over the last 120 live frames, each pass charged only the GPU
    *  time it adds after the passes before it (engine/perf.ts, LiveGpuTimer). */
@@ -125,6 +142,13 @@ async function start(sw: Switches) {
   if (!webgpu && !hasWebGL2()) return showStill("no WebGPU or WebGL2");
 
   const canvas = document.getElementById("world") as HTMLCanvasElement;
+  // The page shows bare primed canvas (world.css) until the first frame is painted.
+  canvas.style.opacity = "0";
+  // The world builds in its worker while the renderer starts and the brushes are made.
+  ws.stage = "world";
+  const client = createWorldClient();
+  const built = client.generate(sw.seed);
+  const viewsP = sw.capture ? built.then(() => client.views()) : null;
   const painterly = sw.painterly;
   ws.painterly = painterly;
   const renderer = new THREE.WebGPURenderer({
@@ -155,11 +179,6 @@ async function start(sw: Switches) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr);
 
-  // The world.
-  ws.stage = "layout";
-  const layout = createLayout(sw.seed);
-  const rng = createRng(sw.seed).fork("scene");
-  const s = createShared(LONE_TREE_MEADOW, { painterly });
   ws.stage = "textures";
   const tex = {
     grass: grassAtlas(sw.seed ^ 0x9e37),
@@ -169,62 +188,78 @@ async function start(sw: Switches) {
     weave: canvasWeave(sw.seed ^ 0x0b5e),
     noise: lowNoise(sw.seed ^ 0x51a7),
   };
-  s.noise = tex.noise;
-  ws.stage = "height";
-  const height = createHeightField(layout);
-  const model = buildTreeModel(layout, rng.fork("tree"));
-  // Cloud shadows, phased for the view the player actually opens on (its pose at the real
-  // aspect, in capture mode the requested view): its foreground in shade, and the tree,
-  // boulder and figure in sun. fitView() calls this while the view is still composed.
   const cloudField = cloudShadowField(sw.seed ^ 0x3c6e);
+  ws.stage = "world";
+  const { world, ms: genMs } = await built;
+  ws.seed = world.seed;
+  ws.hash = world.hash;
+  ws.genMs = genMs;
+  const recipe = RECIPES[world.recipe] ?? LONE_TREE_MEADOW;
+  const look = lookAt(recipe, world.hour, world.accentColor);
+  const rng = createRng(world.seed).fork("scene");
+  const s = createShared(look, { painterly });
+  s.noise = tex.noise;
   s.clouds = { texture: cloudField.texture };
-  const phaseClouds = (eye: [number, number, number], target: [number, number, number], time: number) => {
-    const tb = layout.tree.base;
+  const ground = createGround(world);
+  ws.stage = "maps";
+  const maps = createWorldMaps(world);
+  const treeBase = world.tree.base;
+  // Cloud shadows, phased for the view the player opens on (at the real aspect; in capture
+  // mode the requested view): its foreground in shade, the tree, the points of interest and
+  // the figure in sun. fitView() calls this while the view is still composed.
+  const phaseClouds = (eye: Vec3, target: Vec3, time: number) => {
     const keepLit: [number, number][] = [
-      [tb[0], tb[2]],
-      [layout.boulder.center[0], layout.boulder.center[2]],
-      [layout.figure.base[0], layout.figure.base[2]],
+      [treeBase[0], treeBase[2]],
+      [world.arrival.figure[0], world.arrival.figure[2]],
+      ...world.pois.map((p) => [p.pos[0], p.pos[2]] as [number, number]),
     ];
-    for (let i = 0; i < 8; i++) keepLit.push([tb[0] + 14 * Math.cos((i * Math.PI) / 4), tb[2] + 14 * Math.sin((i * Math.PI) / 4)]);
+    for (let i = 0; i < 8; i++) keepLit.push([treeBase[0] + 14 * Math.cos((i * Math.PI) / 4), treeBase[2] + 14 * Math.sin((i * Math.PI) / 4)]);
     const off = composeCloudShadows(cloudField.sample, [eye[0], eye[2]], [target[0], target[2]], keepLit, time);
     s.u.cloudOffset.value.set(off[0], off[1]);
   };
-  // Shadows: the still tree's dappled shadow is baked once on the ground (shadow.ts);
-  // everything else casts into the sun shadow map, redrawn every frame (sunshadow.ts).
-  // The plain control keeps three's stock unshadowed lighting.
-  const treeOcc = treeOccluders(model);
+  // Shadows: the still tree's dappled shadow is baked once on the ground around it
+  // (shadow.ts); everything else casts into the sun shadow map, which follows the figure
+  // and is redrawn every frame (sunshadow.ts). The plain control keeps three's stock
+  // unshadowed lighting.
+  const treeOcc = treeOccluders(world.tree);
   ws.stage = "shadow";
-  const shadowRT = bakeGroundShadow(renderer, treeOcc, s.sunDir, height.texture, height.uvOf);
-  const groundAt = (xz: N) => T.texture(height.texture, height.uvOf(xz)).r;
-  const sunShadow = painterly ? createSunShadow(renderer, s.sunDir, { heightAt: groundAt }) : null;
-  const shadowDeps = { shadowTex: shadowRT.texture, shadowUv, sunGround: sunShadow?.ground };
+  const groundShadow = bakeGroundShadow(renderer, treeOcc, s.sunDir, maps.nearHeight, [treeBase[0], treeBase[2]]);
+  const sunShadow = painterly ? createSunShadow(renderer, s.sunDir, { heightAt: maps.height }) : null;
   const sunAt = sunShadow?.at;
+  const sunGround = sunShadow?.ground;
 
   ws.stage = "scene";
-  const world = new THREE.Scene();
-  world.name = "world";
-  const terrain = createTerrain(layout, s, { strokes: tex.strokes, ...shadowDeps });
-  const tree = createTree(model, treeOcc, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes, weave: tex.weave, sunAt });
-  const props = createProps(layout, treeOcc, s, rng.fork("props"), { strokes: tex.strokes, sunAt });
-  // The walker, standing at ease where Phase 0's figure stood, facing the view.
-  const character = createCharacter(s, { sunAt, stillVis: stillVisAt(shadowRT.texture, s.sunDir, groundAt) }, { height: layout.figure.height });
-  character.object.position.set(...layout.figure.base);
-  character.object.rotation.y = layout.figure.facing;
+  const scene = new THREE.Scene();
+  scene.name = "world";
+  const terrain = createTerrain(world, maps, s, {
+    strokes: tex.strokes,
+    weave: tex.weave,
+    groundShadow,
+    sunGround,
+    pathWear: recipe.path?.wear ?? 0,
+    pathWidth: recipe.path?.width ?? 0,
+  });
+  const tree = createTree(world.tree, treeOcc, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes, weave: tex.weave, sunAt });
+  const props = createProps(world, treeOcc, s, { strokes: tex.strokes, sunAt });
+  // The walker, standing at the arrival spot facing the view.
+  const character = createCharacter(s, { sunAt, stillVis: stillVisAt(groundShadow, s.sunDir, maps.height) });
+  character.object.position.set(...world.arrival.figure);
+  character.object.rotation.y = world.arrival.facing;
   const idle = { speed: 0, grounded: true, sit: 0, seat: 0 };
   character.setStill(idle, FROZEN_TIME);
   if (sunShadow) for (const m of [...props.casters, character.mesh]) sunShadow.cast(m);
-  // The shadow window holds the figure and the boulder (Phase 1 centres it on the player).
-  const shadowFocus = new THREE.Vector3(...layout.figure.base).lerp(new THREE.Vector3(...layout.boulder.center), 0.5);
-  const woods = createWoods(layout, s, rng.fork("woods"), { leafAtlas: tex.leaf });
-  const grass = createGrass(s, { atlas: tex.grass, height, ...shadowDeps, tree: [layout.tree.base[0], layout.tree.base[2]] });
-  const flowerCount = sw.flowers ?? FLOWER_DEFAULT;
-  const flowers =
-    flowerCount > 0
-      ? createFlowers(layout, rng.fork("flowers"), s, { atlas: tex.flower, noise: tex.noise, height, ...shadowDeps }, { webgpu: isWebGPU, count: flowerCount })
-      : null;
-  world.add(terrain.mesh, tree.group, props.group, character.object, woods.mesh, grass.mesh);
-  if (flowers) world.add(flowers.mesh);
-  const sky = createSky(s, rng.fork("sky"), { strokes: tex.strokes });
+  const shadowFocus = new THREE.Vector3(...world.arrival.figure);
+  const woods = createWoods(world, s, { leafAtlas: tex.leaf });
+  const floraDeps = { maps, groundShadow, sunGround, tree: [treeBase[0], treeBase[2]] as [number, number] };
+  const grass = createGrass(s, { atlas: tex.grass, ...floraDeps });
+  const flowers = sw.flowers !== 0 ? createFlowers(s, { atlas: tex.flower, noise: tex.noise, ...floraDeps }, { webgpu: isWebGPU }) : null;
+  scene.add(terrain.mesh, tree.group, props.group, character.object, woods.mesh, grass.mesh);
+  if (flowers) scene.add(flowers.mesh);
+  const sky = createSky(s, rng.fork("sky"), {
+    strokes: tex.strokes,
+    heroAz: Math.atan2(world.arrival.camera.target[2] - world.arrival.camera.eye[2], world.arrival.camera.target[0] - world.arrival.camera.eye[0]) + 17 * DEG,
+    canopyAz: Math.atan2(world.tree.canopyCenter[2] - world.arrival.camera.eye[2], world.tree.canopyCenter[0] - world.arrival.camera.eye[0]),
+  });
   // On WebGL2 the sky draws inside the world pass. Each render() into the multisampled
   // scene target ends in a resolve, so a separate sky pass made ANGLE store, resolve and
   // reload the 4x attachments: about 0.8 ms of the sky's 1.2 ms on this Mac. Drawn after
@@ -233,17 +268,16 @@ async function start(sw: Switches) {
   const skyInWorld = !isWebGPU;
   if (skyInWorld) {
     sky.dome.renderOrder = 10;
-    world.add(sky.dome, sky.clouds);
+    scene.add(sky.dome, sky.clouds);
   }
 
   if (!painterly) {
     // The control: plain three.js lighting, a sun and a hemisphere light.
-    const r = LONE_TREE_MEADOW;
     const lin = (c: number[]) => new THREE.Color().setRGB(c[0], c[1], c[2], THREE.LinearSRGBColorSpace);
-    const sun = new THREE.DirectionalLight(lin(r.sun), 3.2);
+    const sun = new THREE.DirectionalLight(lin(look.sun), 3.2);
     sun.position.copy(s.sunDir).multiplyScalar(100);
-    const hemi = new THREE.HemisphereLight(lin(r.skyMid), lin(r.grassDeep[0]), 1.1);
-    world.add(sun, sun.target, hemi);
+    const hemi = new THREE.HemisphereLight(lin(look.skyMid), lin(look.grassDeep[0]), 1.1);
+    scene.add(sun, sun.target, hemi);
     // Where the clouds render in the sky's own scene, they need the same lights there, or
     // the control's standard material draws them black.
     if (!skyInWorld) sky.scene.add(sun.clone(), hemi.clone());
@@ -253,48 +287,41 @@ async function start(sw: Switches) {
   const clock = new THREE.Timer();
   let worldTime = FROZEN_TIME;
 
-  // Camera and controls.
+  // Camera and controls. The arrival view is the generator's composed one (PRD rule 6); in
+  // capture mode, the look test's view N on its fixed seed.
+  const views = viewsP ? await viewsP : null;
   const viewIndex = sw.view ?? 0;
-  const pose = viewPose(layout, viewIndex);
-  const camera = new THREE.PerspectiveCamera(pose.fov, 1, 0.3, 9000);
-  camera.position.set(...pose.position);
+  const pose: CamPose = views ? views[Math.min(viewIndex, views.length - 1)] : world.arrival.camera;
+  const camera = new THREE.PerspectiveCamera(pose.fov, 1, 0.3, 12000);
+  camera.position.set(...pose.eye);
   camera.lookAt(...pose.target);
   const controls = new OrbitControls(camera, canvas);
   controls.target.set(...pose.target);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
-  // The limits must admit every composed pose, or update() silently moves the camera
-  // off it: the arrival and flowers views look up at the tree (polar 94 and 106
-  // degrees) and the rise view stands about 90 m from its target. The ground clamp in
-  // the loop keeps an orbiting camera above the land instead.
-  controls.minDistance = 8;
+  controls.minDistance = 4;
   controls.maxDistance = 220;
   controls.minPolarAngle = 0.18 * Math.PI;
-  controls.maxPolarAngle = 0.6 * Math.PI;
+  controls.maxPolarAngle = 0.62 * Math.PI;
   controls.rotateSpeed = 0.6;
   controls.zoomSpeed = 0.7;
   controls.enabled = !sw.capture;
-  // Until someone drags, the composed pose follows the frame's shape: a phone held
-  // upright turns toward the tree and widens (src/views.ts). After that the camera is
-  // theirs, and only the field of view keeps fitting the frame. resize() calls this.
+  // Until someone drags, the composed pose holds and only the field of view fits the
+  // frame's shape. resize() calls this.
   let composed = true;
   controls.addEventListener("start", () => (composed = false));
   const fitView = (aspect: number) => {
-    const p = viewPose(layout, viewIndex, aspect);
-    camera.fov = p.fov;
+    camera.fov = fitFov(pose.fov, aspect);
     if (!composed) return;
-    phaseClouds(p.position, p.target, worldTime);
-    camera.position.set(...p.position);
-    controls.target.set(...p.target);
-    camera.lookAt(...p.target);
+    phaseClouds(pose.eye, pose.target, worldTime);
+    camera.position.set(...pose.eye);
+    controls.target.set(...pose.target);
+    camera.lookAt(...pose.target);
     controls.update();
-    if (camera.position.distanceTo(new THREE.Vector3(...p.position)) > 0.01) {
-      console.warn(`[wanderseam] orbit limits moved view ${viewIndex} off its composed pose`);
-    }
   };
 
-  const post = painterly ? createPost(s, { weave: tex.weave, strokes: tex.strokes, noise: tex.noise }, { brush: sw.brush ?? LONE_TREE_MEADOW.brush }) : null;
+  const post = painterly ? createPost(s, { weave: tex.weave, strokes: tex.strokes, noise: tex.noise }, { brush: sw.brush ?? look.brush }) : null;
   // Set whenever something on screen changes outside the camera and the clock (see the loop).
   let dirty = true;
   const invalidate = () => {
@@ -346,7 +373,7 @@ async function start(sw: Switches) {
     if (controls.enabled && controls.update()) {
       changed = true;
       // Stay above the ground.
-      const floor = layout.height(camera.position.x, camera.position.z) + 0.5;
+      const floor = ground.height(camera.position.x, camera.position.z) + 0.5;
       if (camera.position.y < floor) camera.position.y = floor;
     }
     return changed;
@@ -360,13 +387,14 @@ async function start(sw: Switches) {
     s.u.camUp.value.copy(basis.y);
     s.u.camForward.value.copy(basis.z).negate();
     s.u.pixelScale.value = sceneH / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+    terrain.update(camera);
     flowers?.update(camera);
     sunShadow?.focus(shadowFocus);
   };
 
   // A frame is a list of labelled passes, so the bench can time each one alone.
   const steps: Step[] = [];
-  if (sunShadow) steps.push(["shadow", () => sunShadow.render(world)]);
+  if (sunShadow) steps.push(["shadow", () => sunShadow.render(scene)]);
   if (flowers?.computeNodes.length) steps.push(["flowers:cull", () => renderer.compute(flowers.computeNodes)]);
   steps.push(
     [
@@ -375,7 +403,7 @@ async function start(sw: Switches) {
         renderer.setRenderTarget(post ? post.sceneRT : null);
         renderer.setMRT(post ? post.mrt : null);
         renderer.autoClear = true;
-        renderer.render(world, camera);
+        renderer.render(scene, camera);
         renderer.autoClear = false;
         renderer.setMRT(null);
       },
@@ -401,7 +429,7 @@ async function start(sw: Switches) {
   ws.stage = "compile";
   renderer.setRenderTarget(post ? post.sceneRT : null);
   renderer.setMRT(post ? post.mrt : null);
-  await renderer.compileAsync(world, camera);
+  await renderer.compileAsync(scene, camera);
   if (!skyInWorld) await renderer.compileAsync(sky.scene, camera);
   renderer.setMRT(null);
 
@@ -612,7 +640,7 @@ async function start(sw: Switches) {
     }
   };
 
-  if (import.meta.env.DEV) Object.assign(window, { __wsDev: { camera, controls, invalidate, layout, s, character } });
+  if (import.meta.env.DEV) Object.assign(window, { __wsDev: { camera, controls, invalidate, world, ground, s, character, terrain } });
   ws.stage = "warm";
   // A few frames so every pipeline and texture is warm before anyone looks.
   for (let i = 0; i < 3; i++) renderFrame();
@@ -625,11 +653,19 @@ async function start(sw: Switches) {
     woods: woods.count,
     frozen,
     view: viewIndex,
-    seed: sw.seed,
-    brush: sw.brush ?? LONE_TREE_MEADOW.brush,
+    seed: world.seed,
+    hash: world.hash,
+    genMs,
+    genStages: world.stageMs,
+    brush: sw.brush ?? look.brush,
   };
   run();
   await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+  // The painting arrives on the canvas: an opacity fade, shorter under reduced motion.
+  // Capture mode shows it at once.
+  canvas.style.opacity = "";
+  if (!sw.capture)
+    canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: sw.reducedMotion ? PAINT_IN_REDUCED_MS : PAINT_IN_MS, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
   ws.stage = "ready";
   ws.ready = true;
   if (sw.perf && !isWebGPU && !sw.capture) {

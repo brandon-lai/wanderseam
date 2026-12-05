@@ -1,4 +1,4 @@
-import { EDGE, FAR, NEAR, type Grid } from "./types.ts";
+import { EDGE, FAR, FLORA, NEAR, type Grid } from "./types.ts";
 import { smoothstep } from "./dmath.ts";
 
 // Bilinear samplers over the generated grids (row-major: index = iz * n + ix). The walkable
@@ -49,3 +49,13 @@ export function worldHeight(near: Float32Array, far: Float32Array, x: number, z:
 }
 
 export const inCore = (e: number) => e < EDGE.clamp;
+
+/** Flora map channel at a point, 0 to 1 (nearest texel; 0 outside the map). */
+export function sampleFlora(flora: Uint8Array, x: number, z: number, channel: number): number {
+  const { n, half } = FLORA;
+  const step = (2 * half) / n;
+  const ix = Math.floor((x + half) / step);
+  const iz = Math.floor((z + half) / step);
+  if (ix < 0 || iz < 0 || ix >= n || iz >= n) return 0;
+  return flora[(iz * n + ix) * 4 + channel] / 255;
+}
