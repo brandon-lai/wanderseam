@@ -1,0 +1,155 @@
+71d93f: ok
+1270ca: ok
+fe0807: ok
+21ba34: ok
+b13cb4: ok
+a73b45: ok
+74f6a6: ok
+4fd830: ok
+3be535: ok
+233275: ugly - huge untextured white field with contour lines
+17b936: ok
+34fa31: ok
+739fc4: ok
+fac449: ok
+f4357e: ok
+c3afd6: ok
+e7d93d: ok
+d4551e: ok
+653b5a: ok
+eb02a0: ok
+12eb04: ok
+eb2c2e: ok
+f7fc99: ugly - flat gray sky and black blob mountains look unfinished
+26e14e: ok
+8502ce: ok
+6aa832: ok
+03eb3d: ok
+3d9f76: ok
+014131: ok
+8b9289: ok
+6e65f7: ok
+def393: ok
+9329fd: ok
+329331: ugly - huge untextured white field with contour lines
+985274: ok
+8ce575: ok
+402668: ok
+480d3e: ok
+251430: ok
+fc24b4: ok
+650d53: ok
+e235f6: ok
+77daca: ok
+74d63c: ugly - white untextured hole cut into the grass
+65f1a2: ugly - untextured white terrain with contour lines
+04b597: ok
+aed738: ok
+4dbe3b: ok
+6350a2: ugly - huge untextured white field with contour lines
+4854f5: ok
+bf028c: ok
+82cdf3: ok
+1f32ae: ok
+c8a3f5: ugly - huge untextured white field with contour lines
+72dd15: ok
+4cdc56: ok
+2ef264: ok
+b90408: ok
+b2bab5: ok
+a6065e: ok
+283bba: ok
+9acfd4: ok
+daa2dc: ok
+d1b93a: ok
+aa7e77: ok
+b2322e: ok
+bd1899: ugly - untextured white terrain with contour lines
+c4f32c: ugly - stark white untextured band across the valley
+646e85: ok
+3aef15: ok
+49c002: ok
+b8253d: ok
+7a5899: ok
+072570: ok
+f39fb8: ok
+7b7687: ok
+d74dcf: ok
+30e930: ok
+b568b1: ugly - untextured white terrain with contour lines
+2856b3: ok
+16709a: ok
+411c9b: ok
+4d98c4: ugly - untextured white terrain with contour lines
+fe1271: ok
+2aeb0b: ok
+1f0e91: empty - foreground is a large flat featureless green plane
+de4b7a: ok
+e668d4: ok
+4a58de: ok
+9eaebe: ok
+393bb8: ok
+4cff6a: ok
+8dfcad: ugly - huge untextured white field with contour lines
+0a99f8: ok
+d5566c: ok
+e8ed6b: ok
+67c7c1: ok
+618ffc: ok
+b8ee1f: ok
+9cba02: ugly - untextured white terrain with contour lines
+5ed58c: ugly - untextured white terrain with contour lines
+f4ea0c: ok
+7aca1c: ok
+b62f41: ok
+a1cd71: ok
+c4298c: ugly - untextured white terrain with contour lines
+ddd386: ok
+5c7929: ok
+80804b: ugly - untextured white terrain with contour lines
+bf37f2: ok
+b3465f: ok
+3eca23: ok
+421d9d: ok
+811ee7: ok
+d40636: ok
+9dfed8: ok
+2554c9: ok
+be44aa: ok
+ab8610: ok
+a86910: ugly - camera is inside a huge path mesh filling the view
+be4401: ok
+bb7d34: ok
+70e71f: ok
+177e65: ok
+851faf: ok
+032485: ok
+bebfd7: ugly - untextured white terrain with contour lines
+a30c3b: ok
+21fbfa: ok
+880014: ok
+193363: ok
+189adb: ugly - huge untextured white field with contour lines
+39832b: ok
+3379f4: ok
+576f85: ok
+a07e8c: ok
+9dd264: ok
+09fe4e: ok
+00a510: ok
+3841a0: ok
+b7d296: ugly - untextured white terrain with contour lines
+8ac4c7: ok
+7dc7ba: ok
+0cdb2b: ok
+9abb65: ok
+ffbf02: ugly - huge untextured white field with contour lines
+a43f8f: ok
+5ac53c: ok
+0a13e2: ok
+b094f6: ok
+ea122a: ugly - huge untextured white field with contour lines
+54c628: ok
+8c6460: ok
+37ad62: ok
+20320c: ok

@@ -1,0 +1,96 @@
+{
+ "seed": 648952733,
+ "sha": "ac402e3",
+ "spacing": 200,
+ "edge": 555,
+ "band": [
+  0.085,
+  0.115
+ ],
+ "startedAt": "2026-12-05T18:04:25.082Z",
+ "load": [
+  [
+   4.54,
+   4.75,
+   4.44
+  ],
+  [
+   4.33,
+   4.58,
+   4.41
+  ]
+ ],
+ "hash": "e714116b",
+ "genMs": 728.5,
+ "sweep": {
+  "views": 91,
+  "imageFails": [],
+  "checks": {
+   "total": 0,
+   "counts": {
+    "nan": 0,
+    "fallThrough": 0,
+    "pastEdge": 0,
+    "stuck": 0,
+    "slopeStand": 0,
+    "slopeTerrain": 0,
+    "slopeClimb": 0,
+    "slopeSlide": 0,
+    "cameraInSolid": 0,
+    "cameraInCanopy": 0,
+    "cameraUnderGround": 0,
+    "figureShare": 0
+   }
+  }
+ },
+ "plants": [
+  {
+   "kind": "camera-in-rock",
+   "file": "plants/camera-in-rock.jpg",
+   "image": {
+    "dark": 0,
+    "hole": 0,
+    "flat": 30,
+    "ground": 675,
+    "fails": []
+   }
+  },
+  {
+   "kind": "hole",
+   "file": "plants/hole.jpg",
+   "image": {
+    "dark": 0,
+    "hole": 19,
+    "flat": 0,
+    "ground": 630,
+    "fails": [
+     "hole"
+    ]
+   }
+  },
+  {
+   "kind": "painterly-off",
+   "file": "plants/painterly-off.jpg",
+   "image": {
+    "dark": 0,
+    "hole": 0,
+    "flat": 1,
+    "ground": 630,
+    "fails": []
+   }
+  },
+  {
+   "kind": "flora-off",
+   "file": "plants/flora-off.jpg",
+   "image": {
+    "dark": 0,
+    "hole": 0,
+    "flat": 297,
+    "ground": 630,
+    "fails": [
+     "flat"
+    ]
+   }
+  }
+ ]
+}

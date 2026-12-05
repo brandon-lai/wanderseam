@@ -293,7 +293,9 @@ async function collect() {
   const score = JSON.parse(readFileSync(join(outDir, "score.json"), "utf8"));
   const { copyFileSync } = await import("node:fs");
   const { execFileSync } = await import("node:child_process");
-  const slug = (s) => s.replace(/[^a-z0-9.,-]+/gi, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  // A minus sign on a number becomes "m" (sweep 19 at -200,-200 is "at-m200,m200"): the
+  // separator rule below would otherwise swallow it and name the wrong spot.
+  const slug = (s) => s.replace(/(^|[^0-9.])-(?=\d)/g, "$1m").replace(/[^a-z0-9.,-]+/gi, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
   writeFileSync(join(outDir, "mapping.json"), JSON.stringify(mapping, null, 1));
   for (const [seed, sm] of Object.entries(mapping.seeds)) {
     const out = join(outDir, String(seed));
