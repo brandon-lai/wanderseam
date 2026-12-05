@@ -55,7 +55,7 @@ All are harmless in production.
 | Switch | Effect |
 | --- | --- |
 | `?capture=1` | Fixed seed, frozen frame (no wind, no cloud drift), camera pose from `&view=N` (0 to 3). Screenshots repeat exactly. |
-| `&view=N` | Camera pose: 0 arrival, 1 backlit from the far side, 2 low through the flowers, 3 wide from the hill. Also works without `capture`. |
+| `&view=N` | Camera pose: 0 arrival, 1 from the shade side against the light, 2 low among the flowers, 3 wide from up the slope. Also works without `capture`. |
 | `?gl=2` | Forces the WebGL2 backend. |
 | `?perf=1` | Overlay with frame time, per-pass GPU timings (timestamp queries where available), backend name and resolution scale. Also on `window.__ws.perf`. |
 | `&brush=B` | Brush strength from 0 (gouache) to 1 (impasto). Lone Tree Meadow is 1. |

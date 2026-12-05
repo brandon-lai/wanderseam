@@ -156,6 +156,17 @@ export async function launch({ gpu = true, headed = false, webgl = true, windowS
         if (file) writeFileSync(file, buf);
         return buf;
       },
+      // Saves window.__ws.grab()'s PNG. It comes over in 1 MB slices, because a single
+      // multi-megabyte Runtime.evaluate reply (6 MB at DPR 2) stalls the session.
+      async grab(file, timeoutMs = 120000) {
+        const n = await evaluate("window.__ws.grab().then((d) => ((window.__wsGrab = d), d.length))", timeoutMs);
+        let d = "";
+        for (let i = 0; i < n; i += 1 << 20) d += await evaluate(`window.__wsGrab.slice(${i}, ${i + (1 << 20)})`);
+        await evaluate("delete window.__wsGrab");
+        const buf = Buffer.from(d.slice(d.indexOf(",") + 1), "base64");
+        if (file) writeFileSync(file, buf);
+        return buf;
+      },
       async close() {
         await send("Target.closeTarget", { targetId });
       },

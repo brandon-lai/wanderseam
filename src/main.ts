@@ -56,6 +56,8 @@ type WS = {
   stats?: Record<string, unknown>;
   perf?: PassTimes;
   bench?: (frames?: number) => Promise<Bench>;
+  /** One frame at the drawing-buffer size, read back from a render target, as a PNG data URL. */
+  grab?: () => Promise<string>;
   setBrush?: (b: number) => void;
 };
 
@@ -107,6 +109,9 @@ async function start(sw: Switches) {
   const renderer = new THREE.WebGPURenderer({
     canvas,
     antialias: !painterly,
+    // The sky covers every pixel, so the canvas is opaque. Otherwise alpha-to-coverage edges
+    // (alpha below 1) let the page show through the control's foliage.
+    alpha: false,
     forceWebGL: !webgpu,
     trackTimestamp: sw.perf,
     powerPreference: "high-performance",
@@ -197,6 +202,9 @@ async function start(sw: Switches) {
     sun.position.copy(s.sunDir).multiplyScalar(100);
     const hemi = new THREE.HemisphereLight(lin(r.skyMid), lin(r.grassDeep[0]), 1.1);
     world.add(sun, sun.target, hemi);
+    // The clouds render in the sky's own scene, so they need the same lights there, or
+    // the control's standard material draws them black.
+    sky.scene.add(sun.clone(), hemi.clone());
   }
 
   // Camera and controls.
@@ -414,6 +422,48 @@ async function start(sw: Switches) {
       },
     };
     return result;
+  };
+
+  // The gate's captures use this, because headless Chrome's screenshot never returns at
+  // DPR 2 with the full scene, and headed screenshots are colour-managed. It's the same
+  // frame the canvas shows, rendered into a target instead (Phase 4's postcards need it too).
+  ws.grab = async () => {
+    benching = true;
+    run();
+    const w = buffer.x;
+    const h = buffer.y;
+    const rt = new THREE.RenderTarget(w, h);
+    try {
+      if (post) post.setOutput(rt);
+      // The plain control reaches the canvas through three's own output pass (a multisampled
+      // linear buffer, then the sRGB conversion). An output render target runs that same path.
+      else renderer.setOutputRenderTarget(rt);
+      renderFrame();
+      const px = (await renderer.readRenderTargetPixelsAsync(rt, 0, 0, w, h)) as Uint8Array;
+      // WebGPU reads rows top-down; WebGL's readPixels reads them bottom-up.
+      const row = w * 4;
+      const out = new Uint8ClampedArray(w * h * 4);
+      for (let y = 0; y < h; y++) {
+        const src = isWebGPU ? y : h - 1 - y;
+        out.set(px.subarray(src * row, src * row + row), y * row);
+      }
+      for (let i = 3; i < out.length; i += 4) out[i] = 255;
+      const oc = new OffscreenCanvas(w, h);
+      oc.getContext("2d")!.putImageData(new ImageData(out, w, h), 0, 0);
+      const blob = await oc.convertToBlob({ type: "image/png" });
+      return await new Promise<string>((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result as string);
+        fr.onerror = () => reject(fr.error);
+        fr.readAsDataURL(blob);
+      });
+    } finally {
+      post?.setOutput(null);
+      renderer.setOutputRenderTarget(null);
+      rt.dispose();
+      benching = false;
+      run();
+    }
   };
 
   ws.stage = "warm";

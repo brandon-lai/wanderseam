@@ -230,7 +230,9 @@ export function createProps(layout: Layout, model: TreeModel, treeOcc: Occluders
     const k = T.float(1).add(tri.mul(0.55));
     const moss = T.smoothstep(0.55, 0.9, nw.y).mul(T.smoothstep(0.45, 0.6, T.texture(deps.strokes, pw.xz.div(3.1)).g));
     const lit = T.mix(c3(recipe.stone), c3(recipe.grassLit[1]), moss.mul(0.55)).mul(k);
-    const shade = T.mix(c3(recipe.stone).mul(0.82), c3(recipe.grassDeep[2]), moss.mul(0.5)).mul(k);
+    // The shade albedo is red-heavy so that, under the recipe's cyan shadow colour, the
+    // rock reads as a cool blue-grey rather than teal.
+    const shade = T.mix(c3(recipe.stone).mul(T.vec3(1.1, 0.53, 0.62)), c3(recipe.grassDeep[2]), moss.mul(0.5)).mul(k);
     const mat = makeSurface(s, {
       name: "boulder",
       lit,
@@ -239,6 +241,7 @@ export function createProps(layout: Layout, model: TreeModel, treeOcc: Occluders
       n: nw,
       vis: T.attribute("vis", "float"),
       ao: T.attribute("ao", "float"),
+      form: 0.4,
     });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = "boulder";

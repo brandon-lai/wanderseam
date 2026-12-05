@@ -100,6 +100,7 @@ export function paint(
     translucency?: N;
     wrap?: number;
     haze?: boolean;
+    form?: number;
   },
 ): N {
   const { u } = s;
@@ -109,7 +110,12 @@ export function paint(
   const vis = (opts.vis ?? T.float(1)).mul(cloudLight(s, opts.worldPos));
   const ao = opts.ao ?? T.float(1);
   const light = bands(ndl).mul(vis);
-  const shadeCol = (opts.shade ?? opts.lit).mul(u.shadow).mul(T.mix(T.float(0.6), T.float(1), ao));
+  let shadeCol = (opts.shade ?? opts.lit).mul(u.shadow).mul(T.mix(T.float(0.6), T.float(1), ao));
+  if (opts.form) {
+    // A form wholly in cast shadow still turns, as a painter shows it: planes facing the
+    // sky stay lighter and planes facing the ground fall darker (up x1+0.8f, down x1-1.2f).
+    shadeCol = shadeCol.mul(T.float(1).add(T.float(opts.form).mul(opts.n.y.mul(0.5).add(0.5).sub(0.6)).mul(2)));
+  }
   const litCol = opts.lit.mul(u.sun);
   let col = T.mix(shadeCol, litCol, light);
   if (opts.translucency) {
@@ -142,6 +148,8 @@ export type SurfaceSpec = {
   translucency?: N;
   wrap?: number;
   haze?: boolean;
+  /** How strongly the shade side shows the form's turn toward the sky (0 to 0.5). */
+  form?: number;
   /** The control's flat base colour (no brush texture); defaults to lit. */
   base?: N;
   /** Supply n to the control's PBR lighting too (cards and bent normals). */
@@ -172,7 +180,9 @@ export function makeSurface(s: Shared, spec: SurfaceSpec): THREE.NodeMaterial {
   if (spec.opacity) {
     m.opacityNode = spec.opacity;
     m.alphaTest = spec.alphaTest ?? 0.4;
-    m.alphaToCoverage = true;
+    // The control is stock three.js: a hard alpha test, so it writes alpha 1 like any opaque
+    // material (three's WebGL canvas always has alpha, and soft coverage edges would show the page).
+    m.alphaToCoverage = s.painterly;
   }
   m.side = spec.side ?? THREE.FrontSide;
   m.fog = false;

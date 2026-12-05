@@ -17,8 +17,9 @@ export const VIEWS: View[] = [
   // Arrival: from up the meadow, the tree on the left third with its canopy filling the
   // top-left, the figure right of it looking out over the valley, far hills under cumulus.
   { name: "arrival", eye: [-30, -20, 1.7], look: [5.1, 15.6, 6], fov: 40 },
-  // In the tree's shade, looking out across the sunlit meadow and the valley.
-  { name: "shade", eye: [7, -5, 2.2], look: [40, 50, 4], fov: 46 },
+  // From the shade side, against the light: the tree right of centre, the boulder at its
+  // foot, and a diagonal of sunlit meadow across the foreground.
+  { name: "shade", eye: [19, -22, 2.4], look: [-2, 2, 7.5], fov: 46 },
   // Down among the flowers, looking up the slope at the tree.
   { name: "flowers", eye: [-6, -30, 1.2], look: [0, 0, 9], fov: 42 },
   // From up the slope: the whole tree on its shoulder above the valley.

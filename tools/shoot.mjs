@@ -11,6 +11,8 @@
 //   REDUCED=1  prefers-reduced-motion: reduce
 //   WAIT       readiness expression (default window.__ws && window.__ws.ready)
 //   PRE        expression evaluated (and awaited) before the screenshot
+//   GRAB=1     save window.__ws.grab() (the frame read back from a render target at the
+//              drawing-buffer size) instead of a Page.captureScreenshot
 //
 // Each page is a fresh tab. Prints one JSON line per capture with the page's state.
 
@@ -52,12 +54,16 @@ try {
       const st = JSON.parse(state);
       if (env.EXPECT && st.backend !== env.EXPECT) throw new Error(`refusing: backend is ${st.backend}, expected ${env.EXPECT}`);
       const file = join(outDir, `${name}.png`);
-      await Promise.race([
-        p.shot(file),
-        sleep(60000).then(() => {
-          throw new Error("screenshot timed out");
-        }),
-      ]);
+      if (env.GRAB) {
+        await p.grab(file);
+      } else {
+        await Promise.race([
+          p.shot(file),
+          sleep(60000).then(() => {
+            throw new Error("screenshot timed out");
+          }),
+        ]);
+      }
       console.log(JSON.stringify({ name, file, url, ...st }));
     } catch (e) {
       failed++;

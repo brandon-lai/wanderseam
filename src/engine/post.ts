@@ -357,15 +357,20 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     ["brush", brushRT],
     ["composite", null],
   ];
+  // Where the composite goes: the canvas, or a render target when a frame is grabbed.
+  let output: THREE.RenderTarget | null = null;
   /** The chain as labelled steps, so a timer can wrap or serialise them. */
   const steps = (renderer: THREE.WebGPURenderer): [string, () => void][] =>
     order.map(([name, rt]) => [
       `post:${name}`,
       () => {
-        renderer.setRenderTarget(rt);
+        renderer.setRenderTarget(name === "composite" ? output : rt);
         passes[name].render(renderer);
       },
     ]);
+  const setOutput = (rt: THREE.RenderTarget | null) => {
+    output = rt;
+  };
 
-  return { sceneRT, setSize, setBrush, steps, uniforms: u };
+  return { sceneRT, setSize, setBrush, setOutput, steps, uniforms: u };
 }
