@@ -2,6 +2,8 @@
 
 **PRD roadmap, Phase 0:** "One static Lone Tree Meadow scene with an orbit camera."
 **Gate:** "Screenshot sits beside the references without standing out."
+**Live:** https://wanderseam.vercel.app ([production check](#production-check)) ·
+**Repo:** https://github.com/brandon-lai/wanderseam
 
 ## Verdict: PASS, at round 1
 
@@ -306,6 +308,52 @@ How the pause checks work (`tools/life-check.mjs`):
   `document.visibilityState` and fires `visibilitychange`.
 - **Off-screen:** this one is real. The canvas is moved out of view with a transform, and
   the IntersectionObserver fires.
+
+## Production check
+
+- **Live:** https://wanderseam.vercel.app, the default alias. It was still free when I checked
+  again at 02:58 EST on 5 Dec (404 DEPLOYMENT_NOT_FOUND), so no other alias was needed.
+- **Repo:** https://github.com/brandon-lai/wanderseam, public.
+- **Hosting:** the Vercel project `wanderseam` in team brandon-lais-projects, git-connected to
+  `main`. Every deploy comes from `git push`; `vercel deploy` was never run.
+- **The build,** from Vercel's log for 8b16a62:
+  - `.vercelignore` removed 71 files before the build, including `/docs` and `/tools`;
+  - `npm ci`, which found 0 vulnerabilities;
+  - `tsc --noEmit && vite build`, on Node 22.x.
+  - The first deploy, f0b8049, built on the project's default Node, 26.x. 8b16a62 pins
+    `engines` to `22.x`, the major everything was verified on.
+- **SHA check for 8b16a62:**
+  - GitHub's commit status says "Vercel: success" ("Deployment has completed").
+  - The production deployment behind wanderseam.vercel.app is
+    dpl_7B6FHESQESzCgWv2MAvXf218Y91D (source git, target production). Vercel's API gives its
+    commit as 8b16a62, which equals HEAD.
+  - Every later push repeats this check. The check for the commit that adds this section is
+    in the Phase 0 report.
+- **Smoke test:** `tools/smoke.sh` checks everything in the table below, 33 expectations,
+  and exits 1 on any failure. On 8b16a62 it passed 33 of 33.
+
+| Request | Result |
+| --- | --- |
+| `/` | 200, text/html |
+| `/no-such-page`, `/deep/missing/path.html` | 404, with the painted not-found page. Its stylesheet and font load at nested paths too (rendered at 390 wide). |
+| `/og.jpg` | 200, image/jpeg, 1200×630, composed from an engine capture. It and the icons are byte-identical to `public/`. |
+| `/favicon.svg`, `/favicon-32.png` (32×32), `/apple-touch-icon.png` (180×180) | 200, each with the right content type |
+| `/still.jpg`, `/still-tall.jpg` | 200, image/jpeg |
+| `/local/`, `/local/prd/elsewhere-prd.pdf`, `/docs/gates/phase-0.md`, `/src/main.ts`, `/tools/bench.mjs`, `/README.md`, `/package.json`, `/vercel.json`, `/.vercelignore` | 404: only the build output is served |
+| Head tags | title, description, `og:title`, `og:description`, `og:url`, `og:image` (1200×630) with `og:image:alt`, `twitter:card` (`summary_large_image`) with `twitter:image:alt`, and `theme-color` |
+| Caching | `/assets/*`, whose names carry a content hash: `public, max-age=31536000, immutable`. HTML: `max-age=0, must-revalidate`. |
+
+**The live render,** taken on f0b8049's deploy in headless Chrome 158, on this Mac's GPU at
+1440×900 and DPR 1. 8b16a62 serves the same content-hashed files (`main-Gm_XasVm.js`,
+`main-BVtaGeLn.css`), so it holds for both.
+- `/?capture=1&view=0` ran on WebGPU: 320,000 flowers, 98,304 grass tufts, 3,306 leaf cards
+  and 17 clouds, with no console warnings.
+- `&gl=2` ran on WebGL2. Against the WebGPU frame, the mean absolute difference was 0.23 of
+  255; 0.04% of pixels were off by more than 16, and the largest difference was 39.
+- `/` with no switches ran live on WebGPU, not frozen.
+- With the GPU, WebGL and WebGPU all off, `/` at 390×844 showed the still and its one line
+  of copy.
+- These frames are local only, in `local/prod/`.
 
 ## Before Phase 1
 

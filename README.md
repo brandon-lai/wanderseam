@@ -53,6 +53,7 @@ npm ci
 npm run dev        # Vite dev server
 npm run build      # typecheck + production build into dist/
 npm run palette    # regenerate src/palette.gen.ts and src/tokens.gen.css from tools/palette.mjs
+tools/smoke.sh     # smoke-test production after a deploy (B=<url> for another deployment)
 ```
 
 Node 22 (22.12 or newer, which Vite 8 needs). Every dependency is pinned to an exact version,
