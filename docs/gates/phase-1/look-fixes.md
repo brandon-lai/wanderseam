@@ -1,0 +1,45 @@
+# Phase 1 look fixes (the Phase 0 "Before Phase 1" list)
+
+Each fix is its own commit on `phase-1`. Evidence is the before and after
+captures at 1440×900 on WebGPU (`local/p1/before/` and `local/p1/fixN/`,
+gitignored) and, where a number can say it, a measurement.
+
+| # | Fix | Commit | Evidence |
+| --- | --- | --- | --- |
+| 1 | Boulder painted in planes (icosphere cut by 20 planes, a value per plane) | d9f743b | Before: a smooth grey dome. After: flat faces, the sides sit down into the shadow. |
+| 2 | Flowers and grass tips kept out of the Kuwahara smear (MRT detail mask, radius shrinks up to 55%, sharp blend-back) | 3354d19 | Near flowers read as five-petal dabs, not blobs. Brush pass 0.57 → 0.38 ms after the grain moved to a noise texture; post 0.77 ms on WebGPU. |
+| 3 | Canvas grain broken up (warped threads, two weaves trading places, tooth in patches, filled by thick paint) | 6800a15 | Sky crops show a weave that varies by region, not a printed grid. |
+| 4 | Round trunk with bark (20 sides, bent and lobed, fissures between plates sized to survive the brush) | d9f743b | The trunk reads round in shade; buried branches keep chroma 0.058. |
+| 5 | Stronger accent (rucksack upright in full sun) | d9f743b | `pixel-stats`: warm peak chroma 0.219 (was 0.112), 0.117 above every other warm pixel. Re-checked after fixes 6 and 8: 0.218 vs 0.099. |
+| 6 | Detail density (grass clump tones and dry clumps, flower colour drifts and value jitter, per-clump crown greens, thinned outer cards) | e9ce2a6 | Views 0–2 re-rendered; flower shares unchanged (thresholds at the drift noise's 55% and 75% quantiles). |
+| 8 | Shaped cast-shadow edge (narrow, noise-wandering threshold on ground receivers; narrower cloud edge; cool tips in shade) | 60748bc | View 1's tree shadow ends in one broken edge instead of a smeared band. |
+| 11 | WebGL2's bimodal Kuwahara | this file | See below: not reproduced; GRID stays 3. |
+| 12 | Brush 0 at DPR 1 (radius floor 1.6 filter texels, softening from the relief's own taps) | cc6a95f | 3× crops: the two-pixel stairs on leaf edges are gone. |
+
+## Item 11: the bimodal Kuwahara on WebGL2
+
+Phase 0 measured WebGL2's Kuwahara pass at DPR 2 in two clusters, 0.26–0.27 ms
+in some runs and 0.41–0.55 ms in others (median 0.457 ms), with other workers
+rendering on this Mac at the time. I reran it before touching the shader.
+
+`tools/bench.mjs`, WebGL2, 1440×900 (the 1.3 MP pixel cap makes DPR 2 a
+1442×901 drawing buffer, so DPR 1 and DPR 2 do the same work), fence-amortized:
+
+| Build | DPR | Runs | Load (1 min) | Kuwahara ms | Post ms |
+| --- | --- | --- | --- | --- | --- |
+| Phase 0 (5860b34), rerun today | 2 | 5 | 3.61–4.39 | 0.25, 0.257, 0.26, 0.287, 0.38 | 0.90–1.01 |
+| Phase 1 after fixes 1–12 (cc6a95f) | 2 | 3 | 2.72–2.90 | 0.20, 0.207, 0.213 | 0.94–1.02 |
+| Phase 1 after fixes 1–12 (cc6a95f) | 1 | 5 | 3.47–3.63 | 0.21, 0.21, 0.21, 0.21, 0.217 | 0.93–1.08 |
+
+- The second cluster did not come back on either build. The Phase 0 build's one
+  slow run (0.38 ms) came with the load rising to 3.72, which points at GPU
+  contention from the other workers rather than at the shader.
+- The fixed build is faster and steady: eight runs within 0.017 ms. Fix 2 shrinks
+  the radius where the detail mask is set, so those pixels read a tighter
+  footprint and the texture cache holds it.
+- Post on WebGL2 is about 0.97 ms, which is 2.62 ms on an M1 Air at the GPU ratio
+  of 2.7 (Phase 0: 1.10 ms, 2.97 ms scaled), inside the 3 ms budget.
+- **Decision:** keep GRID = 3. Dropping to 2 would coarsen every sector for
+  headroom the pass no longer needs. The walking measurements in step I time
+  this pass again through every 10-minute walk, so a return of the slow cluster
+  would show there.
