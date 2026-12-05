@@ -35,6 +35,37 @@ export function fitFov(fov: number, aspect: number): number {
   return Math.max(fov, Math.min(keep, MAX_VFOV));
 }
 
+/** The aspect the world worker's view scorer composes every shot for (scorer.ts ASPECT). */
+const COMPOSED_ASPECT = 16 / 9;
+/** A composed shot starts turning toward the figure below this aspect, fully at RECOMPOSE_FULL. */
+const RECOMPOSE_FROM = 1.3;
+const RECOMPOSE_FULL = 1.0;
+const rcFwd = new THREE.Vector3();
+const rcTo = new THREE.Vector3();
+const rcQ = new THREE.Quaternion();
+const Y_UP = new THREE.Vector3(0, 1, 0);
+
+/**
+ * A tall frame keeps a composed shot's height and loses most of its width, so a figure the
+ * scorer put on a third of 16:9 lands at the edge of a phone held upright, or past it. There
+ * the shot turns about its eye until the figure stands as far across the tall frame as it
+ * stood across the composed one: landmarks crop before the figure does. Landscape frames
+ * (aspect 1.3 and up, so every desktop window) keep the shot exactly as composed.
+ */
+export function recompose(c: { quat: THREE.Quaternion; eye: THREE.Vector3; fov: number }, figure: THREE.Vector3, composedFov: number, aspect: number) {
+  const w = Math.min(1, (RECOMPOSE_FROM - aspect) / (RECOMPOSE_FROM - RECOMPOSE_FULL));
+  if (!(w > 0)) return;
+  rcFwd.set(0, 0, -1).applyQuaternion(c.quat);
+  rcTo.subVectors(figure, c.eye);
+  // Yaw about +Y as three counts it: turning (0, 0, -1) by θ gives (-sin θ, 0, -cos θ).
+  const off = Math.atan2(-rcTo.x, -rcTo.z) - Math.atan2(-rcFwd.x, -rcFwd.z);
+  const a = Math.atan2(Math.sin(off), Math.cos(off));
+  if (Math.abs(a) >= Math.PI / 2) return;
+  const across = (Math.tan((c.fov / 2) * DEG) * aspect) / (Math.tan((composedFov / 2) * DEG) * COMPOSED_ASPECT);
+  const want = Math.atan(Math.tan(a) * across);
+  c.quat.premultiply(rcQ.setFromAxisAngle(Y_UP, (a - want) * w));
+}
+
 /** What the follow camera turns around: the middle of the figure, above its feet. */
 export const PIVOT_Y = 0.87;
 /** The eye's elevation seen from the pivot. Below EL_ORBIT_MIN, looking further up tilts
@@ -505,6 +536,7 @@ export function createRig(d: RigDeps) {
         cur.eye.copy(shot.eye);
         cur.quat.copy(shot.quat);
         cur.fov = fitFov(shot.fov, aspect);
+        recompose(cur, P, shot.fov, aspect);
       }
 
       // Blend from where the camera was.
