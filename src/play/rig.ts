@@ -13,8 +13,9 @@ import type { CamPose, Vec3 } from "../world/types.ts";
 // climbs over them, and under the canopy it ducks lower, so you look out from under the
 // tree. Where neither clears the view (the trunk, behind a figure with its back to it), it
 // swings round the side. Only when none of that works does it close in along the line to
-// the figure, and it keeps a 0.42 m ball around the eye clear in every mode, which holds
-// the whole near plane out of everything.
+// the figure, and never to within CLOSE_MIN of it past a solid: a wall you run along or the
+// rock you stand up from makes it rise at once instead. It keeps a 0.42 m ball around the
+// eye clear in every mode, which holds the whole near plane out of everything.
 
 const DEG = Math.PI / 180;
 
@@ -54,12 +55,18 @@ const ZOOM_MAX = Math.log(2.6);
 export const CLEAR_R = 0.42;
 /** Lowest the eye goes above the land within a few metres of it. */
 const EYE_FLOOR = 0.7;
-/** Elevation changes tried when something is in the way: down under the canopy, up over a
- *  solid, in degrees. */
+/** Elevation changes tried under the canopy, in degrees. Over a solid the camera rises in
+ *  RISE_STEP steps to the lowest elevation that clears, plus one step of margin. */
 const DUCKS = [-7, -14, -21, -30];
-const RISES = [8, 16, 26, 38];
+const RISE_STEP = 4 * DEG;
+/** The rise tried with each swing round the side. */
+const SWING_RISE = 8;
 const TILT_MIN = 1 * DEG;
 const TILT_MAX = 62 * DEG;
+/** Nearer the figure than this, closing in along the line would put the eye on its back (a
+ *  wall you run along, the rock you stand up from): the camera rises over the solid at once
+ *  instead, at the follow's distance if it can, else at this distance. */
+const CLOSE_MIN = 6;
 /** Yaw swings tried, in degrees either way, when no change of elevation clears the view. */
 const SWINGS = [12, 24, 36, 50, 65, 80];
 /** After the player turns the camera, how long it stays where they put it before swinging. */
@@ -197,6 +204,27 @@ export function createRig(d: RigDeps) {
     return { clear: sw.dist >= sw.len * 0.97, canopy: sw.canopy };
   };
 
+  /** The lowest elevation above `from`, in RISE_STEP steps up to TILT_MAX, from which the eye
+   *  at `dist` sees the figure clear, or null. */
+  const riseFrom = (from: number, dist: number): number | null => {
+    for (let e = Math.max(TILT_MIN, from + RISE_STEP); e <= TILT_MAX + 1e-6; e += RISE_STEP) {
+      if (clearAt(Math.min(e, TILT_MAX), dist).clear) return Math.min(e, TILT_MAX);
+    }
+    return null;
+  };
+
+  /** Moves the eye straight up out of whatever its ball is in, up to 4 m; false if it can't. */
+  const liftOut = (p: THREE.Vector3) => {
+    for (let k = 1; k <= 10; k++) {
+      eye.set(p.x, p.y + k * 0.4, p.z);
+      if (!overlaps(eye)) {
+        p.copy(eye);
+        return true;
+      }
+    }
+    return false;
+  };
+
   /**
    * Keeps the figure in clear view, ten times a second (and at once when something new is in
    * the way): first by a change of elevation, then by swinging round the side, the nearer
@@ -213,11 +241,18 @@ export function createRig(d: RigDeps) {
       tiltWant = 0;
       return;
     }
-    const tries = s0.canopy ? DUCKS : RISES;
-    for (const t of tries) {
-      const elev = Math.max(TILT_MIN, Math.min(TILT_MAX, orbitEl() + t * DEG));
-      if (clearAt(elev, dist).clear) {
-        tiltWant = elev - orbitEl();
+    if (s0.canopy) {
+      for (const t of DUCKS) {
+        const elev = Math.max(TILT_MIN, Math.min(TILT_MAX, orbitEl() + t * DEG));
+        if (clearAt(elev, dist).clear) {
+          tiltWant = elev - orbitEl();
+          return;
+        }
+      }
+    } else {
+      const e = riseFrom(orbitEl(), dist);
+      if (e !== null) {
+        tiltWant = Math.min(TILT_MAX, e + RISE_STEP) - orbitEl();
         return;
       }
     }
@@ -226,7 +261,7 @@ export function createRig(d: RigDeps) {
     for (const a of SWINGS) {
       for (const side of [swingSide, -swingSide]) {
         const az = yaw + side * a * DEG;
-        for (const t of [0, s0.canopy ? DUCKS[0] : RISES[0]]) {
+        for (const t of [0, s0.canopy ? DUCKS[0] : SWING_RISE]) {
           const elev = Math.max(TILT_MIN, Math.min(TILT_MAX, orbitEl() + t * DEG));
           if (clearAt(elev, dist, az).clear) {
             yawWant = az;
@@ -389,18 +424,33 @@ export function createRig(d: RigDeps) {
         }
         tilt += (tiltWant - tilt) * (d.reduced ? 1 : ease(TILT_EASE, dt));
         if (Math.abs(tilt) > 0.5 * DEG) cleared = 1;
-        const elev = Math.max(TILT_MIN, Math.min(TILT_MAX, orbitEl() + tilt));
+        let elev = Math.max(TILT_MIN, Math.min(TILT_MAX, orbitEl() + tilt));
         followEye(cur.eye, elev, dist);
         // Close in along the line to the figure when something is still in the way: at once
         // when it appears, easing back out once it's gone. Something new in the way gets a
         // check at once, and while the camera swings round it, it keeps its distance (the
         // eye's ball still never enters anything; see below).
         let s = sweep(start(), cur.eye);
-        const blocked = s.dist < s.len * 0.97;
-        if (blocked && !wasBlocked && yawWant === null) {
+        if (s.dist < s.len * 0.97 && !wasBlocked && yawWant === null) {
           tiltCheck = 0.1;
           chooseClear(dist);
         }
+        // A solid close to the figure: rather than close in on its back, rise over it now
+        // (the eased tilt is too slow for a wall you run along), at the follow's distance if
+        // an elevation clears there, else at CLOSE_MIN. The tilt eases back down once past.
+        if (s.dist < s.len * 0.97 && s.dist < CLOSE_MIN && !s.canopy && yawWant === null) {
+          let e = riseFrom(elev, dist);
+          if (e === null && dist > CLOSE_MIN) e = riseFrom(elev - RISE_STEP, CLOSE_MIN);
+          if (e !== null) {
+            tilt = e - orbitEl();
+            tiltWant = Math.max(tiltWant, tilt);
+            cleared = 1;
+            elev = e;
+            followEye(cur.eye, elev, dist);
+            s = sweep(start(), cur.eye);
+          }
+        }
+        const blocked = s.dist < s.len * 0.97;
         wasBlocked = blocked;
         if (yawWant !== null) {
           cleared = 1;
@@ -434,13 +484,16 @@ export function createRig(d: RigDeps) {
       } else from = null;
 
       // Every mode: above the land, and the eye's ball out of everything. A composed shot or a
-      // blend that would put it inside something closes in along the line to the figure.
+      // blend that would put it inside something closes in along the line to the figure, or,
+      // where that would end on the figure's back, lifts straight up out of it.
       const floor = groundUnder(cur.eye.x, cur.eye.z) + EYE_FLOOR * 0.6;
       if (cur.eye.y < floor) cur.eye.y = floor;
       if (overlaps(cur.eye)) {
         const s = sweep(start(), cur.eye);
-        dir.subVectors(cur.eye, S).normalize();
-        cur.eye.copy(S).addScaledVector(dir, s.dist);
+        if (s.dist >= CLOSE_MIN || !liftOut(cur.eye)) {
+          dir.subVectors(cur.eye, S).normalize();
+          cur.eye.copy(S).addScaledVector(dir, s.dist);
+        }
         cleared = 2;
       }
       lastDist = P.distanceTo(cur.eye);
