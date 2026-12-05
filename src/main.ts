@@ -10,6 +10,7 @@ import { canvasWeave, flowerAtlas, grassAtlas, groundStrokes, leafAtlas } from "
 import { createHeightField, createTerrain } from "./engine/terrain";
 import { buildTreeModel, createTree, treeOccluders } from "./engine/tree";
 import { createProps, propOccluders } from "./engine/props";
+import { createWoods } from "./engine/woods";
 import { bakeGroundShadow, shadowUv } from "./engine/shadow";
 import { createGrass } from "./engine/grass";
 import { createFlowers, FLOWER_DEFAULT } from "./engine/flowers";
@@ -156,13 +157,14 @@ async function start(sw: Switches) {
   const terrain = createTerrain(layout, s, { strokes: tex.strokes, ...shadowDeps });
   const tree = createTree(model, occ, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes });
   const props = createProps(layout, treeOcc, s, rng.fork("props"), { strokes: tex.strokes });
+  const woods = createWoods(layout, s, rng.fork("woods"), { leafAtlas: tex.leaf });
   const grass = createGrass(s, { atlas: tex.grass, height, ...shadowDeps });
   const flowerCount = sw.flowers ?? FLOWER_DEFAULT;
   const flowers =
     flowerCount > 0
       ? createFlowers(layout, rng.fork("flowers"), s, { atlas: tex.flower, height, ...shadowDeps }, { webgpu: isWebGPU, count: flowerCount })
       : null;
-  world.add(terrain.mesh, tree.group, props.group, grass.mesh);
+  world.add(terrain.mesh, tree.group, props.group, woods.mesh, grass.mesh);
   if (flowers) world.add(flowers.mesh);
   const sky = createSky(s, rng.fork("sky"), { strokes: tex.strokes });
 
@@ -394,7 +396,8 @@ async function start(sw: Switches) {
     grassTufts: grass.tufts,
     flowers: flowers?.count ?? 0,
     leafCards: tree.cards,
-    cloudPuffs: sky.puffs,
+    clouds: sky.count,
+    woods: woods.count,
     frozen,
     view: viewIndex,
     seed: sw.seed,

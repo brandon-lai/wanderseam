@@ -47,11 +47,18 @@ export type Recipe = {
   straw: Rgb;
   skin: Rgb;
   hair: Rgb;
-  /** Per-recipe grade: saturation, contrast pivot and strength, warm/cool split. */
-  grade: { saturation: number; contrast: number; lift: Rgb; gain: Rgb };
+  /**
+   * Per-recipe grade: saturation and contrast in display space, and the floor, the share
+   * of the shadow colour every pixel is lifted by, so nothing reaches black and the
+   * darkest pixels keep the shadow's hue.
+   */
+  grade: { saturation: number; contrast: number; floor: number };
 };
 
-const sunAzimuth = (-38 * Math.PI) / 180; // measured from +x toward -z
+// Direction toward the sun as atan2(z, x). The world's compass is arbitrary; this puts the
+// sun to the right of and a little behind the arrival view, so the tree is side-lit and its
+// cast shadow lies across the meadow in view. Late morning is carried by the elevation.
+const sunAzimuth = (155 * Math.PI) / 180;
 const sunElevation = (47 * Math.PI) / 180;
 
 export const LONE_TREE_MEADOW: Recipe = {
@@ -66,21 +73,23 @@ export const LONE_TREE_MEADOW: Recipe = {
   sun: lin("ochre", 50),
   shadow: [...SHADOWS["lone-tree-meadow"].linear] as Rgb,
   skyFill: 0.0,
-  skyZenith: lin("ultramarine", 600),
-  skyMid: lin("cobalt", 400),
-  skyHorizon: lin("cobalt", 100),
-  haze: mixRgb(lin("cobalt", 200), lin("cobalt", 100), 0.4),
-  hazeDistance: 2600,
+  skyZenith: mixRgb(lin("ultramarine", 600), lin("cobalt", 700), 0.45),
+  skyMid: mixRgb(lin("cobalt", 400), lin("cobalt", 500), 0.55),
+  skyHorizon: mixRgb(lin("cobalt", 200), lin("cream", 50), 0.3),
+  haze: mixRgb(lin("cobalt", 300), lin("cobalt", 200), 0.45),
+  hazeDistance: 3400,
   cloudLit: lin("cream", 50),
-  cloudShade: mixRgb(lin("ultramarine", 300), lin("cobalt", 300), 0.45),
-  grassLit: [lin("sap", 300), lin("sap", 400), mixRgb(lin("sap", 200), lin("sap", 300), 0.5)],
-  grassDeep: [lin("sap", 600), lin("emerald", 600), lin("sap", 500)],
-  grassTip: lin("sap", 100),
-  leaf: [lin("emerald", 600), lin("emerald", 700), lin("sap", 600)],
-  leafLight: lin("sap", 300),
+  cloudShade: mixRgb(lin("ultramarine", 300), lin("cobalt", 300), 0.4),
+  grassLit: [lin("sap", 400), lin("sap", 500), mixRgb(lin("sap", 300), lin("sap", 400), 0.5)],
+  grassDeep: [lin("emerald", 700), lin("emerald", 800), lin("sap", 700)],
+  grassTip: lin("sap", 200),
+  leaf: [lin("emerald", 700), lin("emerald", 800), lin("sap", 700)],
+  leafLight: mixRgb(lin("sap", 400), lin("sap", 300), 0.3),
   wood: lin("ochre", 600),
-  woodShade: lin("ochre", 800),
-  stone: mixRgb(lin("cream", 300), lin("ochre", 200), 0.12),
+  // Bark in shade turns toward blue before the shadow colour multiplies in, so the
+  // trunk's dark side reads cool, never black.
+  woodShade: mixRgb(lin("ochre", 600), lin("ultramarine", 400), 0.3),
+  stone: mixRgb(lin("cream", 300), lin("ochre", 200), 0.15),
   flowers: [lin("cream", 50), lin("cobalt", 200), lin("cream", 50), lin("sap", 100), lin("ochre", 50)],
   accent: lin("vermilion", 500),
   shirt: lin("cream", 50),
@@ -88,10 +97,5 @@ export const LONE_TREE_MEADOW: Recipe = {
   straw: lin("ochre", 200),
   skin: mixRgb(lin("ochre", 100), lin("vermilion", 100), 0.3),
   hair: lin("ochre", 900),
-  grade: {
-    saturation: 1.08,
-    contrast: 1.04,
-    lift: lin("ultramarine", 950),
-    gain: [1, 1, 1],
-  },
+  grade: { saturation: 1.16, contrast: 1.08, floor: 0.075 },
 };

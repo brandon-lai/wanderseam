@@ -15,11 +15,16 @@ export type Layout = {
   meadowTone: (x: number, z: number) => number;
   /** Wildflower patch density in [0, 1]. */
   flowerDensity: (x: number, z: number) => number;
+  /** Density of distant woods in [0, 1]; zero on the meadow. */
+  woods: (x: number, z: number) => number;
   tree: { base: Vec3 };
   boulder: { center: Vec3; radius: number };
   parasol: { base: Vec3; tilt: [number, number]; height: number; radius: number };
   figure: { base: Vec3; facing: number; height: number };
 };
+
+/** Downhill direction of the tree's hillside (xz, unit): the meadow falls this way. */
+export const DOWNHILL: [number, number] = [0.17, 0.985];
 
 export function createLayout(seed: number): Layout {
   const rng = createRng(seed);
@@ -28,21 +33,25 @@ export function createLayout(seed: number): Layout {
   const nC: Noise2 = createNoise2(rng.u32());
   const nD: Noise2 = createNoise2(rng.u32());
   const nE: Noise2 = createNoise2(rng.u32());
+  const nF: Noise2 = createNoise2(rng.u32());
+  const nG: Noise2 = createNoise2(rng.u32());
 
   const height = (x: number, z: number) => {
     const r = Math.hypot(x, z);
     // Rolling meadow: long low swells with a little shorter undulation.
-    let h = 6.5 * fbm(nA, x / 260 + 3.1, z / 260 - 1.7, 4) + 1.6 * fbm(nB, x / 75, z / 75, 3);
-    // The tree's gentle rise.
-    h += 4.2 * Math.exp(-(x * x + z * z) / (46 * 46));
-    // Far hills and ridgelines, layered with distance, staying low on the horizon.
-    const farMask = smoothstep(420, 1400, r);
-    if (farMask > 0) {
-      const hills = 70 * (0.5 + 0.5 * fbm(nC, x / 900, z / 900, 4));
-      const ridge = 260 * ridged(nD, x / 2400 + 5.3, z / 2400 - 2.2, 5);
-      const far = smoothstep(1800, 4200, r);
-      h += farMask * (hills + far * ridge);
-    }
+    let h = 7 * fbm(nA, x / 320 + 3.1, z / 320 - 1.7, 4) + 1.8 * fbm(nB, x / 80, z / 80, 3);
+    // The tree stands on the shoulder of a broad hillside that falls into a valley.
+    const along = x * DOWNHILL[0] + z * DOWNHILL[1];
+    h -= 34 * smoothstep(-200, 600, along);
+    h += 4 * Math.exp(-(r * r) / (55 * 55));
+    // Rolling hills across the valley, then ranges, then far mountains, each layer
+    // higher and further so aerial haze separates them into painted planes.
+    const mid = smoothstep(380, 1000, r);
+    if (mid > 0) h += mid * (16 + 60 * smoothstep(-0.25, 0.45, fbm(nC, x / 650, z / 650, 4)));
+    const range = smoothstep(1500, 2700, r);
+    if (range > 0) h += range * 240 * ridged(nD, x / 1900 + 5.3, z / 1900 - 2.2, 5);
+    const mtn = smoothstep(3300, 4800, r);
+    if (mtn > 0) h += mtn * 560 * ridged(nF, x / 3000 - 1.1, z / 3000 + 7.7, 4);
     return h;
   };
 
@@ -66,6 +75,17 @@ export function createLayout(seed: number): Layout {
     return smoothstep(0.02, 0.42, patches + 0.18 * fine);
   };
 
+  // Woods on the far hills only, so the meadow keeps its one tree: copses in patches and
+  // hedgerows along contour-like bands.
+  const woods = (x: number, z: number) => {
+    const r = Math.hypot(x, z);
+    const near = smoothstep(330, 560, r);
+    if (near <= 0) return 0;
+    const patch = smoothstep(0.12, 0.4, fbm(nG, x / 300, z / 300, 3));
+    const band = 1 - smoothstep(0.015, 0.05, Math.abs(fbm(nG, x / 520 + 17, z / 520 - 5, 2)));
+    return near * Math.max(patch, band * 0.9);
+  };
+
   const at = (x: number, z: number, lift = 0): Vec3 => [x, height(x, z) + lift, z];
 
   const layout: Layout = {
@@ -75,10 +95,12 @@ export function createLayout(seed: number): Layout {
     normal,
     meadowTone,
     flowerDensity,
+    woods,
     tree: { base: at(0, 0) },
-    boulder: { center: at(-6.2, -2.4, 0.55), radius: 2.1 },
-    parasol: { base: at(5.4, -8.6), tilt: [0.16, -0.1], height: 1.75, radius: 1.05 },
-    figure: { base: at(6.2, -39.4), facing: Math.atan2(-6.2, 39.4), height: 1.74 },
+    boulder: { center: at(3.5, -6.5, 0.7), radius: 2.6 },
+    parasol: { base: at(-6.5, -3.5), tilt: [0.05, -0.03], height: 2.05, radius: 1.15 },
+    // Seen from behind in the arrival view, looking out over the valley.
+    figure: { base: at(-15.0, -1.2), facing: Math.atan2(0.7, 0.71), height: 1.74 },
   };
   return layout;
 }

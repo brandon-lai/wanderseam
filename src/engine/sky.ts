@@ -1,58 +1,218 @@
 import * as THREE from "three/webgpu";
 import type { Rng } from "../rng";
-import { T, type Shared, bands } from "./paint";
+import { T, type Shared } from "./paint";
 
-// The sky: a painted gradient dome with a few long horizontal brush sweeps and a soft
-// glow around the sun, and sculpted cumulus built from puff cards. Each puff is a sphere
-// impostor: its normal comes from the card's own coordinates, so the sun lights cream
-// tops and leaves lavender-blue undersides in the same three soft bands as the land, and
-// every cloud is cut flat along its base. The clouds turn slowly around the world.
+// The sky: a painted gradient dome with long horizontal brush sweeps and a soft glow
+// around the sun, and sculpted cumulus. Each cloud is one card carrying a sprite baked at
+// start-up from a hundred or so overlapping spheres (a flat-bottomed body, a cauliflower
+// crown and a base skirt), so the card stores a sculpted normal, a crevice mask and a
+// soft-edged silhouette. The shader lights that normal with the sun in two soft steps:
+// cream tops, lavender-blue undersides, deeper crevices between puffs. Clouds sit beyond
+// the terrain, are drawn far to near and turn slowly around the world.
 
 export const SKY_RADIUS = 8000;
 const DRIFT = 0.0011; // radians per second around the world's vertical axis
 
+const CELL_W = 512;
+const CELL_H = 256;
+const COLS = 2;
+const ROWS = 4;
+const ATLAS = 1024;
+const BASE_V = 0.05; // the flat base, as a share of the cell height
+
 export type SkyDeps = { strokes: THREE.Texture };
 
-type Puff = { c: [number, number, number]; r: number; base: number; top: number; seed: number };
+type Puff = { u: number; v: number; z: number; r: number };
+type SpriteKind = { towers: number; bodyW: number; bodyH: number; towerH: [number, number]; towerW: [number, number] };
 
-function buildClouds(rng: Rng): Puff[] {
-  const puffs: Puff[] = [];
-  const clusters = 13;
-  for (let k = 0; k < clusters; k++) {
-    const az = ((k + rng.range(0.15, 0.85)) / clusters) * Math.PI * 2;
-    const dist = rng.range(2800, 5600);
-    const base = rng.range(520, 1250) * (dist / 4200);
-    const width = rng.range(520, 1250) * (dist / 4200);
-    const towers = rng.next() < 0.45 ? 2 : 1;
-    const cx = Math.cos(az) * dist;
-    const cz = Math.sin(az) * dist;
-    // Tangent and radial directions of this cluster as seen from the middle of the world.
-    const tx = -Math.sin(az);
-    const tz = Math.cos(az);
-    const n = Math.round(rng.range(9, 16));
-    let top = base;
-    const local: { x: number; y: number; z: number; r: number }[] = [];
-    for (let i = 0; i < n; i++) {
-      const u = rng.range(-0.5, 0.5);
-      const tower = towers === 2 ? Math.max(1 - Math.abs(u - 0.18) * 3, 1 - Math.abs(u + 0.22) * 3.4) : 1 - Math.abs(u) * 2.2;
-      const r = width * rng.range(0.13, 0.24) * (0.75 + 0.5 * Math.max(0, tower));
-      const y = base + r * 0.35 + Math.max(0, tower) * width * rng.range(0.05, 0.38);
-      local.push({ x: u * width, y, z: rng.range(-0.18, 0.18) * width, r });
-      top = Math.max(top, y + r);
-    }
-    const rx = cx / dist;
-    const rz = cz / dist;
-    for (const p of local) {
-      puffs.push({
-        c: [cx + tx * p.x + rx * p.z, p.y, cz + tz * p.x + rz * p.z],
-        r: p.r,
-        base,
-        top,
-        seed: rng.next() * 100,
-      });
-    }
+// Sprite shapes, one per atlas cell: three towering cumulus, one medium, four low banks.
+const KINDS: SpriteKind[] = [
+  { towers: 2, bodyW: 0.82, bodyH: 0.24, towerH: [0.62, 0.86], towerW: [0.3, 0.42] },
+  { towers: 1, bodyW: 0.7, bodyH: 0.22, towerH: [0.7, 0.88], towerW: [0.36, 0.46] },
+  { towers: 3, bodyW: 0.86, bodyH: 0.22, towerH: [0.44, 0.7], towerW: [0.22, 0.32] },
+  { towers: 2, bodyW: 0.74, bodyH: 0.26, towerH: [0.38, 0.52], towerW: [0.24, 0.34] },
+  { towers: 4, bodyW: 0.9, bodyH: 0.16, towerH: [0.26, 0.4], towerW: [0.14, 0.24] },
+  { towers: 3, bodyW: 0.9, bodyH: 0.18, towerH: [0.28, 0.44], towerW: [0.16, 0.26] },
+  { towers: 5, bodyW: 0.92, bodyH: 0.14, towerH: [0.22, 0.34], towerW: [0.12, 0.2] },
+  { towers: 3, bodyW: 0.88, bodyH: 0.2, towerH: [0.32, 0.5], towerW: [0.18, 0.28] },
+];
+
+/** Bake the cloud sprites: RGBA = sprite normal xy, crevice, coverage. Row 0 is the base. */
+function cloudAtlas(rng: Rng): THREE.DataTexture {
+  const data = new Uint8Array(ATLAS * ATLAS * 4);
+  // Outside the silhouette the normal faces the viewer, so filtered edges stay neutral.
+  for (let i = 0; i < ATLAS * ATLAS; i++) {
+    data[i * 4] = 128;
+    data[i * 4 + 1] = 128;
   }
-  return puffs;
+  const px = CELL_H; // pixels per unit (the cell spans u in [-1, 1] and v in [0, 1])
+  const z = new Float32Array(CELL_W * CELL_H);
+  const nx = new Float32Array(CELL_W * CELL_H);
+  const ny = new Float32Array(CELL_W * CELL_H);
+  const cov = new Float32Array(CELL_W * CELL_H);
+  const tmp = new Float32Array(CELL_W * CELL_H);
+  const wz = new Float32Array(CELL_W * CELL_H);
+  const ww = new Float32Array(CELL_W * CELL_H);
+
+  KINDS.forEach((k, cell) => {
+    z.fill(-1e9);
+    nx.fill(0);
+    ny.fill(0);
+    cov.fill(0);
+    const towers: { u: number; h: number; w: number }[] = [];
+    for (let t = 0; t < k.towers; t++) {
+      const span = k.bodyW * 0.72;
+      const slot = k.towers === 1 ? 0 : -span + (2 * span * (t + rng.range(0.25, 0.75))) / k.towers;
+      towers.push({ u: slot, h: rng.range(k.towerH[0], k.towerH[1]), w: rng.range(k.towerW[0], k.towerW[1]) });
+    }
+    // The envelope: a rounded body with towers rising out of it.
+    const top = (u: number) => {
+      const b = Math.abs(u) < k.bodyW ? k.bodyH * Math.pow(1 - (u / k.bodyW) ** 2, 0.45) : 0;
+      let t = 0;
+      for (const w of towers) {
+        const q = (u - w.u) / w.w;
+        if (Math.abs(q) < 1) t = Math.max(t, w.h * Math.pow(1 - q * q, 0.6));
+      }
+      return Math.max(b, t);
+    };
+    const depth = (u: number) => 0.18 * Math.max(0, 1 - (u / k.bodyW) ** 2);
+    const puffs: Puff[] = [];
+    // Body: big rounded masses filling the envelope.
+    for (let i = 0; i < 46; i++) {
+      const u = rng.range(-k.bodyW, k.bodyW) * 0.92;
+      const h = top(u);
+      if (h < 0.05) continue;
+      const r = Math.min(0.17, rng.range(0.07, 0.13) * (0.7 + 1.1 * h));
+      const v = BASE_V + rng.range(r * 0.25, Math.max(r * 0.3, h - r * 0.9));
+      puffs.push({ u, v, z: depth(u) + rng.range(-0.06, 0.04), r });
+    }
+    // Crown: smaller puffs riding the top of the envelope, a little forward.
+    for (let i = 0; i < 80; i++) {
+      const u = rng.range(-k.bodyW, k.bodyW) * 0.97;
+      const h = top(u);
+      if (h < 0.04) continue;
+      const r = rng.range(0.035, 0.085) * (0.8 + 0.5 * h);
+      const v = BASE_V + Math.max(r * 0.4, h - r * rng.range(0.55, 1.05));
+      puffs.push({ u, v, z: depth(u) + rng.range(0.0, 0.08), r });
+    }
+    // Skirt: low puffs along the base, so the flat bottom has a soft rolled edge above it.
+    for (let i = 0; i < 26; i++) {
+      const u = rng.range(-k.bodyW, k.bodyW) * 0.95;
+      if (top(u) < 0.04) continue;
+      const r = rng.range(0.045, 0.09);
+      puffs.push({ u, v: BASE_V + r * rng.range(0.1, 0.45), z: depth(u) + rng.range(0.02, 0.1), r });
+    }
+    // Raster each sphere into the cell: keep the nearest surface and its normal.
+    for (const p of puffs) {
+      const cx = (p.u + 1) * px;
+      const cy = p.v * px;
+      const rp = p.r * px;
+      const x0 = Math.max(0, Math.floor(cx - rp - 2));
+      const x1 = Math.min(CELL_W - 1, Math.ceil(cx + rp + 2));
+      const y0 = Math.max(0, Math.floor(cy - rp - 2));
+      const y1 = Math.min(CELL_H - 1, Math.ceil(cy + rp + 2));
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const dx = x + 0.5 - cx;
+          const dy = y + 0.5 - cy;
+          const d = Math.hypot(dx, dy);
+          const c = Math.min(1, Math.max(0, (rp - d) / 1.5 + 0.5));
+          if (c <= 0) continue;
+          const i = y * CELL_W + x;
+          if (c > cov[i]) cov[i] = c;
+          const dd = Math.min(d, rp * 0.999);
+          const h = Math.sqrt(rp * rp - dd * dd);
+          const zz = p.z * px + h;
+          if (zz > z[i]) {
+            z[i] = zz;
+            nx[i] = dx / rp;
+            ny[i] = dy / rp;
+          }
+        }
+      }
+    }
+    // Crevices: where the surface sits below its neighbourhood, between puffs.
+    for (let i = 0; i < z.length; i++) {
+      wz[i] = cov[i] > 0 ? z[i] * cov[i] : 0;
+      ww[i] = cov[i];
+    }
+    const blur = (src: Float32Array, rad: number) => {
+      for (let y = 0; y < CELL_H; y++) {
+        let acc = 0;
+        for (let x = -rad; x <= rad; x++) acc += src[y * CELL_W + Math.min(CELL_W - 1, Math.max(0, x))];
+        for (let x = 0; x < CELL_W; x++) {
+          tmp[y * CELL_W + x] = acc / (2 * rad + 1);
+          acc += src[y * CELL_W + Math.min(CELL_W - 1, x + rad + 1)] - src[y * CELL_W + Math.max(0, x - rad)];
+        }
+      }
+      for (let x = 0; x < CELL_W; x++) {
+        let acc = 0;
+        for (let y = -rad; y <= rad; y++) acc += tmp[Math.min(CELL_H - 1, Math.max(0, y)) * CELL_W + x];
+        for (let y = 0; y < CELL_H; y++) {
+          src[y * CELL_W + x] = acc / (2 * rad + 1);
+          acc += tmp[Math.min(CELL_H - 1, y + rad + 1) * CELL_W + x] - tmp[Math.max(0, y - rad) * CELL_W + x];
+        }
+      }
+    };
+    blur(wz, 9);
+    blur(ww, 9);
+    const ox = (cell % COLS) * CELL_W;
+    const oy = Math.floor(cell / COLS) * CELL_H;
+    const baseY = BASE_V * px;
+    for (let y = 0; y < CELL_H; y++) {
+      const cut = Math.min(1, Math.max(0, (y + 0.5 - baseY) / 1.5 + 0.5));
+      for (let x = 0; x < CELL_W; x++) {
+        const i = y * CELL_W + x;
+        const a = cov[i] * cut;
+        // Keep a margin so mip levels never bleed between cells.
+        const edge = Math.min(x, CELL_W - 1 - x, y, CELL_H - 1 - y) < 6 ? 0 : 1;
+        const o = ((oy + y) * ATLAS + ox + x) * 4;
+        if (a * edge <= 0) continue;
+        const near = ww[i] > 1e-3 ? wz[i] / ww[i] : z[i];
+        const crev = Math.min(1, Math.max(0, (near - z[i]) / (0.05 * px)));
+        data[o] = Math.round((nx[i] * 0.5 + 0.5) * 255);
+        data[o + 1] = Math.round((ny[i] * 0.5 + 0.5) * 255);
+        data[o + 2] = Math.round(crev * 255);
+        data[o + 3] = Math.round(a * edge * 255);
+      }
+    }
+  });
+  const tex = new THREE.DataTexture(data, ATLAS, ATLAS, THREE.RGBAFormat, THREE.UnsignedByteType);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+type Cloud = { az: number; dist: number; width: number; base: number; sprite: number; flip: number };
+
+// Azimuth (atan2(z, x), radians) the arrival view looks along; one tall cumulus is placed
+// to the right of it so the arrival view always has its large sculpted cloud (rule 6).
+const HERO_AZ = (62 * Math.PI) / 180;
+
+function layoutClouds(rng: Rng): Cloud[] {
+  const clouds: Cloud[] = [{ az: HERO_AZ, dist: 6600, width: 3400, base: 380, sprite: 0, flip: 1 }];
+  const far = (a: number) => Math.abs(Math.atan2(Math.sin(a - HERO_AZ), Math.cos(a - HERO_AZ))) > 0.3;
+  // Low banks sitting on the far mountains.
+  const banks = 8;
+  for (let i = 0; i < banks; i++) {
+    const az = ((i + rng.range(0.1, 0.9)) / banks) * Math.PI * 2;
+    if (!far(az)) continue;
+    clouds.push({ az, dist: rng.range(6200, 7600), width: rng.range(2600, 4200), base: rng.range(120, 360), sprite: 4 + (i % 4), flip: rng.next() < 0.5 ? -1 : 1 });
+  }
+  // Higher cumulus.
+  const high = 10;
+  for (let i = 0; i < high; i++) {
+    const az = ((i + rng.range(0.1, 0.9)) / high) * Math.PI * 2 + 0.2;
+    if (!far(az)) continue;
+    clouds.push({ az, dist: rng.range(5800, 7400), width: rng.range(1300, 2500), base: rng.range(650, 1400), sprite: 1 + (i % 3), flip: rng.next() < 0.5 ? -1 : 1 });
+  }
+  // Far to near, for blending.
+  clouds.sort((a, b) => b.dist - a.dist);
+  return clouds;
 }
 
 export function createSky(s: Shared, rng: Rng, deps: SkyDeps) {
@@ -68,14 +228,14 @@ export function createSky(s: Shared, rng: Rng, deps: SkyDeps) {
   const dir = T.normalize(T.positionWorld.sub(T.cameraPosition));
   const e = dir.y;
   if (s.painterly) {
-    const t1 = T.smoothstep(-0.03, 0.3, e);
-    const t2 = T.smoothstep(0.18, 0.95, e);
+    const t1 = T.smoothstep(-0.02, 0.18, e);
+    const t2 = T.smoothstep(0.12, 0.7, e);
     let col = T.mix(T.mix(u.skyHorizon, u.skyMid, t1), u.skyZenith, t2);
     // Long horizontal brush sweeps converging on the horizon.
     const plane = dir.xz.div(T.max(e, 0.0).add(0.22));
     const sweep = T.texture(deps.strokes, T.vec2(plane.x.mul(0.055), plane.y.mul(0.55)).add(T.vec2(0.31, 0.17))).r.sub(0.5);
     const sweep2 = T.texture(deps.strokes, T.vec2(plane.y.mul(0.04), plane.x.mul(0.4))).r.sub(0.5);
-    col = col.mul(T.float(1).add(sweep.mul(0.06)).add(sweep2.mul(0.04)));
+    col = col.mul(T.float(1).add(sweep.mul(0.08)).add(sweep2.mul(0.05)));
     // A warm glow around the sun, broad and soft.
     const sd = T.max(T.dot(dir, u.sunDir), 0);
     const glow = T.pow(sd, 6).mul(0.22).add(T.pow(sd, 48).mul(0.3));
@@ -89,73 +249,86 @@ export function createSky(s: Shared, rng: Rng, deps: SkyDeps) {
   dome.fog = false;
   const domeMesh = new THREE.Mesh(domeGeo, dome);
   domeMesh.frustumCulled = false;
-  domeMesh.renderOrder = 1;
+  domeMesh.renderOrder = 0;
   domeMesh.name = "dome";
   scene.add(domeMesh);
 
   // Clouds
-  const puffs = buildClouds(rng.fork("clouds"));
-  const A = new Float32Array(puffs.length * 4);
-  const B = new Float32Array(puffs.length * 4);
-  puffs.forEach((p, i) => {
-    A.set([p.c[0], p.c[1], p.c[2], p.r], i * 4);
-    B.set([p.base, p.top, p.seed, 0], i * 4);
+  const atlas = cloudAtlas(rng.fork("cloud-atlas"));
+  const clouds = layoutClouds(rng.fork("clouds"));
+  const A = new Float32Array(clouds.length * 4);
+  const B = new Float32Array(clouds.length * 4);
+  clouds.forEach((c, i) => {
+    A.set([Math.cos(c.az) * c.dist, c.base, Math.sin(c.az) * c.dist, c.width], i * 4);
+    B.set([c.sprite, c.flip, 0, 0], i * 4);
   });
   const iA = T.instancedBufferAttribute(new THREE.InstancedBufferAttribute(A, 4));
   const iB = T.instancedBufferAttribute(new THREE.InstancedBufferAttribute(B, 4));
   const ang = u.time.mul(DRIFT);
   const ca = T.cos(ang);
   const sa = T.sin(ang);
-  const centre = T.vec3(iA.x.mul(ca).sub(iA.z.mul(sa)), iA.y, iA.x.mul(sa).add(iA.z.mul(ca)));
-  const r = iA.w;
+  const anchor = T.vec3(iA.x.mul(ca).sub(iA.z.mul(sa)), iA.y, iA.x.mul(sa).add(iA.z.mul(ca)));
+  const width = iA.w;
+  // Cylindrical billboard: upright, facing the camera across the ground plane.
+  const toCam = T.normalize(T.vec3(T.cameraPosition.x.sub(anchor.x), 0, T.cameraPosition.z.sub(anchor.z)));
+  const right = T.vec3(toCam.z, 0, toCam.x.negate());
   const corner = T.attribute("position", "vec3").xy; // ±0.5
-  const q = corner.mul(2.2); // a little margin for the noisy edge
-  const world = centre.add(u.camRight.mul(q.x.mul(r))).add(u.camUp.mul(q.y.mul(r)));
-  const cloud = new THREE.MeshBasicNodeMaterial();
-  cloud.positionNode = world;
+  const half = width.mul(0.5);
+  const baseOffset = half.mul(BASE_V);
+  const world = anchor
+    .add(right.mul(corner.x.mul(width)))
+    .add(T.vec3(0, corner.y.add(0.5).mul(half).sub(baseOffset), 0));
+  const sprite = iB.x;
+  const flip = iB.y;
+  const cuv = T.uv();
+  const cellUv = T.vec2(T.mix(cuv.x, T.float(1).sub(cuv.x), T.step(flip, 0)), cuv.y);
+  const cell = T.vec2(T.mod(sprite, COLS), T.floor(sprite.div(COLS)));
+  const auv = cellUv.add(cell).div(T.vec2(COLS, ROWS));
+  const tex = T.texture(atlas, auv);
+  const sx = tex.r.mul(2).sub(1).mul(flip);
+  const sy = tex.g.mul(2).sub(1);
+  const sz = T.sqrt(T.max(T.float(1).sub(sx.mul(sx)).sub(sy.mul(sy)), 0.02));
+  const vRight = T.varying(right);
+  const vToCam = T.varying(toCam);
+  const nW = T.normalize(vRight.mul(sx).add(T.vec3(0, 1, 0).mul(sy)).add(vToCam.mul(sz)));
+  const h = T.clamp(T.varying(cuv.y).sub(BASE_V).div(0.85), 0, 1);
 
-  const vQ = T.varying(q);
-  const vC = T.varying(centre);
-  const vR = T.varying(r);
-  const vB = T.varying(iB);
-  const d2 = T.dot(vQ, vQ);
-  const nz = T.sqrt(T.max(T.float(1).sub(d2), 0));
-  // Sphere-impostor normal in world space: card plane plus the view axis.
-  const nW = T.normalize(u.camRight.mul(vQ.x).add(u.camUp.mul(vQ.y)).sub(u.camForward.mul(nz)));
-  const pW = vC.add(nW.mul(vR));
-  const edge = T.mx_noise_float(T.vec3(vQ.mul(2.3), vB.z)).mul(0.16).add(T.mx_noise_float(T.vec3(vQ.mul(6.1), vB.z.add(7))).mul(0.05));
-  const inside = T.float(1).sub(T.smoothstep(0.9, 1.0, T.sqrt(d2).sub(edge)));
-  const aboveBase = T.smoothstep(0.0, 18.0, pW.y.sub(vB.x));
-  cloud.opacityNode = inside.mul(aboveBase);
-  cloud.alphaTest = 0.5;
-  cloud.alphaToCoverage = true;
+  let cloud: THREE.NodeMaterial;
   if (s.painterly) {
-    const h = T.clamp(pW.y.sub(vB.x).div(T.max(vB.y.sub(vB.x), 1)), 0, 1);
-    const ndl = T.dot(nW, u.sunDir).add(T.mx_noise_float(T.vec3(vQ.mul(3.3), vB.z.add(3))).mul(0.18));
-    const light = bands(ndl.add(h.mul(0.35)).sub(0.12));
+    const m = new THREE.MeshBasicNodeMaterial();
+    const ndl = T.dot(nW, u.sunDir);
+    const crev = tex.b;
+    const l = ndl.mul(0.75).add(h.mul(0.45)).sub(crev.mul(0.6)).add(0.05);
+    const light = T.smoothstep(-0.2, 0.2, l).mul(0.55).add(T.smoothstep(0.35, 0.6, l).mul(0.45));
     const lit = c3(recipe.cloudLit).mul(u.sun);
-    const shade = T.mix(c3(recipe.cloudShade), u.skyMid, 0.18);
+    const shade = T.mix(c3(recipe.cloudShade), u.skyMid, 0.22);
     let col = T.mix(shade, lit, light);
-    // The flat base sits in the cloud's own shadow.
-    col = T.mix(T.mix(shade, c3(recipe.cloudShade).mul(0.92), 0.5), col, T.smoothstep(0.0, 0.16, h));
-    // Distance haze: low clouds near the horizon pale toward the sky.
+    // Crevices sink a little deeper into the shade colour.
+    col = T.mix(col, shade.mul(0.9), crev.mul(0.35).mul(T.float(1).sub(light.mul(0.5))));
+    // Aerial haze: the lower parts of distant clouds pale toward the horizon.
+    const pW = T.positionWorld;
     const elev = T.normalize(pW.sub(T.cameraPosition)).y;
-    col = T.mix(col, u.skyHorizon, T.smoothstep(0.2, 0.02, elev).mul(0.45));
-    cloud.colorNode = col;
+    col = T.mix(col, u.skyHorizon, T.smoothstep(0.16, 0.0, elev).mul(0.5));
+    m.colorNode = col;
+    cloud = m;
   } else {
-    cloud.colorNode = c3(recipe.cloudLit);
+    const st = new THREE.MeshStandardNodeMaterial({ roughness: 1, metalness: 0 });
+    st.colorNode = c3(recipe.cloudLit);
+    st.normalNode = T.normalize(T.cameraViewMatrix.mul(T.vec4(nW, 0)).xyz);
+    cloud = st;
   }
-  // Depth of the sphere surface, so puffs intersect as rounded forms.
-  const viewZ = T.cameraViewMatrix.mul(T.vec4(pW, 1)).z;
-  cloud.depthNode = T.viewZToPerspectiveDepth(viewZ, T.cameraNear, T.cameraFar);
+  cloud.positionNode = world;
+  cloud.opacityNode = tex.a;
+  cloud.transparent = true;
+  cloud.depthWrite = false;
   cloud.side = THREE.DoubleSide;
   cloud.fog = false;
   const cloudMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), cloud);
-  (cloudMesh as unknown as { count: number }).count = puffs.length;
+  (cloudMesh as unknown as { count: number }).count = clouds.length;
   cloudMesh.frustumCulled = false;
-  cloudMesh.renderOrder = 0;
+  cloudMesh.renderOrder = 1;
   cloudMesh.name = "clouds";
   scene.add(cloudMesh);
 
-  return { scene, dome: domeMesh, clouds: cloudMesh, puffs: puffs.length };
+  return { scene, dome: domeMesh, clouds: cloudMesh, count: clouds.length };
 }

@@ -239,7 +239,7 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
   const cellTex = T.texture(cellRT.texture);
   const g = recipe.grade;
   const shadowTint = srgb(recipe.shadow);
-  const floor = srgb(g.lift).mul(0.7);
+  const floor = srgb(recipe.shadow).mul(g.floor);
   const brushNode = T.Fn(() => {
     const uv = T.uv();
     const toRef = T.float(REF_HEIGHT).div(u.size.y);

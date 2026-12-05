@@ -69,6 +69,7 @@ function polarGeometry(layout: Layout): THREE.BufferGeometry {
   const positions: number[] = [];
   const normals: number[] = [];
   const tones: number[] = [];
+  const woods: number[] = [];
   const index: number[] = [];
   // centre vertex
   const push = (x: number, z: number) => {
@@ -77,6 +78,7 @@ function polarGeometry(layout: Layout): THREE.BufferGeometry {
     positions.push(x, y, z);
     normals.push(nn[0], nn[1], nn[2]);
     tones.push(layout.meadowTone(x, z));
+    woods.push(layout.woods(x, z));
   };
   push(0, 0);
   for (let ring = 1; ring < radii.length; ring++) {
@@ -102,6 +104,7 @@ function polarGeometry(layout: Layout): THREE.BufferGeometry {
   g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
   g.setAttribute("tone", new THREE.Float32BufferAttribute(tones, 1));
+  g.setAttribute("woods", new THREE.Float32BufferAttribute(woods, 1));
   g.setIndex(index);
   g.computeBoundingSphere();
   return g;
@@ -137,10 +140,10 @@ export function createTerrain(layout: Layout, s: Shared, deps: TerrainDeps) {
   const c = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
   const lit = T.mix(T.mix(c(recipe.grassDeep[0]), c(recipe.grassLit[1]), tone), c(recipe.grassLit[0]), T.smoothstep(0.6, 1, tone));
   const shade = T.mix(c(recipe.grassDeep[1]), c(recipe.grassDeep[0]), tone);
-  // Distant hills: darker clumps of trees dabbed in.
-  const d = T.length(pos.xz);
-  const far = T.smoothstep(300, 900, d);
-  const woods = T.smoothstep(0.55, 0.75, T.texture(deps.strokes, pos.xz.div(140)).g).mul(far);
+  // Ground under the distant woods darkens to their leaf colour, broken up by large dabs
+  // so copse edges read as painted rather than traced.
+  const dab = T.texture(deps.strokes, pos.xz.div(90)).g.sub(0.5);
+  const woods = T.smoothstep(0.2, 0.6, T.attribute("woods", "float").add(dab.mul(0.5)));
   const litF = T.mix(lit, c(recipe.leaf[0]), woods.mul(0.8));
   const shadeF = T.mix(shade, c(recipe.leaf[1]), woods.mul(0.8));
   const k = T.float(1).add(stroke.mul(0.5));
