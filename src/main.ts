@@ -3,6 +3,7 @@ import { readSwitches, type Switches } from "./switches";
 import { createInput } from "./play/input";
 import { createRig, fitFov, type Rig } from "./play/rig";
 import { createPlayer, type Player } from "./play/player";
+import { createHook, type HookApi } from "./play/hook";
 import { physicsBuild, type Physics, type Rapier } from "./play/physics";
 import { createRng } from "./world/rng";
 import { createGround, createWorldClient } from "./world/client";
@@ -107,6 +108,9 @@ type WS = {
   setBrush?: (b: number) => void;
   /** Play mode: from the world's arrival on the main thread to the walker taking over. */
   handover?: Handover;
+  /** The test hook: plays through the player's own input path and reads what happened
+   *  (src/play/hook.ts; README, "The test hook"). */
+  play?: HookApi;
 };
 
 type Handover = {
@@ -299,6 +303,7 @@ async function start(sw: Switches) {
     sunGround,
     pathWear: recipe.path?.wear ?? 0,
     pathWidth: recipe.path?.width ?? 0,
+    hole: sw.hole,
   });
   lap("terrain");
   const tree = createTree(world.tree, treeOcc, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes, weave: tex.weave, sunAt });
@@ -319,10 +324,12 @@ async function start(sw: Switches) {
   lap("character");
   const woods = createWoods(world, s, { leafAtlas: tex.leaf });
   lap("woods");
-  const floraDeps = { maps, groundShadow, sunGround, blue: tex.blue, tree: [treeBase[0], treeBase[2]] as [number, number] };
+  const floraDeps = { maps, groundShadow, sunGround, blue: tex.blue, tree: [treeBase[0], treeBase[2]] as [number, number], hole: sw.hole };
   const grass = createGrass(s, { atlas: tex.grass, ...floraDeps });
   lap("grass");
-  const flowers = sw.flowers !== 0 ? createFlowers(s, { atlas: tex.flower, noise: tex.noise, ...floraDeps }, { webgpu: isWebGPU }) : null;
+  // ?flora=0, a planted frame for the gate's judges: bare ground, no grass and no flowers.
+  grass.mesh.visible = sw.flora;
+  const flowers = sw.flowers !== 0 && sw.flora ? createFlowers(s, { atlas: tex.flower, noise: tex.noise, ...floraDeps }, { webgpu: isWebGPU }) : null;
   lap("flowers");
   await breathe();
   scene.add(terrain.mesh, tree.group, props.group, character.object, woods.mesh, grass.mesh);
@@ -457,11 +464,16 @@ async function start(sw: Switches) {
   // has arrived; the rig every frame. simMs keeps each frame's main-thread simulation time
   // (input, physics steps, the figure's animation, the camera's sweeps), for the speed table.
   const input = rig ? createInput(canvas) : null;
+  const hook = createHook({ canvas, camera, rig, input, world, ground, client, play: () => play, invalidate, stage: () => ws.stage });
+  ws.play = hook.api;
   const simMs: number[] = [];
+  let lastSimMs = 0;
   let settle = 0;
   const lastShown = { x: NaN, y: NaN, z: NaN, f: NaN, sit: -1 };
   const stepPlay = (dt: number): boolean => {
     if (!rig || !input) return false;
+    // The test hook's pilot sets its virtual pad before the input reads it, as a pad would.
+    hook.tick(dt);
     const t0 = performance.now();
     const intent = input.read(dt);
     let changed: boolean;
@@ -490,14 +502,17 @@ async function start(sw: Switches) {
       if (animate) character.update(dt, m);
       const vel: [number, number] = player.sitting ? [0, 0] : player.walker.state.vel;
       const moved = rig.update(dt, root, vel, intent.look, intent.zoom, camera.aspect);
+      const posed = hook.applyPose();
       shadowFocus.set(root[0], root[1], root[2]);
-      changed = moved || figMoved || animate;
+      changed = moved || figMoved || animate || posed;
     } else {
       // Physics is still on its way: the arrival holds, and the figure idles.
       if (!frozen) character.update(dt, idle);
       changed = rig.update(dt, world.arrival.figure, [0, 0], [0, 0], 0, camera.aspect);
     }
-    simMs.push(performance.now() - t0);
+    // The hook's own checks run inside the physics steps; their time isn't the game's.
+    lastSimMs = performance.now() - t0 - hook.takeCheckMs();
+    simMs.push(lastSimMs);
     if (simMs.length > 600) simMs.shift();
     return changed;
   };
@@ -638,12 +653,14 @@ async function start(sw: Switches) {
       return;
     }
     dirty = false;
+    const since = lastT ? now - lastT : NaN;
     if (lastT) {
-      frameMs.push(now - lastT);
+      frameMs.push(since);
       if (frameMs.length > 60) frameMs.shift();
     }
     lastT = now;
     for (let i = 0; i < draws; i++) renderFrame();
+    hook.onFrame(now, since, lastSimMs);
     if (live && !collecting) {
       collecting = true;
       live
@@ -865,11 +882,12 @@ async function start(sw: Switches) {
     return;
   }
   const player = createPlayer(
-    { physics, ground, world, client, rig, character, reduced: sw.reducedMotion },
+    { physics, ground, world, client, rig, character, reduced: sw.reducedMotion, onStep: hook.onStep },
     { feet: world.arrival.figure, facing: world.arrival.facing },
   );
   rig.setPhysics(physics);
   play = { player, physics };
+  hook.attach(play);
   invalidate();
   const playAt = performance.now();
   ws.stage = "play";

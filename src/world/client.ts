@@ -54,6 +54,18 @@ export function createWorldClient() {
       if (!("pose" in r)) throw new Error("bad reply");
       return r.pose;
     },
+    /** Test hook only: a walkable route as flat x, z waypoints (null if none), and how long the worker took. */
+    async route(from: [number, number], to: [number, number]): Promise<{ route: number[] | null; ms: number; expanded: number }> {
+      const r = await ask({ type: "route", from, to });
+      if (!("route" in r)) throw new Error("bad reply");
+      return { route: r.route, ms: r.ms, expanded: r.expanded };
+    },
+    /** Test hook only: the nearest spot a walker can stand, within reach metres. */
+    async free(at: [number, number], reach = 12): Promise<[number, number] | null> {
+      const r = await ask({ type: "free", at, reach });
+      if (!("free" in r)) throw new Error("bad reply");
+      return r.free;
+    },
     terminate: () => worker.terminate(),
   };
 }

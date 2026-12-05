@@ -77,6 +77,36 @@ All are harmless in production.
 | `&scale=S` | Overrides the internal resolution scale (0.25 to 1). |
 | `&still=1` | Shows the still fallback as if no GPU backend were available. |
 | `&flowers=0` | No flowers, for budget tests. |
+| `&flora=0` | A planted frame for the Phase 1 gate's judges: no grass and no flowers. |
+| `&hole=x,z,r` | A planted frame: the land, grass and flowers aren't drawn within `r` metres (100 at most) of `x, z`, so the sky shows through. Nothing collides differently. |
+
+### The test hook: `window.__ws.play`
+
+`window.__ws` reports the boot stage (`stage` reaches `"play"` when the walker takes over), the
+backend, the seed, the layout hash and the generation time. `window.__ws.play` plays the game
+through the player's own input path and reads back what happened. The Phase 1 gate's walks,
+sweep and planted frames are driven through it (`tools/walk.mjs`). It's present in production
+and harmless there: it can only do what a player's keys, mouse and pad can, plus stand the
+walker somewhere and hold the camera at a pose, and both show on screen.
+
+| Call | What it does |
+| --- | --- |
+| `key(code, down)`, `tap(code, ms?)` | A `KeyboardEvent` on the window, by `code` (`"KeyW"`, `"ShiftLeft"`, `"Space"`, `"KeyE"`), exactly as a keyboard sends it. |
+| `drag(dx, dy, ms?)` | A left-button mouse drag on the canvas, `dx`, `dy` CSS pixels spread over `ms` (orbit and tilt). |
+| `wheel(dy)` | Wheel events on the canvas, in notches of at most 100 px. Positive zooms out. |
+| `pad(state \| null)` | Holds a whole standard-mapping pad state (`{ axes, buttons }`) on the virtual pad, which the game's own pad poller reads like a real one. `null` hands it back to the pilot. |
+| `hop()`, `sit()` | One press of A or X on the virtual pad. |
+| `walkTo(x, z, { run?, walkLast?, within?, timeoutMs?, hopEvery? })` | The pilot. It asks the world worker for a route round rocks, walls, wood and steep ground (`src/world/route.ts`), then steers the virtual pad's left stick along it, clicking the stick to run on long legs and walking the last 20 m. With no headway for 2 s it hops, then sidesteps, then replans, in turn. Resolves `{ ok, reason, ms, feet, left, route, recoveries, hops }`. |
+| `steer(dirX, dirZ, seconds, run?)` | Holds the stick toward a world direction (into the edge, say). Resolves the furthest edge distance reached. |
+| `stop()`, `release()` | Stop the pilot; `release` also lets go of every key and the manual pad. |
+| `state()` | Stage, seed, hash, feet, grounded, steep, speed, vertical speed, edge distance and steering, the ground's slope, sitting, idle time, keys held, and the camera (eye, pitch, heading, fov, mode, yaw, elevation, zoom, distance, whether it's cleared an obstruction or is blending). |
+| `pois()`, `seats()`, `accent()`, `arrival()`, `world()` | The world's points of interest, seats, the warm accent, the arrival pose, and seed, hash, recipe, hour and generation time. |
+| `free(x, z, reach?)`, `route(fromX, fromZ, toX, toZ)` | The route planner's nearest free spot, and a route. |
+| `raycast([x, y, z], [dx, dy, dz], reach?)` | The first solid along a ray (land, rock, wall, bench, wood): `{ at, distance }`, or `null`. The planted camera-in-rock frame uses it to find a rock's surface. |
+| `record.start()`, `record.drain()`, `record.stop()` | One row per drawn frame (`record.columns` names them): time, frame ms, main-thread simulation ms, physics steps, camera pitch and fov, the figure's share of the frame height, eye, feet, speed, camera mode and seated. `stop()` returns the frame stats: frame time median, p95, p99 and max, dropped frames (over 25 ms), and simulation ms. |
+| `checks.start()`, `checks.report()`, `checks.stop()` | The gate's automated checks on every physics step and drawn frame (`src/play/checks.ts`): no NaN, no fall through the land, never past the edge band, never stuck for 3 s with input held, the 35° rule four ways, no camera inside a collider, the canopy or the ground, and the figure's share of the frame while walking. The report gives counts, the first 20 failures with where they happened, and the extremes. Their time isn't counted in the simulation ms. |
+| `place(x, z, facingDeg)` | Stands the walker at the nearest free spot within 12 m, facing that way, with the follow camera snapped behind it at its defaults (the sweep). |
+| `pose({ eye, target, fov? } \| null)` | Holds the camera at a pose after the rig each frame (a planted frame); `null` lets go. |
 
 ## Decisions
 
@@ -187,6 +217,8 @@ clusters stopped short of it, so they now reach the edge band.
 | **Sitting (E, or X on a pad)** takes the nearest seat within 1.8 m: a bench, a rock of sitting height, the foot of the tree or the boulder (back to it), or else flat grass under 10°. The camera pulls back over 2.5 s. | The sit shot prefers three-quarter angles from behind, 30–60° off the sitter's back, because straight behind hides the bent legs. It drops any eye that can't see the head and both sides of the body: on seed 1 the first tree-foot shot looked at the sitter through the trunk. |
 | **Reduced motion keeps walking unchanged.** The world holds still: no wind, no cloud drift, and no camera lag. The arrival, the idle wide shot and the sit shot are cuts, where the painting dips to bare canvas over 180 ms and back over 220 ms instead of moving. Swings snap. The figure's own idle motion holds 1.5 s after it stops, and then frames are drawn only when something changes. | Camera moves you don't make are what reduced motion asks to remove. Walking, the walk cycle and looking around are your own input, so they stay. Nothing is killed globally: the page's own fades stay as opacity. |
 | **First load shows bare primed canvas.** The page background is the recipe's primed canvas with its weave, and when the first frame is ready the painting fades in over it in 1400 ms (400 ms under reduced motion). There is no spinner and no progress bar. | The PRD forbids spinners and loading screens. A painting arriving on its canvas is the world's own metaphor, and the same canvas is what the world's edge fades to. Ready to play takes 1.3–1.7 s on this Mac. |
+| **The test hook drives the game through its own input,** never by moving the walker: keys and the mouse as DOM events on the same listeners, and a stick through a virtual pad the game's pad poller reads like a real one. Only the sweep's `place()` and the planted frames' `pose()` move things directly. | The spec asks for a hook that "drives the same input path a player uses". A stick, unlike keys, steers in any direction, so the pilot can follow a route smoothly; clicking it runs, as on a real pad. |
+| **Routes for the hook are planned in the world worker** on a 1 m grid of everything the walker can't pass (rock footprints, walls, benches, the trunk, ground over 30°, the edge band), each grown by 0.45 m, with A* and string pulling. | The game itself never routes: you walk where you like. The hook needs routes so its walks visit every point of interest without pushing into rocks, and a route that fails is a finding, not a pilot error. Building the grid takes 70 ms in the worker, so the main thread never waits on it. |
 | **The handover from painting to play is sliced.** Field walls are instances of one pebble per tile, with a 20-face pebble beyond 90 m, and the heavy steps yield in between. | Measuring found one 1397 ms main-thread task: every wall stone (41,304 on seed 1) was a cloned mesh. The longest task is now about 115 ms. |
 
 ## Engine

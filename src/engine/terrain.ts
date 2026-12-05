@@ -113,6 +113,8 @@ export type TerrainDeps = {
   pathWear: number;
   /** Path width in metres. */
   pathWidth: number;
+  /** A planted frame for the Phase 1 gate (?hole=x,z,r): the land isn't drawn inside it. */
+  hole?: [number, number, number] | null;
 };
 
 export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: TerrainDeps) {
@@ -275,6 +277,7 @@ export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: Te
     castEdge: true,
     // The pencil lines keep their edge through the brush.
     detail: pencil.mul(T.float(1).sub(coverage)),
+    ...(deps.hole ? { opacity: T.step(deps.hole[2], T.distance(xz, T.vec2(deps.hole[0], deps.hole[1]))), alphaTest: 0.5 } : {}),
   });
   if (s.painterly) {
     // Bare canvas is not lit: it is the surface the painting sits on. A little of the

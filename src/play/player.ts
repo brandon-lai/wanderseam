@@ -51,7 +51,7 @@ export type PlayerDeps = {
   character: Character;
   reduced: boolean;
   /** Called after every physics step, for the test hook's checks. */
-  onStep?: (w: WalkState, intent: Intent) => void;
+  onStep?: (w: WalkState, intent: Intent, sitting: boolean) => void;
 };
 
 const lerpAngle = (a: number, b: number, t: number) => {
@@ -228,7 +228,7 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
       hop = false;
       acc -= STEP;
       steps++;
-      d.onStep?.(w, intent);
+      d.onStep?.(w, intent, !!sit);
     }
     if (steps === MAX_STEPS) acc = Math.min(acc, STEP);
     const a = acc / STEP;

@@ -22,7 +22,7 @@ const DEG = Math.PI / 180;
 export const BASE_FOV = 40;
 /** The walker's height as a share of the frame's at the default zoom. */
 export const FRAME_SHARE = 0.1;
-const FIGURE_HEIGHT = 1.74;
+export const FIGURE_HEIGHT = 1.74;
 
 /** The narrowest horizontal field of view a frame keeps, in degrees. */
 const MIN_HFOV = 28;
@@ -38,7 +38,7 @@ export function fitFov(fov: number, aspect: number): number {
 export const PIVOT_Y = 0.87;
 /** The eye's elevation seen from the pivot. Below EL_ORBIT_MIN, looking further up tilts
  *  the camera instead of lowering it. */
-const EL_DEFAULT = 11 * DEG;
+export const EL_DEFAULT = 11 * DEG;
 const EL_ORBIT_MIN = 3 * DEG;
 const EL_MIN = -7 * DEG;
 const EL_MAX = 52 * DEG;
@@ -306,6 +306,25 @@ export function createRig(d: RigDeps) {
         pending = null;
         go();
       }
+    },
+    /** The follow camera at once, behind a figure facing `az`, at the default height and zoom
+     *  (the test hook's sweep, which stands the walker at points across the world). */
+    snap(figure: Vec3, az: number) {
+      pending = null;
+      shot = null;
+      from = null;
+      mode = "follow";
+      pivot.set(...figure);
+      pivotSet = true;
+      yaw = az;
+      yawWant = null;
+      el = EL_DEFAULT;
+      zoomLog = zoomWant = 0;
+      tilt = tiltWant = 0;
+      tiltCheck = 0;
+      clearCap = Infinity;
+      swingHold = 0;
+      wasBlocked = false;
     },
     get mode() {
       return mode;

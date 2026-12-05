@@ -37,6 +37,8 @@ export type FlowerDeps = {
   tree: [number, number];
   /** Blue-noise thresholds (textures.blueNoise): which cells keep a flower. */
   blue: THREE.Texture;
+  /** The planted hole (?hole=x,z,r): no flowers inside it. */
+  hole?: [number, number, number] | null;
 };
 
 /** A uint seed from an integer cell and a salt, then PCG-hashed to [0, 1). */
@@ -84,7 +86,9 @@ export function createFlowers(s: Shared, deps: FlowerDeps, opts: { webgpu: boole
     const fadeIn = T.select(ring.lessThan(0.5), T.float(1), T.smoothstep(inner.mul(0.78), inner, d));
     const f = T.textureLevel(deps.maps.flora, deps.maps.floraUv(xz), 0).r;
     const falloff = T.min(T.float(1), T.float(R_NEAR).mul(T.exp2(ring)).div(T.max(d, 0.001)).pow(2));
-    const roots = T.step(2.2, T.length(xz.sub(T.vec2(deps.tree[0], deps.tree[1]))));
+    const roots = T.step(2.2, T.length(xz.sub(T.vec2(deps.tree[0], deps.tree[1])))).mul(
+      deps.hole ? T.step(deps.hole[2], T.length(xz.sub(T.vec2(deps.hole[0], deps.hole[1])))) : 1,
+    );
     const p = f.mul(f).mul(falloff).mul(fadeOut).mul(fadeIn).mul(roots);
     const grow = T.clamp(d.div(R_NEAR), 1, 1.8);
     const px = size.mul(grow).mul(uniforms.pixelScale).div(T.max(d, 0.001));

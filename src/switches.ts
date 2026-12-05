@@ -15,6 +15,9 @@
 //   &scale=S     internal resolution scale override, 0.25 to 1
 //   &still=1     show the still fallback, as if neither WebGPU nor WebGL2 existed
 //   &flowers=0   no flowers (budget tests)
+//   &flora=0     a planted frame for the Phase 1 gate's judges: no grass and no flowers
+//   &hole=x,z,r  a planted frame: a hole of radius r metres in the land at x, z, with the sky
+//                showing through it (the land is drawn only; nothing collides differently)
 
 export type Switches = {
   capture: boolean;
@@ -28,6 +31,8 @@ export type Switches = {
   scale: number | null;
   still: boolean;
   flowers: number | null;
+  flora: boolean;
+  hole: [number, number, number] | null;
   reducedMotion: boolean;
 };
 
@@ -38,6 +43,12 @@ function num(params: URLSearchParams, key: string): number | null {
   if (raw === null || raw.trim() === "") return null;
   const v = Number(raw);
   return Number.isFinite(v) ? v : null;
+}
+
+function hole(params: URLSearchParams): [number, number, number] | null {
+  const v = (params.get("hole") ?? "").split(",").map(Number);
+  if (v.length !== 3 || !v.every(Number.isFinite) || v[2] <= 0) return null;
+  return [v[0], v[1], Math.min(v[2], 100)];
 }
 
 function randomSeed(): number {
@@ -66,6 +77,8 @@ export function readSwitches(search = location.search): Switches {
     scale: scale === null ? null : Math.max(0.25, Math.min(1, scale)),
     still: params.get("still") === "1",
     flowers: flowers === null ? null : Math.max(0, Math.min(2_000_000, Math.floor(flowers))),
+    flora: params.get("flora") !== "0",
+    hole: hole(params),
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
   };
 }

@@ -26,6 +26,8 @@ export type GrassDeps = {
   tree: [number, number];
   /** Blue-noise thresholds (textures.blueNoise): which cells keep a tuft where the grass thins. */
   blue: THREE.Texture;
+  /** The planted hole (?hole=x,z,r): no tufts inside it. */
+  hole?: [number, number, number] | null;
 };
 
 /** A uint seed from an integer cell and a salt, then PCG-hashed to [0, 1). */
@@ -73,7 +75,8 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   const fl = T.textureLevel(deps.maps.flora, deps.maps.floraUv(root2), 0);
   const lush = fl.g;
   const pathD = fl.b.mul(8);
-  const weight = fadeOut.mul(fadeIn).mul(T.smoothstep(0.08, 0.7, lush));
+  const holed = deps.hole ? T.step(deps.hole[2], T.length(root2.sub(T.vec2(deps.hole[0], deps.hole[1])))) : T.float(1);
+  const weight = fadeOut.mul(fadeIn).mul(T.smoothstep(0.08, 0.7, lush)).mul(holed);
   const keep = T.smoothstep(thin, thin.add(0.15), weight);
 
   const hs = T.textureLevel(deps.maps.near, deps.maps.nearUv(root2), 0);
