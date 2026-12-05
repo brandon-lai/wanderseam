@@ -1,0 +1,784 @@
+{
+  "url": "http://localhost:5392/?seed=20251204&perf=1",
+  "viewport": "1440×900 @1",
+  "walkSeconds": 30,
+  "readSeconds": 6,
+  "rounds": [
+    {
+      "s3": {
+        "load1": [
+          "17.28",
+          "21.18"
+        ],
+        "frames": {
+          "walking": 361,
+          "standing": 360
+        },
+        "goal": [
+          -140.064,
+          -9.813,
+          -201.393
+        ],
+        "speed": 1.359
+      },
+      "s6": {
+        "load1": [
+          "20.28",
+          "22.17"
+        ],
+        "frames": {
+          "walking": 266,
+          "standing": 264
+        },
+        "goal": [
+          -140.064,
+          -9.813,
+          -201.393
+        ],
+        "speed": 1.356
+      }
+    },
+    {
+      "s3": {
+        "load1": [
+          "22.72",
+          "19.81"
+        ],
+        "frames": {
+          "walking": 360,
+          "standing": 359
+        },
+        "goal": [
+          -140.064,
+          -9.813,
+          -201.393
+        ],
+        "speed": 1.356
+      },
+      "s6": {
+        "load1": [
+          "20.46",
+          "25.68"
+        ],
+        "frames": {
+          "walking": 264,
+          "standing": 261
+        },
+        "goal": [
+          -140.064,
+          -9.813,
+          -201.393
+        ],
+        "speed": 1.358
+      }
+    },
+    {
+      "s3": {
+        "load1": [
+          "25.62",
+          "18.59"
+        ],
+        "frames": {
+          "walking": 360,
+          "standing": 360
+        },
+        "goal": [
+          -140.064,
+          -9.813,
+          -201.393
+        ],
+        "speed": 1.356
+      },
+      "s6": {
+        "load1": [
+          "18.46",
+          "24.70"
+        ],
+        "frames": {
+          "walking": 266,
+          "standing": 265
+        },
+        "goal": [
+          -140.064,
+          -9.813,
+          -201.393
+        ],
+        "speed": 1.359
+      }
+    }
+  ],
+  "table": {
+    "shadow": {
+      "sustain 3, walking": {
+        "median": 0.352,
+        "perRound": [
+          0.352,
+          0.414,
+          0.344
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 0.362,
+        "perRound": [
+          0.362,
+          0.395,
+          0.344
+        ]
+      },
+      "bench at that pose": {
+        "median": 0.559,
+        "perRound": [
+          0.559,
+          0.554,
+          0.559
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 0.289,
+        "perRound": [
+          0.289,
+          0.287,
+          0.289
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 0.286,
+        "perRound": [
+          0.286,
+          0.286,
+          0.288
+        ]
+      }
+    },
+    "world": {
+      "sustain 3, walking": {
+        "median": 2.084,
+        "perRound": [
+          2.084,
+          2.555,
+          2.073
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 2.239,
+        "perRound": [
+          2.098,
+          2.589,
+          2.239
+        ]
+      },
+      "bench at that pose": {
+        "median": 2.044,
+        "perRound": [
+          2.039,
+          2.045,
+          2.044
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 2.23,
+        "perRound": [
+          2.232,
+          2.228,
+          2.23
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 2.255,
+        "perRound": [
+          2.252,
+          2.255,
+          2.255
+        ]
+      }
+    },
+    "sky": {
+      "sustain 3, walking": {
+        "median": 0.406,
+        "perRound": [
+          0.406,
+          0.411,
+          0.394
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 0.388,
+        "perRound": [
+          0.383,
+          0.41,
+          0.388
+        ]
+      },
+      "bench at that pose": {
+        "median": 0.394,
+        "perRound": [
+          0.399,
+          0.394,
+          0.394
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 0.429,
+        "perRound": [
+          0.427,
+          0.43,
+          0.429
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 0.423,
+        "perRound": [
+          0.423,
+          0.424,
+          0.419
+        ]
+      }
+    },
+    "post:prep": {
+      "sustain 3, walking": {
+        "median": 0.085,
+        "perRound": [
+          0.087,
+          0.085,
+          0.084
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 0.082,
+        "perRound": [
+          0.082,
+          0.083,
+          0.081
+        ]
+      },
+      "bench at that pose": {
+        "median": 0.082,
+        "perRound": [
+          0.081,
+          0.082,
+          0.083
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 0.087,
+        "perRound": [
+          0.087,
+          0.087,
+          0.087
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 0.085,
+        "perRound": [
+          0.084,
+          0.085,
+          0.085
+        ]
+      }
+    },
+    "post:tensor": {
+      "sustain 3, walking": {
+        "median": 0.03,
+        "perRound": [
+          0.029,
+          0.032,
+          0.03
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 0.029,
+        "perRound": [
+          0.029,
+          0.031,
+          0.029
+        ]
+      },
+      "bench at that pose": {
+        "median": 0.032,
+        "perRound": [
+          0.032,
+          0.032,
+          0.032
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 0.029,
+        "perRound": [
+          0.029,
+          0.029,
+          0.029
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 0.029,
+        "perRound": [
+          0.029,
+          0.029,
+          0.029
+        ]
+      }
+    },
+    "post:blurH": {
+      "sustain 3, walking": {
+        "median": 0.029,
+        "perRound": [
+          0.028,
+          0.031,
+          0.029
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 0.029,
+        "perRound": [
+          0.028,
+          0.031,
+          0.029
+        ]
+      },
+      "bench at that pose": {
+        "median": 0.032,
+        "perRound": [
+          0.032,
+          0.033,
+          0.032
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 0.029,
+        "perRound": [
+          0.029,
+          0.028,
+          0.029
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 0.029,
+        "perRound": [
+          0.029,
+          0.029,
+          0.029
+        ]
+      }
+    },
+    "post:blurV": {
+      "sustain 3, walking": {
+        "median": 0.028,
+        "perRound": [
+          0.027,
+          0.031,
+          0.028
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 0.027,
+        "perRound": [
+          0.027,
+          0.03,
+          0.027
+        ]
+      },
+      "bench at that pose": {
+        "median": 0.032,
+        "perRound": [
+          0.032,
+          0.031,
+          0.032
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 0.027,
+        "perRound": [
+          0.027,
+          0.027,
+          0.027
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 0.027,
+        "perRound": [
+          0.027,
+          0.027,
+          0.027
+        ]
+      }
+    },
+    "post:kuwahara": {
+      "sustain 3, walking": {
+        "median": 0.204,
+        "perRound": [
+          0.203,
+          0.233,
+          0.204
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 0.202,
+        "perRound": [
+          0.202,
+          0.227,
+          0.2
+        ]
+      },
+      "bench at that pose": {
+        "median": 0.207,
+        "perRound": [
+          0.206,
+          0.207,
+          0.208
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 0.201,
+        "perRound": [
+          0.202,
+          0.201,
+          0.201
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 0.201,
+        "perRound": [
+          0.201,
+          0.201,
+          0.201
+        ]
+      }
+    },
+    "post:cells": {
+      "sustain 3, walking": {
+        "median": 0.017,
+        "perRound": [
+          0.017,
+          0.018,
+          0.017
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 0.017,
+        "perRound": [
+          0.017,
+          0.018,
+          0.017
+        ]
+      },
+      "bench at that pose": {
+        "median": 0.021,
+        "perRound": [
+          0.021,
+          0.02,
+          0.021
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 0.017,
+        "perRound": [
+          0.017,
+          0.017,
+          0.017
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 0.017,
+        "perRound": [
+          0.017,
+          0.017,
+          0.017
+        ]
+      }
+    },
+    "post:brush": {
+      "sustain 3, walking": {
+        "median": 0.364,
+        "perRound": [
+          0.361,
+          0.406,
+          0.364
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 0.394,
+        "perRound": [
+          0.424,
+          0.394,
+          0.358
+        ]
+      },
+      "bench at that pose": {
+        "median": 0.364,
+        "perRound": [
+          0.364,
+          0.367,
+          0.363
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 0.382,
+        "perRound": [
+          0.366,
+          0.382,
+          0.387
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 0.364,
+        "perRound": [
+          0.363,
+          0.364,
+          0.386
+        ]
+      }
+    },
+    "flowers:cull": {
+      "sustain 3, walking": {
+        "median": 0,
+        "perRound": [
+          0,
+          0,
+          0
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 0,
+        "perRound": [
+          0,
+          0,
+          0
+        ]
+      },
+      "bench at that pose": {
+        "median": 0.026,
+        "perRound": [
+          0.026,
+          0.026,
+          0.026
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 0,
+        "perRound": [
+          0,
+          0,
+          0
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 0,
+        "perRound": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "terrain+foliage+flowers": {
+      "sustain 3, walking": {
+        "median": 2.436,
+        "perRound": [
+          2.436,
+          2.97,
+          2.416
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 2.582,
+        "perRound": [
+          2.459,
+          2.984,
+          2.582
+        ]
+      },
+      "bench at that pose": {
+        "median": 2.625,
+        "perRound": [
+          2.624,
+          2.625,
+          2.629
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 2.519,
+        "perRound": [
+          2.522,
+          2.514,
+          2.519
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 2.541,
+        "perRound": [
+          2.538,
+          2.541,
+          2.543
+        ]
+      }
+    },
+    "sky line": {
+      "sustain 3, walking": {
+        "median": 0.406,
+        "perRound": [
+          0.406,
+          0.411,
+          0.394
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 0.388,
+        "perRound": [
+          0.383,
+          0.41,
+          0.388
+        ]
+      },
+      "bench at that pose": {
+        "median": 0.394,
+        "perRound": [
+          0.399,
+          0.394,
+          0.394
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 0.429,
+        "perRound": [
+          0.427,
+          0.43,
+          0.429
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 0.423,
+        "perRound": [
+          0.423,
+          0.424,
+          0.419
+        ]
+      }
+    },
+    "post line": {
+      "sustain 3, walking": {
+        "median": 0.756,
+        "perRound": [
+          0.752,
+          0.836,
+          0.756
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 0.809,
+        "perRound": [
+          0.809,
+          0.814,
+          0.741
+        ]
+      },
+      "bench at that pose": {
+        "median": 0.771,
+        "perRound": [
+          0.767,
+          0.772,
+          0.771
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 0.771,
+        "perRound": [
+          0.756,
+          0.771,
+          0.776
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 0.75,
+        "perRound": [
+          0.75,
+          0.75,
+          0.774
+        ]
+      }
+    },
+    "total": {
+      "sustain 3, walking": {
+        "median": 3.594,
+        "perRound": [
+          3.594,
+          4.216,
+          3.566
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 3.712,
+        "perRound": [
+          3.651,
+          4.208,
+          3.712
+        ]
+      },
+      "bench at that pose": {
+        "median": 3.792,
+        "perRound": [
+          3.79,
+          3.792,
+          3.794
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 3.715,
+        "perRound": [
+          3.704,
+          3.715,
+          3.725
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 3.716,
+        "perRound": [
+          3.711,
+          3.716,
+          3.736
+        ]
+      }
+    },
+    "whole frame (live: busy per draw; bench: frame amortized)": {
+      "sustain 3, walking": {
+        "median": 3.73,
+        "perRound": [
+          3.73,
+          4.286,
+          3.706
+        ]
+      },
+      "sustain 3, standing after": {
+        "median": 3.731,
+        "perRound": [
+          3.731,
+          4.284,
+          3.725
+        ]
+      },
+      "bench at that pose": {
+        "median": 3.743,
+        "perRound": [
+          3.743,
+          3.743,
+          3.717
+        ]
+      },
+      "sustain 6, walking": {
+        "median": 3.739,
+        "perRound": [
+          3.741,
+          3.734,
+          3.739
+        ]
+      },
+      "sustain 6, standing after": {
+        "median": 3.745,
+        "perRound": [
+          3.745,
+          3.751,
+          3.744
+        ]
+      }
+    }
+  }
+}

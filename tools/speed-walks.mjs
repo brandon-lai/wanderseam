@@ -9,8 +9,9 @@
 // For each config and seed:
 //  - a frame walk (no ?perf): frame time, dropped frames (over 25 ms), and the main thread's
 //    simulation, physics and logic per frame, as a player gets them;
-//  - on WebGPU, a perf walk (?perf=1&sustain=3): every frame's pass timeline, each pass's
-//    exclusive GPU time per draw with the clock held up (docs/gates/phase-1/perf-overlay.md);
+//  - on WebGPU, a perf walk (?perf=1&sustain=6): every frame's pass timeline, each pass's
+//    exclusive GPU time per draw with the GPU saturated so it holds its full clock
+//    (docs/gates/phase-1/perf-overlay.md);
 //  - on WebGL2, which has no per-pass timer on ANGLE over Metal: 24 camera poses taken
 //    from the frame walk at even times, each timed with the fence-amortized bench
 //    (window.__ws.bench) that tools/bench.mjs uses.
@@ -130,7 +131,7 @@ async function measure() {
       }
       if (!cfg.gl && !existsSync(join(dir, "perf/summary.json"))) {
         log(key, seed, "perf walk, load", loadavg().join(" "));
-        await runWalk([...common, "--perf", `--out=${join(dir, "perf")}`], join(dir, "perf.log"));
+        await runWalk([...common, "--perf", "--sustain=6", `--out=${join(dir, "perf")}`], join(dir, "perf.log"));
       }
       if (cfg.gl && !existsSync(join(dir, "passes.json"))) {
         log(key, seed, "pass sampling, load", loadavg().join(" "));
@@ -159,10 +160,13 @@ function walkStats(dir) {
 
 function perfStats(dir) {
   const per = {};
-  const lines = { scene: [], sky: [], post: [], total: [] };
+  const lines = { scene: [], sky: [], post: [], total: [], frame: [] };
   for (const l of readFileSync(join(dir, "perf.jsonl"), "utf8").split("\n")) {
     if (!l) continue;
     const f = JSON.parse(l);
+    // The first frame after load is drawn whole, before the pass split exists, and is
+    // reported as one "render" entry. It is a warm-up, not a pass, so it stays out.
+    if (!("world" in f.passes)) continue;
     const g = { scene: 0, sky: 0, post: 0, other: 0 };
     for (const [k, v] of Object.entries(f.passes)) {
       (per[k] ??= []).push(v);
@@ -172,6 +176,7 @@ function perfStats(dir) {
     lines.sky.push(g.sky);
     lines.post.push(g.post);
     lines.total.push(g.scene + g.sky + g.post + g.other);
+    lines.frame.push(f.busy);
   }
   const pack = (xs) => ({ n: xs.length, median: r3(median(xs)), p95: r3(percentile(xs, 95)) });
   return { passes: Object.fromEntries(Object.entries(per).map(([k, xs]) => [k, pack(xs)])), lines: Object.fromEntries(Object.entries(lines).map(([k, xs]) => [k, pack(xs)])) };
@@ -180,7 +185,7 @@ function perfStats(dir) {
 function glStats(file) {
   const r = JSON.parse(readFileSync(file, "utf8"));
   const per = {};
-  const lines = { scene: [], sky: [], post: [], total: [] };
+  const lines = { scene: [], sky: [], post: [], total: [], frame: [] };
   for (const p of r.poses) {
     const g = { scene: 0, sky: 0, post: 0, other: 0 };
     for (const [k, v] of Object.entries(p.amortized)) {
@@ -191,6 +196,7 @@ function glStats(file) {
     lines.sky.push(g.sky);
     lines.post.push(g.post);
     lines.total.push(g.scene + g.sky + g.post + g.other);
+    lines.frame.push(p.frameAmortized);
   }
   const pack = (xs) => ({ n: xs.length, median: r3(median(xs)), p95: r3(percentile(xs, 95)) });
   return { load: r.load, passes: Object.fromEntries(Object.entries(per).map(([k, xs]) => [k, pack(xs)])), lines: Object.fromEntries(Object.entries(lines).map(([k, xs]) => [k, pack(xs)])) };
@@ -246,7 +252,7 @@ function report() {
     if (src.length) {
       const names = [...new Set(src.flatMap((x) => Object.keys(x.passes)))];
       const t = [];
-      t.push(`### ${cfg.label}: GPU time per pass${cfg.gl ? ` (fence-amortized bench at ${POSES} poses from each walk)` : " (live timeline, ?perf=1&sustain=3, per draw)"}`, ``);
+      t.push(`### ${cfg.label}: GPU time per pass${cfg.gl ? ` (fence-amortized bench at ${POSES} poses from each walk)` : " (live timeline, ?perf=1&sustain=6, per draw)"}`, ``);
       if (!cfg.gl) t.push(`Load averages (1-minute) through the perf walks: ${walks.filter((w) => w.perf).map((w) => `${w.perf.load.min}–${w.perf.load.max}`).join(", ")}.`, ``);
       else t.push(`Load averages (1-minute) at the start and end of each sampling: ${walks.filter((w) => w.passes).map((w) => w.passes.load.map((l) => l[0]).join("–")).join(", ")}.`, ``);
       t.push(`| Pass | Median | p95 |`, `| --- | --- | --- |`);
@@ -256,6 +262,7 @@ function report() {
         ["sky", "**Water and sky**"],
         ["post", "**Post**"],
         ["total", "**All passes**"],
+        ["frame", cfg.gl ? "**Whole frame** (fence-amortized, the frame run 30 times between GPU waits)" : "**Whole frame** (GPU busy time per draw)"],
       ]) {
         const med = median(src.map((x) => x.lines[k].median));
         const p95 = median(src.map((x) => x.lines[k].p95));

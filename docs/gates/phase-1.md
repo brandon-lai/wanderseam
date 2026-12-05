@@ -116,11 +116,27 @@ It read post 14.9 to 19.6 ms while the frame held 16.7 ms. There were two causes
   GPU timeline and charges each only its exclusive time.
 - **The clock.** At 60 fps the scene keeps this GPU about a third busy, so it clocks down
   and every pass takes about twice as long as in the bench. `?perf=1` now draws each frame
-  three times to hold the clock and reports the time per draw, and says so on screen.
+  six times to hold the clock and reports the time per draw, and says so on screen.
 
 With the clock held, the live readout agrees with `tools/bench.mjs`: every budget line
 within 0.06 ms and the total within 0.1 ms, at DPR 1 and 2, in capture mode and in the
 running game. The old overlay's post read 20.9 ms on the same frames.
+
+**While walking** ([perf-overlay.md, While walking](phase-1/perf-overlay.md#while-walking)):
+- Step D shipped three draws a frame. The first 10-minute perf walk showed that three can
+  sag while walking: every pass read 20 to 40% over the bench, post passes included.
+- So the default is now six, and that walk was redone.
+- `MODE=walk RUNS=3 node tools/perf-agree.mjs` walks 30 s, then stands, then benches the
+  same pose. At six draws:
+  - the whole frame reads 3.739 ms walking and 3.745 standing, against the bench's 3.743;
+  - every post pass is within 0.006 ms, and the sky within 0.029;
+  - the scene line is within 3%.
+- The shadow casters read 0.27 ms less live than in the bench, because a depth-only pass
+  overlaps the pass before it in a pipelined frame. The world reads 0.21 more. Both are in
+  the same budget line.
+- The bench's shadow step is now two steps, so the bench no longer counts the overlap of
+  the casters and the mask pass twice: 0.61 → 0.55 ms. The capture stills re-rendered
+  pixel-identical.
 
 ## What was built
 
@@ -197,8 +213,8 @@ majority, and one automated failure:
 | 1890345785 | 899f00 | sweep view 18 | 4 | The camera had risen 41° over a low wall, with no horizon | Sightlines from the chin, and a 20° cap on a rise before the camera swings round (2e3f6ba) |
 
 Two judges also caught the figure hanging above a bench (10cad3): the Space press that stood
-it up also hopped it off the seat (fixed in c7b46dd). Every answer, the score table, the
-sheets, the flagged frames and the path maps: [round-1/](phase-1/round-1/RESULT.md).
+it up also hopped it off the seat (fixed in c7b46dd). Every answer, the score table, the contact sheets, the
+flagged frames and the path maps: [round-1/](phase-1/round-1/RESULT.md).
 
 ### Round 2: PASS
 
@@ -223,7 +239,10 @@ full size:
 All five are described in [round-2/RESULT.md](phase-1/round-2/RESULT.md). That folder also
 holds:
 - every judge's answer and prompt;
-- the sheets they saw;
+- the contact sheets the pre-registration names: each seed's 155 frames in time order,
+  nine to a sheet with each frame's ID and what it is (`<seed>/sheet-NN.jpg`). Each judge
+  saw the same frames in its own random order, four to a sheet; those sheets are kept on
+  this Mac (see [For Brandon](#for-brandon));
 - the score table;
 - every flagged frame and the planted frames at full size;
 - each walk's path map (`<seed>/path-map.png`, with the sweep's grid);
@@ -405,5 +424,7 @@ From the gate, the recheck and the captures, most visible first:
   - round 1: the same path under `r1/`.
 
   Each walk's folder also holds every sampled frame (`samples/`) and the per-frame records
-  (`images.jsonl`, `trace.jsonl`). The sweep's views are in `…/<seed>/views/`.
+  (`images.jsonl`, `trace.jsonl`). The sweep's views are in `…/<seed>/views/`. The exact
+  2×2 sheets each judge was shown are in `…/gate/r1/judge-sheets/` and
+  `…/gate/r2/judge-sheets/`, one folder per judge, named as in its prompt.
 - The domain: links still use wanderseam.vercel.app. Buying a domain is your call.

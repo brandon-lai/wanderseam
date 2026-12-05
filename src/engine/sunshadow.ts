@@ -187,16 +187,27 @@ export function createSunShadow(renderer: THREE.WebGPURenderer, sunDir: THREE.Ve
     return true;
   };
 
-  /** Draw the casters and rebuild the ground mask. One bench step ("shadow"). */
-  const render = (scene: THREE.Scene) => {
+  /** Draw the casters into the shadow map. */
+  const casters = (scene: THREE.Scene) => {
     renderer.setMRT(null);
     renderer.setRenderTarget(rt);
     renderer.autoClear = true;
     renderer.render(scene, camera);
     renderer.autoClear = false;
+  };
+  /** Rebuild the ground mask from the shadow map. */
+  const rebuildMask = () => {
+    renderer.setMRT(null);
     renderer.setRenderTarget(mask);
+    renderer.autoClear = false;
     maskQuad.render(renderer);
   };
+  /**
+   * Both passes, as two frame steps. The bench drains the GPU between steps, not inside
+   * one, so as one step the mask pass began while the casters were still drawing and the
+   * bench charged their overlap twice: 0.61 ms against 0.27 live.
+   */
+  const steps = (scene: THREE.Scene): [() => void, () => void] => [() => casters(scene), rebuildMask];
 
-  return { ground, at, cast, focus, render, camera, texel, extent: Em };
+  return { ground, at, cast, focus, steps, camera, texel, extent: Em };
 }

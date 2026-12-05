@@ -549,7 +549,7 @@ async function start(sw: Switches) {
 
   // A frame is a list of labelled passes, so the bench can time each one alone.
   const steps: Step[] = [];
-  if (sunShadow) steps.push(["shadow", () => sunShadow.render(scene)]);
+  if (sunShadow) for (const run of sunShadow.steps(scene)) steps.push(["shadow", run]);
   if (flowers?.computeNodes.length) steps.push(["flowers:cull", () => renderer.compute(flowers.computeNodes)]);
   steps.push(
     [

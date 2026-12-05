@@ -6,9 +6,9 @@
 //   &view=N      with capture: composed view 0..3 (0 = the arrival; world/generate.ts captureViews)
 //   ?gl=2        force the WebGL2 backend
 //   ?perf=1      frame time, per-pass GPU timings, backend and resolution scale
-//   &sustain=N   with perf on WebGPU: draw every frame N times (1 to 8, default 3), which
-//                holds the GPU at its full clock, and show GPU time per draw; sustain=1 shows
-//                wall time at the live clock (docs/gates/phase-1/perf-overlay.md)
+//   &sustain=N   with perf on WebGPU: draw every frame N times (1 to 8, default 6), which
+//                saturates the GPU so it holds its full clock, and show GPU time per draw;
+//                sustain=1 shows wall time at the live clock (docs/gates/phase-1/perf-overlay.md)
 //   &brush=B     brush strength override, 0 (gouache) to 1 (impasto)
 //   &painterly=0 the control: plain lit three.js, no painterly pipeline
 //   &seed=N      world seed (otherwise each load draws a fresh random one)
@@ -70,7 +70,7 @@ export function readSwitches(search = location.search): Switches {
     view: view === null ? null : Math.max(0, Math.min(3, Math.round(view))),
     gl2: params.get("gl") === "2",
     perf,
-    sustain: perf ? Math.max(1, Math.min(8, Math.round(sustain ?? 3))) : 1,
+    sustain: perf ? Math.max(1, Math.min(8, Math.round(sustain ?? 6))) : 1,
     brush: brush === null ? null : Math.max(0, Math.min(1, brush)),
     painterly: params.get("painterly") !== "0",
     seed: seed !== null ? Math.floor(seed) >>> 0 : capture ? DEFAULT_SEED : randomSeed(),

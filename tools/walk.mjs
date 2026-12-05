@@ -2,8 +2,8 @@
 // One walk of the Phase 1 gate (docs/gates/phase-1-preregistration.md), or one speed walk.
 //
 //   node tools/walk.mjs --seed=S --out=DIR [--url=http://localhost:5391/] [--gl=2] [--dpr=1]
-//        [--minutes=10] [--video] [--images] [--perf] [--samples=10] [--band=0.085,0.115]
-//        [--keep-stats] [--steps=arrival,orbit,…]
+//        [--minutes=10] [--video] [--images] [--perf] [--sustain=6] [--samples=10]
+//        [--band=0.085,0.115] [--keep-stats] [--steps=arrival,orbit,…]
 //
 // The game runs on the real GPU in headless Chrome at 1440×900 (WebGPU unless --gl=2; a walk
 // that wanted WebGPU and got WebGL2 stops). The walk drives it through the test hook
@@ -22,8 +22,8 @@
 // --images the page's screencast (every composited frame, JPEG q85) feeds an H.264 video,
 // one sample frame per --samples seconds (at a seeded random time in each window) for the
 // judges, and the image checks
-// (tools/frame-checks.mjs) on every frame. --perf adds ?perf=1&sustain=3 and drains the
-// per-pass GPU timeline every second (WebGPU).
+// (tools/frame-checks.mjs) on every frame. --perf adds ?perf=1&sustain=6 (--sustain=N
+// changes the draws per frame) and drains the per-pass GPU timeline every second (WebGPU).
 //
 // Writes DIR/summary.json, actions.json, checks.json, images.json, path.json, trace.jsonl,
 // samples/*.jpg, fails/*.jpg (image-check evidence), video.mp4, and perf.jsonl.
@@ -62,7 +62,8 @@ if (wantImages) {
   mkdirSync(join(out, "samples"), { recursive: true });
   mkdirSync(join(out, "fails"), { recursive: true });
 }
-const url = gameUrl(base, { seed, gl: gl ? String(gl) : null, perf: perf ? 1 : null, sustain: perf ? 3 : null });
+const sustain = Number(arg("sustain", 6));
+const url = gameUrl(base, { seed, gl: gl ? String(gl) : null, perf: perf ? 1 : null, sustain: perf ? sustain : null });
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 const b = await openBrowser();

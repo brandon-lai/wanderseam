@@ -187,9 +187,12 @@ export type LiveFrame = {
  *
  * These are wall times at whatever clock the GPU chose. At 60 fps this scene keeps an M3 Pro's
  * GPU about a third busy, and it clocks down until every pass takes about twice as long as in
- * __ws.bench(), which keeps it saturated. So ?perf=1 draws each frame three times
- * (&sustain=N), which holds the clock up, and reports the times per draw; they match the
- * bench. &sustain=1 shows wall time at the live clock.
+ * __ws.bench(), which keeps it saturated. So ?perf=1 draws each frame six times
+ * (&sustain=N), which saturates the GPU so it holds its full clock, and reports the times
+ * per draw; they match the bench. Three draws held it standing still, but after half a
+ * minute of walking the clock sagged and every pass read 20 to 40% over the bench, even
+ * screen-space post passes whose cost doesn't depend on the view. &sustain=1 shows wall
+ * time at the live clock.
  */
 export class LiveGpuTimer {
   private cursor = 0n;
