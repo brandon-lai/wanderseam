@@ -1,0 +1,155 @@
+e95620: ok
+f16f81: empty - most of the frame is plain grass with no landmark
+5a2481: empty - plain grass fills most of the frame
+b4fa85: ok
+0e9f72: ok
+d92d39: ok
+b6e519: ok
+200301: empty - plain grass fills most of the frame
+1bbe46: ok
+2ff381: ok
+f0af0e: ok
+cb7cd7: ok
+a506be: ok
+8d7412: ok
+33e460: ok
+e50953: ok
+50e90b: empty - plain grass fills most of the frame
+1fc43c: empty - plain grass fills most of the frame
+c94088: ok
+169a50: ugly - flat grey sky clouds and a different, untextured render style
+840903: ok
+1fea40: empty - bare grass and nothing else
+eea59c: empty - bare grass and nothing else
+89c87a: ok
+4cef7d: ugly - camera is inside a grey rock and the view is mostly one flat slab
+68bb42: ok
+93bc18: empty - plain grass fills most of the frame
+d28ec4: ok
+747430: ok
+e2f626: empty - plain grass fills most of the frame
+117aae: ok
+678003: ok
+d0973e: empty - plain grass fills most of the frame
+3e19d4: ok
+17c4cd: ok
+04172a: ok
+7cf221: empty - plain grass fills most of the frame
+946b73: empty - plain grass fills most of the frame
+11d06d: ok
+bb8042: empty - plain grass fills most of the frame
+dffbd8: ok
+88cacc: ok
+86597c: empty - plain grass fills most of the frame
+61e1fe: ok
+d2e68f: ok
+9e2935: ok
+3b6822: ok
+d48f2d: ok
+3cd369: empty - plain grass fills most of the frame
+7fe1aa: empty - plain grass fills most of the frame
+f34a24: ok
+202c14: ok
+22dde3: ok
+dec327: ok
+f6ad96: ok
+4d1726: ok
+244b52: ok
+dc5f0d: empty - plain grass fills most of the frame
+7be9a5: ok
+68a1fc: ok
+6c4ef9: ok
+e2af6e: empty - plain grass fills most of the frame
+a4e886: ok
+9dce10: empty - plain grass fills most of the frame
+5e672e: ok
+02627e: empty - plain grass fills most of the frame
+16bff5: ok
+d3ba5b: ok
+1cbfbe: empty - plain grass fills most of the frame
+5ba173: empty - plain grass fills most of the frame
+cfa36d: ok
+eb726a: empty - plain grass fills most of the frame
+7d91e8: ok
+c6ed79: empty - plain grass fills most of the frame
+652c32: empty - plain grass fills most of the frame
+0575a1: empty - plain grass fills most of the frame
+92e0fb: empty - plain grass fills most of the frame
+4068a2: empty - plain grass fills most of the frame
+282635: empty - plain grass fills most of the frame
+82821f: ok
+68d294: empty - plain grass fills most of the frame
+a92b1f: empty - plain grass fills most of the frame
+fc6cd9: ok
+f325a5: ok
+10cad3: ugly - camera is very close to the figure, which is mid-jump over an odd bench-like plank
+8a203d: ok
+399272: ok
+45188a: ok
+dd4f66: ok
+f2e4a6: empty - plain grass fills most of the frame
+243552: ok
+114305: ok
+6e48f7: empty - plain grass fills most of the frame
+9736b5: empty - plain grass fills most of the frame
+d3c257: empty - plain grass fills most of the frame
+b4e856: ok
+2361b9: ok
+9b58b4: empty - plain grass fills most of the frame
+870f1d: ok
+96848a: empty - plain grass fills most of the frame
+1cfaa7: ok
+7bb21d: ok
+02cd6e: empty - plain grass fills most of the frame
+34ceac: ok
+b34496: empty - plain grass fills most of the frame
+7d1a14: empty - plain grass fills most of the frame
+ff991f: ok
+ab772e: empty - plain grass fills most of the frame
+64b9b6: ok
+8841c2: empty - plain grass fills most of the frame
+6f4d68: ok
+d8fc4e: ok
+0bfefe: empty - plain grass fills most of the frame
+8d8231: empty - plain grass fills most of the frame
+3028a1: empty - plain grass fills most of the frame
+ba1987: empty - plain grass fills most of the frame
+e85dbf: ok
+29fd47: empty - plain grass fills most of the frame
+5b27c5: ok
+c396b1: empty - plain grass fills most of the frame
+8b31f3: empty - plain grass fills most of the frame
+852f97: ok
+555f4a: empty - plain grass fills most of the frame
+652fcc: ok
+f899ee: empty - plain grass fills most of the frame
+3423d3: ok
+b01743: ok
+c20791: ugly - a flat white oval with a hard edge sits on the grass like a missing texture
+d55430: empty - plain grass fills most of the frame
+dd3252: empty - plain grass fills most of the frame
+068dcf: empty - plain grass fills most of the frame
+2afe97: empty - plain grass fills most of the frame
+aafa68: ok
+e63298: ok
+8b29a7: empty - plain grass fills most of the frame
+9d242d: ok
+4c3940: ok
+5f52c8: empty - plain grass fills most of the frame
+899f00: ugly - camera looks steeply down on flat grass, so the view is awkward and the figure is tiny
+f4ff98: ok
+76851d: ok
+57feac: ok
+dc8758: empty - plain grass fills most of the frame
+7177b2: empty - plain grass fills most of the frame
+36d6f4: empty - plain grass fills most of the frame
+68167f: empty - plain grass fills most of the frame
+118dab: ok
+69e1a8: ok
+dffc61: ok
+8844a4: empty - plain grass fills most of the frame
+2eff35: ok
+16a9b7: empty - plain grass fills most of the frame
+b8e3e8: ok
+2f5a39: ok
+b5c745: empty - plain grass fills most of the frame

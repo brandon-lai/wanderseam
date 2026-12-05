@@ -1,0 +1,31 @@
+{
+ "round": 1,
+ "gateCommit": "891d0d558167bf41a2fc6f9dca5e9015222d4752",
+ "gateCommitAt": "2026-12-05T16:34:12Z",
+ "distBuiltAt": "2026-12-05T16:34:27Z",
+ "build": "npm run build (tsc --noEmit && vite build) on a clean tree at 891d0d5",
+ "served": "vite preview of that dist on http://localhost:5392/ (the same files Vercel serves; vite preview does not apply vercel.json headers)",
+ "files": {
+  "index.html": {
+   "bytes": 4044,
+   "sha256": "80bf243b54f87b4fe63d8b028f9a385de1d7f8c3295779371aeaaea6f2bf393f"
+  },
+  "assets/main-DQdMRCQh.js": {
+   "bytes": 1084591,
+   "sha256": "fbd0262c793a8cf51de84096623030d6c52f7737a769cffd90d25bce88915876"
+  },
+  "assets/worker-3a0F_WaR.js": {
+   "bytes": 50656,
+   "sha256": "47e36ea20a299ceccdde69128712b89c560bf55681d10a70f6a9b4424a6be9ac"
+  },
+  "assets/rapier-BVOi10Q1.js": {
+   "bytes": 4335102,
+   "sha256": "58a8922d3adf25537a69c88397c37724fefafe3373c765c5d1341c6ac2a3e79b"
+  },
+  "assets/main-DI5w88gp.css": {
+   "bytes": 8720,
+   "sha256": "3c798a506bf5db25186b8d1e6e70a584e21ff41cd04347d3caa5d28553807b2a"
+  }
+ },
+ "shaNote": "walk.mjs and views.mjs record `git rev-parse --short HEAD` of the checkout when they start, not the build they drive. Commit 0f9e060 (16:38:48Z: the canvas aria-label per world, tools/smoke-play.mjs and tools/smoke.sh) landed while round 1 ran, so every summary started after it records sha 0f9e060. Only seed 648952733's walk recorded 891d0d5. All of round 1 drove the same dist, built from 891d0d5; 0f9e060 changed only the canvas's accessible name among the files the dist is built from (index.html, src/main.ts, src/play/describe.ts), and the dist was not rebuilt during the round."
+}

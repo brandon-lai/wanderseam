@@ -1,0 +1,406 @@
+{
+ "seed": 3775892196,
+ "url": "http://localhost:5392/?seed=3775892196",
+ "sha": "0f9e060",
+ "dpr": 1,
+ "gl": null,
+ "minutes": 10,
+ "startedAt": "2026-12-05T16:46:55.034Z",
+ "load": [
+  {
+   "t": 0,
+   "load": [
+    6.31,
+    5.01,
+    4.27
+   ]
+  },
+  {
+   "t": 30,
+   "load": [
+    6.73,
+    5.28,
+    4.39
+   ]
+  },
+  {
+   "t": 60.001,
+   "load": [
+    6.46,
+    5.35,
+    4.45
+   ]
+  },
+  {
+   "t": 90.001,
+   "load": [
+    6.54,
+    5.48,
+    4.53
+   ]
+  },
+  {
+   "t": 120.001,
+   "load": [
+    5.75,
+    5.4,
+    4.53
+   ]
+  },
+  {
+   "t": 150.001,
+   "load": [
+    5.58,
+    5.38,
+    4.55
+   ]
+  },
+  {
+   "t": 180.002,
+   "load": [
+    5.44,
+    5.36,
+    4.57
+   ]
+  },
+  {
+   "t": 210.002,
+   "load": [
+    5.58,
+    5.42,
+    4.62
+   ]
+  },
+  {
+   "t": 240.004,
+   "load": [
+    5.33,
+    5.37,
+    4.63
+   ]
+  },
+  {
+   "t": 270.004,
+   "load": [
+    4.88,
+    5.26,
+    4.61
+   ]
+  },
+  {
+   "t": 300.005,
+   "load": [
+    5.14,
+    5.29,
+    4.65
+   ]
+  },
+  {
+   "t": 330.005,
+   "load": [
+    5.16,
+    5.28,
+    4.66
+   ]
+  },
+  {
+   "t": 360.005,
+   "load": [
+    5.22,
+    5.28,
+    4.69
+   ]
+  },
+  {
+   "t": 390.005,
+   "load": [
+    5.06,
+    5.24,
+    4.69
+   ]
+  },
+  {
+   "t": 420.007,
+   "load": [
+    5.24,
+    5.28,
+    4.72
+   ]
+  },
+  {
+   "t": 450.006,
+   "load": [
+    5.32,
+    5.28,
+    4.74
+   ]
+  },
+  {
+   "t": 480.007,
+   "load": [
+    5.47,
+    5.32,
+    4.77
+   ]
+  },
+  {
+   "t": 510.008,
+   "load": [
+    5.82,
+    5.41,
+    4.82
+   ]
+  },
+  {
+   "t": 540.009,
+   "load": [
+    5.42,
+    5.36,
+    4.82
+   ]
+  },
+  {
+   "t": 570.009,
+   "load": [
+    5.41,
+    5.35,
+    4.84
+   ]
+  },
+  {
+   "t": 600.009,
+   "load": [
+    5.46,
+    5.37,
+    4.86
+   ]
+  },
+  {
+   "t": 601.504,
+   "load": [
+    5.46,
+    5.37,
+    4.86
+   ]
+  }
+ ],
+ "backend": "WebGPU",
+ "hash": "4aaddab0",
+ "genMs": 847.1000000238419,
+ "handover": {
+  "worldToPlayMs": 3164.2999999821186,
+  "physicsMs": 138.5,
+  "rapierInitMs": 33.5,
+  "physics": {
+   "buildMs": 99.59999999403954,
+   "spanMs": 101.5,
+   "longestJobMs": 41.19999998807907,
+   "stageMs": {
+    "terrain": 15.199999988079071,
+    "rocks": 37.400000005960464,
+    "boxes": 5.199999988079071,
+    "tree": 0.6000000238418579,
+    "index": 41.19999998807907
+   },
+   "counts": {
+    "colliders": 2329,
+    "rocks": 220,
+    "boxes": 2025,
+    "wood": 60,
+    "clumps": 22
+   },
+   "jobs": 19
+  },
+  "longTaskApi": true,
+  "longestTaskMs": 155,
+  "longestPhysicsTaskMs": 0,
+  "longTasks": [
+   {
+    "at": -3,
+    "ms": 72
+   },
+   {
+    "at": 69,
+    "ms": 51
+   },
+   {
+    "at": 121,
+    "ms": 140
+   },
+   {
+    "at": 270,
+    "ms": 155
+   }
+  ],
+  "mainMs": {
+   "look+ground": 12.3,
+   "maps": 0.1,
+   "shadow": 56.3,
+   "terrain": 5.6,
+   "tree": 45.9,
+   "props": 139.2,
+   "character": 5.6,
+   "woods": 1.2,
+   "grass": 1,
+   "flowers": 1,
+   "sky+post+setup": 143.7,
+   "compile": 2574.1,
+   "overlay+hook": 0,
+   "warm 3 frames": 31.2
+  }
+ },
+ "world": {
+  "seed": 3775892196,
+  "hash": "4aaddab0",
+  "recipe": "lone-tree-meadow",
+  "hour": 11.090065165888518,
+  "nudge": 0.5900651658885181,
+  "genMs": 844.8
+ },
+ "tour": {
+  "order": [
+   "lone-tree",
+   "boulder",
+   "outcrop",
+   "bench"
+  ],
+  "straightM": 1640.661,
+  "hop": {
+   "rock": [
+    -208.272,
+    -5.208,
+    216.132
+   ],
+   "rise": 0.33,
+   "leg": 3,
+   "detour": 0.216
+  },
+  "sit": {
+   "kind": "bench",
+   "pos": [
+    -255.938,
+    7.318,
+    -394.283
+   ],
+   "at": 3
+  },
+  "idleAt": 0,
+  "openGroundLeg": 3
+ },
+ "itineraryS": 563.183,
+ "seconds": 601.504,
+ "frameStatsHook": {
+  "seconds": 601.501,
+  "frames": 36091,
+  "frameMs": {
+   "median": 16.7,
+   "p95": 16.7,
+   "p99": 16.8,
+   "max": 16.8
+  },
+  "dropped": 0,
+  "simMs": {
+   "median": 0.2,
+   "p95": 0.3,
+   "p99": 0.4,
+   "max": 1.2
+  }
+ },
+ "video": {
+  "frames": 18055,
+  "seconds": 601.8333333333334,
+  "err": ""
+ },
+ "frames": 36091,
+ "frameMs": {
+  "median": 16.7,
+  "p95": 16.7,
+  "p99": 16.8,
+  "max": 16.8,
+  "dropped": 0
+ },
+ "simMs": {
+  "median": 0.2,
+  "p95": 0.3,
+  "p99": 0.4,
+  "max": 1.2
+ },
+ "screencastFrames": 36094,
+ "perfFrames": 0,
+ "samples": 60,
+ "checks": {
+  "total": 0,
+  "steps": 36092,
+  "frames": 36093,
+  "counts": {
+   "nan": 0,
+   "fallThrough": 0,
+   "pastEdge": 0,
+   "stuck": 0,
+   "slopeStand": 0,
+   "slopeTerrain": 0,
+   "slopeClimb": 0,
+   "slopeSlide": 0,
+   "cameraInSolid": 0,
+   "cameraInCanopy": 0,
+   "cameraUnderGround": 0,
+   "figureShare": 0
+  },
+  "extremes": {
+   "maxEdge": 558.153,
+   "maxGroundDeg": 32.835,
+   "maxTerrainDeg": 11.386,
+   "maxClimbExcess": -0.15,
+   "minSlideVy": -0.817,
+   "minEyeClear": 1.574,
+   "minNearClear": 1.476
+  },
+  "share": {
+   "band": [
+    0.085,
+    0.115
+   ],
+   "n": 28801,
+   "min": 0.097,
+   "p1": 0.097,
+   "median": 0.099,
+   "p99": 0.102,
+   "max": 0.102
+  }
+ },
+ "images": {
+  "thresholds": {
+   "darkMax": 10,
+   "darkPixels": 40,
+   "flatSd": 2,
+   "skyB": 200,
+   "skyBminusR": 25,
+   "canvasR": 225,
+   "canvasG": 215,
+   "canvasRminusB": 12,
+   "belowDeg": 5,
+   "holeBlocks": 6,
+   "flatBlocks": 120
+  },
+  "frames": 36094,
+  "failed": 1,
+  "byCheck": {
+   "black": 0,
+   "hole": 0,
+   "flat": 1
+  },
+  "max": {
+   "dark": 0,
+   "hole": 0,
+   "flat": 120
+  },
+  "flatHist": {
+   "0-9": 34109,
+   "10-19": 1259,
+   "20-49": 474,
+   "50-99": 203,
+   "100+": 49
+  }
+ },
+ "pageErrors": []
+}

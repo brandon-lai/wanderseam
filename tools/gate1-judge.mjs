@@ -4,6 +4,7 @@
 //   node tools/gate1-judge.mjs encode <secret-dir> --label=r1 --run=<seed>:<dir> [--run=…] [--judges=9]
 //   node tools/gate1-judge.mjs score <secret-dir> <answers-dir> [out-dir]
 //   node tools/gate1-judge.mjs record <secret-dir> <out-dir>
+//   node tools/gate1-judge.mjs collect <secret-dir> <answers-dir> <out-dir>   (after score)
 //
 // encode: a seed's frames are its walk's samples (<dir>/walk/samples.json), its sweep
 // (<dir>/views/sweep.json) and its four planted frames (<dir>/views/plants.json). Each frame
@@ -281,10 +282,47 @@ async function record() {
   }
 }
 
+/** The rest of the committed record, once every judge has answered: the raw answers and
+ *  prompts, the ID-to-frame mapping, every real frame any judge flagged and the planted
+ *  frames at full size, each run's check results and automated-failure frames, and the
+ *  path maps (tools/world-map.mjs: the walk's path and where the sweep stood). */
+async function collect() {
+  const [secretDir, answersDir, outDir] = pos;
+  if (!secretDir || !answersDir || !outDir) throw new Error("usage: collect <secret-dir> <answers-dir> <out-dir>");
+  const mapping = JSON.parse(readFileSync(join(secretDir, "mapping.json"), "utf8"));
+  const score = JSON.parse(readFileSync(join(outDir, "score.json"), "utf8"));
+  const { copyFileSync } = await import("node:fs");
+  const { execFileSync } = await import("node:child_process");
+  const slug = (s) => s.replace(/[^a-z0-9.,-]+/gi, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  writeFileSync(join(outDir, "mapping.json"), JSON.stringify(mapping, null, 1));
+  for (const [seed, sm] of Object.entries(mapping.seeds)) {
+    const out = join(outDir, String(seed));
+    for (const sub of ["answers", "prompts", "frames", "walk", "views"]) mkdirSync(join(out, sub), { recursive: true });
+    for (const f of readdirSync(join(answersDir, seed)).filter((f) => f.endsWith(".txt"))) copyFileSync(join(answersDir, seed, f), join(out, "answers", f));
+    const answered = new Set(readdirSync(join(out, "answers")).map((f) => Number(f.slice(0, 2))));
+    for (const j of sm.judges) if (answered.has(j.n)) copyFileSync(j.prompt, join(out, "prompts", j.prompt.split("/").pop()));
+    const rows = score.seeds[seed].rows.filter((r) => r.plant || r.flags > 0);
+    for (const r of rows) copyFileSync(r.source, join(out, "frames", `${r.id}-${slug(r.plant ? `plant-${r.plant}` : r.what)}.jpg`));
+    for (const f of ["summary.json", "checks.json", "images.json", "actions.json"]) copyFileSync(join(sm.dir, "walk", f), join(out, "walk", f));
+    if (existsSync(join(sm.dir, "walk", "fails"))) {
+      mkdirSync(join(out, "walk", "fails"), { recursive: true });
+      for (const f of readdirSync(join(sm.dir, "walk", "fails"))) copyFileSync(join(sm.dir, "walk", "fails", f), join(out, "walk", "fails", f));
+    }
+    for (const f of ["sweep-checks.json", "views-summary.json"]) copyFileSync(join(sm.dir, "views", f), join(out, "views", f));
+    const path = JSON.parse(readFileSync(join(sm.dir, "walk", "path.json"), "utf8"));
+    const paths = join(out, "walk", "path-map.json");
+    writeFileSync(paths, JSON.stringify([{ name: `walk ${seed}`, points: path, color: [200, 40, 40] }]));
+    const spacing = JSON.parse(readFileSync(join(sm.dir, "views", "views-summary.json"), "utf8")).spacing;
+    execFileSync("node", [new URL("./world-map.mjs", import.meta.url).pathname, seed, join(out, "path-map.png"), paths, `--sweep=${spacing}`, `--views=${join(sm.dir, "views", "sweep.json")}`], { stdio: ["ignore", "ignore", "inherit"] });
+    console.error(`seed ${seed}: ${rows.length} frames (${rows.filter((r) => r.plant).length} planted), checks, path map in ${out}`);
+  }
+}
+
 if (cmd === "encode") await encode();
 else if (cmd === "score") score();
 else if (cmd === "record") await record();
+else if (cmd === "collect") await collect();
 else {
-  console.error("usage: node tools/gate1-judge.mjs encode|score|record …");
+  console.error("usage: node tools/gate1-judge.mjs encode|score|record|collect …");
   process.exit(2);
 }

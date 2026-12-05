@@ -1,0 +1,58 @@
+{
+ "thresholds": {
+  "darkMax": 10,
+  "darkPixels": 40,
+  "flatSd": 2,
+  "skyB": 200,
+  "skyBminusR": 25,
+  "canvasR": 225,
+  "canvasG": 215,
+  "canvasRminusB": 12,
+  "belowDeg": 5,
+  "holeBlocks": 6,
+  "flatBlocks": 120
+ },
+ "frames": 36094,
+ "failed": 1,
+ "byCheck": {
+  "black": 0,
+  "hole": 0,
+  "flat": 1
+ },
+ "max": {
+  "dark": 0,
+  "hole": 0,
+  "flat": 120
+ },
+ "flatHist": {
+  "0-9": 34109,
+  "10-19": 1259,
+  "20-49": 474,
+  "50-99": 203,
+  "100+": 49
+ },
+ "evidence": [
+  {
+   "t": 75.191,
+   "file": "fails/75.2-flat.jpg",
+   "dark": 0,
+   "hole": 0,
+   "flat": 120,
+   "ground": 630,
+   "fails": [
+    "flat"
+   ],
+   "feet": [
+    266.823,
+    -9.908,
+    -34.899
+   ],
+   "eye": [
+    248.674,
+    -4.287,
+    -50.463
+   ],
+   "mode": 0
+  }
+ ]
+}
