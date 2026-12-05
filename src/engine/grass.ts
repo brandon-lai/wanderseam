@@ -158,8 +158,15 @@ export function createGrass(s: Shared, deps: GrassDeps) {
     vBloom.mul(T.mix(T.smoothstep(0.35, 0.95, along), 1, vFar)),
   );
   const lit = T.mix(T.mix(c3(recipe.grassDeep[2]), body, T.smoothstep(0.0, 0.55, along)), c3(recipe.grassTip), T.smoothstep(0.7, 1.0, along).mul(0.45));
-  // In shade the upper blades catch the sky, so a big cast shadow keeps its strokes.
-  const shade = T.mix(T.mix(c3(recipe.grassDeep[1]), c3(recipe.grassDeep[0]), t), c3(recipe.grassCool), T.smoothstep(0.45, 1, along).mul(0.4));
+  // In shade a painter keeps the meadow's strokes: the clump tones, dry tips and blooms
+  // come through cooled and darkened, the roots go deep and the upper blades catch the
+  // sky, so the tree's big shadow (and a cloud's) reads as shaded grass, not a flat slab.
+  const shadeBody = T.mix(T.mix(c3(recipe.grassDeep[1]), c3(recipe.grassDeep[0]), t), body, 0.55);
+  const shade = T.mix(
+    T.mix(c3(recipe.grassDeep[1]).mul(0.8), shadeBody, T.smoothstep(0.0, 0.5, along)),
+    T.mix(c3(recipe.grassCool), c3(recipe.grassTip), 0.35),
+    T.smoothstep(0.45, 1, along).mul(0.6),
+  );
   const n = T.normalize(T.vec3(0, 1, 0).add(T.vec3(u.sunDir.x, 0, u.sunDir.z).mul(T.float(0.6).sub(along.mul(0.4)))));
   const material = makeSurface(s, {
     name: "grass",
