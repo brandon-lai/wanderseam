@@ -337,9 +337,12 @@ export function createSky(s: Shared, rng: Rng, deps: SkyDeps) {
     m.colorNode = col;
     cloud = m;
   } else {
+    // The control's clouds are flat cards, as the gate's pre-registration describes them:
+    // the same silhouettes on a standard material, with the card's own normal facing the
+    // camera and none of the sculpted puff normals.
     const st = new THREE.MeshStandardNodeMaterial({ roughness: 1, metalness: 0 });
     st.colorNode = c3(recipe.cloudLit);
-    st.normalNode = T.normalize(T.cameraViewMatrix.mul(T.vec4(nW, 0)).xyz);
+    st.normalNode = T.vec3(0, 0, 1);
     cloud = st;
   }
   cloud.positionNode = world;
