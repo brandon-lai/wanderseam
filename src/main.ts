@@ -19,6 +19,7 @@ import { createFlowers, FLOWER_DEFAULT } from "./engine/flowers";
 import { createSky } from "./engine/sky";
 import { createPost } from "./engine/post";
 import {
+  LiveGpuTimer,
   PassInspector,
   amortized,
   amortizedPasses,
@@ -29,6 +30,7 @@ import {
   median,
   serialFrame,
   wallFrame,
+  type LiveFrame,
   type PassTimes,
   type Step,
 } from "./engine/perf";
@@ -69,6 +71,11 @@ type WS = {
   error?: string;
   stats?: Record<string, unknown>;
   perf?: PassTimes;
+  /** ?perf=1 on WebGPU: medians over the last 120 live frames, each pass charged only the GPU
+   *  time it adds after the passes before it (engine/perf.ts, LiveGpuTimer). */
+  perfLive?: { passes: PassTimes; busy: number; span: number; frames: number };
+  /** ?perf=1 on WebGPU: every live frame's GPU timeline since the last call (at most a minute's). */
+  perfFrames?: () => LiveFrame[];
   bench?: (frames?: number) => Promise<Bench>;
   /** One frame at the drawing-buffer size, read back from a render target, as a PNG data URL. */
   grab?: () => Promise<string>;
@@ -409,6 +416,10 @@ async function start(sw: Switches) {
   let lastT = 0;
   let lastOverlay = 0;
   let collecting = false;
+  const live = sw.perf && isWebGPU ? new LiveGpuTimer(renderer, inspector, sw.sustain) : null;
+  // Without live timestamps (WebGL2) there is nothing to read per draw, so frames draw once.
+  const draws = live ? sw.sustain : 1;
+  if (live) ws.perfFrames = () => live.drain();
   const updateOverlay = (now: number) => {
     if (!overlay || now - lastOverlay < 500) return;
     lastOverlay = now;
@@ -416,13 +427,28 @@ async function start(sw: Switches) {
     const g = budgetLines(t);
     const st = ws.stats ?? {};
     const db = st.drawingBuffer as number[] | undefined;
+    const n = ws.perfLive?.frames ?? 0;
+    const how = !live
+      ? isWebGPU
+        ? ""
+        : " (each pass timed once at load)"
+      : draws > 1
+        ? ` per draw, clock held (median of ${n} frames)`
+        : ` at the live clock (median of ${n} frames)`;
+    // WebGL2 has no live pass timer; until its one fence-timed bench has run (never in
+    // capture mode, where tools/bench.mjs does it) there is nothing to show.
+    const timed = Object.keys(t).length > 0;
     overlay.textContent = [
       `${ws.backend}${painterly ? "" : " · control"}`,
-      `frame ${median(frameMs).toFixed(2)} ms`,
-      `gpu   ${g.total.toFixed(2)} ms${isWebGPU ? "" : " (each pass timed once at load)"}`,
-      `  terrain+foliage+flowers ${g.scene.toFixed(2)}`,
-      `  sky ${g.sky.toFixed(2)}`,
-      `  post ${g.post.toFixed(2)}`,
+      `frame ${median(frameMs).toFixed(2)} ms${draws > 1 ? ` (${draws} draws a frame)` : ""}`,
+      ...(timed
+        ? [
+            `gpu   ${g.total.toFixed(2)} ms${how}`,
+            `  terrain+foliage+flowers ${g.scene.toFixed(2)}`,
+            `  sky ${g.sky.toFixed(2)}`,
+            `  post ${g.post.toFixed(2)}`,
+          ]
+        : [`gpu   not timed${isWebGPU ? " yet" : sw.capture ? " (WebGL2 in capture mode: use tools/bench.mjs)" : " yet (WebGL2: one bench after load)"}`]),
       `buffer ${db?.join("×")} (scale ${Number(st.scale ?? 1).toFixed(2)} of ${st.dpr}× device pixels)`,
     ].join("\n");
   };
@@ -449,12 +475,15 @@ async function start(sw: Switches) {
       if (frameMs.length > 60) frameMs.shift();
     }
     lastT = now;
-    renderFrame();
-    if (sw.perf && !collecting) {
+    for (let i = 0; i < draws; i++) renderFrame();
+    if (live && !collecting) {
       collecting = true;
-      collectGpu(renderer, inspector)
-        .then((t) => {
-          if (Object.keys(t).length) ws.perf = t;
+      live
+        .collect()
+        .then((ok) => {
+          if (!ok || !live.frames.length) return;
+          ws.perfLive = live.summary();
+          ws.perf = ws.perfLive.passes;
         })
         .finally(() => (collecting = false));
     }

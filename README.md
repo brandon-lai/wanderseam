@@ -69,7 +69,8 @@ All are harmless in production.
 | `?capture=1` | Fixed seed, frozen frame (no wind, no cloud drift), camera pose from `&view=N` (0 to 3). Screenshots repeat exactly. |
 | `&view=N` | Camera pose: 0 arrival, 1 from the shade side against the light, 2 low among the flowers, 3 wide from up the slope. Also works without `capture`. |
 | `?gl=2` | Forces the WebGL2 backend. |
-| `?perf=1` | Overlay with frame time, per-pass GPU timings (timestamp queries where available), backend name and resolution scale. Also on `window.__ws.perf`. |
+| `?perf=1` | Overlay with frame time, per-pass GPU timings (timestamp queries where available), backend name and resolution scale. Also on `window.__ws.perf`. On WebGPU each frame is drawn three times, which holds the GPU at its full clock, and the timings are per draw, so they agree with `tools/bench.mjs` ([evidence](docs/gates/phase-1/perf-overlay.md)). |
+| `&sustain=N` | With `?perf=1` on WebGPU: draws per frame, 1 to 8 (default 3). `sustain=1` draws once and shows wall time at the live clock, about twice the bench on this Mac. |
 | `&brush=B` | Brush strength from 0 (gouache) to 1 (impasto). Lone Tree Meadow is 1. |
 | `&painterly=0` | The gate's control: plain lit three.js, no painterly pipeline. |
 | `&seed=N` | Seed for the one random generator. |
@@ -243,6 +244,16 @@ Each of these was found by looking at a frame or measuring one, not by the type 
 
 The PRD's budgets are for an M1 MacBook Air at 60 fps: terrain, foliage and flowers 6 ms;
 water and sky 2 ms; post 3 ms. Development runs on an M3 Pro.
+
+**Per-pass GPU time is read with the GPU's clock held up.**
+- At 60 fps this scene keeps the M3 Pro's GPU about a third busy, so it clocks down, and
+  every pass takes about twice as long as at full clock.
+- The ×2.7 ratio below compares the two GPUs at full clock, and an M1 Air would raise its
+  clock when the work needed it.
+- So both the bench and the live `?perf=1` overlay time passes at full clock: the bench by
+  keeping the GPU saturated, and the overlay by drawing each frame three times. They agree
+  within 0.1 ms ([evidence](docs/gates/phase-1/perf-overlay.md)).
+- Frame time and dropped frames are measured at one draw a frame, the way players get them.
 
 - **Assumed speed ratio: 2.7×** (M3 Pro over M1). Source: the Geekbench Metal GPU chart at
   browser.geekbench.com/metal-benchmarks, fetched 4 Dec 2026: Apple M3 Pro 72,461 and Apple

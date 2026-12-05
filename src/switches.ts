@@ -5,6 +5,9 @@
 //   &view=N      camera pose 0..3 (src/views.ts); also works without capture
 //   ?gl=2        force the WebGL2 backend
 //   ?perf=1      frame time, per-pass GPU timings, backend and resolution scale
+//   &sustain=N   with perf on WebGPU: draw every frame N times (1 to 8, default 3), which
+//                holds the GPU at its full clock, and show GPU time per draw; sustain=1 shows
+//                wall time at the live clock (docs/gates/phase-1/perf-overlay.md)
 //   &brush=B     brush strength override, 0 (gouache) to 1 (impasto)
 //   &painterly=0 the control: plain lit three.js, no painterly pipeline
 //   &seed=N      world seed
@@ -17,6 +20,7 @@ export type Switches = {
   view: number | null;
   gl2: boolean;
   perf: boolean;
+  sustain: number;
   brush: number | null;
   painterly: boolean;
   seed: number;
@@ -43,11 +47,14 @@ export function readSwitches(search = location.search): Switches {
   const scale = num(params, "scale");
   const seed = num(params, "seed");
   const flowers = num(params, "flowers");
+  const sustain = num(params, "sustain");
+  const perf = params.get("perf") === "1";
   return {
     capture,
     view: view === null ? null : Math.max(0, Math.min(3, Math.round(view))),
     gl2: params.get("gl") === "2",
-    perf: params.get("perf") === "1",
+    perf,
+    sustain: perf ? Math.max(1, Math.min(8, Math.round(sustain ?? 3))) : 1,
     brush: brush === null ? null : Math.max(0, Math.min(1, brush)),
     painterly: params.get("painterly") !== "0",
     seed: capture || seed === null ? DEFAULT_SEED : Math.floor(seed) >>> 0,
