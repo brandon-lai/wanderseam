@@ -71,6 +71,11 @@ const CLOSE_MIN = 6;
 const SWINGS = [12, 24, 36, 50, 65, 80];
 /** After the player turns the camera, how long it stays where they put it before swinging. */
 const SWING_HOLD = 1.5;
+/** While you walk, the camera's height drifts back to the default this long after you last
+ *  tilted it, so a tilt doesn't leave the horizon out of the frame for the rest of the walk. */
+const LEVEL_HOLD = 2;
+/** Walking slower than this (m/s) leaves the height where you put it. */
+const LEVEL_SPEED = 0.5;
 
 /** Lag time constants, seconds. */
 const LAG_XZ = 0.16;
@@ -79,6 +84,7 @@ const ZOOM_LAG = 0.12;
 const CLEAR_EASE = 0.35;
 const TILT_EASE = 0.6;
 const SWING_EASE = 0.3;
+const LEVEL_EASE = 1.6;
 
 export type Shot = "arrival" | "wide" | "sit";
 export type RigMode = "follow" | Shot;
@@ -119,6 +125,8 @@ export function createRig(d: RigDeps) {
   let swingSide = 1;
   let swingHold = 0;
   let wasBlocked = false;
+  /** Seconds since the last look input. */
+  let lookIdle = 0;
   const pivot = new THREE.Vector3();
   let pivotSet = false;
   // The composed shot being shown, and a blend from wherever the camera was.
@@ -401,15 +409,25 @@ export function createRig(d: RigDeps) {
         if (look[0] !== 0 || look[1] !== 0) {
           swingHold = SWING_HOLD;
           yawWant = null;
-        } else swingHold = Math.max(0, swingHold - dt);
+          lookIdle = 0;
+        } else {
+          swingHold = Math.max(0, swingHold - dt);
+          lookIdle += dt;
+        }
         yaw += look[0];
         el = Math.max(EL_MIN, Math.min(EL_MAX, el - look[1]));
+        const speed = Math.hypot(vel[0], vel[1]);
+        // Walking levels the camera: its height eases back to the default once you've left it
+        // alone for LEVEL_HOLD. Standing still, or under reduced motion, it stays put.
+        if (!d.reduced && lookIdle > LEVEL_HOLD && speed > LEVEL_SPEED) {
+          el += (EL_DEFAULT - el) * ease(LEVEL_EASE, dt);
+          if (Math.abs(el - EL_DEFAULT) < 0.01 * DEG) el = EL_DEFAULT;
+        }
         const dist = baseDistance(vfov) * Math.exp(zoomLog);
         // The lead: a sideways walk turns the camera after you, by the angle the step makes
         // at the camera's distance. Walking back toward the camera doesn't.
         const fx = Math.cos(yaw);
         const fz = Math.sin(yaw);
-        const speed = Math.hypot(vel[0], vel[1]);
         if (speed > 0.05 && (fx * vel[0] + fz * vel[1]) / speed > -0.3) {
           yaw += ((fx * vel[1] - fz * vel[0]) / Math.max(4, dist * Math.cos(orbitEl()))) * dt;
         }
