@@ -315,7 +315,138 @@ Round 2's walks recorded the same three hashes.
 
 ## Performance while walking
 
-TBD-SPEED
+**How it was measured.** `tools/speed-walks.mjs` walked each gate seed's 10-minute
+itinerary (the gate's pilot and route) on four configs, WebGPU and WebGL2 each at DPR 1 and
+DPR 2, at 1440×900. That made 12 frame walks, 6 WebGPU perf walks and 6 WebGL2 samplings,
+run one at a time from 19:53Z to 23:05Z on 5 Dec. Headless Chrome ran on this Mac's GPU
+(Apple M3 Pro; WebGL2 through ANGLE on Metal), and `vite preview` served one build
+throughout, `main-DBiBfeSY.js`. [speed.md](phase-1/speed.md) names it, and checks that the
+commits made during the run touched only tools and docs.
+- **Frame time, dropped frames and the simulation** come from a walk with no `?perf=1`: one
+  draw a frame, the way players get it. A dropped frame is one over 25 ms. The simulation
+  is the main thread's input, player, physics, character and camera work per frame.
+- **WebGPU's per-pass GPU time** comes from a second 10-minute walk on each seed with
+  `?perf=1`. It times every pass of every frame from GPU timestamps, and draws each frame
+  six times to hold the GPU's clock up ([the overlay fix](phase-1/perf-overlay.md#while-walking)).
+- **WebGL2's per-pass time** is the bench's, at 24 poses spread through each walk, because
+  WebGL2 has no GPU timestamps here. Each time is the largest of three overlapping stages:
+  three.js issuing the draws on the main thread, Chrome's GPU process, and the GPU. So it
+  bounds the GPU's time from above. The sky draws inside WebGL2's world pass, so there the
+  scene line includes the sky.
+- **"Median of 3"** is over the three seeds: each walk's median or p95 first, then the
+  median of the three.
+- **Scaling to an M1 Air:** GPU times × 2.7, the README's Geekbench Metal ratio. The
+  simulation is CPU work, and the GPU's ratio doesn't carry over to it, so it scales × 1.30.
+  That's Geekbench 7 single-core, this Mac's M3 Pro at 2804 against the M1 Air's 2165, from
+  the Mac Benchmark Chart (browser.geekbench.com/mac-benchmarks), read on 5 Dec 2026.
+- **Load:** for about the first two hours, Spotlight was indexing other projects on this Mac
+  (`mds_stores` at about 240% CPU), alongside other workers' jobs. Across the walks the
+  1-minute load average ran from 2.2 to 31.9, and none of that load was this game. Each
+  walk's load is in speed.md. The load didn't move these numbers much: on WebGL2, seed
+  648952733's scene line read 3.77 ms at DPR 1 under a load of 20 to 25, and 3.76 ms at
+  DPR 2 under 3.5. The two DPRs paint almost the same pixels (see the last bullet below).
+
+**Results** at 1440×900. Each cell is median / p95 in ms on this Mac → scaled to an M1 Air,
+taking the median of the 3 seeds. Bold means over budget once scaled.
+
+| Budget line | Budget (M1 Air) | WebGPU DPR 1 | WebGPU DPR 2 | WebGL2 DPR 1 | WebGL2 DPR 2 |
+| --- | --- | --- | --- | --- | --- |
+| Terrain, foliage and flowers (× 2.7) | 6 | 2.08 / 2.58 → 5.62 / **6.96** | 2.09 / 2.61 → 5.64 / **7.04** | 3.72 / 4.08 → **10.04** / **11.02** (with sky) | 3.69 / 4.07 → **9.95** / **10.98** (with sky) |
+| Water and sky (× 2.7) | 2 | 0.42 / 0.49 → 1.13 / 1.33 | 0.41 / 0.49 → 1.12 / 1.32 | 0.01 / 0.08 → 0.01 / 0.22 | 0.00 / 0.07 → 0.01 / 0.20 |
+| Post (× 2.7) | 3 | 0.76 / 0.85 → 2.05 / 2.30 | 0.75 / 0.84 → 2.02 / 2.26 | 1.01 / 1.47 → 2.73 / **3.97** | 1.00 / 1.70 → 2.69 / **4.60** |
+| Simulation, physics and logic (× 1.30) | 1 | 0.50 / 0.80 → 0.65 / **1.04** | 0.50 / 0.80 → 0.65 / **1.04** | 0.30 / 0.70 → 0.39 / 0.91 | 0.30 / 0.70 → 0.39 / 0.91 |
+
+| While walking | WebGPU DPR 1 | WebGPU DPR 2 | WebGL2 DPR 1 | WebGL2 DPR 2 |
+| --- | --- | --- | --- | --- |
+| Frame time, median / p95 | 16.7 / 16.7 | 16.7 / 16.7 | 16.7 / 16.7 | 16.7 / 16.7 |
+| Longest frame | 16.8 | 16.8 | 33.4 | 33.3 |
+| Dropped frames (over 25 ms) | 0 of 108,275 | 0 of 108,274 | 2 of 108,274 | 1 of 108,274 |
+| GPU time per frame, median / p95: all passes (WebGPU), whole frame (WebGL2) | 3.29 / 3.78 | 3.30 / 3.78 | 5.05 / 5.52 | 4.99 / 5.48 |
+| Load average (1-minute), frame walks | 8.7–27.6 | 5.3–29.7 | 2.2–31.9 | 2.6–4.8 |
+
+The per-pass tables and each walk's own values are in [speed.md](phase-1/speed.md) and
+[speed.json](phase-1/speed.json).
+
+**What it says:**
+- **Every walk held 60 fps.** On every config the frame time sat at 16.7 ms (vsync) at the
+  median, the p95 and the p99, and the longest WebGPU frame was 16.8 ms.
+  - WebGL2 dropped 3 frames in 216,548, each one missed vsync (33 ms).
+  - Two of the three fell at the same moment on both DPRs, 17 s into seed 648952733's walk,
+    during the orbit. That points to the walk, not the load: WebGL2 does something there for
+    the first time ([Before Phase 2](#before-phase-2), item 7).
+- **WebGPU fits every line at the median.** Scaled, the scene is 5.62 ms of 6, the sky 1.13
+  of 2 and post 2.05 of 3. The whole frame's GPU time is 3.29 ms here, a fifth of the frame.
+- **WebGPU's scene line is over at p95:** 2.58 ms here, 6.96 scaled (7.04 at DPR 2),
+  against 6.
+  - **Where:** the slowest 5% of frames gather near rocks and field walls. 36% of the
+    boulder's frames are in the slowest 5%, against 2% of the lone tree's (speed.md has the
+    table by itinerary step).
+  - **What:** the bench, rerun at the seed 648952733 walk's slowest poses
+    ([world-attrib-slow.json](phase-1/world-attrib-slow.json)), reads the scene at 2.58 ms
+    against 1.78 at even times ([world-attrib.json](phase-1/world-attrib.json)). Of the
+    0.80 ms difference, the walls and rocks account for 0.63 (0.83 ms with their shadow,
+    against 0.20) and grass for 0.18.
+  - **Why:** at a quarter of the pixels the walls and rocks cost no less
+    ([world-attrib-slow-720.json](phase-1/world-attrib-slow-720.json)), so it's vertex and
+    draw work, not fill. Every wall tile with a stone within 90 m of the camera draws
+    80-face pebbles (240 vertices), and a tile holds up to 4,327 stones (a median of 1,446).
+    It draws them a second time into the shadow map, where the casters aren't culled to the
+    shadow's window.
+- **WebGL2's scene line is over at the median:** 3.72 ms here, 10.04 scaled. It's an upper
+  bound, so two diagnostics asked what bounds it
+  ([world-attrib-webgl2.json](phase-1/world-attrib-webgl2.json), and the same at 720×450 in
+  [world-attrib-webgl2-720.json](phase-1/world-attrib-webgl2-720.json)):
+  - **Not the main thread:** it issues the whole frame in 0.6 ms, against 5.23 ms per frame
+    amortized.
+  - **Partly fill:** a quarter of the pixels takes the world pass from 3.27 to 2.15 ms, so
+    about 1.5 ms scales with pixels and about 1.8 doesn't.
+  - **The flowers:** 0.43 ms, and no less at a quarter of the pixels. WebGL2 has no compute
+    pass, so every frame all 81,920 flower candidates run the full placement rule in the
+    vertex shader, 6 vertices each. WebGPU culls them in a compute pass first, and
+    there they cost 0.06 ms or less.
+  - **The props' 67 or so draws:** 0.33 ms at both sizes.
+  - **The range:** if everything that doesn't scale with pixels were CPU work in Chrome's
+    GPU process (× 1.30) rather than the GPU's (× 2.7), the line would scale to about 6.9 ms
+    instead of 10.0. It's over 6 either way.
+  - **The frame still fits:** the whole WebGL2 frame, 5.05 ms here, scales to 13.6 ms,
+    inside a 60 fps frame. What's over is the scene's share of it.
+- **WebGL2's post is over at p95 only** (1.47 and 1.70 ms here, 3.97 and 4.60 scaled), and
+  that p95 comes from the timing, not the frame.
+  - At its highest poses the post line reads up to 2.95 ms, against a median of 1.0. Its
+    small passes jump there: on one walk, passes that usually take 0.04 to 0.22 ms read 0.19
+    to 0.47, each timed alone.
+  - The whole frame, timed at the same poses, moves at most 0.64 ms from its walk's median.
+    In five of six walks, post correlates with the whole frame at r = −0.06 to 0.18 (0.45 in
+    the sixth), where the scene line does at 0.25 to 0.91 (speed.md).
+  - The median, 2.73 scaled, fits, as it did in Phase 0.
+- **The simulation fits at the median** (0.65 ms scaled on WebGPU, 0.39 on WebGL2).
+  - At p95 it sits on its 1 ms line: 0.80 ms here, 1.04 scaled on WebGPU.
+  - `performance.now()` steps in 0.1 ms here, so each of these figures is ± 0.1 ms.
+  - Both backends run the same code. I haven't traced why WebGL2's walks read lower, so the
+    WebGPU figure is the one held against the budget.
+  - Its worst frame in 12 walks took 5.5 ms.
+- **DPR 2 reads the same as DPR 1** because the canvas and the painterly passes are capped
+  at 1.3 MP (`src/main.ts`). At DPR 2 the drawing buffer is 1442×901, almost the same
+  pixels as DPR 1.
+
+**Generation and the handover**, over the 12 frame walks' page loads:
+- **Generation in the worker:** 743.8, 726.0 and 737.2 ms on the three seeds (the median of
+  4 loads each, and 723 to 761 over all 12). × 1.30 that's about 0.96 s on an M1 Air, off
+  the main thread. Phase 3 wants the next world ready in under 5 s.
+- **The longest main-thread task** while the world is handed over is 121.5 ms (the median
+  over 12 loads, 128 at most), so about 160 ms on an M1 Air.
+- **The laps,** each the median over the loads:
+  - the sky, post and play setup (111 ms) and props (107) are each one task;
+  - then come the shadow bake (71), compile (57, including its waits for the shader
+    compiler), the three warm frames (46) and the tree (40);
+  - everything else is 10 ms or less.
+
+  They sum to 460 ms, plus collider jobs of up to 31 ms (the median of each load's longest,
+  42.5 at most). The world reaches play 582 ms after it arrives.
+- **What Phase 3 needs:** some of this happens once per page (the post pipeline, the
+  character, the overlay and the hook), and the rest happens per world. Phase 3 must slice
+  the per-world part to about 2 ms a frame, or move it into the worker
+  ([Before Phase 2](#before-phase-2), item 6).
 
 ## Captures
 
@@ -419,9 +550,30 @@ From the gate, the recheck and the captures, most visible first:
    plates within a metre; the shirt goes cyan in deep shade.
 5. **The edge's canvas** read as "untextured" to one judge. It's deliberate, but a little
    more weave and a few stray pencil marks would make that plainer.
-6. **The handover's longest main-thread task** is TBD-HANDOVER ms. Phase 3's warm-up
-   builds the next world while you walk, so the collider jobs and instance uploads
-   need slicing to about 2 ms before then.
+6. **The handover's longest main-thread task** is about 120 ms: 121.5, the median over the
+   12 speed-walk loads, and 128 at most.
+   - Props (107 ms) and the sky, post and play setup (111) are each one task.
+   - Then come the shadow bake (71), compile (57), the three warm frames (46), the tree
+     (40), and collider jobs of up to about 31 ms.
+
+   Phase 3's warm-up builds the next world while you walk, with GPU work sliced to about
+   2 ms a frame, so these need slicing or moving into the worker before then. Generation
+   itself already runs in the worker, at about 740 ms here.
+7. **Speed** (from [Performance while walking](#performance-while-walking)):
+   - **WebGPU's scene p95** (6.96 scaled, against 6) is mostly the field walls near the
+     camera.
+     - Draw their shadow from the 20-face pebble.
+     - Cull the casters to the shadow's window.
+     - Bring the 80-face pebble in from 90 m.
+   - **WebGL2's scene line** (6.9 to 10 scaled, against 6): the largest part that doesn't
+     scale with pixels is the flowers, which have no cull there.
+     - An indexed quad (4 vertices instead of 6) would be pixel-identical, and would save
+       about a third of their vertex work.
+     - A cull that WebGL2 can run, per chunk on the CPU, would save most of it.
+     - After that come the props' 67 or so draws.
+   - **A WebGL2 hitch:** WebGL2 drops one frame 17 s into seed 648952733's walk, during the
+     orbit, at both DPRs. Find what it does there for the first time.
+   - **The simulation's p95** sits on its 1 ms line once scaled.
 
 ## For Brandon
 

@@ -48,6 +48,11 @@ A grid of 91 standing views per seed covered the spots the walks missed.
 
 The full report, with every answer: [docs/gates/phase-1.md](docs/gates/phase-1.md).
 
+**Speed while walking:** every 10-minute walk held 60 fps on both backends. WebGPU fits
+every budget at the median. Two lines are over once scaled to an M1 Air: WebGPU's scene p95,
+and WebGL2's scene line. Both have a measured cause and a fix listed for before Phase 2
+([Performance budget](#performance-budget)).
+
 **The Phase 0 gate passed at round 1.** Five fresh judges, each on a different model, saw
 seventeen shuffled images under random names: the nine references, four engine captures,
 and four controls (the same views in plain lit three.js). Every control was singled out by 4
@@ -237,7 +242,7 @@ clusters stopped short of it, so they now reach the edge band.
 | **Autostep is off: the hop does steps and rocks.** Grounded means touching ground of 35° or less. Steeper ground lets the fall speed build into a gentle slide, and a hop only leaves from walkable ground. | Autostep climbed rock shoulders too steep to stand on and then slid off, so the walker bobbed at 11% of rock feet. Rapier also calls a capsule on a 44–70° face grounded, which let hops chain up a boulder. Hops now land on 95–100% of rocks up to 0.45 m tall. |
 | **A walker at rest sleeps** until it's asked to move. | Rapier resolved gravity's push into a 2° slope as a creep of about 0.1 mm/s. That woke the frame loop about once a second, so a still scene never stopped drawing. |
 | **The edge curves you back, and is never a wall.** From 530 m out (measured as a rounded square, (x⁴ + z⁴)^¼, from the centre) the heading turns back toward the core, harder the further out you go. A clamp at 580 m is only a backstop, and the steering never reaches it. | The PRD's "the path gently curves you back". Removing the outward part of the heading held a walker against the edge, which is an invisible wall by another name. |
-| **Rapier loads after the first paint.** The download starts while the world builds, and the colliders are built as small jobs, yielding to the browser between them. If physics fails, the arrival view stays on screen. | The painting arrives first and the walker takes over from it. The longest job is about 28 ms. A failure leaves a painting to look at, not a broken page. |
+| **Rapier loads after the first paint.** The download starts while the world builds, and the colliders are built as small jobs, yielding to the browser between them. If physics fails, the arrival view stays on screen. | The painting arrives first and the walker takes over from it. The longest job is about 31 ms (the median over the 12 speed-walk loads; 42.5 at most). A failure leaves a painting to look at, not a broken page. |
 | **The camera:** behind and above with a soft lag (0.16 s across, 0.28 s up). At the default zoom the figure is 1/10 of the frame's height (the gate measured a median of 0.099 to 0.101 over every walking frame, never outside 0.097 to 0.103). Zoom runs from 0.42× to 2.6× that distance and stays where you leave it. A tilt holds while you stand; once you walk, 2 s after you last moved the camera, its height eases back to the default (a 1.6 s ease). | The PRD's size and lag. The share is set by distance and field of view together, so it holds on any screen shape. The calibration walk on a development seed showed why the height returns: one tilt up during a wander left the camera looking down on grass, the horizon at the frame's top edge, for the last 80 s of the walk. Zoom is a choice of how much world to see and stays; height is mostly an accident of orbiting. |
 | **The camera never clips.** A 0.42 m ball round the eye is kept clear of everything. When the view to the figure is blocked, the camera first climbs over the obstruction (up to 20°, plus a 4° margin) or ducks under the canopy. If that doesn't clear it, it swings round the side, 12° to 80°, trying the last side first. Only then does it climb further, up to 62°, and only when nothing clears does it close in. The view counts as clear when the figure's chin (1.57 m above its feet) can see the eye, so a wall that hides only the legs leaves the camera where it is. | Closing in first put the camera 0.67 m behind a figure with its back to the trunk, and the shirt filled the frame. Swinging keeps 23 m and the 1/10 share. Look input cancels a swing and holds off new ones for 1.5 s, so the player always wins. The gate's first round found the camera looking 41° down on a figure standing 1.4 m in front of a 1.2 m wall: its sightlines started at the figure's middle, so the wall's top edge sent it up until the horizon left the frame. From the chin and with the cap, the same spot gives a 19° view with the horizon in it. |
 | **A press that stands you up only stands you up.** Space, E or a step ends a sit; the Space press that did it doesn't also hop. | The gate's first round caught the figure rising half a metre off a bench as it stood: the hop press stood it up and then launched a hop from the seat, so it hung above the bench. |
@@ -249,7 +254,7 @@ clusters stopped short of it, so they now reach the edge band.
 | **First load shows bare primed canvas.** The page background is the recipe's primed canvas with its weave, and when the first frame is ready the painting fades in over it in 1400 ms (400 ms under reduced motion). There is no spinner and no progress bar. | The PRD forbids spinners and loading screens. A painting arriving on its canvas is the world's own metaphor, and the same canvas is what the world's edge fades to. Ready to play takes 1.3–1.7 s on this Mac. |
 | **The test hook drives the game through its own input,** never by moving the walker: keys and the mouse as DOM events on the same listeners, and a stick through a virtual pad the game's pad poller reads like a real one. Only the sweep's `place()` and the planted frames' `pose()` move things directly. | The spec asks for a hook that "drives the same input path a player uses". A stick, unlike keys, steers in any direction, so the pilot can follow a route smoothly; clicking it runs, as on a real pad. |
 | **Routes for the hook are planned in the world worker** on a 1 m grid of everything the walker can't pass (rock footprints, walls, benches, the trunk, ground over 30°, the edge band), each grown by 0.45 m, with A* and string pulling. | The game itself never routes: you walk where you like. The hook needs routes so its walks visit every point of interest without pushing into rocks, and a route that fails is a finding, not a pilot error. Building the grid takes 70 ms in the worker, so the main thread never waits on it. |
-| **The handover from painting to play is sliced.** Field walls are instances of one pebble per tile, with a 20-face pebble beyond 90 m, and the heavy steps yield in between. | Measuring found one 1397 ms main-thread task: every wall stone (41,304 on seed 1) was a cloned mesh. The longest task is now about 115 ms. |
+| **The handover from painting to play is sliced.** Field walls are instances of one pebble per tile, with a 20-face pebble beyond 90 m, and the heavy steps yield in between. | Measuring found one 1397 ms main-thread task: every wall stone (41,304 on seed 1) was a cloned mesh. The longest task is now about 120 ms (121.5, the median over the 12 speed-walk loads). |
 
 ## Engine
 
@@ -359,7 +364,7 @@ Phase 1:
 - The engine ignored the recipe's cloud cover, so 15–47% of the ground was in cloud shade
   depending on the seed, and large flat dark areas read as empty.
 - One 1397 ms main-thread task at the handover: every wall stone was a cloned mesh. Now
-  instances, and the longest task is about 115 ms.
+  instances, and the longest task is about 120 ms.
 - Standing with its back to the trunk, the follow camera closed in to 0.67 m and the shirt
   filled the frame. It now swings round the trunk and keeps 23 m.
 - The first tree-foot sit shot looked at the sitter through the trunk.
@@ -419,7 +424,8 @@ Phase 0:
 ## Performance budget
 
 The PRD's budgets are for an M1 MacBook Air at 60 fps: terrain, foliage and flowers 6 ms;
-water and sky 2 ms; post 3 ms. Development runs on an M3 Pro.
+water and sky 2 ms; post 3 ms; simulation, physics and logic 1 ms. Development runs on an
+M3 Pro.
 
 **Per-pass GPU time is read with the GPU's clock held up.**
 - At 60 fps this scene keeps the M3 Pro's GPU about a third busy, so it clocks down, and
@@ -462,6 +468,39 @@ Every line fits on both backends. WebGL2's post at DPR 2 was the tight one, beca
 Kuwahara pass measured bimodal from run to run. Phase 1 reran it before changing anything:
 the slow cluster didn't come back on either build, and the one slow Phase 0 run came with
 the load rising, so GRID stays 3 ([look-fixes.md, item 11](docs/gates/phase-1/look-fixes.md#item-11-the-bimodal-kuwahara-on-webgl2)).
+
+**Phase 1 results, while walking:** each gate seed's 10-minute walk at 1440×900. Each cell
+is median / p95 over the walk, taking the median of the 3 seeds, in ms on this Mac →
+scaled to an M1 Air.
+- GPU lines scale × 2.7.
+- The simulation is CPU work and scales × 1.30: Geekbench 7 single-core, the M3 Pro at 2804
+  against the M1 Air's 2165 (browser.geekbench.com/mac-benchmarks, read 5 Dec 2026).
+- Bold means over budget once scaled.
+- The method, the per-pass tables and the diagnostics are in the
+  [gate report](docs/gates/phase-1.md#performance-while-walking).
+
+| Budget line | Budget (M1 Air) | WebGPU DPR 1 | WebGPU DPR 2 | WebGL2 DPR 1 | WebGL2 DPR 2 |
+| --- | --- | --- | --- | --- | --- |
+| Terrain, foliage and flowers | 6 | 2.08 / 2.58 → 5.62 / **6.96** | 2.09 / 2.61 → 5.64 / **7.04** | 3.72 / 4.08 → **10.04** / **11.02** (with sky) | 3.69 / 4.07 → **9.95** / **10.98** (with sky) |
+| Water and sky | 2 | 0.42 / 0.49 → 1.13 / 1.33 | 0.41 / 0.49 → 1.12 / 1.32 | 0.01 / 0.08 → 0.01 / 0.22 | 0.00 / 0.07 → 0.01 / 0.20 |
+| Post | 3 | 0.76 / 0.85 → 2.05 / 2.30 | 0.75 / 0.84 → 2.02 / 2.26 | 1.01 / 1.47 → 2.73 / **3.97** | 1.00 / 1.70 → 2.69 / **4.60** |
+| Simulation, physics and logic | 1 | 0.50 / 0.80 → 0.65 / **1.04** | 0.50 / 0.80 → 0.65 / **1.04** | 0.30 / 0.70 → 0.39 / 0.91 | 0.30 / 0.70 → 0.39 / 0.91 |
+
+**What the walks found:**
+- **Frames:** every walk held 16.7 ms frames. WebGL2 dropped 3 frames in 216,548, each one
+  missed vsync; WebGPU dropped none.
+- **WebGPU's scene p95** is mostly the field walls near the camera. Within 90 m they draw
+  80-face pebbles, and draw them again, unculled, into the shadow map.
+- **WebGL2's scene line** is over at the median. Its flowers have no cull there, and it
+  scales to between 6.9 and 10 ms depending on how much of it is CPU work in Chrome's GPU
+  process. Its whole frame still scales to 13.6 ms, inside 60 fps.
+- **WebGL2's post p95** comes from timing each pass alone; the whole frame doesn't follow it.
+- **The simulation's p95** sits on its 1 ms line, within the timer's 0.1 ms step.
+- **Generation** takes about 740 ms in the worker, so about 0.96 s on an M1 Air, against
+  Phase 3's 5 s.
+
+Each finding has a fix listed for before Phase 2
+([items 6 and 7](docs/gates/phase-1.md#before-phase-2)).
 
 ## Licences and names
 
