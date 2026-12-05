@@ -46,3 +46,13 @@ Wanderseam and its own invented places.
 | dissimulate (CodePen user) | Author of the Tearable Cloth demo | CREDITS | The PRD's model for the thread fabric |
 | Google Labs design.md | Format and linter | DESIGN.md | Format of the design file |
 | Claude, GPT, Gemini, Grok | AI models | docs/gates | The look-test judges |
+| Rapier; Dimforge | Physics engine and its company | README, CREDITS | The walker's physics |
+| Robert Ulichney | Researcher | CREDITS, code comments | Void-and-cluster blue noise |
+| Edwin Catmull, Raphael Rom; Cem Yuksel, Scott Schaefer, John Keyser | Researchers | CREDITS | Catmull-Rom splines and their centripetal form |
+| Richard L. Bishop; Andrew J. Hanson, Hui Ma | Researchers | CREDITS | Parallel-transport frames for the tree's limbs |
+| Robert L. Cook | Researcher | CREDITS | Jittered grid sampling |
+| Gabriel Lamé | Mathematician | CREDITS | The superellipse that outlines the world |
+| Peter E. Hart, Nils J. Nilsson, Bertram Raphael | Researchers | CREDITS | A\* search, for the test hook's routes |
+| drand; League of Entropy | Public randomness beacon and its consortium | CREDITS, docs/gates | Source of the Phase 1 gate's seeds |
+| FFmpeg | Software | CREDITS, docs/gates, tools | Encodes the gate's walk videos |
+| JavaScriptCore, V8 | JavaScript engines (Apple; Google) | docs/gates, tools | The determinism check builds each world on both |

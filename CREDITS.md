@@ -78,6 +78,10 @@ is used. Any future outside asset must be CC0 and listed here.
   their own grid cell.
 - **Superellipse.** Gabriel Lamé's curve, (x⁴ + z⁴)^¼ here: the rounded-square outline of
   the walkable core and its edge band, in `src/world/edge.ts`.
+- **A\* search.** Peter E. Hart, Nils J. Nilsson and Bertram Raphael, "A Formal Basis for
+  the Heuristic Determination of Minimum Cost Paths", IEEE Transactions on Systems Science
+  and Cybernetics 4(2), 1968. The test hook's route planner (`src/world/route.ts`), which
+  finds a way round rocks and walls on a 1 m grid. The game itself never routes.
 - **The `fract(sin(dot(p, k)) × 43758.5453)` hash.** A widely shared shader one-liner whose
   origin is uncertain. Dither, per-cell jitter and shadow dapple.
 - **HTML5 "Tearable Cloth" demo** by dissimulate on CodePen (codepen.io/dissimulate/pen/KrAwx),
@@ -88,8 +92,16 @@ is used. Any future outside asset must be CC0 and listed here.
 
 - `tools/cdp.mjs` is adapted from `probe.mjs` in Brandon's own build skill: a
   dependency-free Chrome DevTools Protocol driver.
+- [FFmpeg](https://ffmpeg.org) encodes the Phase 1 gate's walk videos on this Mac. It is
+  never deployed.
+- The Phase 1 gate's seeds come from drand (drand.love), the League of Entropy's public
+  randomness beacon: quicknet round 34561686. The method is in
+  [docs/gates/phase-1-preregistration.md](docs/gates/phase-1-preregistration.md).
 
 ## Benchmarks cited
 
 - Geekbench Metal GPU benchmark chart, Primate Labs, browser.geekbench.com/metal-benchmarks,
   fetched 4 Dec 2026, for the M1 to M3 Pro speed ratio in the README.
+- Geekbench Mac benchmark chart (single-core), Primate Labs,
+  browser.geekbench.com/mac-benchmarks, read 5 Dec 2026, for the CPU ratio that scales the
+  main thread's simulation time to an M1 Air.

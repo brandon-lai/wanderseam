@@ -356,6 +356,13 @@ Phase 1:
     now keep their strokes and their light-to-dark ramp.
   - Two judges saw the figure hang above a bench (10cad3): the Space press that stood it up
     also hopped it off the seat.
+- Phase 1's 390 captures put the figure at the edge of every composed shot (0.95 across on
+  arrival, 0.13 seated), which led to tall frames turning the shot toward the figure.
+- The still fallback and the og image still showed Phase 0's engine (the smooth boulder,
+  the old figure) after the look fixes. `tools/stills.mjs` renders them again. A portrait
+  frame of the arrival view cut the tree off at its edge, so the tall still is the walk up
+  to the tree instead, and the alt texts no longer describe a rucksack and a boulder that
+  aren't in the frame.
 
 Phase 0:
 
@@ -377,12 +384,11 @@ Phase 0:
   fixed (1228012).
 - At 390 by 844 the arrival view lost the tree off the left edge, which led to the portrait
   framing above.
-- Phase 1's 390 captures put the figure at the edge of every composed shot (0.95 across on
-  arrival, 0.13 seated), which led to tall frames turning the shot toward the figure.
 - The 404's dashed underdrawing tree crossed the end of its paragraph, and an invalid clip
   path in the first favicon clipped the canopy's light away.
 - Pixel statistics found the warm accent weak: the rucksack's peak chroma (0.116) only just
-  leads the sunlit trunk's (0.098). It is on the list before Phase 1.
+  led the sunlit trunk's (0.098). Phase 1's look fix 5 stood it upright in full sun: 0.219
+  against 0.099 ([look-fixes.md](docs/gates/phase-1/look-fixes.md)).
 
 ## Performance budget
 
@@ -421,8 +427,10 @@ Mac and scaled × 2.7 to an M1 Air:
 | Water and sky | 2 | 0.33 → 0.89 | 0.33 → 0.90 | 0.04 → 0.10 | 0.04 → 0.10 |
 | Post | 3 | 0.67 → 1.81 | 0.65 → 1.76 | 0.94 → 2.53 | 1.10 → 2.97 |
 
-Every line fits on both backends. WebGL2's post at DPR 2 is the tight one, because its
-Kuwahara pass is bimodal from run to run. Finding out why is on the list before Phase 1.
+Every line fits on both backends. WebGL2's post at DPR 2 was the tight one, because its
+Kuwahara pass measured bimodal from run to run. Phase 1 reran it before changing anything:
+the slow cluster didn't come back on either build, and the one slow Phase 0 run came with
+the load rising, so GRID stays 3 ([look-fixes.md, item 11](docs/gates/phase-1/look-fixes.md#item-11-the-bimodal-kuwahara-on-webgl2)).
 
 ## Licences and names
 
