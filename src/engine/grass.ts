@@ -66,7 +66,13 @@ export function createGrass(s: Shared, deps: GrassDeps) {
 
   const hs = T.texture(deps.height.texture, deps.height.uvOf(root2));
   const ground = hs.r;
-  const tone = T.clamp(hs.a.add(r4.sub(0.5).mul(0.3)), 0, 1);
+  // Clumps: tufts within about a metre and a half share a tone shift, and about one clump
+  // in six is drier toward its tips, so the meadow reads as clumps of grass, not a pile.
+  const clumpCell = T.floor(root2.div(1.4));
+  const c1 = rand(clumpCell, 97);
+  const c2 = rand(clumpCell, 131);
+  const tone = T.clamp(hs.a.add(r4.sub(0.5).mul(0.2)).add(c1.sub(0.5).mul(0.34)), 0, 1);
+  const dry = T.smoothstep(0.8, 0.95, c2).mul(0.6);
 
   const corner = T.attribute("position", "vec3").xy; // x in ±0.5, y in ±0.5
   const cy = corner.y.add(0.5);
@@ -103,6 +109,7 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   const vVis = T.varying(vis);
   const vTone = T.varying(tone);
   const vVariant = T.varying(T.floor(r4.mul(3.999)));
+  const vDry = T.varying(dry);
 
   const cellUv = T.vec2(T.mod(vVariant, 2), T.floor(vVariant.div(2)));
   const tex = T.texture(deps.atlas, T.uv().add(cellUv).mul(0.5));
@@ -115,7 +122,8 @@ export function createGrass(s: Shared, deps: GrassDeps) {
     T.mix(c3(recipe.grassLit[0]), c3(recipe.grassLit[2]), T.smoothstep(0.72, 0.95, t)),
     T.smoothstep(0.38, 0.72, t),
   );
-  const lit = T.mix(T.mix(c3(recipe.grassDeep[2]), litBody, T.smoothstep(0.0, 0.55, along)), c3(recipe.grassTip), T.smoothstep(0.7, 1.0, along).mul(0.45));
+  const body = T.mix(litBody, c3(recipe.grassDry), vDry.mul(T.smoothstep(0.25, 0.9, along)));
+  const lit = T.mix(T.mix(c3(recipe.grassDeep[2]), body, T.smoothstep(0.0, 0.55, along)), c3(recipe.grassTip), T.smoothstep(0.7, 1.0, along).mul(0.45));
   const shade = T.mix(c3(recipe.grassDeep[1]), c3(recipe.grassDeep[0]), t);
   const n = T.normalize(T.vec3(0, 1, 0).add(T.vec3(u.sunDir.x, 0, u.sunDir.z).mul(T.float(0.6).sub(along.mul(0.4)))));
   const material = makeSurface(s, {

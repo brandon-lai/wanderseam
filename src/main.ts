@@ -201,7 +201,7 @@ async function start(sw: Switches) {
   const flowerCount = sw.flowers ?? FLOWER_DEFAULT;
   const flowers =
     flowerCount > 0
-      ? createFlowers(layout, rng.fork("flowers"), s, { atlas: tex.flower, height, ...shadowDeps }, { webgpu: isWebGPU, count: flowerCount })
+      ? createFlowers(layout, rng.fork("flowers"), s, { atlas: tex.flower, noise: tex.noise, height, ...shadowDeps }, { webgpu: isWebGPU, count: flowerCount })
       : null;
   world.add(terrain.mesh, tree.group, props.group, woods.mesh, grass.mesh);
   if (flowers) world.add(flowers.mesh);

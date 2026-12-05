@@ -298,6 +298,8 @@ export function createTree(model: TreeModel, occ: Occluders, s: Shared, rng: Rng
   const C = model.canopyCenter;
   const Rr = model.canopyRadii;
   for (const cl of model.clumps) {
+    // Each clump mixes its own green, so the crown reads as clumps of paint, not one tone.
+    const clumpTone = rng.range(-0.22, 0.22);
     for (let i = 0; i < cl.cards; i++) {
       const z = rng.range(-1, 1);
       const a = rng.next() * Math.PI * 2;
@@ -306,13 +308,16 @@ export function createTree(model: TreeModel, occ: Occluders, s: Shared, rng: Rng
       const f = 0.5 + 0.5 * Math.sqrt(rng.next());
       const p: Vec3 = [cl.c[0] + d[0] * cl.r * f, cl.c[1] + d[1] * cl.r * f * 0.85, cl.c[2] + d[2] * cl.r * f];
       const size = rng.range(1.15, 1.85) * (0.75 + 0.25 * (cl.r / 3.5));
-      const vis = visibilityCPU(occ, p, sun, cl);
       const e = Math.hypot((p[0] - C[0]) / Rr[0], (p[1] - C[1]) / Rr[1], (p[2] - C[2]) / Rr[2]);
+      // Thin the outer shell, so the silhouette breaks into clumps with sky between them.
+      const thin = rng.next();
+      if (e > 0.86 && thin < 0.42 * Math.min(1, (e - 0.86) / 0.14)) continue;
+      const vis = visibilityCPU(occ, p, sun, cl);
       const under = Math.max(0, Math.min(1, (C[1] - p[1]) / Rr[1]));
       const ao = Math.max(0.2, Math.min(1, 0.25 + 0.95 * e - 0.35 * under * under));
       center.set([p[0], p[1], p[2], size], k * 4);
       clumpC.set([cl.c[0], cl.c[1], cl.c[2], rng.next() * Math.PI * 2], k * 4);
-      extra.set([vis, ao, rng.next(), rng.int(0, 3)], k * 4);
+      extra.set([vis, ao, Math.min(1, Math.max(0, rng.next() * 0.8 + 0.1 + clumpTone)), rng.int(0, 3)], k * 4);
       k++;
     }
   }
@@ -356,12 +361,12 @@ export function createTree(model: TreeModel, occ: Occluders, s: Shared, rng: Rng
     side: THREE.DoubleSide,
   });
   const leaves = new THREE.Mesh(quad, leafMat);
-  (leaves as unknown as { count: number }).count = total;
+  (leaves as unknown as { count: number }).count = k;
   leaves.frustumCulled = false;
   leaves.name = "leaves";
   group.add(leaves);
 
-  return { group, wood, leaves, cards: total };
+  return { group, wood, leaves, cards: k };
 }
 
 export type { N };

@@ -37,6 +37,8 @@ export type Recipe = {
   grassTip: Rgb;
   /** Blue-green for the meadow's cooler patches. */
   grassCool: Rgb;
+  /** Straw-green the drier clumps turn toward, toward their tips. */
+  grassDry: Rgb;
   leaf: Rgb[];
   leafLight: Rgb;
   wood: Rgb;
@@ -88,6 +90,7 @@ export const LONE_TREE_MEADOW: Recipe = {
   grassDeep: [lin("emerald", 700), lin("emerald", 800), lin("sap", 700)],
   grassTip: lin("sap", 200),
   grassCool: mixRgb(lin("emerald", 500), lin("sap", 500), 0.45),
+  grassDry: mixRgb(lin("sap", 300), lin("ochre", 200), 0.45),
   leaf: [lin("emerald", 700), lin("emerald", 800), lin("sap", 700)],
   leafLight: mixRgb(lin("sap", 400), lin("sap", 300), 0.3),
   // Warm ochre bark, greyed a little. The shade albedo is deliberately red-heavy: the

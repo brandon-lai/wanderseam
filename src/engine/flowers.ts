@@ -24,6 +24,8 @@ const CHUNKS = 10; // per side, WebGL2 only
 
 export type FlowerDeps = {
   atlas: THREE.Texture;
+  /** Soft tileable noise (textures.lowNoise): which colour each patch of meadow favours. */
+  noise: THREE.Texture;
   height: HeightField;
   shadowTex: THREE.Texture;
   shadowUv: (xz: N) => N;
@@ -127,13 +129,11 @@ function scatter(layout: Layout, rng: Rng, target: number): FlowerData {
     if (rng.next() >= p * p) continue;
     if (Math.hypot(x - tree[0], z - tree[2]) < 2.2) continue;
     if (Math.hypot(x - boulder.center[0], z - boulder.center[2]) < boulder.radius * 1.05) continue;
-    const kind = rng.next();
-    // Mostly cream-white, then pale ochre-yellow, a little cobalt and pale ultramarine.
-    const color = kind < 0.56 ? 0 : kind < 0.7 ? 1 : kind < 0.9 ? 3 : 4;
-    const variant = color === 1 || color === 4 ? (rng.next() < 0.5 ? 1 : 3) : rng.next() < 0.75 ? 0 : 2;
-    // Heads ride at the top of the tall grass, so the drifts read from eye height.
+    // Colour, value and shape are chosen in the vertex stage from these three randoms
+    // and the meadow's drift field. Heads ride at the top of the tall grass, so the drifts
+    // read from eye height.
     a.set([x, z, rng.next(), rng.range(0.03, 0.055)], count * 4);
-    b.set([color, variant, rng.next() * 6.283, rng.range(0.45, 0.95)], count * 4);
+    b.set([rng.next(), rng.next(), rng.next(), rng.range(0.45, 0.95)], count * 4);
     count++;
   }
   return { a: a.subarray(0, count * 4), b: b.subarray(0, count * 4), count };
@@ -252,17 +252,35 @@ export function createFlowers(layout: Layout, rng: Rng, s: Shared, deps: FlowerD
   const shadowP = xz.sub(T.vec2(u.sunDir.x, u.sunDir.z).mul(fb.w.div(u.sunDir.y)));
   const inside = T.step(T.max(T.abs(shadowP.x), T.abs(shadowP.y)), 79);
   const vVis = T.varying(T.mix(T.float(1), T.texture(deps.shadowTex, deps.shadowUv(shadowP)).r, inside));
-  const vColor = T.varying(fb.x);
-  const vVariant = T.varying(fb.y);
-  const cellUv = T.vec2(T.mod(vVariant, 2), T.floor(vVariant.div(2)));
-  const tex = T.texture(deps.atlas, T.uv().add(cellUv).mul(0.5));
+  // Drifts: each patch of meadow, about ten metres across, favours one colour (cream
+  // daisies, pale ochre, or one of the blues) and three flowers in five follow it; the
+  // rest keep the meadow's overall mix. Either way the meadow is mostly cream-white, then
+  // pale ochre-yellow, a little cobalt and pale ultramarine. The thresholds are the
+  // noise's 55% and 75% quantiles, so patches keep those shares.
+  const drift = T.texture(deps.noise, xz.div(96));
+  const patch = T.select(
+    drift.g.lessThan(0.532),
+    T.float(0),
+    T.select(drift.g.lessThan(0.663), T.float(3), T.select(drift.b.lessThan(0.5), T.float(1), T.float(4))),
+  );
+  const k = fb.x.sub(0.6).div(0.4);
+  const mixed = T.select(k.lessThan(0.56), T.float(0), T.select(k.lessThan(0.7), T.float(1), T.select(k.lessThan(0.9), T.float(3), T.float(4))));
+  const colorId = T.select(fb.x.lessThan(0.6), patch, mixed);
+  const blue = colorId.equal(1).or(colorId.equal(4));
+  const variantId = T.select(blue, T.select(fb.z.lessThan(0.5), T.float(1), T.float(3)), T.select(fb.z.lessThan(0.75), T.float(0), T.float(2)));
   const c3 = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
   const pal = recipe.flowers;
-  const base = T.select(
-    vColor.lessThan(0.5),
+  const pick = T.select(
+    colorId.lessThan(0.5),
     c3(pal[0]),
-    T.select(vColor.lessThan(1.5), c3(pal[1]), T.select(vColor.lessThan(3.5), c3(pal[3]), c3(pal[4]))),
+    T.select(colorId.lessThan(1.5), c3(pal[1]), T.select(colorId.lessThan(3.5), c3(pal[3]), c3(pal[4]))),
   );
+  // Each head's value varies by up to a tenth either way, as no two dabs mix the same.
+  const vBase = T.varying(pick.mul(T.float(0.9).add(fb.y.mul(0.2))));
+  const vVariant = T.varying(variantId);
+  const cellUv = T.vec2(T.mod(vVariant, 2), T.floor(vVariant.div(2)));
+  const tex = T.texture(deps.atlas, T.uv().add(cellUv).mul(0.5));
+  const base = vBase;
   const eye = c3(recipe.grassLit[0]).mul(0.9);
   // Distant drifts melt into the meadow as a tint instead of reading as separate dabs.
   const far = T.varying(T.smoothstep(15, 80, dist).mul(0.85));
