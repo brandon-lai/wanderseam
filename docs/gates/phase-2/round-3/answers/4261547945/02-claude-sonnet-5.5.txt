@@ -1,0 +1,22 @@
+7e4186: ugly - the doorway collapses into a small blob that sits beside the figure instead of staying a doorway
+71e077: ok
+f2ad90: broken - the opening is a big opaque white blob with a tiny blue sliver, and there is no thread lattice
+da0e66: ok
+b019e3: ok
+0c7aba: ok
+a628e1: ok
+83f37c: ok
+6c18d3: broken - huge flat blue rectangles appear and the opening is misshapen and misplaced, including a stray one off to the left
+d85a3d: broken - nothing opens, and the camera has shifted by 1200 ms
+50f028: ok
+fa5759: ok
+c755b3: ok
+4164b2: ok
+4c4359: ok
+b15c6c: ok
+4bdf87: ok
+b60ca1: ok
+46d4b4: ok
+0101cb: ok
+c6372b: broken - a jagged blue polygon appears, the opening is misshapen, and a stray blue shard is left elsewhere on screen
+d641fd: ok

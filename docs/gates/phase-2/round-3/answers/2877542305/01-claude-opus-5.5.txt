@@ -1,0 +1,21 @@
+9bb117: ok
+830aaf: broken - the opening is a jagged, flickering mess of blue shards with stray thread bits, not a clean doorway
+6470b1: ok
+cc9148: broken - nothing happens: no cut line, no opening, no threads
+5ea17a: ok
+fc33df: ok
+b436f4: ugly - a thick, bright white blob of threads surrounds the doorway like a halo and looks harsh in the painting
+782f4c: ok
+e1cb19: ok
+af3693: ok
+4abdcb: ok
+5509e2: ok
+41e691: ok
+81b430: ugly - the cut line is barely visible, and the small window sits squashed and lumpy on the path
+fb290e: ok
+ef93dc: broken - the opening is a flat blue rectangle with the thread lattice drawn inside it, not a tear in the world
+44856b: ok
+09f74c: ok
+a3aae3: ok
+96bc3d: ok
+7bdbe5: ok

@@ -1,0 +1,24 @@
+89742a: ok
+5f05c6: broken - a hard blue rectangle appears at once and the tear collapses into a messy lattice inside it
+992320: broken - the cut crosses the old hole into a glitchy cross, then a jagged doorway that does not meet the ground
+6116af: broken - the doorway splits into two overlapping blue lobes mid-tear
+bc3404: ok
+5e321d: ok
+b1e52f: broken - the slash vanishes and no opening or threads appear
+4dc2f9: ok
+bfe245: ok
+7dc63a: ok
+b60c28: ok
+ba4359: ok
+aadc4c: ok
+bd7d2b: ugly - the slash never tears the cloth; the doorway just shrinks into a puddle
+69729e: ok
+a0620e: ugly - the rim is a solid chalky white smear instead of fine threads
+31b68f: broken - the opening shatters into jagged blue shards that clip the frame
+b291af: ok
+43344d: ok
+628cf9: ok
+735936: ok
+391ab9: ok
+caaaa8: ok
+e0dd92: ok

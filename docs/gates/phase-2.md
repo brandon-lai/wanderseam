@@ -26,6 +26,13 @@ colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
   figure's right, over its shoulder, so the figure no longer stands in front of where you
   cut, and a window opens at least 0.44 m wide.
   [What changes for round 3](phase-2/round-2/RESULT.md#what-changes-for-round-3)
+- **Round 3 failed twice over.** 1 real cut was flagged by a majority (0, 0 and 1 on the
+  three seeds), and S2's session had one knife frame of 5.1 ms against a limit of 3.0. The
+  round was valid, with all 12 planted cuts caught. Round 2's cause didn't come back. The
+  flagged cut was a short window cut straight after a quick doorway, which opened inside
+  the doorway while the old rift was still zipping shut, so for a quarter of a second it
+  couldn't be told from it. The slow frame came in an idle stretch, while the whole
+  simulation stalled for 9.5 ms. [round-3/RESULT.md](phase-2/round-3/RESULT.md)
 - **The design was fixed before any gate run:**
   [the pre-registration](phase-2-preregistration.md), commit a712c17 (02:59:32Z, 6 Dec 2026),
   unchanged since. The seeds were drawn after it from a public randomness beacon

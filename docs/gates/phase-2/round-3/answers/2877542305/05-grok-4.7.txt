@@ -1,0 +1,21 @@
+fb290e: ok
+830aaf: broken - the opening is a jagged shard blob, not a cloth tear
+4abdcb: ok
+96bc3d: ok
+b436f4: ugly - the fringe is a solid white foam mass instead of fine threads
+41e691: ok
+09f74c: ugly - a second jagged flap appears and the settled hole stays lopsided
+af3693: ok
+e1cb19: ok
+fc33df: ok
+5509e2: ok
+ef93dc: broken - the opening is a hard blue rectangle with a wireframe arch
+cc9148: broken - nothing happens and no opening appears
+9bb117: ok
+7bdbe5: ok
+44856b: ok
+a3aae3: ok
+81b430: broken - the portal collapses and leaves a detached thread lattice instead of tearing open
+5ea17a: ok
+782f4c: ok
+6470b1: ok
