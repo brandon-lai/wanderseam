@@ -575,6 +575,33 @@ Each finding has a fix listed for before Phase 2
   trace shows the page idle (1.7 ms of work in the 34 ms gap, no GC) while the browser's
   compositor took the begin-frame.
 
+**Phase 2's walks** (the round 5 gate build, bundle `main-t-nRBkVk.js`, served by
+`vite preview`; 6 Dec 2026, 16:30 to 17:31 EST). Phase 1's three seeds, 10 minutes each at
+DPR 1 (`tools/walk.mjs`), on WebGPU and then WebGL2. The Mac was on a 20 W adapter, the
+battery read 22% to 25% and charging, the 1-minute load was 2.8 to 5.8, and no stray
+Chrome was running. The knife is put away on these walks, but its idle update still runs
+each frame.
+
+| Line | WebGPU | WebGL2 | Phase 1 (WebGPU, WebGL2) |
+| --- | --- | --- | --- |
+| Simulation, physics and logic: median / p95 | 0.5 / 0.7 → 0.65 / 0.91 | 0.4 / 0.7 → 0.52 / 0.91 | 0.65 / **1.04**, 0.39 / 0.91 |
+| Frames: median / max, dropped | 16.7 / 16.8, 0 in 108,275 | 16.7 / 50, 2 in 108,272 | 0 dropped; 3 in 216,548 |
+
+- **The simulation's p95 is now under its 1 ms line on both backends, with about 9% to
+  spare.** It falls on the timer's 0.1 ms step: 5 to 9% of frames take 0.7 ms or more,
+  so the true p95 is a little under 0.7.
+- **On WebGPU the median is unchanged and the p95 is down from 0.8.** The fixes were:
+  - a pad is polled only once one has been seen;
+  - the camera rig's sweep start is cached per update;
+  - poses with zero weight are skipped.
+- **The p95 is set by the 2 to 5% of frames that run two physics steps,** along with
+  walking itself. Moving frames with one step have a median of 0.5 and a p95 of 0.6;
+  frames with two steps reach 0.8.
+- **It isn't yet "well under" the line.** The knife's own cost comes on top while
+  cutting: 0.2 ms at p99 in the gate's sessions.
+- **WebGL2 dropped two frames,** one of 33 ms and one of 50 ms, on two of its three walks,
+  as Phase 1's walks did.
+
 ## Licences and names
 
 - [CREDITS.md](CREDITS.md) lists every outside source, method and paper.

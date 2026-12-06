@@ -125,3 +125,25 @@ on the grass as it should. Boss's own replay (`ws-replay.mjs`, E from where the 
 planner stands you in front of each seat) at first still found 5 rocks giving grass, each
 pressed 3 to 10 cm past the new reach; the reach was widened (1.2 m past a rock's widest
 point, at least 1.8 m), and it then sat correctly at all 155 seats on its two seeds.
+
+**The simulation.** Phase 1 left the simulation's p95 on its 1 ms line (0.8 ms on this Mac,
+1.04 scaled to an M1 Air). Since then:
+- a pad is polled only once one has been seen;
+- the camera rig's sweep start is cached per update;
+- poses with zero weight are skipped.
+
+Phase 1's speed walks were rerun on round 5's gate build, on 6 Dec 2026 from 16:30 to
+17:31 EST. The Mac was on its 20 W adapter, the battery read 22% to 25%, the load was 2.8
+to 5.8, and no stray Chrome was running.
+
+Simulation p95 (median of three seeds):
+
+| Backend | On this Mac | Scaled ×1.30 |
+| --- | --- | --- |
+| WebGPU | 0.7 ms | 0.91 |
+| WebGL2 | 0.7 ms | 0.91 |
+
+The p95 is under the line, with about 9% to spare, but not well under it. The knife adds
+0.2 ms at p99 while cutting. Details are in
+[README, Phase 2's walks](../../README.md#performance-budget) and
+[round-5/speed/](phase-2/round-5/speed/).
