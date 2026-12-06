@@ -1,0 +1,5068 @@
+{
+ "created": "2026-12-06T20:23:59.951Z",
+ "label": "r5",
+ "prereg": "/Users/brandon/Documents/Dev/wanderseam/docs/gates/phase-2-round-5-preregistration.md",
+ "plants": [
+  "none",
+  "shards",
+  "box",
+  "edge",
+  "residue"
+ ],
+ "cell": {
+  "w": 640,
+  "h": 400,
+  "label": 30,
+  "gap": 6
+ },
+ "card": {
+  "w": 1944,
+  "h": 922
+ },
+ "seeds": {
+  "1978550516": {
+   "dir": "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516",
+   "cards": [
+    {
+     "kind": "cut",
+     "what": "cut 1 window -> window",
+     "i": 1,
+     "box": [
+      [
+       -0.0368049898717739,
+       -0.5051853753430732
+      ],
+      [
+       0.27649066768693376,
+       -0.5066284099102712
+      ],
+      [
+       0.2769190226441971,
+       -0.0622652884587755
+      ],
+      [
+       -0.037201709342203626,
+       -0.0624210467606663
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/01-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/01-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/01-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/01-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/01-1200.jpg"
+     ],
+     "id": "9fa71a",
+     "crop": {
+      "left": 566,
+      "top": 428,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 2 door -> door",
+     "i": 2,
+     "box": [
+      [
+       -0.06555882898262054,
+       -0.36953854029319694
+      ],
+      [
+       0.22289962876456737,
+       -0.36953863647063323
+      ],
+      [
+       0.2258302486117059,
+       0.038490994967650155
+      ],
+      [
+       -0.06642077736603148,
+       0.03849102722114974
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/02-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/02-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/02-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/02-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/02-1200.jpg"
+     ],
+     "id": "ac4a1e",
+     "crop": {
+      "left": 537,
+      "top": 374,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 3 door -> door",
+     "i": 3,
+     "box": [
+      [
+       -0.0655588289826204,
+       -0.36953854029324235
+      ],
+      [
+       0.2228996287645669,
+       -0.36953863647067864
+      ],
+      [
+       0.22583024861170542,
+       0.038490994967603255
+      ],
+      [
+       -0.06642077736603134,
+       0.03849102722110284
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/03-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/03-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/03-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/03-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/03-1200.jpg"
+     ],
+     "id": "d09181",
+     "crop": {
+      "left": 537,
+      "top": 374,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 5 door -> door",
+     "i": 5,
+     "box": [
+      [
+       -0.06557176005027746,
+       -0.36331302517887376
+      ],
+      [
+       0.22294459012118928,
+       -0.3633126867523826
+      ],
+      [
+       0.2258763971597218,
+       0.04488178985212951
+      ],
+      [
+       -0.06643405438417012,
+       0.044881678818429034
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/05-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/05-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/05-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/05-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/05-1200.jpg"
+     ],
+     "id": "3a5d64",
+     "crop": {
+      "left": 537,
+      "top": 372,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 6 door -> door",
+     "i": 6,
+     "box": [
+      [
+       -0.0655717604647397,
+       -0.3633129603176197
+      ],
+      [
+       0.22294459042493836,
+       -0.36331262189116414
+      ],
+      [
+       0.2258763974748595,
+       0.04488185659578938
+      ],
+      [
+       -0.06643405480625747,
+       0.044881745562126533
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/06-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/06-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/06-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/06-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/06-1200.jpg"
+     ],
+     "id": "4898a5",
+     "crop": {
+      "left": 537,
+      "top": 372,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 7 window -> window",
+     "i": 7,
+     "box": [
+      [
+       -0.06557176046474018,
+       -0.3633129603169142
+      ],
+      [
+       0.2229445904249442,
+       -0.36331262189045865
+      ],
+      [
+       0.22587639747486538,
+       0.044881856596513156
+      ],
+      [
+       -0.066434054806258,
+       0.04488174556285032
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/07-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/07-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/07-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/07-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/07-1200.jpg"
+     ],
+     "id": "6a8316",
+     "crop": {
+      "left": 537,
+      "top": 372,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 8 quick -> door",
+     "i": 8,
+     "box": [
+      [
+       -0.06833382062900163,
+       -0.36146119758733686
+      ],
+      [
+       0.2197009493998668,
+       -0.36146107682293077
+      ],
+      [
+       0.22258521812864104,
+       0.0460677857351814
+      ],
+      [
+       -0.06923091799050278,
+       0.046067746233897915
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/08-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/08-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/08-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/08-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/08-1200.jpg"
+     ],
+     "id": "b8a382",
+     "crop": {
+      "left": 535,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 9 door -> door",
+     "i": 9,
+     "box": [
+      [
+       -0.06557412285477124,
+       -0.3624380850203992
+      ],
+      [
+       0.2229510325906962,
+       -0.36243787312032383
+      ],
+      [
+       0.22588300758434673,
+       0.04577969627576932
+      ],
+      [
+       -0.06643647255855716,
+       0.045779626972743875
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/09-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/09-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/09-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/09-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/09-1200.jpg"
+     ],
+     "id": "a0c8a5",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 10 window -> window",
+     "i": 10,
+     "box": [
+      [
+       -0.06557412285434393,
+       -0.3624380848768595
+      ],
+      [
+       0.22295103259258905,
+       -0.36243787297678426
+      ],
+      [
+       0.22588300758627958,
+       0.045779696423297274
+      ],
+      [
+       -0.06643647255812866,
+       0.04577962712027188
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/10-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/10-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/10-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/10-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/10-1200.jpg"
+     ],
+     "id": "a15c99",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 11 follow -> window",
+     "i": 11,
+     "box": [
+      [
+       -0.0655741228543422,
+       -0.3624380848768611
+      ],
+      [
+       0.2229510325925914,
+       -0.3624378729767858
+      ],
+      [
+       0.22588300758628194,
+       0.045779696423296615
+      ],
+      [
+       -0.06643647255812692,
+       0.04577962712027122
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/11-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/11-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/11-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/11-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/11-1200.jpg"
+     ],
+     "id": "4fea11",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 12 window -> window",
+     "i": 12,
+     "box": [
+      [
+       -0.0654934407045133,
+       -0.3529979423756689
+      ],
+      [
+       0.22307836713153023,
+       -0.3529982362949522
+      ],
+      [
+       0.22601250158648323,
+       0.0554109680436785
+      ],
+      [
+       -0.06635487100354287,
+       0.05541106086748697
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/12-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/12-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/12-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/12-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/12-1200.jpg"
+     ],
+     "id": "c40a72",
+     "crop": {
+      "left": 537,
+      "top": 367,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 13 window -> window",
+     "i": 13,
+     "box": [
+      [
+       -0.06559316559373336,
+       -0.3531387861971572
+      ],
+      [
+       0.22301828567730336,
+       -0.35313908022659346
+      ],
+      [
+       0.22595203816372408,
+       0.055325115945634856
+      ],
+      [
+       -0.06645602764776314,
+       0.055325208825454164
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/13-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/13-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/13-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/13-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/13-1200.jpg"
+     ],
+     "id": "c037ad",
+     "crop": {
+      "left": 537,
+      "top": 367,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 14 window -> window",
+     "i": 14,
+     "box": [
+      [
+       -0.06559316559360945,
+       -0.3531387862558397
+      ],
+      [
+       0.22301828567688206,
+       -0.353139080285276
+      ],
+      [
+       0.22595203816329162,
+       0.05532511588539854
+      ],
+      [
+       -0.06645602764763595,
+       0.05532520876521788
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/14-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/14-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/14-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/14-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/14-1200.jpg"
+     ],
+     "id": "65e600",
+     "crop": {
+      "left": 537,
+      "top": 367,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 15 window -> window",
+     "i": 15,
+     "box": [
+      [
+       -0.06559316559360959,
+       -0.3531387862558405
+      ],
+      [
+       0.22301828567688253,
+       -0.35313908028527674
+      ],
+      [
+       0.22595203816329215,
+       0.055325115885398665
+      ],
+      [
+       -0.06645602764763608,
+       0.055325208765218
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/15-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/15-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/15-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/15-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/15-1200.jpg"
+     ],
+     "id": "37d80d",
+     "crop": {
+      "left": 537,
+      "top": 367,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 16 window -> window",
+     "i": 16,
+     "box": [
+      [
+       -0.06500571151929554,
+       -0.3432014071106697
+      ],
+      [
+       0.2236047142311881,
+       -0.34320186011462783
+      ],
+      [
+       0.22654616254682544,
+       0.06539048817059946
+      ],
+      [
+       -0.06586084013736328,
+       0.06539062578885248
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/16-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/16-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/16-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/16-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/16-1200.jpg"
+     ],
+     "id": "568443",
+     "crop": {
+      "left": 538,
+      "top": 363,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 17 door -> door",
+     "i": 17,
+     "box": [
+      [
+       -0.06561399571116575,
+       -0.3437160668112829
+      ],
+      [
+       0.22308576848333952,
+       -0.3437165203550997
+      ],
+      [
+       0.22602131059530559,
+       0.0649971990678738
+      ],
+      [
+       -0.06647739680269558,
+       0.06499733703869316
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/17-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/17-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/17-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/17-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/17-1200.jpg"
+     ],
+     "id": "775398",
+     "crop": {
+      "left": 537,
+      "top": 363,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 18 door -> door",
+     "i": 18,
+     "box": [
+      [
+       -0.06561399570524515,
+       -0.34371607013991406
+      ],
+      [
+       0.22308576845849057,
+       -0.3437165236837334
+      ],
+      [
+       0.22602131056981267,
+       0.06499719565130549
+      ],
+      [
+       -0.06647739679660385,
+       0.06499733362212753
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/18-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/18-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/18-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/18-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/18-1200.jpg"
+     ],
+     "id": "14bd34",
+     "crop": {
+      "left": 537,
+      "top": 363,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 19 window -> window",
+     "i": 19,
+     "box": [
+      [
+       -0.06569654138135492,
+       -0.3445911807084068
+      ],
+      [
+       0.22297883381445918,
+       -0.3445909307309146
+      ],
+      [
+       0.22591273360310385,
+       0.06407852223473143
+      ],
+      [
+       -0.06656096043417764,
+       0.0640784459060401
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/19-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/19-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/19-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/19-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/19-1200.jpg"
+     ],
+     "id": "3db618",
+     "crop": {
+      "left": 537,
+      "top": 363,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 20 window -> window",
+     "i": 20,
+     "box": [
+      [
+       -0.0656105545504128,
+       -0.3447503602634927
+      ],
+      [
+       0.22307799239424453,
+       -0.3447501102065679
+      ],
+      [
+       0.22601333257757356,
+       0.0639361405005826
+      ],
+      [
+       -0.06647388211824155,
+       0.0639360641067141
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/20-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/20-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/20-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/20-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/session/strips/20-1200.jpg"
+     ],
+     "id": "49a855",
+     "crop": {
+      "left": 537,
+      "top": 363,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "none",
+     "what": "plant none (cut 3 door)",
+     "i": 3,
+     "box": [
+      [
+       -0.06555882898274365,
+       -0.36953854029326033
+      ],
+      [
+       0.22289962876442634,
+       -0.36953863647061796
+      ],
+      [
+       0.22583024861156273,
+       0.038490994967625196
+      ],
+      [
+       -0.06642077736615609,
+       0.03849102722109798
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-none/strips/03-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-none/strips/03-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-none/strips/03-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-none/strips/03-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-none/strips/03-1200.jpg"
+     ],
+     "id": "f142b8",
+     "crop": {
+      "left": 537,
+      "top": 374,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "shards",
+     "what": "plant shards (cut 2 door)",
+     "i": 2,
+     "box": [
+      [
+       -0.06555882898271312,
+       -0.3695385402932101
+      ],
+      [
+       0.2228996287644615,
+       -0.3695386364705889
+      ],
+      [
+       0.2258302486115989,
+       0.03849099496766473
+      ],
+      [
+       -0.06642077736612516,
+       0.03849102722114438
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-shards/strips/02-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-shards/strips/02-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-shards/strips/02-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-shards/strips/02-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-shards/strips/02-1200.jpg"
+     ],
+     "id": "a7ae1d",
+     "crop": {
+      "left": 537,
+      "top": 374,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "box",
+     "what": "plant box (cut 3 door)",
+     "i": 3,
+     "box": [
+      [
+       -0.06555882898269047,
+       -0.3695385402932532
+      ],
+      [
+       0.22289962876448494,
+       -0.3695386364706459
+      ],
+      [
+       0.2258302486116222,
+       0.03849099496761397
+      ],
+      [
+       -0.0664207773661022,
+       0.03849102722109889
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-box/strips/03-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-box/strips/03-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-box/strips/03-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-box/strips/03-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-box/strips/03-1200.jpg"
+     ],
+     "id": "d05278",
+     "crop": {
+      "left": 537,
+      "top": 374,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "edge",
+     "what": "plant edge (cut 2 door)",
+     "i": 2,
+     "box": [
+      [
+       -0.06555882898270739,
+       -0.36953854029320926
+      ],
+      [
+       0.2228996287644648,
+       -0.36953863647059043
+      ],
+      [
+       0.22583024861160175,
+       0.03849099496766397
+      ],
+      [
+       -0.06642077736611936,
+       0.038491027221144294
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-edge/strips/02-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-edge/strips/02-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-edge/strips/02-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-edge/strips/02-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-edge/strips/02-1200.jpg"
+     ],
+     "id": "594353",
+     "crop": {
+      "left": 537,
+      "top": 374,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "residue",
+     "what": "plant residue (cut 2 door)",
+     "i": 2,
+     "box": [
+      [
+       -0.06555882898271434,
+       -0.3695385402932117
+      ],
+      [
+       0.22289962876445826,
+       -0.36953863647058893
+      ],
+      [
+       0.22583024861159512,
+       0.038490994967665476
+      ],
+      [
+       -0.0664207773661264,
+       0.038491027221144544
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-residue/strips/02-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-residue/strips/02-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-residue/strips/02-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-residue/strips/02-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/1978550516/plant-residue/strips/02-1200.jpg"
+     ],
+     "id": "91d5f3",
+     "crop": {
+      "left": 537,
+      "top": 374,
+      "width": 480,
+      "height": 300
+     }
+    }
+   ],
+   "judges": [
+    {
+     "n": 1,
+     "folder": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/1978550516-judge-01.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/a3e7cc0f.jpg",
+       "id": "4898a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/f77c127a.jpg",
+       "id": "6a8316"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/b7dfabe8.jpg",
+       "id": "4fea11"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/6a393121.jpg",
+       "id": "14bd34"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/78c97db2.jpg",
+       "id": "3a5d64"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/24d2e808.jpg",
+       "id": "b8a382"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/dcfa2795.jpg",
+       "id": "a15c99"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/c64fc8ed.jpg",
+       "id": "37d80d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/3b7e3f70.jpg",
+       "id": "3db618"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/93b3dc31.jpg",
+       "id": "a0c8a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/2f50b29e.jpg",
+       "id": "49a855"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/f04a946f.jpg",
+       "id": "d09181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/30d312d3.jpg",
+       "id": "f142b8"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/bc0f5929.jpg",
+       "id": "775398"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/0f46d610.jpg",
+       "id": "594353"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/75d06c11.jpg",
+       "id": "568443"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/90306ba8.jpg",
+       "id": "c037ad"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/c0103ac2.jpg",
+       "id": "65e600"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/8c6e51f1.jpg",
+       "id": "c40a72"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/1cd94cef.jpg",
+       "id": "9fa71a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/2328e445.jpg",
+       "id": "d05278"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/50de9037.jpg",
+       "id": "91d5f3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/11307b79.jpg",
+       "id": "ac4a1e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j01-HyuHwJ/d24888f6.jpg",
+       "id": "a7ae1d"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "folder": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/1978550516-judge-02.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/ccfd6543.jpg",
+       "id": "4898a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/6af21a31.jpg",
+       "id": "4fea11"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/bc758dd7.jpg",
+       "id": "d05278"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/6bbf44c1.jpg",
+       "id": "91d5f3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/c9e360d1.jpg",
+       "id": "65e600"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/0c9f663f.jpg",
+       "id": "a15c99"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/23d020c9.jpg",
+       "id": "c037ad"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/45a9119b.jpg",
+       "id": "14bd34"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/6b13da67.jpg",
+       "id": "6a8316"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/66ee7338.jpg",
+       "id": "a0c8a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/6d921fa9.jpg",
+       "id": "49a855"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/73796b7a.jpg",
+       "id": "594353"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/e04b6617.jpg",
+       "id": "d09181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/e057b1b9.jpg",
+       "id": "568443"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/ad595bf7.jpg",
+       "id": "3db618"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/edb924a6.jpg",
+       "id": "ac4a1e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/f1fb00dd.jpg",
+       "id": "3a5d64"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/cf9ae2e2.jpg",
+       "id": "37d80d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/09e6bac6.jpg",
+       "id": "775398"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/1d181798.jpg",
+       "id": "c40a72"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/7c40153a.jpg",
+       "id": "a7ae1d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/b67e3875.jpg",
+       "id": "9fa71a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/a9afc33a.jpg",
+       "id": "b8a382"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j02-v7isXs/7b093dc0.jpg",
+       "id": "f142b8"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "folder": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/1978550516-judge-03.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/d52c4e94.jpg",
+       "id": "6a8316"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/2832b3c1.jpg",
+       "id": "f142b8"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/1bfaceb6.jpg",
+       "id": "c40a72"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/9af4e231.jpg",
+       "id": "a7ae1d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/24a6b59a.jpg",
+       "id": "a0c8a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/6f0c28f4.jpg",
+       "id": "4898a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/8c805ee7.jpg",
+       "id": "4fea11"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/086c9910.jpg",
+       "id": "ac4a1e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/15f6b307.jpg",
+       "id": "568443"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/b3611f60.jpg",
+       "id": "3db618"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/848c64a3.jpg",
+       "id": "91d5f3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/188c80b9.jpg",
+       "id": "a15c99"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/a8b1b463.jpg",
+       "id": "49a855"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/2acd1316.jpg",
+       "id": "775398"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/069bfae8.jpg",
+       "id": "37d80d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/b3efa72e.jpg",
+       "id": "594353"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/76ca4b17.jpg",
+       "id": "65e600"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/7a7624b5.jpg",
+       "id": "c037ad"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/caf03c34.jpg",
+       "id": "3a5d64"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/9f18b676.jpg",
+       "id": "9fa71a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/a2615a84.jpg",
+       "id": "d09181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/621e508e.jpg",
+       "id": "b8a382"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/e89b0430.jpg",
+       "id": "d05278"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j03-hezyKQ/26780eba.jpg",
+       "id": "14bd34"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "folder": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/1978550516-judge-04.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/66382fec.jpg",
+       "id": "775398"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/4a1566e9.jpg",
+       "id": "d05278"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/a1aecb24.jpg",
+       "id": "6a8316"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/a34a3275.jpg",
+       "id": "ac4a1e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/12238eb5.jpg",
+       "id": "14bd34"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/6a277569.jpg",
+       "id": "568443"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/f4c7aff0.jpg",
+       "id": "4fea11"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/d0f8d999.jpg",
+       "id": "3a5d64"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/7ad245c1.jpg",
+       "id": "37d80d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/395d4e2d.jpg",
+       "id": "3db618"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/e3f64cb3.jpg",
+       "id": "c037ad"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/bde9e8da.jpg",
+       "id": "65e600"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/90c6e3a0.jpg",
+       "id": "91d5f3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/1a5db24e.jpg",
+       "id": "d09181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/76d38189.jpg",
+       "id": "a15c99"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/e817b163.jpg",
+       "id": "49a855"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/d975dbcf.jpg",
+       "id": "594353"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/62c6710f.jpg",
+       "id": "c40a72"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/11b5f82f.jpg",
+       "id": "4898a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/e8d2a6be.jpg",
+       "id": "f142b8"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/1d944968.jpg",
+       "id": "b8a382"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/cef615b0.jpg",
+       "id": "a0c8a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/b760f527.jpg",
+       "id": "9fa71a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j04-hpXkeW/c20faaf8.jpg",
+       "id": "a7ae1d"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "folder": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/1978550516-judge-05.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/b455f9f1.jpg",
+       "id": "65e600"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/ab0ad7ad.jpg",
+       "id": "c037ad"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/d6114eb9.jpg",
+       "id": "3a5d64"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/bf9c66fc.jpg",
+       "id": "4fea11"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/13f96bdd.jpg",
+       "id": "37d80d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/92dfe377.jpg",
+       "id": "594353"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/79d48730.jpg",
+       "id": "9fa71a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/6938204e.jpg",
+       "id": "c40a72"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/a261c597.jpg",
+       "id": "a7ae1d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/9e375d99.jpg",
+       "id": "f142b8"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/40ad92d2.jpg",
+       "id": "49a855"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/f3cd209c.jpg",
+       "id": "6a8316"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/be5ad1eb.jpg",
+       "id": "3db618"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/dda6bf8c.jpg",
+       "id": "568443"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/001da850.jpg",
+       "id": "14bd34"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/7fc95aa3.jpg",
+       "id": "91d5f3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/9d359b51.jpg",
+       "id": "a15c99"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/d90aafbc.jpg",
+       "id": "a0c8a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/ea67f245.jpg",
+       "id": "ac4a1e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/5e92b186.jpg",
+       "id": "b8a382"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/769e7994.jpg",
+       "id": "775398"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/623282e2.jpg",
+       "id": "d05278"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/c5c50368.jpg",
+       "id": "d09181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j05-SjxRQE/69de4347.jpg",
+       "id": "4898a5"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "folder": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/1978550516-judge-06.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/45a6a5c1.jpg",
+       "id": "4898a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/6c741efe.jpg",
+       "id": "c037ad"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/8f5318ef.jpg",
+       "id": "a7ae1d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/65318a85.jpg",
+       "id": "ac4a1e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/25119d66.jpg",
+       "id": "6a8316"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/f9de498d.jpg",
+       "id": "b8a382"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/e1b18bc5.jpg",
+       "id": "775398"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/52dc0c00.jpg",
+       "id": "49a855"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/484b7fe7.jpg",
+       "id": "d09181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/c953d802.jpg",
+       "id": "594353"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/7bb0e5e7.jpg",
+       "id": "65e600"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/1029869f.jpg",
+       "id": "c40a72"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/5b68c2ed.jpg",
+       "id": "3db618"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/129cc0ab.jpg",
+       "id": "14bd34"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/c2eb2f28.jpg",
+       "id": "4fea11"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/5156d703.jpg",
+       "id": "3a5d64"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/db7c3c54.jpg",
+       "id": "37d80d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/f0aa2600.jpg",
+       "id": "a0c8a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/842c4ae2.jpg",
+       "id": "a15c99"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/6efb2d78.jpg",
+       "id": "91d5f3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/efde79fc.jpg",
+       "id": "568443"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/e3e7c042.jpg",
+       "id": "f142b8"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/ef902466.jpg",
+       "id": "9fa71a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j06-6KFBH3/f596c2cb.jpg",
+       "id": "d05278"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "folder": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/1978550516-judge-07.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/2da576e4.jpg",
+       "id": "a0c8a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/5c5b51f8.jpg",
+       "id": "4fea11"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/01e7c2f5.jpg",
+       "id": "b8a382"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/7088a25b.jpg",
+       "id": "91d5f3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/900a8c17.jpg",
+       "id": "a15c99"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/7148504a.jpg",
+       "id": "6a8316"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/0afb5977.jpg",
+       "id": "775398"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/134726b2.jpg",
+       "id": "d09181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/af5084b1.jpg",
+       "id": "594353"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/355bcd44.jpg",
+       "id": "3a5d64"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/d22579f3.jpg",
+       "id": "a7ae1d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/8532464f.jpg",
+       "id": "4898a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/617e639f.jpg",
+       "id": "c037ad"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/e66d58da.jpg",
+       "id": "ac4a1e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/f3656585.jpg",
+       "id": "c40a72"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/5af0b0c8.jpg",
+       "id": "14bd34"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/dcd4104d.jpg",
+       "id": "49a855"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/e86bca8d.jpg",
+       "id": "65e600"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/19f89c75.jpg",
+       "id": "d05278"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/387400ab.jpg",
+       "id": "568443"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/4fa7dd96.jpg",
+       "id": "f142b8"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/6ad529b2.jpg",
+       "id": "3db618"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/7ed4500a.jpg",
+       "id": "37d80d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j07-IEOSDD/25df32a7.jpg",
+       "id": "9fa71a"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "folder": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/1978550516-judge-08.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/ccee9b75.jpg",
+       "id": "3db618"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/c4dd35a4.jpg",
+       "id": "568443"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/6be7e162.jpg",
+       "id": "3a5d64"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/98df772c.jpg",
+       "id": "14bd34"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/8371e014.jpg",
+       "id": "4fea11"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/87557d38.jpg",
+       "id": "4898a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/df5f1e42.jpg",
+       "id": "a0c8a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/fb8c8308.jpg",
+       "id": "65e600"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/2cbd198c.jpg",
+       "id": "9fa71a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/e81b2a95.jpg",
+       "id": "6a8316"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/6052ace0.jpg",
+       "id": "594353"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/4e0a1213.jpg",
+       "id": "a15c99"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/b2eff412.jpg",
+       "id": "775398"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/e49f6436.jpg",
+       "id": "ac4a1e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/bc4c266d.jpg",
+       "id": "91d5f3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/19c5d6f9.jpg",
+       "id": "c40a72"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/6c1d5c85.jpg",
+       "id": "d05278"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/80db8b73.jpg",
+       "id": "b8a382"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/383d330a.jpg",
+       "id": "a7ae1d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/552e4d41.jpg",
+       "id": "c037ad"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/d8a6883d.jpg",
+       "id": "d09181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/7f259ecc.jpg",
+       "id": "f142b8"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/505b8d89.jpg",
+       "id": "37d80d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j08-4Pbuu2/d5191de4.jpg",
+       "id": "49a855"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "folder": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/1978550516-judge-09.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/24121270.jpg",
+       "id": "3db618"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/19caac5f.jpg",
+       "id": "f142b8"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/bc4625d2.jpg",
+       "id": "a15c99"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/97bfb197.jpg",
+       "id": "c40a72"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/f39d6bc2.jpg",
+       "id": "594353"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/f971e8a8.jpg",
+       "id": "775398"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/fcf82cb5.jpg",
+       "id": "3a5d64"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/3327a575.jpg",
+       "id": "9fa71a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/e4b5b675.jpg",
+       "id": "c037ad"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/4bd842c2.jpg",
+       "id": "d09181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/9bb79642.jpg",
+       "id": "ac4a1e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/897990c4.jpg",
+       "id": "6a8316"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/c6116717.jpg",
+       "id": "37d80d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/18ee9d22.jpg",
+       "id": "4898a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/1223631c.jpg",
+       "id": "568443"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/15012f8a.jpg",
+       "id": "a7ae1d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/89a7dbab.jpg",
+       "id": "b8a382"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/adc5aeed.jpg",
+       "id": "4fea11"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/e84e27c3.jpg",
+       "id": "65e600"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/8f5e615f.jpg",
+       "id": "d05278"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/d4e656a3.jpg",
+       "id": "a0c8a5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/f39e395f.jpg",
+       "id": "14bd34"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/6bbc46c1.jpg",
+       "id": "91d5f3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-1978550516-j09-H2dGaK/1a94c372.jpg",
+       "id": "49a855"
+      }
+     ]
+    }
+   ]
+  },
+  "2432997042": {
+   "dir": "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042",
+   "cards": [
+    {
+     "kind": "cut",
+     "what": "cut 1 door -> door",
+     "i": 1,
+     "box": [
+      [
+       -0.11814536898018785,
+       -0.4258244800270336
+      ],
+      [
+       0.2018248040714946,
+       -0.42421816681058694
+      ],
+      [
+       0.20223165282790762,
+       0.028912130373802847
+      ],
+      [
+       -0.1179307284693702,
+       0.02952107334238202
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/01-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/01-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/01-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/01-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/01-1200.jpg"
+     ],
+     "id": "c444e1",
+     "crop": {
+      "left": 510,
+      "top": 389,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 4 window -> window",
+     "i": 4,
+     "box": [
+      [
+       -0.06560571307764237,
+       -0.3473117765662946
+      ],
+      [
+       0.22305949668533442,
+       -0.3473118134921723
+      ],
+      [
+       0.22599434738743168,
+       0.0613064638617901
+      ],
+      [
+       -0.06646890412618105,
+       0.06130647526108161
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/04-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/04-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/04-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/04-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/04-1200.jpg"
+     ],
+     "id": "93f0bd",
+     "crop": {
+      "left": 537,
+      "top": 364,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 5 quick -> door",
+     "i": 5,
+     "box": [
+      [
+       -0.06560571307766797,
+       -0.34731177655421935
+      ],
+      [
+       0.22305949668542135,
+       -0.34731181348009693
+      ],
+      [
+       0.22599434738752092,
+       0.061306463874185674
+      ],
+      [
+       -0.06646890412620732,
+       0.06130647527347719
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/05-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/05-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/05-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/05-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/05-1200.jpg"
+     ],
+     "id": "37b181",
+     "crop": {
+      "left": 537,
+      "top": 364,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 6 quick -> door",
+     "i": 6,
+     "box": [
+      [
+       -0.06560571307766797,
+       -0.34731177655421935
+      ],
+      [
+       0.22305949668542135,
+       -0.34731181348009693
+      ],
+      [
+       0.22599434738752092,
+       0.061306463874185674
+      ],
+      [
+       -0.06646890412620732,
+       0.06130647527347719
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/06-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/06-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/06-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/06-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/06-1200.jpg"
+     ],
+     "id": "29dae6",
+     "crop": {
+      "left": 537,
+      "top": 364,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 7 door -> door",
+     "i": 7,
+     "box": [
+      [
+       -0.06560571307766797,
+       -0.34731177655421935
+      ],
+      [
+       0.22305949668542135,
+       -0.34731181348009693
+      ],
+      [
+       0.22599434738752092,
+       0.061306463874185674
+      ],
+      [
+       -0.06646890412620732,
+       0.06130647527347719
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/07-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/07-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/07-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/07-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/07-1200.jpg"
+     ],
+     "id": "f43ec4",
+     "crop": {
+      "left": 537,
+      "top": 364,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 8 door -> door",
+     "i": 8,
+     "box": [
+      [
+       -0.06562328741519416,
+       -0.339163917213584
+      ],
+      [
+       0.22303599953070458,
+       -0.33916389441324724
+      ],
+      [
+       0.22597047866061068,
+       0.06955289409624003
+      ],
+      [
+       -0.06648669141919686,
+       0.06955288728735301
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/08-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/08-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/08-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/08-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/08-1200.jpg"
+     ],
+     "id": "f870a1",
+     "crop": {
+      "left": 537,
+      "top": 361,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 10 door -> door",
+     "i": 10,
+     "box": [
+      [
+       -0.06562686395204835,
+       -0.33719526997665816
+      ],
+      [
+       0.22313205833360925,
+       -0.337195286475001
+      ],
+      [
+       0.22606883309973008,
+       0.0716910592059001
+      ],
+      [
+       -0.06649061842057022,
+       0.07169106408775117
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/10-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/10-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/10-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/10-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/10-1200.jpg"
+     ],
+     "id": "2e9f0d",
+     "crop": {
+      "left": 537,
+      "top": 360,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 11 door -> door",
+     "i": 11,
+     "box": [
+      [
+       -0.06562686384653878,
+       -0.3371953324292809
+      ],
+      [
+       0.22313205789195148,
+       -0.3371953489276256
+      ],
+      [
+       0.22606883264662125,
+       0.0716909951463054
+      ],
+      [
+       -0.06649061831201378,
+       0.07169100002815819
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/11-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/11-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/11-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/11-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/11-1200.jpg"
+     ],
+     "id": "f42d6b",
+     "crop": {
+      "left": 537,
+      "top": 360,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 12 window -> window",
+     "i": 12,
+     "box": [
+      [
+       -0.0657457816615802,
+       -0.33564880875460507
+      ],
+      [
+       0.2229830581017651,
+       -0.33564872596329864
+      ],
+      [
+       0.2259175555457428,
+       0.0732139131954887
+      ],
+      [
+       -0.0666110081858525,
+       0.0732138888536034
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/12-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/12-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/12-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/12-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/12-1200.jpg"
+     ],
+     "id": "b62b15",
+     "crop": {
+      "left": 537,
+      "top": 359,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 13 window -> window",
+     "i": 13,
+     "box": [
+      [
+       -0.06534287586521433,
+       -0.3432937410789817
+      ],
+      [
+       0.22323646981036757,
+       -0.34329375154376013
+      ],
+      [
+       0.22617276205853837,
+       0.06525398681869438
+      ],
+      [
+       -0.06620234912491024,
+       0.06525398999976831
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/13-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/13-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/13-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/13-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/13-1200.jpg"
+     ],
+     "id": "3d9649",
+     "crop": {
+      "left": 538,
+      "top": 363,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 14 door -> door",
+     "i": 14,
+     "box": [
+      [
+       -0.0652732243009045,
+       -0.35629629493086323
+      ],
+      [
+       0.22314726042314864,
+       -0.3562962929781717
+      ],
+      [
+       0.22608074426778127,
+       0.05185293313230559
+      ],
+      [
+       -0.06613130317332969,
+       0.05185293250723413
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/14-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/14-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/14-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/14-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/14-1200.jpg"
+     ],
+     "id": "0e90ca",
+     "crop": {
+      "left": 538,
+      "top": 368,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 15 window -> window",
+     "i": 15,
+     "box": [
+      [
+       -0.06595462546368618,
+       -0.3590949472039732
+      ],
+      [
+       0.22246604562913103,
+       -0.3590948680837218
+      ],
+      [
+       0.22539057326043047,
+       0.04901742933117139
+      ],
+      [
+       -0.06682166182344908,
+       0.049017403743246424
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/15-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/15-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/15-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/15-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/15-1200.jpg"
+     ],
+     "id": "b10d7f",
+     "crop": {
+      "left": 537,
+      "top": 370,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 16 window -> window",
+     "i": 16,
+     "box": [
+      [
+       -0.06558036260404801,
+       -0.35932239524689086
+      ],
+      [
+       0.22297347081627109,
+       -0.3593223160600771
+      ],
+      [
+       0.2259060401524857,
+       0.048977891500033004
+      ],
+      [
+       -0.06644288219193965,
+       0.048977865894849384
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/16-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/16-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/16-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/16-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/16-1200.jpg"
+     ],
+     "id": "9a2215",
+     "crop": {
+      "left": 537,
+      "top": 370,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 17 window -> window",
+     "i": 17,
+     "box": [
+      [
+       -0.06558036260422603,
+       -0.35932239514013703
+      ],
+      [
+       0.22297347081710192,
+       -0.3593223159533233
+      ],
+      [
+       0.22590604015333782,
+       0.04897789160963709
+      ],
+      [
+       -0.06644288219212308,
+       0.048977866004453474
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/17-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/17-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/17-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/17-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/17-1200.jpg"
+     ],
+     "id": "8cb8e5",
+     "crop": {
+      "left": 537,
+      "top": 370,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 18 window -> window",
+     "i": 18,
+     "box": [
+      [
+       -0.06552774066929712,
+       -0.35179937899854835
+      ],
+      [
+       0.22307517777847158,
+       -0.3517993614045387
+      ],
+      [
+       0.22600959278279334,
+       0.05667050339650463
+      ],
+      [
+       -0.06638971730480778,
+       0.05667049786672793
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/18-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/18-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/18-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/18-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/18-1200.jpg"
+     ],
+     "id": "543a2d",
+     "crop": {
+      "left": 537,
+      "top": 366,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 19 follow -> window",
+     "i": 19,
+     "box": [
+      [
+       -0.0655959461297713,
+       -0.35188715573455165
+      ],
+      [
+       0.2230267554267955,
+       -0.35188713813672784
+      ],
+      [
+       0.22596073721497656,
+       0.05660994000751013
+      ],
+      [
+       -0.06645887989190521,
+       0.056609934475526195
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/19-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/19-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/19-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/19-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/19-1200.jpg"
+     ],
+     "id": "4d1e39",
+     "crop": {
+      "left": 537,
+      "top": 366,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 20 window -> window",
+     "i": 20,
+     "box": [
+      [
+       -0.06492024797039254,
+       -0.34979333473176155
+      ],
+      [
+       0.22359373658671863,
+       -0.34979330474488535
+      ],
+      [
+       0.22653405252952932,
+       0.058575120731614645
+      ],
+      [
+       -0.06577396620445036,
+       0.058575111372824645
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/20-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/20-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/20-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/20-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/session/strips/20-1200.jpg"
+     ],
+     "id": "30ad2d",
+     "crop": {
+      "left": 538,
+      "top": 366,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "none",
+     "what": "plant none (cut 4 window)",
+     "i": 4,
+     "box": [
+      [
+       -0.0656056380730387,
+       -0.34731166632405264
+      ],
+      [
+       0.22305984267001447,
+       -0.34731171177793596
+      ],
+      [
+       0.22599469830867241,
+       0.06130662042740777
+      ],
+      [
+       -0.06646882823507634,
+       0.06130663445934829
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-none/strips/04-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-none/strips/04-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-none/strips/04-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-none/strips/04-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-none/strips/04-1200.jpg"
+     ],
+     "id": "01332d",
+     "crop": {
+      "left": 537,
+      "top": 364,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "shards",
+     "what": "plant shards (cut 1 door)",
+     "i": 1,
+     "box": [
+      [
+       -0.1178889955102931,
+       -0.4255717146423472
+      ],
+      [
+       0.20191794485996298,
+       -0.4239724428627239
+      ],
+      [
+       0.20233813812560356,
+       0.02893208178489401
+      ],
+      [
+       -0.11768201957026667,
+       0.029535247048341415
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-shards/strips/01-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-shards/strips/01-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-shards/strips/01-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-shards/strips/01-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-shards/strips/01-1200.jpg"
+     ],
+     "id": "1042df",
+     "crop": {
+      "left": 510,
+      "top": 389,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "box",
+     "what": "plant box (cut 1 door)",
+     "i": 1,
+     "box": [
+      [
+       -0.11870611066967694,
+       -0.4263741274707547
+      ],
+      [
+       0.20162143233109417,
+       -0.4247524579717878
+      ],
+      [
+       0.20199905422425427,
+       0.028871847182076027
+      ],
+      [
+       -0.11847461716233312,
+       0.029493545189369738
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-box/strips/01-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-box/strips/01-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-box/strips/01-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-box/strips/01-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-box/strips/01-1200.jpg"
+     ],
+     "id": "20b5a9",
+     "crop": {
+      "left": 510,
+      "top": 389,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "edge",
+     "what": "plant edge (cut 4 window)",
+     "i": 4,
+     "box": [
+      [
+       -0.06560549585953875,
+       -0.3473122922168263
+      ],
+      [
+       0.2230596947482677,
+       -0.3473123913033501
+      ],
+      [
+       0.22599454831055066,
+       0.06130591384333172
+      ],
+      [
+       -0.06646868403235186,
+       0.0613059444321386
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-edge/strips/04-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-edge/strips/04-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-edge/strips/04-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-edge/strips/04-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-edge/strips/04-1200.jpg"
+     ],
+     "id": "844d0a",
+     "crop": {
+      "left": 537,
+      "top": 364,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "residue",
+     "what": "plant residue (cut 1 door)",
+     "i": 1,
+     "box": [
+      [
+       -0.11869009141478397,
+       -0.4263584875287228
+      ],
+      [
+       0.20162723565336835,
+       -0.42473725586380784
+      ],
+      [
+       0.2020056932559347,
+       0.02887293275279076
+      ],
+      [
+       -0.11845908106016155,
+       0.02949426411391798
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-residue/strips/01-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-residue/strips/01-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-residue/strips/01-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-residue/strips/01-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/2432997042/plant-residue/strips/01-1200.jpg"
+     ],
+     "id": "95fe17",
+     "crop": {
+      "left": 510,
+      "top": 389,
+      "width": 480,
+      "height": 300
+     }
+    }
+   ],
+   "judges": [
+    {
+     "n": 1,
+     "folder": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/2432997042-judge-01.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/3af6ea5f.jpg",
+       "id": "3d9649"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/94f4fa85.jpg",
+       "id": "9a2215"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/3ce8f120.jpg",
+       "id": "4d1e39"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/108a5ad5.jpg",
+       "id": "29dae6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/edf49a1e.jpg",
+       "id": "95fe17"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/7b8251ec.jpg",
+       "id": "543a2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/9483f1eb.jpg",
+       "id": "30ad2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/f06259d9.jpg",
+       "id": "93f0bd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/85a68306.jpg",
+       "id": "f870a1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/3f0d3308.jpg",
+       "id": "37b181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/803a7682.jpg",
+       "id": "8cb8e5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/5bb684cb.jpg",
+       "id": "1042df"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/6c636dea.jpg",
+       "id": "2e9f0d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/972d44e2.jpg",
+       "id": "20b5a9"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/0b94c928.jpg",
+       "id": "f43ec4"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/2f4f0ae2.jpg",
+       "id": "c444e1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/8ecc4097.jpg",
+       "id": "f42d6b"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/1b2c8372.jpg",
+       "id": "b10d7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/df59ba7b.jpg",
+       "id": "b62b15"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/42fa8d69.jpg",
+       "id": "01332d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/0548b420.jpg",
+       "id": "0e90ca"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j01-vSUO0G/fb17c1c3.jpg",
+       "id": "844d0a"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "folder": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/2432997042-judge-02.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/e5553464.jpg",
+       "id": "20b5a9"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/80a5d281.jpg",
+       "id": "543a2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/fd2ba939.jpg",
+       "id": "93f0bd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/fb623f2f.jpg",
+       "id": "b10d7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/ff8fe3ae.jpg",
+       "id": "30ad2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/349161b9.jpg",
+       "id": "8cb8e5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/a91f5997.jpg",
+       "id": "37b181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/f6a34093.jpg",
+       "id": "9a2215"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/206c5004.jpg",
+       "id": "1042df"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/bcb2cad5.jpg",
+       "id": "f43ec4"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/380c0e38.jpg",
+       "id": "95fe17"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/8b4a9b3d.jpg",
+       "id": "29dae6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/9a632562.jpg",
+       "id": "c444e1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/87054a12.jpg",
+       "id": "844d0a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/f0683d1d.jpg",
+       "id": "0e90ca"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/ed69ddc7.jpg",
+       "id": "b62b15"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/0505c404.jpg",
+       "id": "2e9f0d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/535a9dac.jpg",
+       "id": "f870a1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/219987d1.jpg",
+       "id": "3d9649"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/bbdfdc7a.jpg",
+       "id": "4d1e39"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/97abcfa5.jpg",
+       "id": "01332d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j02-iKx4x0/6e49c748.jpg",
+       "id": "f42d6b"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "folder": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/2432997042-judge-03.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/ba44ea9c.jpg",
+       "id": "4d1e39"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/52a52c9a.jpg",
+       "id": "37b181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/742a724c.jpg",
+       "id": "1042df"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/39fd3934.jpg",
+       "id": "8cb8e5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/c9180d31.jpg",
+       "id": "3d9649"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/01f24dc7.jpg",
+       "id": "f42d6b"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/d4b8a621.jpg",
+       "id": "95fe17"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/dc941a36.jpg",
+       "id": "0e90ca"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/6b327db9.jpg",
+       "id": "01332d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/49092754.jpg",
+       "id": "29dae6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/4b6bd62f.jpg",
+       "id": "9a2215"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/8f089aca.jpg",
+       "id": "f43ec4"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/1fb6ff23.jpg",
+       "id": "30ad2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/ed3eff5c.jpg",
+       "id": "543a2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/b33879ae.jpg",
+       "id": "844d0a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/2d410ca4.jpg",
+       "id": "c444e1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/8e8a5228.jpg",
+       "id": "20b5a9"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/8f324e03.jpg",
+       "id": "b10d7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/6c94d597.jpg",
+       "id": "93f0bd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/4de15401.jpg",
+       "id": "2e9f0d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/92be6ff0.jpg",
+       "id": "f870a1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j03-UmjI8H/db84bf4c.jpg",
+       "id": "b62b15"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "folder": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/2432997042-judge-04.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/e3a50f84.jpg",
+       "id": "f42d6b"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/2175d9c2.jpg",
+       "id": "20b5a9"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/7a5c293a.jpg",
+       "id": "30ad2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/5cf1d55d.jpg",
+       "id": "37b181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/fb7a191d.jpg",
+       "id": "01332d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/9652b4bf.jpg",
+       "id": "543a2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/4aa90b80.jpg",
+       "id": "f870a1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/3febab29.jpg",
+       "id": "9a2215"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/ec4d23ae.jpg",
+       "id": "b62b15"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/1fb03bb0.jpg",
+       "id": "1042df"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/93d9c0df.jpg",
+       "id": "0e90ca"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/1ccab60f.jpg",
+       "id": "93f0bd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/f7c16474.jpg",
+       "id": "844d0a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/fc402844.jpg",
+       "id": "f43ec4"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/390c8b78.jpg",
+       "id": "3d9649"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/78b97c45.jpg",
+       "id": "29dae6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/3da39729.jpg",
+       "id": "95fe17"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/0475e11a.jpg",
+       "id": "c444e1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/9dba1317.jpg",
+       "id": "8cb8e5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/a040bc2c.jpg",
+       "id": "b10d7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/1d032963.jpg",
+       "id": "2e9f0d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j04-bT56n3/b94c97cb.jpg",
+       "id": "4d1e39"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "folder": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/2432997042-judge-05.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/5b200ead.jpg",
+       "id": "29dae6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/a625eb59.jpg",
+       "id": "543a2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/291272b2.jpg",
+       "id": "f870a1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/3b4d68cd.jpg",
+       "id": "844d0a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/a8df198c.jpg",
+       "id": "2e9f0d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/7954f14c.jpg",
+       "id": "37b181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/32e3284c.jpg",
+       "id": "b62b15"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/d841953e.jpg",
+       "id": "f43ec4"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/2cbd6929.jpg",
+       "id": "93f0bd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/3491b6b0.jpg",
+       "id": "3d9649"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/38736b07.jpg",
+       "id": "b10d7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/9df8dc21.jpg",
+       "id": "f42d6b"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/b9267a19.jpg",
+       "id": "9a2215"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/d2e2111b.jpg",
+       "id": "30ad2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/d1a94c93.jpg",
+       "id": "95fe17"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/cdc8152b.jpg",
+       "id": "20b5a9"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/a541ae2c.jpg",
+       "id": "8cb8e5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/a6cadb1e.jpg",
+       "id": "c444e1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/2c24f75d.jpg",
+       "id": "4d1e39"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/58f56b96.jpg",
+       "id": "0e90ca"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/7178ded8.jpg",
+       "id": "01332d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j05-GSxgYZ/1513dd5c.jpg",
+       "id": "1042df"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "folder": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/2432997042-judge-06.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/44ef8197.jpg",
+       "id": "f43ec4"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/e3720e34.jpg",
+       "id": "4d1e39"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/b54ee466.jpg",
+       "id": "01332d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/930a47e5.jpg",
+       "id": "20b5a9"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/69ba11cb.jpg",
+       "id": "2e9f0d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/e9fde13e.jpg",
+       "id": "0e90ca"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/57b478e7.jpg",
+       "id": "95fe17"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/fdf391ab.jpg",
+       "id": "29dae6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/24458ac5.jpg",
+       "id": "8cb8e5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/1dc57d13.jpg",
+       "id": "c444e1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/4c5993d5.jpg",
+       "id": "543a2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/e8861249.jpg",
+       "id": "f870a1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/e91bff5e.jpg",
+       "id": "37b181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/5545c00f.jpg",
+       "id": "93f0bd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/5eee11a1.jpg",
+       "id": "b10d7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/5580651d.jpg",
+       "id": "844d0a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/916a772c.jpg",
+       "id": "9a2215"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/ca0a55ee.jpg",
+       "id": "3d9649"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/500def0c.jpg",
+       "id": "1042df"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/ae6ef6b2.jpg",
+       "id": "b62b15"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/d63eaf59.jpg",
+       "id": "f42d6b"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j06-Wv1979/ae4bf55a.jpg",
+       "id": "30ad2d"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "folder": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/2432997042-judge-07.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/1e47be99.jpg",
+       "id": "9a2215"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/3d725e50.jpg",
+       "id": "3d9649"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/e0a3bfc2.jpg",
+       "id": "f43ec4"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/450289cd.jpg",
+       "id": "01332d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/4c5d3125.jpg",
+       "id": "b62b15"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/85f06ace.jpg",
+       "id": "f870a1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/407b2880.jpg",
+       "id": "f42d6b"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/0378ea37.jpg",
+       "id": "4d1e39"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/9fd824aa.jpg",
+       "id": "1042df"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/d5ca5356.jpg",
+       "id": "29dae6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/c94e192a.jpg",
+       "id": "2e9f0d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/27a0da57.jpg",
+       "id": "b10d7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/44316f1c.jpg",
+       "id": "95fe17"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/4586e43e.jpg",
+       "id": "37b181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/144dac75.jpg",
+       "id": "c444e1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/83393a07.jpg",
+       "id": "8cb8e5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/ba6ee0a1.jpg",
+       "id": "93f0bd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/3fc4905a.jpg",
+       "id": "0e90ca"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/95b5e738.jpg",
+       "id": "543a2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/b05444d7.jpg",
+       "id": "20b5a9"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/cc0b7a21.jpg",
+       "id": "30ad2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j07-zxxAd7/27066156.jpg",
+       "id": "844d0a"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "folder": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/2432997042-judge-08.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/a1ee4ddd.jpg",
+       "id": "20b5a9"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/ebbb3b46.jpg",
+       "id": "4d1e39"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/aa0d5914.jpg",
+       "id": "f43ec4"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/20e515fb.jpg",
+       "id": "95fe17"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/bc0b1595.jpg",
+       "id": "b62b15"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/69758083.jpg",
+       "id": "8cb8e5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/3acce021.jpg",
+       "id": "37b181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/8cc0274a.jpg",
+       "id": "543a2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/f540ca4c.jpg",
+       "id": "b10d7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/5649ac87.jpg",
+       "id": "0e90ca"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/5acfae9b.jpg",
+       "id": "f870a1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/3eab672b.jpg",
+       "id": "3d9649"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/5f318487.jpg",
+       "id": "1042df"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/f441b419.jpg",
+       "id": "9a2215"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/8de685cb.jpg",
+       "id": "01332d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/75d789be.jpg",
+       "id": "93f0bd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/49999919.jpg",
+       "id": "f42d6b"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/c5f355ee.jpg",
+       "id": "30ad2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/01b554e4.jpg",
+       "id": "c444e1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/3e70b191.jpg",
+       "id": "844d0a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/74c34158.jpg",
+       "id": "29dae6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j08-iU1gkG/b3275878.jpg",
+       "id": "2e9f0d"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "folder": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/2432997042-judge-09.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/06e757c8.jpg",
+       "id": "01332d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/e9cb7c6f.jpg",
+       "id": "30ad2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/483a8aad.jpg",
+       "id": "8cb8e5"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/5dde68ba.jpg",
+       "id": "b62b15"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/6fcd4d24.jpg",
+       "id": "f870a1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/f7c326b3.jpg",
+       "id": "f42d6b"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/27522de6.jpg",
+       "id": "37b181"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/8be6870d.jpg",
+       "id": "3d9649"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/4e3142b5.jpg",
+       "id": "93f0bd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/cfe19788.jpg",
+       "id": "844d0a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/51edaab1.jpg",
+       "id": "1042df"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/81de1f6b.jpg",
+       "id": "c444e1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/d0b189fa.jpg",
+       "id": "4d1e39"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/0d347eb5.jpg",
+       "id": "f43ec4"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/14638aee.jpg",
+       "id": "b10d7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/5d7261f7.jpg",
+       "id": "2e9f0d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/97813c24.jpg",
+       "id": "20b5a9"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/42394b1d.jpg",
+       "id": "29dae6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/21aa48b0.jpg",
+       "id": "95fe17"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/f2539e5d.jpg",
+       "id": "543a2d"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/55d9dfb9.jpg",
+       "id": "9a2215"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-2432997042-j09-1TjOvP/479d407f.jpg",
+       "id": "0e90ca"
+      }
+     ]
+    }
+   ]
+  },
+  "3485328995": {
+   "dir": "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995",
+   "cards": [
+    {
+     "kind": "cut",
+     "what": "cut 1 door -> door",
+     "i": 1,
+     "box": [
+      [
+       0.035289708894249906,
+       -0.4411843762103061
+      ],
+      [
+       0.3431089144188283,
+       -0.4452654289860656
+      ],
+      [
+       0.3442109436775756,
+       -0.00885831168435823
+      ],
+      [
+       0.03446622448843781,
+       -0.009474172397678296
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/01-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/01-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/01-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/01-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/01-1200.jpg"
+     ],
+     "id": "8e59db",
+     "crop": {
+      "left": 616,
+      "top": 402,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 2 window -> window",
+     "i": 2,
+     "box": [
+      [
+       -0.06557386768545523,
+       -0.36253170249415523
+      ],
+      [
+       0.22295009615935524,
+       -0.3625317357514072
+      ],
+      [
+       0.22588205076848264,
+       0.04568347573210911
+      ],
+      [
+       -0.06643621130479324,
+       0.04568348661275043
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/02-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/02-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/02-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/02-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/02-1200.jpg"
+     ],
+     "id": "56c4c2",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 3 door -> door",
+     "i": 3,
+     "box": [
+      [
+       -0.06557386768545881,
+       -0.3625317024941679
+      ],
+      [
+       0.22295009615935102,
+       -0.36253173575141984
+      ],
+      [
+       0.22588205076847837,
+       0.045683475732095045
+      ],
+      [
+       -0.06643621130479686,
+       0.04568348661273635
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/03-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/03-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/03-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/03-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/03-1200.jpg"
+     ],
+     "id": "311fff",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 4 window -> window",
+     "i": 4,
+     "box": [
+      [
+       -0.06557386768545881,
+       -0.3625317024941679
+      ],
+      [
+       0.22295009615935102,
+       -0.36253173575141984
+      ],
+      [
+       0.22588205076847837,
+       0.045683475732095045
+      ],
+      [
+       -0.06643621130479686,
+       0.04568348661273635
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/04-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/04-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/04-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/04-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/04-1200.jpg"
+     ],
+     "id": "0d54db",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 6 window -> window",
+     "i": 6,
+     "box": [
+      [
+       -0.06557386768545881,
+       -0.3625317024941679
+      ],
+      [
+       0.22295009615935102,
+       -0.36253173575141984
+      ],
+      [
+       0.22588205076847837,
+       0.045683475732095045
+      ],
+      [
+       -0.06643621130479686,
+       0.04568348661273635
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/06-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/06-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/06-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/06-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/06-1200.jpg"
+     ],
+     "id": "9337b1",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 7 window -> window",
+     "i": 7,
+     "box": [
+      [
+       -0.06557386768545881,
+       -0.3625317024941679
+      ],
+      [
+       0.22295009615935102,
+       -0.36253173575141984
+      ],
+      [
+       0.22588205076847837,
+       0.045683475732095045
+      ],
+      [
+       -0.06643621130479686,
+       0.04568348661273635
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/07-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/07-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/07-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/07-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/07-1200.jpg"
+     ],
+     "id": "0a5746",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 8 door -> door",
+     "i": 8,
+     "box": [
+      [
+       -0.06557386768545881,
+       -0.3625317024941679
+      ],
+      [
+       0.22295009615935102,
+       -0.36253173575141984
+      ],
+      [
+       0.22588205076847837,
+       0.045683475732095045
+      ],
+      [
+       -0.06643621130479686,
+       0.04568348661273635
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/08-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/08-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/08-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/08-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/08-1200.jpg"
+     ],
+     "id": "4b81c6",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 9 door -> door",
+     "i": 9,
+     "box": [
+      [
+       -0.06512588663775465,
+       -0.35767894461570976
+      ],
+      [
+       0.22333087336199026,
+       -0.35767912770809285
+      ],
+      [
+       0.2262671396734962,
+       0.050503174125564355
+      ],
+      [
+       -0.06598213586451528,
+       0.05050323301808019
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/09-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/09-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/09-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/09-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/09-1200.jpg"
+     ],
+     "id": "5dc1ba",
+     "crop": {
+      "left": 538,
+      "top": 369,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 10 window -> window",
+     "i": 10,
+     "box": [
+      [
+       -0.0655842038881791,
+       -0.357812180773839
+      ],
+      [
+       0.2229839321554118,
+       -0.3578123639777216
+      ],
+      [
+       0.22591678387110609,
+       0.0505278618248424
+      ],
+      [
+       -0.06644681619998064,
+       0.05052792073273625
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/10-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/10-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/10-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/10-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/10-1200.jpg"
+     ],
+     "id": "7209d6",
+     "crop": {
+      "left": 537,
+      "top": 369,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 11 door -> door",
+     "i": 11,
+     "box": [
+      [
+       -0.0655842038903885,
+       -0.3578121799958732
+      ],
+      [
+       0.22298393216056922,
+       -0.3578123631997556
+      ],
+      [
+       0.22591678387640718,
+       0.05052786262360235
+      ],
+      [
+       -0.06644681620224144,
+       0.05052792153149597
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/11-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/11-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/11-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/11-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/11-1200.jpg"
+     ],
+     "id": "e27e7f",
+     "crop": {
+      "left": 537,
+      "top": 369,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 12 door -> door",
+     "i": 12,
+     "box": [
+      [
+       -0.0655842038903885,
+       -0.3578121799958732
+      ],
+      [
+       0.22298393216056922,
+       -0.3578123631997556
+      ],
+      [
+       0.22591678387640718,
+       0.05052786262360235
+      ],
+      [
+       -0.06644681620224144,
+       0.05052792153149597
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/12-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/12-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/12-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/12-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/12-1200.jpg"
+     ],
+     "id": "bb9a20",
+     "crop": {
+      "left": 537,
+      "top": 369,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 14 window -> window",
+     "i": 14,
+     "box": [
+      [
+       -0.06593102552739935,
+       -0.3437464564579289
+      ],
+      [
+       0.22269691282860107,
+       -0.34374657320154245
+      ],
+      [
+       0.22562660784468785,
+       0.06486490523146571
+      ],
+      [
+       -0.06679838266911649,
+       0.06486494077043789
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/14-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/14-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/14-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/14-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/14-1200.jpg"
+     ],
+     "id": "10d6cd",
+     "crop": {
+      "left": 537,
+      "top": 363,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 17 window -> window",
+     "i": 17,
+     "box": [
+      [
+       -0.06558984420288294,
+       -0.3548391208711348
+      ],
+      [
+       0.22300533510207485,
+       -0.3548394948116936
+      ],
+      [
+       0.22593875437175606,
+       0.05357965855417984
+      ],
+      [
+       -0.06645261455017414,
+       0.0535797774502775
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/17-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/17-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/17-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/17-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/17-1200.jpg"
+     ],
+     "id": "c95484",
+     "crop": {
+      "left": 537,
+      "top": 368,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 19 door -> door",
+     "i": 19,
+     "box": [
+      [
+       -0.06561137532861498,
+       -0.3583467183703341
+      ],
+      [
+       0.2229285883504943,
+       -0.35834684887045903
+      ],
+      [
+       0.2258604295529637,
+       0.049946992953676154
+      ],
+      [
+       -0.06647426192599018,
+       0.049947035005817424
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/19-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/19-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/19-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/19-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/19-1200.jpg"
+     ],
+     "id": "223349",
+     "crop": {
+      "left": 537,
+      "top": 369,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "cut",
+     "what": "cut 20 window -> window",
+     "i": 20,
+     "box": [
+      [
+       -0.06558188408292273,
+       -0.3584677506721818
+      ],
+      [
+       0.22297946620801867,
+       -0.35846788120836215
+      ],
+      [
+       0.22591219674638427,
+       0.049855029544389695
+      ],
+      [
+       -0.06644444759609139,
+       0.049855071619998845
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/20-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/20-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/20-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/20-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/session/strips/20-1200.jpg"
+     ],
+     "id": "53c764",
+     "crop": {
+      "left": 537,
+      "top": 369,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "none",
+     "what": "plant none (cut 3 door)",
+     "i": 3,
+     "box": [
+      [
+       -0.06557386768531223,
+       -0.36253170249414896
+      ],
+      [
+       0.22295009615952016,
+       -0.36253173575148945
+      ],
+      [
+       0.22588205076864962,
+       0.04568347573207232
+      ],
+      [
+       -0.06643621130464834,
+       0.0456834866127424
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-none/strips/03-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-none/strips/03-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-none/strips/03-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-none/strips/03-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-none/strips/03-1200.jpg"
+     ],
+     "id": "f5c4c3",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "shards",
+     "what": "plant shards (cut 3 door)",
+     "i": 3,
+     "box": [
+      [
+       -0.06557386768794377,
+       -0.3625317024945116
+      ],
+      [
+       0.22295009615647135,
+       -0.3625317357502538
+      ],
+      [
+       0.2258820507655551,
+       0.04568347573247644
+      ],
+      [
+       -0.06643621130731515,
+       0.04568348661262429
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-shards/strips/03-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-shards/strips/03-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-shards/strips/03-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-shards/strips/03-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-shards/strips/03-1200.jpg"
+     ],
+     "id": "4a488a",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "box",
+     "what": "plant box (cut 3 door)",
+     "i": 3,
+     "box": [
+      [
+       -0.06557386768786683,
+       -0.36253170249450234
+      ],
+      [
+       0.22295009615656225,
+       -0.3625317357502915
+      ],
+      [
+       0.2258820507656474,
+       0.04568347573246426
+      ],
+      [
+       -0.06643621130723702,
+       0.04568348661262725
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-box/strips/03-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-box/strips/03-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-box/strips/03-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-box/strips/03-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-box/strips/03-1200.jpg"
+     ],
+     "id": "f6251e",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "edge",
+     "what": "plant edge (cut 4 window)",
+     "i": 4,
+     "box": [
+      [
+       -0.06557386768786887,
+       -0.3625317024945012
+      ],
+      [
+       0.22295009615655947,
+       -0.36253173575029046
+      ],
+      [
+       0.22588205076564402,
+       0.045683475732464056
+      ],
+      [
+       -0.0664362113072391,
+       0.045683486612627056
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-edge/strips/04-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-edge/strips/04-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-edge/strips/04-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-edge/strips/04-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-edge/strips/04-1200.jpg"
+     ],
+     "id": "85c255",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    },
+    {
+     "kind": "plant",
+     "plant": "residue",
+     "what": "plant residue (cut 3 door)",
+     "i": 3,
+     "box": [
+      [
+       -0.0655738676878113,
+       -0.36253170249449346
+      ],
+      [
+       0.22295009615662553,
+       -0.3625317357503181
+      ],
+      [
+       0.22588205076571163,
+       0.04568347573245531
+      ],
+      [
+       -0.06643621130718079,
+       0.04568348661262995
+      ]
+     ],
+     "frames": [
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-residue/strips/03-0.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-residue/strips/03-60.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-residue/strips/03-200.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-residue/strips/03-500.jpg",
+      "/Users/brandon/Documents/Dev/wanderseam/local/p2/gate/r5/3485328995/plant-residue/strips/03-1200.jpg"
+     ],
+     "id": "25cfb1",
+     "crop": {
+      "left": 537,
+      "top": 371,
+      "width": 480,
+      "height": 300
+     }
+    }
+   ],
+   "judges": [
+    {
+     "n": 1,
+     "folder": "/tmp/ws-gate2-r5-3485328995-j01-B62erB",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/3485328995-judge-01.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/2d8732f8.jpg",
+       "id": "4a488a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/7136ad6c.jpg",
+       "id": "9337b1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/5ff5e6d2.jpg",
+       "id": "53c764"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/f6b55fd1.jpg",
+       "id": "8e59db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/7e52f9b1.jpg",
+       "id": "85c255"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/429833dc.jpg",
+       "id": "e27e7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/3f48f2ab.jpg",
+       "id": "311fff"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/e4866e3a.jpg",
+       "id": "0d54db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/4fde77a2.jpg",
+       "id": "7209d6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/bd23747b.jpg",
+       "id": "bb9a20"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/f83a99cb.jpg",
+       "id": "0a5746"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/1d8c5cc1.jpg",
+       "id": "25cfb1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/60bb5870.jpg",
+       "id": "c95484"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/53c5137c.jpg",
+       "id": "56c4c2"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/1fd7bf42.jpg",
+       "id": "10d6cd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/093d23e3.jpg",
+       "id": "f6251e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/b6aa85a9.jpg",
+       "id": "4b81c6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/48427482.jpg",
+       "id": "5dc1ba"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/cd217cee.jpg",
+       "id": "223349"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j01-B62erB/c59add60.jpg",
+       "id": "f5c4c3"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "folder": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/3485328995-judge-02.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/bb8d2865.jpg",
+       "id": "5dc1ba"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/f0db3869.jpg",
+       "id": "25cfb1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/19be5ab3.jpg",
+       "id": "8e59db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/96375d89.jpg",
+       "id": "0d54db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/034e84a8.jpg",
+       "id": "56c4c2"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/8d693554.jpg",
+       "id": "bb9a20"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/229418bd.jpg",
+       "id": "7209d6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/45548e55.jpg",
+       "id": "f6251e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/fb8c3093.jpg",
+       "id": "223349"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/dc22b5be.jpg",
+       "id": "311fff"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/2826e003.jpg",
+       "id": "e27e7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/a73c3d7b.jpg",
+       "id": "10d6cd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/716cfca3.jpg",
+       "id": "9337b1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/1349e96e.jpg",
+       "id": "f5c4c3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/eae0388f.jpg",
+       "id": "0a5746"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/44f55f93.jpg",
+       "id": "4a488a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/1f604b6a.jpg",
+       "id": "4b81c6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/18fb15cd.jpg",
+       "id": "53c764"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/370873ff.jpg",
+       "id": "85c255"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j02-1RpkLb/a7f8ca34.jpg",
+       "id": "c95484"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "folder": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/3485328995-judge-03.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/b3d43634.jpg",
+       "id": "311fff"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/909a0d28.jpg",
+       "id": "8e59db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/b27a752c.jpg",
+       "id": "4a488a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/ff37f760.jpg",
+       "id": "85c255"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/641dd85d.jpg",
+       "id": "53c764"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/91232705.jpg",
+       "id": "56c4c2"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/0743f389.jpg",
+       "id": "4b81c6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/494c8cc0.jpg",
+       "id": "0a5746"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/8b3ba82f.jpg",
+       "id": "10d6cd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/d5086889.jpg",
+       "id": "9337b1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/bf432a47.jpg",
+       "id": "223349"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/b3d622cc.jpg",
+       "id": "25cfb1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/e9c3e2aa.jpg",
+       "id": "f5c4c3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/5121a1dd.jpg",
+       "id": "f6251e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/47d45ad4.jpg",
+       "id": "e27e7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/650ae020.jpg",
+       "id": "7209d6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/589a8b99.jpg",
+       "id": "bb9a20"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/c8c014a2.jpg",
+       "id": "0d54db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/fbbfc122.jpg",
+       "id": "c95484"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j03-o25Kgn/8f4750c8.jpg",
+       "id": "5dc1ba"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "folder": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/3485328995-judge-04.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/cacc319b.jpg",
+       "id": "85c255"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/fbc4d976.jpg",
+       "id": "f5c4c3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/c2e08239.jpg",
+       "id": "223349"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/da9ea3d9.jpg",
+       "id": "8e59db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/db6bd211.jpg",
+       "id": "bb9a20"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/eaaafe4c.jpg",
+       "id": "c95484"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/049e657b.jpg",
+       "id": "0d54db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/6dc0ab87.jpg",
+       "id": "4b81c6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/cb0f49bb.jpg",
+       "id": "9337b1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/09e4f8d4.jpg",
+       "id": "25cfb1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/f4a1cb49.jpg",
+       "id": "4a488a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/14418848.jpg",
+       "id": "5dc1ba"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/9c49c541.jpg",
+       "id": "0a5746"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/3a568c67.jpg",
+       "id": "7209d6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/9d57e6f2.jpg",
+       "id": "53c764"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/5aca18f0.jpg",
+       "id": "e27e7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/fe9676f9.jpg",
+       "id": "f6251e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/8571237a.jpg",
+       "id": "56c4c2"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/d1e91a68.jpg",
+       "id": "10d6cd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j04-ts1wNd/ccd3769e.jpg",
+       "id": "311fff"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "folder": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/3485328995-judge-05.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/bdcbaf05.jpg",
+       "id": "e27e7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/eb636ae9.jpg",
+       "id": "25cfb1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/ac68fe26.jpg",
+       "id": "223349"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/8a9f9560.jpg",
+       "id": "53c764"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/ac556b73.jpg",
+       "id": "8e59db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/da8d09d0.jpg",
+       "id": "56c4c2"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/62f75495.jpg",
+       "id": "4b81c6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/b1c38c76.jpg",
+       "id": "f6251e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/fefb6de0.jpg",
+       "id": "4a488a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/703aeafe.jpg",
+       "id": "c95484"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/fa8bb5ca.jpg",
+       "id": "7209d6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/63db8972.jpg",
+       "id": "311fff"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/0ec0a70d.jpg",
+       "id": "85c255"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/d589ffa3.jpg",
+       "id": "f5c4c3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/88648cc2.jpg",
+       "id": "0d54db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/e6659632.jpg",
+       "id": "5dc1ba"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/c5597ccf.jpg",
+       "id": "bb9a20"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/6e841e52.jpg",
+       "id": "10d6cd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/e3096e6c.jpg",
+       "id": "9337b1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j05-Dh1pbk/941a1754.jpg",
+       "id": "0a5746"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "folder": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/3485328995-judge-06.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/8faf26e2.jpg",
+       "id": "85c255"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/b78e5310.jpg",
+       "id": "f5c4c3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/f46d75d3.jpg",
+       "id": "56c4c2"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/d1dd1353.jpg",
+       "id": "311fff"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/7972f73a.jpg",
+       "id": "25cfb1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/3f465386.jpg",
+       "id": "f6251e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/34e5027e.jpg",
+       "id": "223349"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/3654d88b.jpg",
+       "id": "0d54db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/ae8ec85f.jpg",
+       "id": "53c764"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/625c5106.jpg",
+       "id": "4a488a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/6e3c5ff3.jpg",
+       "id": "9337b1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/af95545a.jpg",
+       "id": "5dc1ba"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/c9ed2e19.jpg",
+       "id": "c95484"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/a6ba0d08.jpg",
+       "id": "e27e7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/d62c8e2d.jpg",
+       "id": "7209d6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/d9122910.jpg",
+       "id": "10d6cd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/3d00f9da.jpg",
+       "id": "bb9a20"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/3312f812.jpg",
+       "id": "0a5746"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/3fe6f719.jpg",
+       "id": "4b81c6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j06-weWIXM/9d6965e9.jpg",
+       "id": "8e59db"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "folder": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/3485328995-judge-07.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/47745edd.jpg",
+       "id": "9337b1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/003420d6.jpg",
+       "id": "223349"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/e9097ff2.jpg",
+       "id": "25cfb1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/75177345.jpg",
+       "id": "56c4c2"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/8e8d4e9b.jpg",
+       "id": "c95484"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/482c26cc.jpg",
+       "id": "bb9a20"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/a1571300.jpg",
+       "id": "0a5746"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/3c43259c.jpg",
+       "id": "e27e7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/b5d42c6c.jpg",
+       "id": "8e59db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/2d8b0e22.jpg",
+       "id": "7209d6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/62307e8d.jpg",
+       "id": "4a488a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/b59d62e2.jpg",
+       "id": "4b81c6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/524231f0.jpg",
+       "id": "85c255"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/44d1e1f8.jpg",
+       "id": "f6251e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/e0b166c2.jpg",
+       "id": "f5c4c3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/86b42148.jpg",
+       "id": "53c764"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/4df6be1a.jpg",
+       "id": "5dc1ba"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/94078641.jpg",
+       "id": "311fff"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/863651da.jpg",
+       "id": "10d6cd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j07-sVThs6/72c0fb15.jpg",
+       "id": "0d54db"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "folder": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/3485328995-judge-08.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/3a696bf7.jpg",
+       "id": "f5c4c3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/7d8c2e19.jpg",
+       "id": "5dc1ba"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/60fd9160.jpg",
+       "id": "8e59db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/a4228a05.jpg",
+       "id": "85c255"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/d2b06557.jpg",
+       "id": "53c764"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/7ab95aa5.jpg",
+       "id": "0d54db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/a034d224.jpg",
+       "id": "10d6cd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/8eaee2e7.jpg",
+       "id": "bb9a20"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/173bd917.jpg",
+       "id": "311fff"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/89672842.jpg",
+       "id": "4a488a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/21192b75.jpg",
+       "id": "9337b1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/956aa279.jpg",
+       "id": "c95484"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/cc596f80.jpg",
+       "id": "25cfb1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/6e5ab326.jpg",
+       "id": "7209d6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/7009714a.jpg",
+       "id": "56c4c2"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/9b6017f4.jpg",
+       "id": "e27e7f"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/10b69c85.jpg",
+       "id": "4b81c6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/5e96fca6.jpg",
+       "id": "f6251e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/3e87f407.jpg",
+       "id": "0a5746"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j08-0uGss6/6ac019db.jpg",
+       "id": "223349"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "folder": "/tmp/ws-gate2-r5-3485328995-j09-m85koA",
+     "prompt": "/Users/brandon/.copilot/session-state/bc197e07-dc4b-4196-a0f4-7083a9733391/files/gate2-r5/prompts/3485328995-judge-09.txt",
+     "cards": [
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/a1ac30b6.jpg",
+       "id": "56c4c2"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/5d01316e.jpg",
+       "id": "f6251e"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/ed0db2c6.jpg",
+       "id": "223349"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/c7a17dd4.jpg",
+       "id": "5dc1ba"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/767b51d4.jpg",
+       "id": "f5c4c3"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/f269e382.jpg",
+       "id": "10d6cd"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/26cdb0e4.jpg",
+       "id": "9337b1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/3e03c74f.jpg",
+       "id": "4b81c6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/d25df61e.jpg",
+       "id": "53c764"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/476a4c90.jpg",
+       "id": "311fff"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/b418bddc.jpg",
+       "id": "bb9a20"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/bafdbcf2.jpg",
+       "id": "25cfb1"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/a4a0027e.jpg",
+       "id": "85c255"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/ca761133.jpg",
+       "id": "0a5746"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/bb72b534.jpg",
+       "id": "7209d6"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/6121e7e0.jpg",
+       "id": "8e59db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/d52e1648.jpg",
+       "id": "c95484"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/3f9b5b91.jpg",
+       "id": "0d54db"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/b9ffadd1.jpg",
+       "id": "4a488a"
+      },
+      {
+       "file": "/tmp/ws-gate2-r5-3485328995-j09-m85koA/d16cfd12.jpg",
+       "id": "e27e7f"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "sharp": "0.35.6"
+}

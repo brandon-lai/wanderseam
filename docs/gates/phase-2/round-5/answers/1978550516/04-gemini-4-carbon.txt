@@ -1,0 +1,24 @@
+775398: ok
+d05278: broken - the blue fill is unclipped and forms a large rectangle outside the torn doorway edges
+6a8316: ok
+ac4a1e: ok
+14bd34: ok
+568443: ok
+4fea11: ok
+3a5d64: ok
+37d80d: ok
+3db618: ok
+c037ad: ok
+65e600: ok
+91d5f3: broken - the old and new white slash strokes never fade and remain stuck across the doorway
+d09181: ok
+a15c99: ok
+49a855: ok
+594353: broken - the pale torn-edge texture fills a large solid white rectangle around the doorway
+c40a72: ok
+4898a5: ok
+f142b8: broken - the slash disappears after release and no opening appears
+b8a382: ok
+a0c8a5: ok
+9fa71a: ok
+a7ae1d: broken - the blue opening glitches into jagged spikes extending outside the torn edges

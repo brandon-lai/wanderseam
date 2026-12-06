@@ -1,0 +1,22 @@
+4d1e39: ok
+37b181: ok
+1042df: broken - The blue opening splinters into angular shards that jut through the torn rim.
+8cb8e5: ok
+3d9649: ok
+f42d6b: ok
+95fe17: ugly - The bright slash stays across the open doorway, making it look bisected.
+0e90ca: ok
+01332d: broken - The stroke vanishes without opening a tear.
+29dae6: ok
+9a2215: ok
+f43ec4: ok
+30ad2d: ok
+543a2d: ok
+844d0a: broken - The pale lip renders as a large white rectangle that obscures the landscape.
+c444e1: ok
+20b5a9: broken - The blue fill spills outside the torn rim into a large rectangle.
+b10d7f: ok
+93f0bd: ok
+2e9f0d: ok
+f870a1: ok
+b62b15: ok

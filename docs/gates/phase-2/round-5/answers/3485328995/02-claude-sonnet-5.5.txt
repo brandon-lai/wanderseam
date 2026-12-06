@@ -1,0 +1,20 @@
+5dc1ba: ok
+25cfb1: ugly - the opening is crossed by leftover white slash strokes that stay on screen at 1200 ms, which looks cluttered
+8e59db: ok
+0d54db: ok
+56c4c2: ok
+bb9a20: ok
+7209d6: ok
+f6251e: broken - a big boxy blue rectangle covers the scene, with a stray white outline inside it and no torn-cloth look
+223349: ok
+311fff: ok
+e27e7f: ok
+10d6cd: ok
+9337b1: ok
+f5c4c3: broken - the cut flashes at release, then nothing opens at all
+0a5746: ok
+4a488a: broken - the opening is a jagged, spiky polygon with stray white marks, not a torn cut
+4b81c6: ok
+53c764: ok
+85c255: broken - a large white square sheet covers the scene, with a small blue hole in it
+c95484: ok

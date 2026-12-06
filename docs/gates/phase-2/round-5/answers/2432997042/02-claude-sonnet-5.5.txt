@@ -1,0 +1,22 @@
+20b5a9: broken - a hard-edged blue rectangle pops in at 60 ms instead of tearing along the cut, and it has no torn lip.
+543a2d: ok
+93f0bd: ok
+b10d7f: ok
+30ad2d: ok
+8cb8e5: ok
+37b181: ok
+9a2215: ok
+1042df: broken - the opening is a jagged cluster of blue shards that doesn't follow the cut, and the cut stroke is left broken up.
+f43ec4: ok
+95fe17: ugly - the bright cut stroke stays inside the doorway at 500 ms and 1200 ms, which looks cluttered.
+29dae6: ok
+c444e1: ok
+844d0a: broken - a large white paper-like rectangle covers the scene and the opening sits inside it.
+0e90ca: ok
+b62b15: ok
+2e9f0d: ok
+f870a1: ok
+3d9649: ok
+4d1e39: ok
+01332d: broken - the slash appears at release and then nothing opens.
+f42d6b: ok

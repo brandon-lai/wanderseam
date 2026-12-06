@@ -1,0 +1,221 @@
+local/p2/gate/r5/3485328995/plant-box (WebGPU, seed 3485328995, sha 07a904e, 1168 frames, 22.591 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.3
+  ok   drift: p95 16.7->16.7, knife max 0.75->0.75
+  ok   finite: 0
+  ok   marks: 167
+local/p2/gate/r5/3485328995/plant-edge (WebGPU, seed 3485328995, sha 07a904e, 1167 frames, 22.652 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.3
+  ok   drift: p95 16.7->16.7, knife max 0.9->0.9
+  ok   finite: 0
+  ok   marks: 175
+local/p2/gate/r5/3485328995/plant-none (WebGPU, seed 3485328995, sha 07a904e, 1168 frames, 22.864 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.6
+  ok   drift: p95 16.7->16.7, knife max 0.65->0.65
+  ok   finite: 0
+  ok   marks: 34
+local/p2/gate/r5/3485328995/plant-residue (WebGPU, seed 3485328995, sha 07a904e, 1169 frames, 22.58 s): FAIL
+  ok   each cut: 0
+  FAIL end: {"active":null,"healing":null,"marks":342}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.5
+  ok   drift: p95 16.7->16.7, knife max 0.75->0.75
+  ok   finite: 0
+  ok   marks: 342
+local/p2/gate/r5/3485328995/plant-shards (WebGPU, seed 3485328995, sha 07a904e, 1167 frames, 22.608 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.2
+  ok   drift: p95 16.7->16.7, knife max 0.8->0.8
+  ok   finite: 0
+  ok   marks: 167
+local/p2/gate/r5/3485328995/session (WebGPU, seed 3485328995, sha 07a904e, 6845 frames, 119.291 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.5
+  ok   drift: p95 16.7->16.7, knife max 0.7->1
+  ok   finite: 0
+  ok   marks: 180
+local/p2/gate/r5/2432997042/plant-box (WebGPU, seed 2432997042, sha 07a904e, 1190 frames, 22.925 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.3
+  ok   drift: p95 16.75->16.75, knife max 1.15->1.15
+  ok   finite: 0
+  ok   marks: 160
+local/p2/gate/r5/2432997042/plant-edge (WebGPU, seed 2432997042, sha 07a904e, 1188 frames, 22.982 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.3
+  ok   drift: p95 16.75->16.75, knife max 1.15->1.15
+  ok   finite: 0
+  ok   marks: 168
+local/p2/gate/r5/2432997042/plant-none (WebGPU, seed 2432997042, sha 07a904e, 1189 frames, 23.102 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.3
+  ok   drift: p95 16.7->16.7, knife max 1.05->1.05
+  ok   finite: 0
+  ok   marks: 27
+local/p2/gate/r5/2432997042/plant-residue (WebGPU, seed 2432997042, sha 07a904e, 1188 frames, 22.888 s): FAIL
+  ok   each cut: 0
+  FAIL end: {"active":null,"healing":null,"marks":185}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.3, max 1.6
+  ok   drift: p95 16.7->16.7, knife max 1.15->1.15
+  ok   finite: 0
+  ok   marks: 185
+local/p2/gate/r5/2432997042/plant-shards (WebGPU, seed 2432997042, sha 07a904e, 1188 frames, 22.982 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 33.3, 1 over 25
+  ok   knife cost: p99 0.2, max 1.3
+  ok   drift: p95 16.8->16.8, knife max 1.15->1.15
+  ok   finite: 0
+  ok   marks: 160
+local/p2/gate/r5/2432997042/session (WebGPU, seed 2432997042, sha 07a904e, 7336 frames, 127.523 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.5
+  ok   drift: p95 16.7->16.7, knife max 0.9->0.4
+  ok   finite: 0
+  ok   marks: 209
+local/p2/gate/r5/1978550516/plant-box (WebGPU, seed 1978550516, sha 07a904e, 1146 frames, 22.409 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 33.3, 1 over 25
+  ok   knife cost: p99 0.2, max 1.5
+  ok   drift: p95 16.8->16.8, knife max 0.8->0.8
+  ok   finite: 0
+  ok   marks: 187
+local/p2/gate/r5/1978550516/plant-edge (WebGPU, seed 1978550516, sha 07a904e, 1146 frames, 22.3 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 33.3, 1 over 25
+  ok   knife cost: p99 0.2, max 0.9
+  ok   drift: p95 16.8->16.8, knife max 0.7->0.7
+  ok   finite: 0
+  ok   marks: 195
+local/p2/gate/r5/1978550516/plant-none (WebGPU, seed 1978550516, sha 07a904e, 1146 frames, 22.48 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 33.4, 1 over 25
+  ok   knife cost: p99 0.2, max 1.5
+  ok   drift: p95 16.8->16.8, knife max 0.7->0.7
+  ok   finite: 0
+  ok   marks: 29
+local/p2/gate/r5/1978550516/plant-residue (WebGPU, seed 1978550516, sha 07a904e, 1147 frames, 22.321 s): FAIL
+  ok   each cut: 0
+  FAIL end: {"active":null,"healing":null,"marks":272}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1
+  ok   drift: p95 16.8->16.8, knife max 0.7->0.7
+  ok   finite: 0
+  ok   marks: 286
+local/p2/gate/r5/1978550516/plant-shards (WebGPU, seed 1978550516, sha 07a904e, 1146 frames, 22.71 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 33.4, 1 over 25
+  ok   knife cost: p99 0.2, max 1.6
+  ok   drift: p95 16.7->16.7, knife max 0.7->0.7
+  ok   finite: 0
+  ok   marks: 187
+local/p2/gate/r5/1978550516/session (WebGPU, seed 1978550516, sha 07a904e, 6585 frames, 114.995 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.4
+  ok   drift: p95 16.7->16.8, knife max 0.7->0.5
+  ok   finite: 0
+  ok   marks: 193
+local/p2/gate/r5/gl2 (WebGL2, seed 3485328995, sha 07a904e, 6845 frames, 119.306 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.5
+  ok   drift: p95 16.7->16.7, knife max 0.7->0.5
+  ok   finite: 0
+  ok   marks: 180
+local/p2/gate/r5/reduced (WebGPU, reduced, seed 2432997042, sha 07a904e, 6357 frames, 124.886 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"marks":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 2.8
+  ok   drift: p95 16.7->16.7, knife max 0.8->0.4
+  ok   finite: 0
+  ok   marks: 209
+SOME FAIL

@@ -1,0 +1,24 @@
+65e600: broken - the opening sits apart from the slash and never tears along it
+c037ad: ok
+3a5d64: ok
+4fea11: ok
+37d80d: ok
+594353: ok
+9fa71a: ok
+c40a72: ok
+a7ae1d: broken - the opening is a shattered mess with slash lines stuck through it
+f142b8: broken - the slash vanishes and no opening appears
+49a855: ok
+6a8316: ok
+3db618: ok
+568443: ok
+14bd34: ok
+91d5f3: broken - the white slash stays crossed over the doorway
+a15c99: ugly - the tear flips into a flying ribbon before settling as a flat window
+a0c8a5: ok
+ac4a1e: ok
+b8a382: ok
+775398: ugly - the opening starts sideways across the slash, then stretches into a door
+d05278: broken - the opening is a flat blue square with white strokes on it, not a tear
+d09181: ok
+4898a5: ok

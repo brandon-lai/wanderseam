@@ -1,0 +1,24 @@
+4898a5: ok
+6a8316: ok
+4fea11: ok
+14bd34: ok
+3a5d64: ok
+b8a382: ok
+a15c99: ok
+37d80d: ugly - the window settles into a stiff, flat-sided diamond that doesn't follow the slanted cut and looks more like a pasted patch than torn cloth
+3db618: ok
+a0c8a5: ok
+49a855: ok
+d09181: ok
+f142b8: broken - the brushstroke appears and then disappears, and no opening or torn edge ever shows up
+775398: ok
+594353: ugly - on the white wall the pale torn lip can't be seen, so the doorway reads as a flat blue cut-out with no ragged edge
+568443: ok
+c037ad: ugly - the window opens right over the figure's head and hat, which crowds the character and is hard to read
+65e600: ok
+c40a72: ok
+9fa71a: ok
+d05278: broken - a big blue rectangle fills the area, and the doorway shows only as a white outline on the blue instead of a torn opening in the painting
+91d5f3: ugly - a bright white X-shaped cut line stays painted across the finished doorway
+ac4a1e: ok
+a7ae1d: broken - the opening is a jagged, spiky polygon with no torn lip along most of its edge, and loose white cut lines stay inside it

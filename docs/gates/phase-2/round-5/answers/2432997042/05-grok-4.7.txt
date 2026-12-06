@@ -1,0 +1,22 @@
+29dae6: ok
+543a2d: ok
+f870a1: ok
+844d0a: broken - the tear is a floating white rectangle with a blob hole, not a cut in the world
+2e9f0d: ok
+37b181: broken - the slash crosses itself and the opening flips from a flat window into a doorway
+b62b15: ok
+f43ec4: ok
+93f0bd: ok
+3d9649: ugly - the opening swallows the figure and sticks out as a spike before shrinking
+b10d7f: ok
+f42d6b: ok
+9a2215: ok
+30ad2d: ok
+95fe17: ugly - a bright seam stays down the middle of the opening
+20b5a9: broken - the opening is a hard blue rectangle with a scribbled stroke and no torn lip
+8cb8e5: ok
+c444e1: ok
+4d1e39: ok
+0e90ca: ok
+01332d: broken - the stroke vanishes and no opening appears
+1042df: broken - the tear shatters into jagged blue shards instead of one cloth cut

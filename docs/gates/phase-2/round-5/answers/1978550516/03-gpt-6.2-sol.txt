@@ -1,0 +1,24 @@
+6a8316: ok
+f142b8: broken - The release stroke disappears without opening a tear.
+c40a72: ok
+a7ae1d: broken - Jagged blue polygons spill past the pale rim and shift between frames.
+a0c8a5: ok
+4898a5: ok
+4fea11: ok
+ac4a1e: ok
+568443: ok
+3db618: ok
+91d5f3: ugly - Bright crossed slash marks linger across the open doorway.
+a15c99: ok
+49a855: ok
+775398: ok
+37d80d: ok
+594353: broken - A large opaque white rectangle covers the painting around the tear.
+65e600: ok
+c037ad: ok
+3a5d64: ok
+9fa71a: ok
+d09181: ok
+b8a382: ok
+d05278: broken - The blue fill extends into a large rectangle instead of staying inside the torn rim.
+14bd34: ok

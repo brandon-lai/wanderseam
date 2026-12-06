@@ -1,0 +1,22 @@
+f43ec4: ok
+4d1e39: ok
+01332d: broken - The brushstroke vanishes without opening a tear.
+20b5a9: broken - A large blue rectangle appears outside the torn outline.
+2e9f0d: ok
+0e90ca: ok
+95fe17: ugly - A bright line remains across the opening, cluttering the otherwise clean tear.
+29dae6: ok
+8cb8e5: ok
+c444e1: ok
+543a2d: ok
+f870a1: ok
+37b181: ok
+93f0bd: ok
+b10d7f: ok
+844d0a: broken - Large opaque white rectangular sheets obscure the world around the opening.
+9a2215: ok
+3d9649: ok
+1042df: broken - The opening splinters into angular blue shards with disconnected torn edges.
+b62b15: ok
+f42d6b: ok
+30ad2d: ok

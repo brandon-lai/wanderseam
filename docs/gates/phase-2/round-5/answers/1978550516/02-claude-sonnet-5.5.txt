@@ -1,0 +1,24 @@
+4898a5: ok
+4fea11: ok
+d05278: broken - a big flat blue rectangle with a hard square edge and no torn lip, with leftover white lines inside it
+91d5f3: ugly - the old opening stays crossed by stray white slash lines inside the new doorway
+65e600: ok
+a15c99: ok
+c037ad: ok
+14bd34: ok
+6a8316: ok
+a0c8a5: ok
+49a855: ok
+594353: broken - a large white rectangular slab of paper-like texture appears and the doorway cuts into it
+d09181: ok
+568443: ok
+3db618: ok
+ac4a1e: ok
+3a5d64: ok
+37d80d: ok
+775398: ok
+c40a72: ok
+a7ae1d: broken - the opening is a jagged, angular blue shape with sharp polygon edges, and white lines inside it never resolve
+9fa71a: ok
+b8a382: ok
+f142b8: broken - the slash shows briefly and then nothing opens, so no opening appears

@@ -1,0 +1,20 @@
+311fff: ok
+8e59db: ok
+4a488a: broken - The blue fill breaks into angular spikes that spill past the torn rim.
+85c255: broken - A large opaque white rectangle covers the landscape around the window.
+53c764: ok
+56c4c2: ok
+4b81c6: ok
+0a5746: ok
+10d6cd: ok
+9337b1: ok
+223349: ok
+25cfb1: ugly - Bright slash marks linger and crisscross the open doorway, making it look cluttered.
+f5c4c3: broken - The bright slash vanishes without opening a tear.
+f6251e: broken - The blue fill covers a whole rectangle instead of staying inside the torn rim.
+e27e7f: ok
+7209d6: ok
+bb9a20: ok
+0d54db: ok
+c95484: ok
+5dc1ba: ok

@@ -1,0 +1,41 @@
+[power 15:07:52]  -InternalBattery-0 (id=39714915)	17%; charging; 8:14 remaining present: true | Wattage=20W | load { 2.06 2.80 3.10 } | ws-cdp 0
+== --seed=3485328995 --out=local/p2/gate/r5/3485328995/session --video
+[power 15:09:52]  -InternalBattery-0 (id=39714915)	17%; charging; (no estimate) present: true | Wattage=20W | load { 4.40 3.32 3.26 } | ws-cdp 0
+== --seed=3485328995 --out=local/p2/gate/r5/3485328995/plant-none --cuts=4 --no-age-heal --plant=none
+[power 15:10:16]  -InternalBattery-0 (id=39714915)	17%; charging; (no estimate) present: true | Wattage=20W | load { 4.77 3.49 3.32 } | ws-cdp 0
+== --seed=3485328995 --out=local/p2/gate/r5/3485328995/plant-shards --cuts=4 --no-age-heal --plant=shards
+[power 15:10:39]  -InternalBattery-0 (id=39714915)	17%; charging; (no estimate) present: true | Wattage=20W | load { 4.89 3.60 3.36 } | ws-cdp 0
+== --seed=3485328995 --out=local/p2/gate/r5/3485328995/plant-box --cuts=4 --no-age-heal --plant=box
+[power 15:11:02]  -InternalBattery-0 (id=39714915)	17%; charging; (no estimate) present: true | Wattage=20W | load { 5.03 3.74 3.42 } | ws-cdp 0
+== --seed=3485328995 --out=local/p2/gate/r5/3485328995/plant-edge --cuts=4 --no-age-heal --plant=edge
+[power 15:11:25]  -InternalBattery-0 (id=39714915)	17%; charging; (no estimate) present: true | Wattage=20W | load { 6.03 4.10 3.56 } | ws-cdp 0
+== --seed=3485328995 --out=local/p2/gate/r5/3485328995/plant-residue --cuts=4 --no-age-heal --plant=residue
+[power 15:11:48]  -InternalBattery-0 (id=39714915)	17%; charging; (no estimate) present: true | Wattage=20W | load { 6.22 4.27 3.63 } | ws-cdp 0
+== --seed=2432997042 --out=local/p2/gate/r5/2432997042/session --video
+[power 15:13:56]  -InternalBattery-0 (id=39714915)	17%; charging; (no estimate) present: true | Wattage=20W | load { 4.70 4.46 3.80 } | ws-cdp 0
+== --seed=2432997042 --out=local/p2/gate/r5/2432997042/plant-none --cuts=4 --no-age-heal --plant=none
+[power 15:14:20]  -InternalBattery-0 (id=39714915)	16%; charging; (no estimate) present: true | Wattage=20W | load { 4.23 4.37 3.79 } | ws-cdp 0
+== --seed=2432997042 --out=local/p2/gate/r5/2432997042/plant-shards --cuts=4 --no-age-heal --plant=shards
+[power 15:14:43]  -InternalBattery-0 (id=39714915)	16%; charging; (no estimate) present: true | Wattage=20W | load { 4.29 4.36 3.80 } | ws-cdp 0
+== --seed=2432997042 --out=local/p2/gate/r5/2432997042/plant-box --cuts=4 --no-age-heal --plant=box
+[power 15:15:07]  -InternalBattery-0 (id=39714915)	16%; charging; (no estimate) present: true | Wattage=20W | load { 4.32 4.35 3.81 } | ws-cdp 0
+== --seed=2432997042 --out=local/p2/gate/r5/2432997042/plant-edge --cuts=4 --no-age-heal --plant=edge
+[power 15:15:30]  -InternalBattery-0 (id=39714915)	16%; charging; (no estimate) present: true | Wattage=20W | load { 4.40 4.37 3.83 } | ws-cdp 0
+== --seed=2432997042 --out=local/p2/gate/r5/2432997042/plant-residue --cuts=4 --no-age-heal --plant=residue
+[power 15:15:54]  -InternalBattery-0 (id=39714915)	16%; charging; (no estimate) present: true | Wattage=20W | load { 4.15 4.33 3.83 } | ws-cdp 0
+== --seed=1978550516 --out=local/p2/gate/r5/1978550516/session --video
+[power 15:17:49]  -InternalBattery-0 (id=39714915)	16%; charging; (no estimate) present: true | Wattage=20W | load { 4.62 4.42 3.92 } | ws-cdp 0
+== --seed=1978550516 --out=local/p2/gate/r5/1978550516/plant-none --cuts=4 --no-age-heal --plant=none
+[power 15:18:12]  -InternalBattery-0 (id=39714915)	16%; charging; (no estimate) present: true | Wattage=20W | load { 4.84 4.49 3.96 } | ws-cdp 0
+== --seed=1978550516 --out=local/p2/gate/r5/1978550516/plant-shards --cuts=4 --no-age-heal --plant=shards
+[power 15:18:35]  -InternalBattery-0 (id=39714915)	16%; charging; (no estimate) present: true | Wattage=20W | load { 4.30 4.38 3.94 } | ws-cdp 0
+== --seed=1978550516 --out=local/p2/gate/r5/1978550516/plant-box --cuts=4 --no-age-heal --plant=box
+[power 15:18:58]  -InternalBattery-0 (id=39714915)	16%; charging; (no estimate) present: true | Wattage=20W | load { 4.49 4.42 3.96 } | ws-cdp 0
+== --seed=1978550516 --out=local/p2/gate/r5/1978550516/plant-edge --cuts=4 --no-age-heal --plant=edge
+[power 15:19:21]  -InternalBattery-0 (id=39714915)	16%; charging; (no estimate) present: true | Wattage=20W | load { 5.41 4.63 4.05 } | ws-cdp 0
+== --seed=1978550516 --out=local/p2/gate/r5/1978550516/plant-residue --cuts=4 --no-age-heal --plant=residue
+[power 15:19:44]  -InternalBattery-0 (id=39714915)	16%; charging; (no estimate) present: true | Wattage=20W | load { 5.77 4.77 4.11 } | ws-cdp 0
+== --seed=3485328995 --out=local/p2/gate/r5/gl2 --gl=2 --video
+[power 15:21:44]  -InternalBattery-0 (id=39714915)	15%; charging; (no estimate) present: true | Wattage=20W | load { 5.24 4.85 4.22 } | ws-cdp 0
+== --seed=2432997042 --out=local/p2/gate/r5/reduced --reduced --video
+[power 15:23:49]  -InternalBattery-0 (id=39714915)	15%; charging; (no estimate) present: true | Wattage=20W | load { 4.77 4.80 4.28 } | ws-cdp 0
