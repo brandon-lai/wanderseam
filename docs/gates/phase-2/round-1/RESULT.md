@@ -104,3 +104,42 @@ takes the last frame sent, which is the frame on screen. This doesn't change wha
 measured, and the game's bundle is the same file. That session was then rerun from the start
 (its `summary.json` records 95d6486). The failed run's log is kept locally as
 `local/p2/gate/r1/reduced-failed-1.log`.
+
+## What changes for round 2
+
+The game changes and the test doesn't. Each change answers one of the three causes above.
+I tuned them on seeds 7, 3, 9, 11 and 12, never on the gate's seeds.
+
+1. **The lattice.** It still spreads from the blade over 0.3 s, but now it is strongest at
+   the cut and gone by about 1.5 m (a squared falloff). From 0.25 s it eases back over
+   0.65 s to a fringe a few threads wide around the opening. The aim hides for 1.4 s after
+   a cut and comes back over 0.6 s, at 55% while a rift is open, so it no longer lies over
+   the new lattice.
+2. **The old rift.** A new cut now seals the open rift fast. The zip takes 0.35 s instead of
+   1.5 s, and the lattice draws in to a seam along the cut while it fades, from 0.1 s to
+   1.2 s. While healing, every point is pulled to its place at 3.5 Hz or more (6 Hz when
+   sealed), and the hole's edge closes exactly onto the cut, so no blue is left behind the
+   zip.
+   **A tie to a pre-registered check, disclosed:** `tools/cuts.mjs` fails a cut if the
+   last rift isn't sealing about 1 s after release. The seal is still fading then (it ends
+   at 1.2 s), so it passes honestly. A seal that finished sooner would fail that check,
+   and that limited how fast I could make it.
+3. **The slash.** The stroke and the slash are drawn 0.35 m toward the camera along its
+   rays, so they sit in the same place on screen but in front of a curled rim.
+
+**One fix found while checking for regressions.** Under reduced motion the game draws a
+frame only when something changes. A quick cut (Space) then lands on the first frame after
+the page sat idle, and that landing cost the knife up to 4.3 ms on seed 11. It does the
+same on round 1's code, where seed 11's five quick cuts cost 3.4, 3.1, 3.9, 2.4 and 1.8 ms. The round-1 reduced session (S2)
+stayed under the 3.0 ms limit only because its quick cuts happened to cost less. Now
+frames keep coming while the knife is drawn, though nothing in the aim moves. On the same
+seed the quick cuts cost 0.5 to 1.3 ms and the session's knife max is 1.9 ms. I also tried
+re-warming the fabric's code in idle time when the knife was drawn. It didn't help, which
+showed the cause was the processor winding down, not code going cold.
+
+Seed 7 (production build, the same 20 cuts) before and after: cut 12
+([round 1](fixes/seed7-cut12-round1.jpg), [round 2](fixes/seed7-cut12-round2.jpg)) and cut 15
+([round 1](fixes/seed7-cut15-round1.jpg), [round 2](fixes/seed7-cut15-round2.jpg)). On the
+round-2 build that session passes every automated check: worst frame 16.8 ms, knife p99
+0.3 ms and max 1.5 ms. (The round-1 run beside it was slowed by other load on the machine:
+416 dropped frames. I used it only for the pictures.)

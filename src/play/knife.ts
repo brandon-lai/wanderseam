@@ -58,6 +58,14 @@ const AIM_ALPHA = 0.42;
 const PULSE_S = 0.5;
 /** How long the landed slash's line takes to fade once the hit-stop lets go. */
 const SCAR_S = 0.25;
+/** The stroke and the slash are drawn this far toward the camera along its rays (so they
+ *  stay where they were drawn on screen), in front of an open rift's curled rim. */
+const STROKE_LIFT = 0.35;
+/** After a cut the aim's grid steps aside for the rift's lattice: gone, then back over
+ *  AIM_BACK_S from AIM_AWAY_S, and fainter while a rift is open. */
+const AIM_AWAY_S = 1.4;
+const AIM_BACK_S = 0.6;
+const AIM_OPEN = 0.55;
 /** Thread widths, pixels at a 900-pixel-tall frame. */
 const PX_THREAD = 1.1;
 const PX_STRAND = 1.7;
@@ -132,6 +140,8 @@ export function createKnife(d: KnifeDeps) {
   let kickT = Infinity;
   let kickDir: [number, number] = [0, 0];
   let slash = Infinity;
+  /** Seconds since the last cut landed. */
+  let sinceCut = Infinity;
   let active: Rift | null = null;
   let healing: Rift | null = null;
   let cuts = 0;
@@ -293,7 +303,7 @@ export function createKnife(d: KnifeDeps) {
       healing = null;
     }
     if (active) {
-      active.fabric.heal();
+      active.fabric.heal(true);
       healing = active;
     }
     const hole = healing && healing.hole === d.holes[0] ? d.holes[1] : d.holes[0];
@@ -306,6 +316,7 @@ export function createKnife(d: KnifeDeps) {
     scar = { f, pts: drawnPts && drawnPts.length > 1 ? drawnPts : [a, c, b] };
     scarT = 0;
     slash = 0.06;
+    sinceCut = 0;
     kickDir = [-f.n[0], -f.n[1]];
     kickT = d.reduced ? Infinity : 0;
   };
@@ -361,7 +372,9 @@ export function createKnife(d: KnifeDeps) {
     const cv = d.feet()[1] + AIM_HEIGHT - f.o[1];
     const boost = pulse < PULSE_S ? 1 + 2.2 * (1 - pulse / PULSE_S) : 1;
     const flick = refused ? 0.45 + 0.55 * Math.abs(Math.sin(time * 23)) : 1;
-    const a0 = AIM_ALPHA * w * boost * flick;
+    const back = refused ? 1 : smooth(AIM_AWAY_S, AIM_AWAY_S + AIM_BACK_S, sinceCut) * (active ? AIM_OPEN : 1);
+    const a0 = AIM_ALPHA * w * boost * flick * back;
+    if (a0 < 0.004) return;
     const p = [0, 0, 0, 0, 0, 0];
     const at = (iu: number, iv: number) => {
       const u = -AIM_R[1] + iu * AIM_STEP;
@@ -393,9 +406,21 @@ export function createKnife(d: KnifeDeps) {
 
   const drawStroke = (f: Frame, pts: V2[], alpha: number, px: number) => {
     const p = [0, 0, 0, 0, 0, 0];
+    const c = d.camera.position;
+    const lift = (o: number) => {
+      const dx = c.x - p[o];
+      const dy = c.y - p[o + 1];
+      const dz = c.z - p[o + 2];
+      const k = STROKE_LIFT / (Math.hypot(dx, dy, dz) || 1);
+      p[o] += dx * k;
+      p[o + 1] += dy * k;
+      p[o + 2] += dz * k;
+    };
     for (let i = 1; i < pts.length; i++) {
-      toWorld(f, pts[i - 1][0], pts[i - 1][1], 0.02, p, 0);
-      toWorld(f, pts[i][0], pts[i][1], 0.02, p, 3);
+      toWorld(f, pts[i - 1][0], pts[i - 1][1], 0, p, 0);
+      toWorld(f, pts[i][0], pts[i][1], 0, p, 3);
+      lift(0);
+      lift(3);
       d.threads.push(p[0], p[1], p[2], p[3], p[4], p[5], alpha, PX_STROKE * px);
     }
   };
@@ -476,6 +501,7 @@ export function createKnife(d: KnifeDeps) {
     if (held) hitStop -= dt;
     else {
       if (slash < 10) slash += dt;
+      if (sinceCut < 10) sinceCut += dt;
       if (kickT < KICK_S) kickT += dt;
       if (scar && (scarT += dt) >= SCAR_S) scar = null;
     }
@@ -516,9 +542,10 @@ export function createKnife(d: KnifeDeps) {
     for (const r of [healing, active]) if (r) drawRift(r, px);
     if (scar && d.plant !== "none") drawStroke(scar.f, scar.pts, 1 - smooth(0, SCAR_S, scarT), px);
     d.threads.end();
-    // The aim's ripple and flicker move while it shows (not under reduced motion's ripple,
-    // but a refusal still flickers).
-    if (drawnW > 0.01 && (!d.reduced || refused)) moving = true;
+    // Frames keep coming while the knife is drawn, even under reduced motion where the aim
+    // is still: a quick cut lands on a key press, and on the first frame after the page sat
+    // idle (the processor wound down) a landing costs several times what it does otherwise.
+    if (drawnW > 0.01) moving = true;
     lastMs = performance.now() - t0;
     return { changed: moving, held };
   };

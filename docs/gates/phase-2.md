@@ -12,6 +12,10 @@ colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
   the lattice reads as a big white grid, the old rift lingers for two seconds beside or over
   the new one, and a slash drawn over an open rift disappears into it.
   [round-1/RESULT.md](phase-2/round-1/RESULT.md)
+- **Round 2 changes the game, not the test:** the lattice blooms and draws back to a
+  fringe, a new cut seals the old rift in 0.35 s, the slash is drawn in front of an open
+  rift's rim, the aim steps aside after a cut, and under reduced motion frames keep coming
+  while the knife is drawn. [What changes for round 2](phase-2/round-1/RESULT.md#what-changes-for-round-2)
 - **The design was fixed before any gate run:**
   [the pre-registration](phase-2-preregistration.md), commit a712c17 (02:59:32Z, 6 Dec 2026),
   unchanged since. The seeds were drawn after it from a public randomness beacon

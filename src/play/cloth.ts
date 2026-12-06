@@ -29,6 +29,21 @@ export const REVEAL_S = 0.3;
 export const HEAL_S = 1.5;
 /** After the zip, the lattice fades back into paint over this long. */
 const FADE_S = 0.6;
+/** A rift sealed by a new cut zips shut this fast, and its lattice fades from
+ *  SEAL_FADE_AT over SEAL_FADE_S, most of the way in the first half. */
+export const SEAL_S = 0.35;
+const SEAL_FADE_AT = 0.1;
+const SEAL_FADE_S = 1.1;
+/** Once the spread has reached the patch, the lattice draws back to a fringe around the
+ *  opening over this long (an ease-out from SETTLE_AT). */
+const SETTLE_AT = 0.25;
+const SETTLE_S = 0.65;
+/** As it fades after healing, the lattice draws in from this far from the cut. */
+const SEAM_R = 1.3;
+/** While healing, every point is pulled to its target at least this hard (Hz), so the
+ *  threads close with the zip instead of lagging it as an empty ring. */
+const HEAL_HZ = 3.5;
+const SEAL_HZ = 6;
 
 /** Samples along the cut's curve. */
 const K = 64;
@@ -368,9 +383,14 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
   let healT = -1;
   let fadeT = -1;
   let snapped = 0;
+  /** The zip's length, when the lattice starts to fade, and its fade (set by heal()). */
+  let healS = HEAL_S;
+  let fadeAt = HEAL_S;
+  let fadeS = FADE_S;
+  let healK = 0;
 
   /** The zip's front, 0 (not begun) to 0.5 (met in the middle), as a share of the cut. */
-  const zipFront = () => (healT < 0 ? 0 : 0.5 * smoother(healT / HEAL_S) * 1.06);
+  const zipFront = () => (healT < 0 ? 0 : 0.5 * smoother(healT / healS) * 1.06);
   /** How much of the opening is left at x along the cut (the zip closes from both ends). */
   const zipScale = (x: number) => {
     if (healT < 0) return 1;
@@ -413,7 +433,7 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
         fu = sw * 0.25 * Math.sin(wt + ph);
         fw = sw * 0.7 * Math.sin(wt * 1.31 + ph * 1.7);
       }
-      const kk = k2[i];
+      const kk = Math.max(k2[i], healK);
       const x0 = pos[p];
       const x1 = pos[p + 1];
       const x2 = pos[p + 2];
@@ -506,18 +526,33 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
   };
 
 
-  // The lattice gives way to paint over a ragged band, not at the patch's square edge.
-  const shade = new Float32Array(n);
+  // The lattice gives way to paint over a ragged band, never at the patch's square edge.
+  // As it spreads it's strongest at the blade and thins outward toward the patch's edge;
+  // then it draws back to a fringe a few threads wide around the opening.
+  const bloom = new Float32Array(n);
+  const fringe = new Float32Array(n);
   const edgeRand = mulberry(opts.seed ^ 0x5eed);
   for (let i = 0; i < n; i++) {
     const j = edgeRand() - 0.5;
-    shade[i] = (1 - smooth(0.6 + 0.5 * j, 1.75 + 0.3 * j, dist[i])) * rim[i];
+    bloom[i] = (1 - smooth(0.15, 1.5 + 0.4 * j, dist[i])) ** 2 * rim[i];
+    const e = prof[i] + 0.4 + 0.25 * j;
+    fringe[i] = (1 - smooth(prof[i] * 0.8 + 0.05, e, dist[i])) * rim[i];
   }
   const updateAlpha = () => {
     const r = 0.15 + 2.4 * smoother(Math.min(1, t / REVEAL_S));
-    const fade = fadeT < 0 ? 1 : 1 - smoother(fadeT / FADE_S);
-    const settled = r >= 2.5;
-    for (let i = 0; i < n; i++) alpha[i] = shade[i] * fade * (settled ? 1 : smooth(r, r - 0.5, dist[i]));
+    // Healed, what's left of the lattice draws in to a seam along the cut as it fades,
+    // rather than fading in place as an empty grid.
+    const fx = fadeT < 0 ? 0 : Math.min(1, fadeT / fadeS);
+    const fade = healS === SEAL_S ? (1 - fx) ** 3 : 1 - smoother(fx);
+    const seam = fadeT < 0 ? Infinity : SEAM_R * (1 - fx) ** 2 + 0.02;
+    const spread = r >= 2.5;
+    const x = Math.max(0, Math.min(1, (t - SETTLE_AT) / SETTLE_S));
+    const st = 1 - (1 - x) * (1 - x);
+    for (let i = 0; i < n; i++) {
+      const a = bloom[i] + (fringe[i] - bloom[i]) * st;
+      const m = seam === Infinity ? 1 : 1 - smooth(seam * 0.4, seam, dist[i]);
+      alpha[i] = a * fade * m * (spread ? 1 : smooth(r, r - 0.5, dist[i]));
+    }
   };
 
   return {
@@ -553,7 +588,7 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
     },
     /** The zip has met and the lattice has faded: the patch can go. */
     get done() {
-      return fadeT >= FADE_S;
+      return healT >= healS && fadeT >= fadeS;
     },
     /** True while anything still moves (so a frozen-time frame is drawn). */
     get moving() {
@@ -565,8 +600,14 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
       for (let i = 0; i < n; i++) if (openAt[i] > w) w = openAt[i];
       return w * 2;
     },
-    heal() {
-      if (healT < 0) healT = 0;
+    /** Starts the zip: at the normal pace, or fast (sealed by a new cut). */
+    heal(fast = false) {
+      if (healT >= 0) return;
+      healT = 0;
+      healS = fast ? SEAL_S : HEAL_S;
+      fadeAt = fast ? SEAL_FADE_AT : HEAL_S;
+      fadeS = fast ? SEAL_FADE_S : FADE_S;
+      healK = (2 * Math.PI * (fast ? SEAL_HZ : HEAL_HZ)) ** 2;
     },
     /** Advances by dt seconds (fixed steps inside). */
     update(dt: number) {
@@ -577,8 +618,8 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
         acc -= STEP;
         t += STEP;
         if (healT >= 0) {
-          if (healT < HEAL_S) healT += STEP;
-          else fadeT = fadeT < 0 ? STEP : fadeT + STEP;
+          if (healT < healS) healT += STEP;
+          if (healT >= fadeAt) fadeT = fadeT < 0 ? STEP : fadeT + STEP;
         }
         steps++;
       }
@@ -590,11 +631,15 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
      *  edge starts on the cut and reaches the edge threads once the cut is 15 cm open. */
     hole(out: Float32Array) {
       let v = 0;
+      // Between the cut (closed) and the point (open): closed, it lies exactly on the cut
+      // wherever the point has got to, so a zip leaves no blue behind it.
       const put = (i: number) => {
         const e = Math.min(1, openAt[i] / 0.15);
-        out[v * 3] = pos[i * 3] - off[i * 2] * (1 - e);
-        out[v * 3 + 1] = pos[i * 3 + 1] - off[i * 2 + 1] * (1 - e);
-        out[v * 3 + 2] = pos[i * 3 + 2] - 0.012;
+        const qu = rest[i * 2] - off[i * 2];
+        const qv = rest[i * 2 + 1] - off[i * 2 + 1];
+        out[v * 3] = qu + (pos[i * 3] - qu) * e;
+        out[v * 3 + 1] = qv + (pos[i * 3 + 1] - qv) * e;
+        out[v * 3 + 2] = pos[i * 3 + 2] * e - 0.012;
         v++;
       };
       for (const i of chainA) put(i);
@@ -629,7 +674,7 @@ export function* warmUp(): Generator<void, void, void> {
     yield;
     for (let i = 0; i < 80; i++) {
       f.update(STEP);
-      if (i === 50) f.heal();
+      if (i === 50) f.heal(shape.kind === "window");
       f.hole(out);
       f.width();
       yield;
