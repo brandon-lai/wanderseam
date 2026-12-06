@@ -1,0 +1,24 @@
+cccfda: ok
+b538c0: ok
+48e79e: ok
+1cbe28: ugly - the tear is a thick opaque white foam mass, and the blue stays a pinched slit.
+4b75fd: ok
+789336: broken - the cut shatters into jagged, disconnected blue shards, including a second piece far to the right.
+3eb6cd: ok
+3aa725: ugly - the opening settles into a lumpy blob that does not follow the slash, with a leftover vertical mesh beside it.
+72091d: ok
+ae0f63: ok
+40b484: ok
+3c3a4c: ok
+4a4673: ok
+0e87f6: broken - the cut line vanishes and no opening or threads ever appear.
+85ba80: ok
+a1d580: ok
+3f6fb6: ugly - the doorway is already open at release, then the blue shreds into stripes before reforming.
+0d63ab: ok
+3d535b: broken - the opening is a hard blue rectangle stamped on the grass, not a tear along the cut.
+7f34be: ok
+0ab5ea: ok
+48766a: ok
+9f61da: ok
+d3e3a1: ok

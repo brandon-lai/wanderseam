@@ -1,0 +1,188 @@
+local/p2/gate/r4/1364720543/plant-box (WebGPU, seed 1364720543, sha d6335bd, 1401 frames, 26.623 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 33.4, 1 over 25
+  ok   knife cost: p99 0.3, max 1.5
+  ok   drift: p95 16.8->16.8, knife max 0.85->0.85
+  ok   finite: 0
+  ok   threads: 953
+local/p2/gate/r4/1364720543/plant-none (WebGPU, seed 1364720543, sha d6335bd, 1402 frames, 27.013 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.4
+  ok   drift: p95 16.75->16.75, knife max 0.8->0.8
+  ok   finite: 0
+  ok   threads: 577
+local/p2/gate/r4/1364720543/plant-shards (WebGPU, seed 1364720543, sha d6335bd, 1400 frames, 26.459 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.3, max 1.4
+  ok   drift: p95 16.75->16.75, knife max 0.85->0.85
+  ok   finite: 0
+  ok   threads: 956
+local/p2/gate/r4/1364720543/plant-slab (WebGPU, seed 1364720543, sha d6335bd, 1400 frames, 26.599 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 33.3, 1 over 25
+  ok   knife cost: p99 0.3, max 1.4
+  ok   drift: p95 16.7->16.7, knife max 0.95->0.95
+  ok   finite: 0
+  ok   threads: 956
+local/p2/gate/r4/1364720543/session (WebGPU, seed 1364720543, sha d6335bd, 7322 frames, 125.914 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 33.3, 1 over 25
+  ok   knife cost: p99 0.2, max 1.5
+  ok   drift: p95 16.7->16.8, knife max 1->0.4
+  ok   finite: 0
+  ok   threads: 956
+local/p2/gate/r4/2877542305/plant-box (WebGPU, seed 2877542305, sha d6335bd, 1238 frames, 23.801 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.4
+  ok   drift: p95 16.75->16.75, knife max 0.95->0.95
+  ok   finite: 0
+  ok   threads: 915
+local/p2/gate/r4/2877542305/plant-none (WebGPU, seed 2877542305, sha d6335bd, 1238 frames, 24.25 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 2.2
+  ok   drift: p95 16.75->16.75, knife max 0.8->0.8
+  ok   finite: 0
+  ok   threads: 561
+local/p2/gate/r4/2877542305/plant-shards (WebGPU, seed 2877542305, sha d6335bd, 1237 frames, 23.74 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.3, max 2.4
+  ok   drift: p95 16.75->16.75, knife max 0.8->0.8
+  ok   finite: 0
+  ok   threads: 909
+local/p2/gate/r4/2877542305/plant-slab (WebGPU, seed 2877542305, sha d6335bd, 1238 frames, 23.971 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.3, max 2.4
+  ok   drift: p95 16.75->16.75, knife max 0.8->0.8
+  ok   finite: 0
+  ok   threads: 909
+local/p2/gate/r4/2877542305/session (WebGPU, seed 2877542305, sha d6335bd, 7059 frames, 121.058 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 33.3, 1 over 25
+  ok   knife cost: p99 0.2, max 1.6
+  ok   drift: p95 16.8->16.7, knife max 0.8->0.5
+  ok   finite: 0
+  ok   threads: 958
+local/p2/gate/r4/4261547945/plant-box (WebGPU, seed 4261547945, sha d6335bd, 1818 frames, 33.582 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 33.4, 1 over 25
+  ok   knife cost: p99 0.2, max 1.5
+  ok   drift: p95 16.7->16.7, knife max 1.3->1.3
+  ok   finite: 0
+  ok   threads: 703
+local/p2/gate/r4/4261547945/plant-none (WebGPU, seed 4261547945, sha d6335bd, 1818 frames, 33.862 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 33.4, 1 over 25
+  ok   knife cost: p99 0.2, max 1.5
+  ok   drift: p95 16.7->16.7, knife max 1.2->1.2
+  ok   finite: 0
+  ok   threads: 566
+local/p2/gate/r4/4261547945/plant-shards (WebGPU, seed 4261547945, sha d6335bd, 1820 frames, 33.845 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.5
+  ok   drift: p95 16.8->16.8, knife max 1.2->1.2
+  ok   finite: 0
+  ok   threads: 703
+local/p2/gate/r4/4261547945/plant-slab (WebGPU, seed 4261547945, sha d6335bd, 1820 frames, 33.46 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.5
+  ok   drift: p95 16.8->16.8, knife max 1.4->1.4
+  ok   finite: 0
+  ok   threads: 703
+local/p2/gate/r4/4261547945/session (WebGPU, seed 4261547945, sha d6335bd, 7219 frames, 123.486 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.6
+  ok   drift: p95 16.8->16.7, knife max 1.2->0.4
+  ok   finite: 0
+  ok   threads: 952
+local/p2/gate/r4/gl2 (WebGL2, seed 1364720543, sha d6335bd, 7323 frames, 125.485 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.5
+  ok   drift: p95 16.8->16.7, knife max 0.7->0.4
+  ok   finite: 0
+  ok   threads: 956
+local/p2/gate/r4/reduced (WebGPU, reduced, seed 4261547945, sha d6335bd, 6247 frames, 122.592 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.2, max 1.9
+  ok   drift: p95 16.7->16.7, knife max 1.4->0.4
+  ok   finite: 0
+  ok   threads: 940
+ALL PASS

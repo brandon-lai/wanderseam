@@ -37,6 +37,12 @@ colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
   0.15 s instead of zipping it in 0.35 s, the knife's every-frame work allocates almost
   nothing, and its code is compiled in idle time before it's needed. Round 4 is the last
   round allowed. [What changes for round 4](phase-2/round-3/RESULT.md#what-changes-for-round-4)
+- **Round 4 passed the judges and the checks.** No real cut was flagged by a majority
+  (0, 0 and 0 on the three seeds); only one had 2 flags, S3's cut 18, which failed rounds 2
+  and 3. The round was valid, with all 12 planted cuts caught by every judge, and every
+  automated check passed on all 17 sessions, with the knife's slowest frame at 1.9 ms in the five
+  that count. Brandon's play, the last step, is to follow.
+  [round-4/RESULT.md](phase-2/round-4/RESULT.md)
 - **The design was fixed before any gate run:**
   [the pre-registration](phase-2-preregistration.md), commit a712c17 (02:59:32Z, 6 Dec 2026),
   unchanged since. The seeds were drawn after it from a public randomness beacon

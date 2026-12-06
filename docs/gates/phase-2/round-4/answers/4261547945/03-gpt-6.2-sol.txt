@@ -1,0 +1,22 @@
+6d92af: ok
+91871a: broken - A large stepped blue block replaces the tear, with no threads along its edge.
+45c0aa: broken - The slash flashes and disappears without opening a tear.
+37497c: ok
+0e8700: ok
+76be9d: ok
+d1ae01: ok
+544fc7: ok
+8a0c84: ok
+7419bc: ok
+3fae2d: ok
+8595f1: ok
+baab73: ok
+86209c: ok
+d1ecda: broken - Jagged blue polygons spill past the threads and persist where the old cut should seal.
+ce7ecc: ok
+508440: ugly - The thick white fringe overwhelms the small opening and makes the weave look like a glowing blob.
+e32080: ok
+4df0da: ok
+6bdb9c: ok
+d73d68: ok
+6dcd3f: ok

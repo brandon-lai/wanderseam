@@ -1,0 +1,21 @@
+f49176: broken - the opening is a jagged blue polygon, not a tear along the cut.
+a39860: ok
+90b4b9: ok
+1a7e87: ugly - the doorway is lumpy and asymmetric, with a harsh uneven thread edge.
+51dbf9: ugly - the fringe is a chunky white mass instead of fine pale threads.
+2d416e: ok
+88cba2: ok
+21e5ee: broken - the slash stays detached and the hole warps into a ragged blob.
+120803: broken - a flat blue rectangle is pasted on the world instead of a tear.
+f03f42: ok
+fcacd3: ok
+5ea2a5: ok
+387819: ok
+f13372: ugly - an extra slash peels a flap and leaves a jagged doorway edge.
+abecda: broken - nothing happens; no cut, opening, or threads appear.
+958e41: ok
+542f41: ok
+606b74: broken - the slash never opens, and the doorway balloons into a misshapen hole.
+14fca0: ok
+0c7363: broken - the thread grid detaches while the opening collapses to a speck.
+ce4d3f: ugly - the doorway shreds into a ragged, uneven tear.

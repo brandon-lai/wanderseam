@@ -1,0 +1,21 @@
+88cba2: ok
+2d416e: ok
+542f41: ok
+387819: ok
+14fca0: ok
+fcacd3: ok
+5ea2a5: ok
+abecda: broken - No bright cut, threads, or opening appears.
+958e41: ok
+0c7363: ugly - The old doorway hides most of the new slash, making the little window hard to read.
+f03f42: ok
+ce4d3f: ok
+a39860: ok
+1a7e87: ok
+606b74: ok
+f13372: ok
+f49176: broken - Jagged blue polygons spill past the thread lattice and distort the doorway.
+51dbf9: ugly - The rim blooms into a thick white band that washes out the fine threads.
+90b4b9: ok
+120803: broken - The blue fill covers a large rectangle instead of staying inside the tear.
+21e5ee: ok

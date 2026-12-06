@@ -1,0 +1,22 @@
+45c0aa: broken - the cut line shows but no opening or threads appear afterward
+0e8700: ok
+e32080: ok
+3fae2d: ok
+d1ae01: ok
+544fc7: ok
+8a0c84: ok
+91871a: broken - a huge stepped blue block covers the scene instead of a torn opening, and the threads vanish
+86209c: ok
+6d92af: ok
+6bdb9c: ok
+4df0da: ok
+8595f1: ok
+76be9d: ok
+6dcd3f: ok
+d1ecda: broken - the opening breaks into jagged, split blue shards that glitch around instead of a clean tear
+508440: ugly - thick, blurry white fog around the opening hides the threads and looks muddy
+ce7ecc: ok
+7419bc: ok
+baab73: ok
+d73d68: ok
+37497c: ok

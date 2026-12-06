@@ -1,0 +1,21 @@
+120803: broken - a hard-edged blue rectangle fills the area around the opening, so the doorway shows as a lattice on a flat blue box instead of a tear in the world
+387819: ok
+fcacd3: ok
+a39860: ok
+88cba2: ok
+51dbf9: ugly - a thick, solid white fringe surrounds the opening and looks like a blocky white blob, not fine pale threads
+21e5ee: ok
+2d416e: ok
+f13372: ok
+abecda: broken - no cut line, no opening and no threads appear in any frame
+90b4b9: ok
+606b74: ok
+0c7363: ok
+542f41: ok
+5ea2a5: ok
+f03f42: ok
+ce4d3f: ok
+1a7e87: ok
+f49176: broken - the opening is a jagged, spiky blue shape that keeps changing, with almost no threads and an edge that doesn't follow the cut
+14fca0: ok
+958e41: ok

@@ -1,0 +1,24 @@
+0ab5ea: ok
+3aa725: ok
+0e87f6: broken - the cut flashes at release and nothing opens at any later frame
+b538c0: ok
+9f61da: ok
+3c3a4c: ok
+4b75fd: ok
+3eb6cd: ok
+ae0f63: ok
+a1d580: ok
+7f34be: ok
+3f6fb6: ok
+d3e3a1: ok
+cccfda: ok
+40b484: ok
+48e79e: ok
+72091d: ok
+3d535b: broken - a hard-edged blue rectangle appears at +60 ms, with the threads shown inside it, instead of a doorway shape
+4a4673: ok
+1cbe28: ugly - the threads turn into a solid opaque white blob around the blue, which looks harsh and out of place
+48766a: ok
+0d63ab: ok
+789336: broken - jagged blue polygon shards appear, including a stray one at the screen edge, and the opening is misshapen and glitching
+85ba80: ok

@@ -1,0 +1,24 @@
+d3e3a1: ok
+a1d580: ok
+40b484: ok
+4b75fd: ok
+cccfda: ok
+3f6fb6: ok
+b538c0: ok
+789336: broken - the opening glitches into jagged blue polygon shards and the previous cut stays behind as broken fragments instead of sealing
+72091d: ok
+4a4673: ok
+3aa725: ok
+ae0f63: ok
+7f34be: ok
+1cbe28: ugly - the frayed rim renders as a thick, harsh solid-white halo instead of fine pale threads, looking glaring and out of place in the painting
+3eb6cd: ok
+48766a: ok
+9f61da: ok
+0e87f6: broken - the bright cut line disappears after release and no opening or threads ever appear
+0d63ab: ok
+0ab5ea: ok
+85ba80: ok
+3d535b: broken - a large rectangular blue box renders outside the torn doorway instead of confining the blue fill to the opening
+3c3a4c: ok
+48e79e: ok

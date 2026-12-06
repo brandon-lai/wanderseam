@@ -1,0 +1,24 @@
+0e87f6: broken - the bright cut line shows at release, then nothing opens; no tear, threads or blue opening by 1200 ms
+7f34be: ok
+40b484: ok
+9f61da: ok
+0ab5ea: ok
+48e79e: ok
+0d63ab: ok
+3c3a4c: ok
+1cbe28: ugly - instead of fine threads the edge is a thick, solid white blob around the doorway, which looks harsh and out of place in the painting
+4b75fd: ok
+3f6fb6: ok
+a1d580: ok
+ae0f63: ok
+3d535b: broken - a large flat blue rectangle replaces the world around the cut, and the doorway shows as threads floating on top of it
+789336: broken - the opening is a jagged, misshapen blue shape with almost no threads, and another jagged blue patch sits off to the right
+85ba80: ok
+72091d: ok
+b538c0: ok
+cccfda: ok
+d3e3a1: ok
+4a4673: ok
+48766a: ok
+3eb6cd: ok
+3aa725: ok

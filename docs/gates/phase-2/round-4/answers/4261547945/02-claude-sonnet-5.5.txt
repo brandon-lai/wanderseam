@@ -1,0 +1,22 @@
+d73d68: ok
+76be9d: ok
+8a0c84: ok
+508440: ugly - the old opening seals into a thick, opaque white blob with no readable threads, and the new cut is hard to see.
+544fc7: ok
+45c0aa: broken - no opening appears after the cut, only a faint grid at release that vanishes.
+8595f1: ok
+6dcd3f: ok
+3fae2d: ok
+e32080: ok
+ce7ecc: ok
+d1ecda: broken - the opening is made of jagged blue polygon shards that don't match the cut, and they stay as a glitchy shape.
+baab73: ok
+d1ae01: ok
+86209c: ok
+6bdb9c: ok
+0e8700: ok
+4df0da: ok
+37497c: ok
+6d92af: ok
+91871a: broken - a huge blocky rectangular blue slab covers the scene and stays, with no threads or cut-shaped opening.
+7419bc: ok
