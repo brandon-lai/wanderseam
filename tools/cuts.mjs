@@ -3,7 +3,7 @@
 // cuts in a row with the knife.
 //
 //   node tools/cuts.mjs --seed=S --out=DIR [--url=http://localhost:5391/] [--gl=2]
-//        [--cuts=20] [--video] [--no-age-heal] [--reduced] [--plant=none|slab|shards|box]
+//        [--cuts=20] [--video] [--no-age-heal] [--reduced] [--plant=none|shards|box|edge|residue]
 //
 // The game runs on the real GPU in headless Chrome at 1440×900 (WebGPU unless --gl=2). The
 // session drives the knife through the test hook (window.__ws.play.knife) as the mouse does:
@@ -14,11 +14,11 @@
 // some cuts the figure walks for a few seconds, so the plane is somewhere new; if the knife
 // then refuses (a wall closer than a metre), the camera turns away until it doesn't (at
 // most six turns), and the turns are logged. After the last cut the session waits
-// for the open rift to heal by itself (20 s) and for every thread to be gone.
+// for the open rift to heal by itself (20 s) and for every mark to be gone.
 //
 // Each cut is checked as it lands (what it became, that it opened, the rift before it
 // sealing) and every drawn frame's row comes back from the hook (frame, simulation and knife
-// ms, threads, hit-stop). The page's screencast gives each cut a strip of five frames, the first
+// ms, marks, hit-stop). The page's screencast gives each cut a strip of five frames, the first
 // swapped at or after release and 60, 200, 500 and 1200 ms after it (their actual offsets
 // in stripMs), for the judges, and (with --video) an
 // H.264 video of the whole session.
@@ -205,7 +205,7 @@ try {
     // Open by now?
     await sleep(Math.max(0, rel + OPEN_BY_S * 1000 - Date.now()));
     const at1 = await H("p.knife.state()");
-    row.at1 = at1.active && { kind: at1.active.kind, width: at1.active.width, cut: at1.active.cut, snapped: at1.active.snapped, threads: at1.threads };
+    row.at1 = at1.active && { kind: at1.active.kind, width: at1.active.width, cut: at1.active.cut, snapped: at1.active.snapped, marks: at1.marks };
     row.prevHealing = at1.healing ? { kind: at1.healing.kind, healing: at1.healing.healing } : null;
     row.stripMs = await strip;
     // The checks for this cut.
@@ -218,7 +218,9 @@ try {
       if (!at1.active) fails.push("no open rift 1 s after release");
       else if (c.expect === "door" && at1.active.width < DOOR_W * 0.9) fails.push(`doorway only ${at1.active.width} m wide at 1 s`);
       else if (c.expect === "window" && at1.active.width < 0.2) fails.push(`window only ${at1.active.width} m wide at 1 s`);
-      if (before.active && !at1.healing) fails.push("the last rift did not seal");
+      // The rift open before the cut has sealed by 1 s: it's healing, or (round 5 on, where
+      // a sealed rift goes 0.25 s after the cut) gone, and the open rift is the new one.
+      if (before.active && !at1.healing && !(at1.active && at1.active.age < before.active.age)) fails.push("the last rift did not seal");
     }
     row.fails = fails;
     results.push(row);
@@ -249,7 +251,7 @@ try {
     await sleep(SEAL_S * 1000 + 500);
   }
   const end = await H("p.knife.state()");
-  summary.end = { active: end.active, healing: end.healing, threads: end.threads };
+  summary.end = { active: end.active, healing: end.healing, marks: end.marks };
   clearInterval(drainTimer);
   await drain();
   summary.frameStatsHook = await H("p.record.stop()");
@@ -262,11 +264,11 @@ try {
   const col = (name) => rows.map((r) => r[columns.indexOf(name)]);
   const fm = col("frameMs").filter(Number.isFinite);
   const km = col("knifeMs");
-  const th = col("threads");
+  const th = col("marks");
   summary.frames = rows.length;
   summary.frameMs = { median: r3(median(fm)), p95: r3(percentile(fm, 95)), p99: r3(percentile(fm, 99)), max: r3(percentile(fm, 100)), dropped: fm.filter((v) => v > 25).length };
   summary.knifeMs = { median: r3(median(km)), p95: r3(percentile(km, 95)), p99: r3(percentile(km, 99)), max: r3(percentile(km, 100)) };
-  summary.threadsMax = Math.max(...th);
+  summary.marksMax = Math.max(...th);
   const shareCol = columns.indexOf("share");
   summary.nonFinite = rows.filter((r) => r.some((v, k) => k !== shareCol && typeof v === "number" && !Number.isFinite(v))).length;
   // Does the last cut cost what the first did? Frame and knife ms in the 1.5 s after each
@@ -289,7 +291,7 @@ try {
   summary.screencastFrames = screencast.count();
   summary.cutFails = results.filter((r) => r.fails.length).map((r) => ({ i: r.i, fails: r.fails }));
   const endFails = [];
-  if (end.active || end.healing || end.threads) endFails.push("something still drawn at the end");
+  if (end.active || end.healing || end.marks) endFails.push("something still drawn at the end");
   summary.endFails = endFails;
   writeFileSync(join(out, "cuts.json"), JSON.stringify(results, null, 1));
   writeFileSync(join(out, "summary.json"), JSON.stringify(summary, null, 1));

@@ -2,9 +2,13 @@
 // 4 m square, standing upright in front of the figure, becomes a grid of 40 × 40 points
 // joined by threads (distance constraints), simulated with Verlet integration at a fixed
 // 60 Hz. The blade removes the threads it crosses; the two sides then sag and curl apart
-// into the opening's shape over about 0.8 s, the cut threads hang loose and sway, and a
-// few more around the cut fray and snap. Healing re-knits it from both ends to the middle,
-// like a zip, over about 1.5 s; a rift sealed by a new cut snaps shut all along it at once.
+// into the opening's shape over about 0.8 s, and a few more threads around the cut fray
+// and snap. Healing re-knits it from both ends to the middle, like a zip, over about 1.5 s;
+// a rift sealed by a new cut snaps shut all along it at once.
+//
+// None of the grid is drawn (Brandon, 6 Dec 2026: the cut's threads are hidden). It shapes
+// what is: the opening's outline (hole()) and the torn lip round it (outline()). The snaps
+// and the zip's stitches are tallied for the knife's sound events (takeTally()).
 //
 // Pure arithmetic, no three.js: coordinates are the cut plane's, in metres, u to the right
 // and v up (v = 0 at the ground under the plane's centre), w out of the plane toward the
@@ -23,26 +27,15 @@ export const SPACING = PATCH / (GRID - 1);
 export const STEP = 1 / 60;
 /** The tear: the sides open over this long. */
 export const TEAR_S = 0.8;
-/** The lattice spreads out from the blade over this long. */
-export const REVEAL_S = 0.3;
 /** The zip that heals a rift, from both ends to the middle. */
 export const HEAL_S = 1.5;
-/** After the zip, the lattice fades back into paint over this long. */
-const FADE_S = 0.6;
 /** A rift sealed by a new cut closes all along its length at once, mostly in the first
- *  half of SEAL_S (an ease-out), so it is out of the way of the new one. Its lattice
- *  fades from SEAL_FADE_AT over SEAL_FADE_S, as (1 - x)^12: a quarter left after 0.13 s,
- *  under a twentieth after 0.3 s, nothing to see after about 0.5 s; the patch goes at
- *  1.2 s. */
+ *  half of SEAL_S (an ease-out), so it is out of the way of the new one. */
 export const SEAL_S = 0.15;
-const SEAL_FADE_AT = 0;
-const SEAL_FADE_S = 1.2;
-/** Once the spread has reached the patch, the lattice draws back to a fringe around the
- *  opening over this long (an ease-out from SETTLE_AT). */
-const SETTLE_AT = 0.25;
-const SETTLE_S = 0.65;
-/** As it fades after healing, the lattice draws in from this far from the cut. */
-const SEAM_R = 1.3;
+/** Once closed, the patch goes this much later (its lip has narrowed to nothing). */
+const DONE_S = 0.1;
+/** The outline's lip reaches its full width once the cut is this open there (metres). */
+const LIP_OPEN = 0.12;
 /** While healing, every point is pulled to its target at least this hard (Hz), so the
  *  threads close with the zip instead of lagging it as an empty ring. */
 const HEAL_HZ = 3.5;
@@ -59,8 +52,6 @@ const TENSION = 0.985;
 const SOFT_HZ = 1.3;
 const STIFF_HZ = 7;
 const DAMP = 0.985;
-const STRAND_DAMP = 0.965;
-const GRAVITY = 9.81;
 /** The edges curl toward the player by this share of the half-width, and (windows) sag. */
 const CURL = 0.32;
 const SAG = 0.14;
@@ -270,7 +261,6 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
 
   // Which threads the blade cuts, and where along the cut.
   const cutList: number[] = [];
-  const cutT: number[] = [];
   for (let k = 0; k < m; k++) {
     const i = ca[k];
     const j = cb[k];
@@ -279,7 +269,6 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
     if (!h) continue;
     alive[k] = 0;
     cutList.push(k);
-    cutT.push(h.t);
     cutAt[k] = h.x;
   }
   // The fray: threads alongside the cut that snap during the tear, a few at a time.
@@ -293,40 +282,6 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
     if (rand() < FRAY * (1 - dd / (SPACING * 2.6))) fray.push({ k, at: 0.08 + 0.5 * rand() });
   }
 
-  // Loose threads: each cut or snapped thread leaves two strands, one hanging from each
-  // end, a weight on a string. Room for all of them is made now.
-  const sCap = 2 * (cutList.length + fray.length);
-  const sRoot = new Uint16Array(sCap);
-  const sLen = new Float32Array(sCap);
-  const sThread = new Int32Array(sCap);
-  const spos = new Float32Array(sCap * 3);
-  const sprev = new Float32Array(sCap * 3);
-  const salive = new Uint8Array(sCap);
-  let sCount = 0;
-  /** Two strands from thread k, cut at tt (0 to 1 from its first end), starting at the cut. */
-  const addStrands = (k: number, tt: number, from: Float32Array, stride: number) => {
-    const i = ca[k];
-    const j = cb[k];
-    const at = [0, 0, 0];
-    for (let a = 0; a < 3; a++) {
-      const pi = a < stride ? from[i * stride + a] : 0;
-      const pj = a < stride ? from[j * stride + a] : 0;
-      at[a] = pi + (pj - pi) * tt;
-    }
-    // Frayed ends are a little shorter: the snapped fibres pull back.
-    for (const [root, len] of [
-      [i, SPACING * tt],
-      [j, SPACING * (1 - tt)],
-    ]) {
-      const s = sCount++;
-      sRoot[s] = root;
-      sLen[s] = len * (0.55 + 0.45 * rand());
-      sThread[s] = k;
-      for (let a = 0; a < 3; a++) spos[s * 3 + a] = sprev[s * 3 + a] = at[a];
-      salive[s] = 1;
-    }
-  };
-  cutList.forEach((k, q) => addStrands(k, cutT[q], rest, 2));
 
   // The hole: the points on either side of the cut threads, in order along the cut.
   const chain = (want: number) => {
@@ -369,11 +324,54 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
     }
   }
 
+  // The outline: round the hole's vertices as a loop, tip0, chain A along the cut, tip1,
+  // chain B back. Each loop vertex's index into hole()'s vertices, its outward direction
+  // at rest (from the cut out to its side, or along the curve off a tip), and how wide the
+  // lip is there, ragged and the same every frame.
+  const loopLen = chainA.length + chainB.length + 2;
+  const loop = new Uint16Array(loopLen);
+  const loopNu = new Float32Array(loopLen);
+  const loopNv = new Float32Array(loopLen);
+  const loopLip = new Float32Array(loopLen);
+  {
+    const nA = chainA.length;
+    const nB = chainB.length;
+    let q = 0;
+    const put = (h: number, nu: number, nv: number) => {
+      const l = Math.hypot(nu, nv) || 1;
+      loop[q] = h;
+      loopNu[q] = nu / l;
+      loopNv[q] = nv / l;
+      q++;
+    };
+    const P = curve.pts;
+    const outward = (i: number) => {
+      // A point right on the cut has the curve's normal, which faces side -1.
+      const flip = dist[i] <= 1e-6 && side[i] === 1 ? -1 : 1;
+      return [nrm[i * 2] * flip, nrm[i * 2 + 1] * flip];
+    };
+    put(nA + nB, P[0] - P[2], P[1] - P[3]);
+    for (let c = 0; c < nA; c++) {
+      const [nu, nv] = outward(chainA[c]);
+      put(c, nu, nv);
+    }
+    put(nA + nB + 1, P[K * 2] - P[K * 2 - 2], P[K * 2 + 1] - P[K * 2 - 1]);
+    for (let c = nB - 1; c >= 0; c--) {
+      const [nu, nv] = outward(chainB[c]);
+      put(nA + c, nu, nv);
+    }
+    const raw = Array.from({ length: loopLen }, () => rand());
+    for (let k = 0; k < loopLen; k++) {
+      const r = (raw[(k + loopLen - 1) % loopLen] + 2 * raw[k] + raw[(k + 1) % loopLen]) / 4;
+      loopLip[k] = 0.55 + 0.9 * r;
+    }
+  }
+  const holeXYZ = new Float32Array((chainA.length + chainB.length + 2) * 3);
+
   // State.
   const pos = new Float32Array(n * 3);
   const prev = new Float32Array(n * 3);
   const tgt = new Float32Array(n * 3);
-  const alpha = new Float32Array(n);
   /** How open the cut is at each point now, metres (the hole meets the threads past 15 cm). */
   const openAt = new Float32Array(n);
   for (let i = 0; i < n; i++) {
@@ -384,14 +382,20 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
   let t = 0;
   let acc = 0;
   let healT = -1;
-  let fadeT = -1;
   let snapped = 0;
-  /** The zip's length, when the lattice starts to fade, and its fade (set by heal()). */
+  /** The zip's length (set by heal()). */
   let healS = HEAL_S;
-  let fadeAt = HEAL_S;
-  let fadeS = FADE_S;
   let healK = 0;
   let sealed = false;
+  /** Snaps (0) and stitches (1) since takeTally(): how many, and the sum of where (u, v). */
+  const tallyN = [0, 0];
+  const tallyU = [0, 0];
+  const tallyV = [0, 0];
+  const tally = (k: number, i: number) => {
+    tallyN[k]++;
+    tallyU[k] += pos[i * 3];
+    tallyV[k] += pos[i * 3 + 1];
+  };
 
   /** The zip's front, 0 (not begun) to 0.5 (met in the middle), as a share of the cut. */
   const zipFront = () => (healT < 0 ? 0 : 0.5 * smoother(healT / healS) * 1.06);
@@ -494,41 +498,15 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
         pos[j + 2] -= dz * corr * wb;
       }
     }
-    // Loose threads: a weight on a string from each end, under gravity, swaying.
-    for (let s = 0; s < sCount; s++) {
-      if (!salive[s]) continue;
-      const p = s * 3;
-      const r = sRoot[s] * 3;
-      const ph = s * 0.73;
-      const wind = sway[sRoot[s]] * 0.6;
-      for (let a = 0; a < 3; a++) {
-        const x = spos[p + a];
-        const v = (x - sprev[p + a]) * STRAND_DAMP;
-        sprev[p + a] = x;
-        const f = a === 1 ? -GRAVITY : wind * Math.sin(wt * (a === 0 ? 1.9 : 2.3) + ph);
-        spos[p + a] = x + v + f * dt2;
-      }
-      const dx = spos[p] - pos[r];
-      const dy = spos[p + 1] - pos[r + 1];
-      const dz = spos[p + 2] - pos[r + 2];
-      const l = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      const L = sLen[s];
-      if (l > L) {
-        const k = L / l;
-        spos[p] = pos[r] + dx * k;
-        spos[p + 1] = pos[r + 1] + dy * k;
-        spos[p + 2] = pos[r + 2] + dz * k;
-      }
-    }
     // The fray snaps as the sides pull apart.
     if (healT < 0) {
       for (let q = 0; q < fray.length; q++) {
         const f = fray[q];
         if (alive[f.k] && cutAt[f.k] < 0 && t >= f.at) {
           alive[f.k] = 0;
-          addStrands(f.k, 0.3 + 0.4 * rand(), pos, 3);
           cutAt[f.k] = sx[ca[f.k]];
           snapped++;
+          tally(0, ca[f.k]);
         }
       }
     }
@@ -539,51 +517,12 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
         if (zipScale(cutAt[k]) < 0.06) {
           alive[k] = 1;
           cutAt[k] = -1;
-          for (let s = 0; s < sCount; s++) if (sThread[s] === k) salive[s] = 0;
+          tally(1, ca[k]);
         }
       }
     }
   };
 
-
-  // The lattice gives way to paint over a ragged band, never at the patch's square edge.
-  // As it spreads it's strongest at the blade and thins outward toward the patch's edge;
-  // then it draws back to a fringe a few threads wide around the opening.
-  const bloom = new Float32Array(n);
-  const fringe = new Float32Array(n);
-  const edgeRand = mulberry(opts.seed ^ 0x5eed);
-  for (let i = 0; i < n; i++) {
-    const j = edgeRand() - 0.5;
-    bloom[i] = (1 - smooth(0.15, 1.5 + 0.4 * j, dist[i])) ** 2 * rim[i];
-    const e = prof[i] + 0.4 + 0.25 * j;
-    fringe[i] = (1 - smooth(prof[i] * 0.8 + 0.05, e, dist[i])) * rim[i];
-  }
-  const updateAlpha = () => {
-    const r = 0.15 + 2.4 * smoother(Math.min(1, t / REVEAL_S));
-    // Healed, what's left of the lattice draws in to a seam along the cut as it fades,
-    // rather than fading in place as an empty grid.
-    const fx = fadeT < 0 ? 0 : Math.min(1, fadeT / fadeS);
-    const fade = sealed ? (1 - fx) ** 12 : 1 - smoother(fx);
-    const seam = fadeT < 0 ? Infinity : SEAM_R * (1 - fx) ** 2 + 0.02;
-    const spread = r >= 2.5;
-    const x = Math.max(0, Math.min(1, (t - SETTLE_AT) / SETTLE_S));
-    const st = 1 - (1 - x) * (1 - x);
-    const healed = seam !== Infinity;
-    for (let i = 0; i < n; i++) {
-      const a = bloom[i] + (fringe[i] - bloom[i]) * st;
-      let m = 1;
-      if (healed) {
-        const e = Math.max(0, Math.min(1, (dist[i] - seam * 0.4) / (seam * 0.6)));
-        m = 1 - e * e * (3 - 2 * e);
-      }
-      let sp = 1;
-      if (!spread) {
-        const e = Math.max(0, Math.min(1, (dist[i] - r) / -0.5));
-        sp = e * e * (3 - 2 * e);
-      }
-      alpha[i] = a * fade * m * sp;
-    }
-  };
 
   return {
     shape,
@@ -592,16 +531,9 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
     v0,
     /** Points, xyz per point (plane metres). */
     pos,
-    alpha,
     ca,
     cb,
     alive,
-    get strandCount() {
-      return sCount;
-    },
-    strandRoot: sRoot,
-    strandPos: spos,
-    strandAlive: salive,
     /** Threads the blade cut, and how many frayed since. */
     cut: cutList.length,
     get snapped() {
@@ -616,9 +548,9 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
     get healT() {
       return healT;
     },
-    /** The zip has met and the lattice has faded: the patch can go. */
+    /** The zip has met: the patch can go. */
     get done() {
-      return healT >= healS && fadeT >= fadeS;
+      return healT >= healS + DONE_S;
     },
     /** True while anything still moves (so a frozen-time frame is drawn). */
     get moving() {
@@ -636,8 +568,6 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
       healT = 0;
       sealed = fast;
       healS = fast ? SEAL_S : HEAL_S;
-      fadeAt = fast ? SEAL_FADE_AT : HEAL_S;
-      fadeS = fast ? SEAL_FADE_S : FADE_S;
       healK = (2 * Math.PI * (fast ? SEAL_HZ : HEAL_HZ)) ** 2;
     },
     /** Advances by dt seconds (fixed steps inside). */
@@ -648,14 +578,10 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
         step();
         acc -= STEP;
         t += STEP;
-        if (healT >= 0) {
-          if (healT < healS) healT += STEP;
-          if (healT >= fadeAt) fadeT = fadeT < 0 ? STEP : fadeT + STEP;
-        }
+        if (healT >= 0 && healT < healS + DONE_S) healT += STEP;
         steps++;
       }
       if (steps === 4) acc = 0;
-      updateAlpha();
       return steps;
     },
     /** Hole vertices (plane metres, xyz) into out; returns the vertex count. The hole's
@@ -685,6 +611,65 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
     },
     holeIndex: Uint16Array.from(holeIndex),
     holeVertices: chainA.length + chainB.length + 2,
+    /** The outline's vertex count. */
+    loopLen,
+    /**
+     * The outline as a loop into out, 6 values a vertex: where it is (plane metres, u v w,
+     * as hole() has it), its outward direction in the plane (u v, unit), and the lip's
+     * width there as a share of the widest: 0 where the cut is shut (so a closed cut and a
+     * finished zip draw nothing), up to about 1.4 where it's open. Returns the count.
+     */
+    outline(out: Float32Array) {
+      this.hole(holeXYZ);
+      const L = loopLen;
+      for (let k = 0; k < L; k++) {
+        const h = loop[k];
+        const p = loop[(k + L - 1) % L] * 3;
+        const q = loop[(k + 1) % L] * 3;
+        // Square to the loop as it is now (it sags and curls), facing out as at rest.
+        let nu = holeXYZ[q + 1] - holeXYZ[p + 1];
+        let nv = holeXYZ[p] - holeXYZ[q];
+        const l = Math.hypot(nu, nv);
+        if (l < 1e-4) {
+          nu = loopNu[k];
+          nv = loopNv[k];
+        } else {
+          nu /= l;
+          nv /= l;
+          if (nu * loopNu[k] + nv * loopNv[k] < 0) {
+            nu = -nu;
+            nv = -nv;
+          }
+          // Bend it toward the rest direction where the loop turns sharply (the tips).
+          nu += loopNu[k] * 0.5;
+          nv += loopNv[k] * 0.5;
+          const m = Math.hypot(nu, nv) || 1;
+          nu /= m;
+          nv /= m;
+        }
+        const i = h < chainA.length ? chainA[h] : h < chainA.length + chainB.length ? chainB[h - chainA.length] : -1;
+        const open = i < 0 ? 0 : Math.min(1, openAt[i] / LIP_OPEN);
+        const o = k * 6;
+        out[o] = holeXYZ[h * 3];
+        out[o + 1] = holeXYZ[h * 3 + 1];
+        out[o + 2] = holeXYZ[h * 3 + 2];
+        out[o + 3] = nu;
+        out[o + 4] = nv;
+        out[o + 5] = open * loopLip[k];
+      }
+      return L;
+    },
+    /** Snaps (the fray) and stitches (the zip) since the last call: how many, and the mean
+     *  of where (plane u, v); then starts counting again. */
+    takeTally(out: Float32Array) {
+      for (let k = 0; k < 2; k++) {
+        const c = tallyN[k];
+        out[k * 3] = c;
+        out[k * 3 + 1] = c ? tallyU[k] / c : 0;
+        out[k * 3 + 2] = c ? tallyV[k] / c : 0;
+        tallyN[k] = tallyU[k] = tallyV[k] = 0;
+      }
+    },
   };
 }
 
@@ -700,6 +685,8 @@ export function* warmUp(each?: (f: Fabric, shape: Shape) => void): Generator<voi
     { kind: "door", a: [-0.1, -0.45], c: [0, 1.0], b: [0.05, 2.7], x0: 0.14, half: 0.5 },
   ];
   const out = new Float32Array(GRID * GRID * 3);
+  const lipOut = new Float32Array(GRID * GRID * 6);
+  const tallyOut = new Float32Array(6);
   // Six fabrics, not two: each is a new set of closures, and the engine's compiled code
   // takes a few new ones before it stops throwing itself away for each new rift.
   for (let r = 0; r < 6; r++) {
@@ -710,6 +697,8 @@ export function* warmUp(each?: (f: Fabric, shape: Shape) => void): Generator<voi
       f.update(STEP);
       if (i === 50) f.heal(r % 3 !== 2);
       f.hole(out);
+      f.outline(lipOut);
+      f.takeTally(tallyOut);
       f.width();
       each?.(f, shape);
       yield;

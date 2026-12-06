@@ -4,7 +4,7 @@ import { edgeDistance } from "../world/edge.ts";
 import type { CamPose, Vec3, World } from "../world/types.ts";
 import { createChecks, type Checks } from "./checks.ts";
 import type { Input, PadState } from "./input.ts";
-import type { Knife } from "./knife.ts";
+import type { Knife, KnifeEvent } from "./knife.ts";
 import { SOLID_QUERY, type Physics } from "./physics.ts";
 import type { Player } from "./player.ts";
 import type { Rig } from "./rig.ts";
@@ -242,6 +242,8 @@ export function createHook(d: HookDeps) {
     if (!o.keep) sheathe();
     return { landed: k.cuts > before, releasedAt, ...knifeState() };
   };
+  const knifeEvents: (KnifeEvent & { t: number })[] = [];
+  let stopEvents: (() => void) | null = null;
   const knifeState = () => {
     const st = d.knife!.state();
     const rift = (x: typeof st.active) =>
@@ -578,7 +580,7 @@ export function createHook(d: HookDeps) {
       ["follow", "arrival", "wide", "sit"].indexOf(rig?.mode ?? "") ,
       p?.player.sitting ? 1 : 0,
       r3(d.knife?.ms ?? 0),
-      d.knife?.state().threads ?? 0,
+      d.knife?.state().marks ?? 0,
       d.knife?.holding ? 1 : 0,
     ]);
   };
@@ -684,6 +686,13 @@ export function createHook(d: HookDeps) {
         },
         /** Heals the open rift now. */
         heal: () => d.knife?.heal(),
+        /** Starts keeping the knife's events (draw, slash, snap, stitch), each with the
+         *  page's time; events() hands over those since the last call. */
+        listen: () => {
+          if (stopEvents) return;
+          stopEvents = d.knife?.on((e) => knifeEvents.push({ ...e, t: r3(performance.timeOrigin + performance.now()) })) ?? null;
+        },
+        events: () => knifeEvents.splice(0),
         state: knifeState,
         /** A plane point (u, v) on screen, in NDC, or null behind the camera. */
         toScreen: (u: number, v: number) => d.knife?.toScreen(u, v) ?? null,
@@ -735,7 +744,8 @@ export function createHook(d: HookDeps) {
         /** Rows since the last drain: epoch ms, frame ms, sim ms, physics steps, camera pitch
          *  and fov (degrees), figure share (NaN unless measured), eye xyz, feet xyz, speed,
          *  camera mode (0 follow, 1 arrival, 2 wide, 3 sit), seated, the knife's ms (its
-         *  fabric steps and drawing, inside sim ms), threads drawn, in the hit-stop. */
+         *  fabric steps and drawing, inside sim ms), marks drawn (stroke segments and lip
+         *  vertices), in the hit-stop. */
         drain() {
           const out = rows;
           rows = [];
@@ -745,7 +755,7 @@ export function createHook(d: HookDeps) {
           recording = false;
           return frameStats();
         },
-        columns: ["t", "frameMs", "simMs", "steps", "pitchDeg", "fovDeg", "share", "eyeX", "eyeY", "eyeZ", "feetX", "feetY", "feetZ", "speed", "mode", "seated", "knifeMs", "threads", "hitStop"],
+        columns: ["t", "frameMs", "simMs", "steps", "pitchDeg", "fovDeg", "share", "eyeX", "eyeY", "eyeZ", "feetX", "feetY", "feetZ", "speed", "mode", "seated", "knifeMs", "marks", "hitStop"],
       },
       frameStats,
       checks: {

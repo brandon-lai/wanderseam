@@ -17,7 +17,9 @@ for (const d of dirs) {
     ["knife cost", s.knifeMs.p99 <= 1.0 && s.knifeMs.max <= 3.0, `p99 ${s.knifeMs.p99}, max ${s.knifeMs.max}`],
     ["drift", s.drift.last5.frameP95 <= s.drift.first5.frameP95 + 1.0 && s.drift.last5.knifeMax <= s.drift.first5.knifeMax + 0.5, `p95 ${s.drift.first5.frameP95}->${s.drift.last5.frameP95}, knife max ${s.drift.first5.knifeMax}->${s.drift.last5.knifeMax}`],
     ["finite", s.nonFinite === 0, s.nonFinite],
-    ["threads", s.threadsMax < 10000, s.threadsMax],
+    // Round 5 on (no threads): the knife's marks, stroke segments plus lip vertices, stay
+    // under the stroke buffer's 2,048, so neither buffer can have overflowed.
+    s.marksMax !== undefined ? ["marks", s.marksMax < 2048, s.marksMax] : ["threads", s.threadsMax < 10000, s.threadsMax],
   ];
   const ok = c.every((x) => x[1]);
   all &&= ok;

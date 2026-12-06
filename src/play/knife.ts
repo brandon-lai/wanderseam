@@ -3,19 +3,24 @@
 //
 // Drawn, the knife aims at an invisible upright plane about 2.5 m ahead of the figure, in
 // the direction the camera looks across the ground, centred 1.2 m to its right (over its
-// shoulder, so the figure doesn't stand in front of the cut); a faint grid of threads
-// shimmers on it. Facing a hill or a wall, the plane comes closer, down to 1 m; closer than that the
-// knife shimmers and refuses. A stroke is projected onto the plane as it's drawn, and on
-// release smoothed into a curve with at most one bend. A long, near-vertical cut becomes a
-// doorway down to the ground; anything else a window; a scratch under 0.5 m only shimmers.
-// The cut lands with a 60 ms hit-stop and a small camera kick, and the fabric (cloth.ts)
-// tears open over 0.8 s. One rift at a time: a new cut heals the open one, and a rift
-// heals by itself after 20 s or once the figure is 25 m from it.
+// shoulder, so the figure doesn't stand in front of the cut); a soft dab of light on it
+// shows where a cut will land. Facing a hill or a wall, the plane comes closer, down to 1 m;
+// closer than that the dab flickers and the knife refuses. A stroke is drawn as a
+// brushstroke of light, projected onto the plane as it's drawn, and on release smoothed
+// into a curve with at most one bend. A long, near-vertical cut becomes a doorway down to
+// the ground; anything else a window; a scratch under 0.5 m only flares the dab. The cut
+// lands with a 60 ms hit-stop and a small camera kick, and the world tears open along it
+// over 0.8 s, its torn lip curling back (the fabric, cloth.ts, shapes the opening; none of
+// its threads are drawn, Brandon's call of 6 Dec 2026). One rift at a time: a new cut heals
+// the open one, and a rift heals by itself after 20 s or once the figure is 25 m from it,
+// zipping shut from both ends.
+//
+// For Phase 4's sounds the knife emits draw, slash, snap and stitch events (on()).
 
 import * as THREE from "three/webgpu";
-import type { Hole, Threads } from "../engine/threads.ts";
+import type { Glow, Hole, Lip, Strokes } from "../engine/marks.ts";
 import type { Vec3 } from "../world/types.ts";
-import { GRID, PATCH, SPACING, createFabric, sampleCurve, warmUp as warmFabric, type Fabric, type Shape, type V2 } from "./cloth.ts";
+import { GRID, PATCH, createFabric, sampleCurve, warmUp as warmFabric, type Fabric, type Shape, type V2 } from "./cloth.ts";
 import type { Intent, StrokeEvent } from "./input.ts";
 import { SOLID_QUERY, type Physics } from "./physics.ts";
 
@@ -60,25 +65,31 @@ const KICK_S = 0.15;
 /** A rift heals by itself after this long, or with the figure this far away. */
 export const HEAL_AGE = 20;
 export const HEAL_DIST = 25;
-/** The aim's shimmer: centred this high above the feet, fading out between these radii. */
+/** The aim's dab of light: centred this high above the feet, this wide and tall (metres),
+ *  this strong. */
 const AIM_HEIGHT = 1.3;
-const AIM_R: [number, number] = [0.6, 1.7];
-const AIM_ALPHA = 0.42;
+const GLOW_W = 2.0;
+const GLOW_H = 2.4;
+const GLOW_ALPHA = 0.3;
 const PULSE_S = 0.5;
 /** How long the landed slash's line takes to fade once the hit-stop lets go. */
 const SCAR_S = 0.25;
 /** The stroke and the slash are drawn this far toward the camera along its rays (so they
  *  stay where they were drawn on screen), in front of an open rift's curled rim. */
 const STROKE_LIFT = 0.35;
-/** After a cut the aim's grid steps aside for the rift's lattice: gone, then back over
- *  AIM_BACK_S from AIM_AWAY_S, and fainter while a rift is open. */
+/** After a cut the aim steps aside for the rift: gone, then back over AIM_BACK_S from
+ *  AIM_AWAY_S, and fainter while a rift is open. */
 const AIM_AWAY_S = 1.4;
 const AIM_BACK_S = 0.6;
 const AIM_OPEN = 0.55;
-/** Thread widths, pixels at a 900-pixel-tall frame. */
-const PX_THREAD = 1.1;
-const PX_STRAND = 1.7;
-const PX_STROKE = 2.4;
+/** The stroke's width, pixels at a 900-pixel-tall frame, at its widest. */
+const PX_STROKE = 3.4;
+/** The torn lip's width at its widest (metres), and how strong. */
+const LIP_W = 0.09;
+const LIP_ALPHA = 0.95;
+/** The edge plant's pale square, and how many healed rifts the residue plant keeps. */
+const EDGE_ALPHA = 0.8;
+const RESIDUE_MAX = 6;
 
 export type RiftKind = "window" | "door";
 
@@ -107,8 +118,21 @@ type Rift = {
 };
 
 /** Planted strips for the Phase 2 gate's judges (src/switches.ts): a cut that draws nothing,
- *  threads as an opaque slab, a rift in jittering shards, a rift that fills the patch. */
-export type KnifePlant = "none" | "slab" | "shards" | "box" | null;
+ *  a rift in jittering shards, a rift that fills the patch, a lip that ends in a hard pale
+ *  square instead of fading into the paint, and cuts that leave their marks behind. */
+export type KnifePlant = "none" | "shards" | "box" | "edge" | "residue" | null;
+
+/** What Phase 4 hangs its sounds on: the knife drawn, a cut landing (a scratch too, as
+ *  kind "shimmer"), threads snapping as a rift tears, and the zip's stitches as it heals.
+ *  Where (world metres) and how strong (0 to 1). */
+export type KnifeEvent = {
+  type: "draw" | "slash" | "snap" | "stitch";
+  x: number;
+  y: number;
+  z: number;
+  strength: number;
+  kind?: RiftKind | "shimmer";
+};
 
 export type KnifeDeps = {
   camera: THREE.PerspectiveCamera;
@@ -117,7 +141,9 @@ export type KnifeDeps = {
   feet: () => Vec3;
   groundAt: (x: number, z: number) => number;
   physics: () => Physics | null;
-  threads: Threads;
+  strokes: Strokes;
+  lip: Lip;
+  glow: Glow;
   holes: [Hole, Hole];
   reduced: boolean;
   /** Pixels per 900 of frame height. */
@@ -161,6 +187,20 @@ export function createKnife(d: KnifeDeps) {
   const kick = new THREE.Vector3();
   const ray = new THREE.Vector3();
   const holeBuf = new Float32Array(GRID * GRID * 3);
+  const lipBuf = new Float32Array(GRID * GRID * 6);
+  const tallyBuf = new Float32Array(6);
+  const glowAxes = [new THREE.Vector3(), new THREE.Vector3(0, 1, 0), new THREE.Vector3()];
+  const glowBasis = new THREE.Matrix4();
+  /** The residue plant's leftovers: every landed slash, and healed rifts. */
+  const residueSlashes: { f: Frame; pts: V2[] }[] = [];
+  const residueRifts: Rift[] = [];
+  const listeners: ((e: KnifeEvent) => void)[] = [];
+  /** Events allocate only once something listens. */
+  const emit = (type: KnifeEvent["type"], f: Frame, u: number, v: number, w: number, strength: number, kind?: KnifeEvent["kind"]) => {
+    if (!listeners.length) return;
+    const e: KnifeEvent = { type, x: f.o[0] + f.u[0] * u + f.n[0] * w, y: f.o[1] + v, z: f.o[2] + f.u[1] * u + f.n[1] * w, strength, kind };
+    for (const l of listeners) l(e);
+  };
   const result = { changed: false, held: false };
 
   const toWorld = (f: Frame, u: number, v: number, w: number, out: Float32Array, o: number) => {
@@ -174,7 +214,7 @@ export function createKnife(d: KnifeDeps) {
   // it's kept (a stroke's, a rift's).
   const live: Frame = { o: [0, 0, 0], u: [0, 0], n: [0, 0], d: 0 };
   const keep = (f: Frame): Frame => ({ o: [f.o[0], f.o[1], f.o[2]], u: [f.u[0], f.u[1]], n: [f.n[0], f.n[1]], d: f.d });
-  /** One thread for threads.add: a, b, opacity, width. */
+  /** One stroke segment for strokes.add: a, b, opacity, width. */
   const p8 = new Float32Array(8);
   const rayOrigin = { x: 0, y: 0, z: 0 };
   const rayDir = { x: 0, y: 0, z: 0 };
@@ -310,6 +350,7 @@ export function createKnife(d: KnifeDeps) {
     if (length < MIN_LEN) {
       pulse = 0;
       last = { kind: "shimmer", length, angle };
+      emit("slash", f, (a[0] + 2 * c[0] + b[0]) / 4, (a[1] + 2 * c[1] + b[1]) / 4, 0, Math.min(1, length / 2.5), "shimmer");
       return;
     }
     let shape: Shape;
@@ -364,6 +405,7 @@ export function createKnife(d: KnifeDeps) {
     // One rift at a time: the open one heals, and one still healing goes at once.
     if (healing) {
       healing.hole.clear();
+      if (d.plant === "residue") residueRifts.push(healing);
       healing = null;
     }
     if (active) {
@@ -379,22 +421,21 @@ export function createKnife(d: KnifeDeps) {
     hitStop = HIT_STOP;
     scar = { f, pts: drawnPts && drawnPts.length > 1 ? drawnPts : [a, c, b] };
     scarT = 0;
+    if (d.plant === "residue") residueSlashes.push(scar);
+    emit("slash", f, (a[0] + 2 * c[0] + b[0]) / 4, (a[1] + 2 * c[1] + b[1]) / 4, 0, Math.min(1, length / 2.5), kind);
     slash = 0.06;
     sinceCut = 0;
     kickDir = [-f.n[0], -f.n[1]];
     kickT = d.reduced ? Infinity : 0;
   };
 
-  // drawRift and drawAim project inline rather than through toWorld: a call that isn't
-  // inlined boxes its numbers, and these run for every thread of every frame.
-  const drawRift = (r: Rift, px: number) => {
-    if (d.plant === "none") return;
-    const f = r.fabric;
+  /** A rift's torn lip: a ribbon from its outline out over the paint, as wide as the cut
+   *  is open there (so a shut cut and a finished zip draw nothing). Projected inline
+   *  rather than through toWorld: a call that isn't inlined boxes its numbers. */
+  const drawLip = (r: Rift) => {
+    const lip = d.lip;
+    const L = r.fabric.outline(lipBuf);
     const fr = r.frame;
-    const th = d.threads;
-    const pos = f.pos;
-    const al = f.alpha;
-    const pa = p8;
     const ox = fr.o[0];
     const oy = fr.o[1];
     const oz = fr.o[2];
@@ -402,44 +443,49 @@ export function createKnife(d: KnifeDeps) {
     const uz = fr.u[1];
     const nx = fr.n[0];
     const nz = fr.n[1];
-    const slab = d.plant === "slab";
-    const ca = f.ca;
-    const cb = f.cb;
-    const alive = f.alive;
-    for (let k = 0; k < ca.length; k++) {
-      if (!alive[k]) continue;
-      const i = ca[k] * 3;
-      const j = cb[k] * 3;
-      const a = Math.min(al[ca[k]], al[cb[k]]) * 0.85;
-      if (a < 0.004) continue;
-      pa[0] = ox + ux * pos[i] + nx * pos[i + 2];
-      pa[1] = oy + pos[i + 1];
-      pa[2] = oz + uz * pos[i] + nz * pos[i + 2];
-      pa[3] = ox + ux * pos[j] + nx * pos[j + 2];
-      pa[4] = oy + pos[j + 1];
-      pa[5] = oz + uz * pos[j] + nz * pos[j + 2];
-      pa[6] = slab ? Math.min(1, a * 4) : a;
-      pa[7] = slab ? PX_THREAD * 9 * px : PX_THREAD * px;
-      th.add(pa);
+    const stuck = d.plant === "residue";
+    const edge = d.plant === "edge";
+    if (!lip.room(2 * L + (edge ? 4 : 0))) return;
+    const base = lip.vertices;
+    for (let k = 0; k < L; k++) {
+      const o = k * 6;
+      const u = lipBuf[o];
+      const v = lipBuf[o + 1];
+      // Back on the fabric's surface: the hole sits 12 mm behind it.
+      const w = lipBuf[o + 2] + 0.014;
+      const open = stuck ? Math.max(lipBuf[o + 5], 0.9) : lipBuf[o + 5];
+      const wd = LIP_W * open;
+      const a = Math.min(1, open * 1.6) * LIP_ALPHA;
+      const u2 = u + lipBuf[o + 3] * wd;
+      const v2 = v + lipBuf[o + 4] * wd;
+      lip.vertex(ox + ux * u + nx * w, oy + v, oz + uz * u + nz * w, a, 0);
+      lip.vertex(ox + ux * u2 + nx * w, oy + v2, oz + uz * u2 + nz * w, a, 1);
     }
-    const sp = f.strandPos;
-    const sAlive = f.strandAlive;
-    const sRoot = f.strandRoot;
-    const sn = f.strandCount;
-    for (let s = 0; s < sn; s++) {
-      if (!sAlive[s]) continue;
-      const i = sRoot[s] * 3;
-      const j = s * 3;
-      pa[0] = ox + ux * pos[i] + nx * pos[i + 2];
-      pa[1] = oy + pos[i + 1];
-      pa[2] = oz + uz * pos[i] + nz * pos[i + 2];
-      pa[3] = ox + ux * sp[j] + nx * sp[j + 2];
-      pa[4] = oy + sp[j + 1];
-      pa[5] = oz + uz * sp[j] + nz * sp[j + 2];
-      pa[6] = al[sRoot[s]] * 0.95;
-      pa[7] = PX_STRAND * px;
-      th.add(pa);
+    for (let k = 0; k < L; k++) {
+      const i = base + k * 2;
+      const j = base + ((k + 1) % L) * 2;
+      lip.tri(i, i + 1, j + 1);
+      lip.tri(i, j + 1, j);
     }
+    if (edge) {
+      // The planted fault: the lifted paint fills the whole patch, a pale square with hard
+      // edges behind the opening.
+      const w = -0.03;
+      for (let q = 0; q < 4; q++) {
+        const u = r.u0 + (q === 1 || q === 2 ? PATCH : 0);
+        const v = r.v0 + (q >= 2 ? PATCH : 0);
+        lip.vertex(ox + ux * u + nx * w, oy + v, oz + uz * u + nz * w, EDGE_ALPHA, 0.36);
+      }
+      const q0 = base + 2 * L;
+      lip.tri(q0, q0 + 1, q0 + 2);
+      lip.tri(q0, q0 + 2, q0 + 3);
+    }
+  };
+
+  const drawRift = (r: Rift) => {
+    if (d.plant === "none") return;
+    const f = r.fabric;
+    const fr = r.frame;
     let n = f.hole(holeBuf);
     if (d.plant === "box") {
       for (let v = 0; v < 4; v++) {
@@ -456,72 +502,42 @@ export function createKnife(d: KnifeDeps) {
     }
     for (let v = 0; v < n; v++) toWorld(fr, holeBuf[v * 3], holeBuf[v * 3 + 1], holeBuf[v * 3 + 2], holeBuf, v * 3);
     r.hole.setVertices(holeBuf, n);
+    drawLip(r);
   };
 
-  // The fabric's own weave, so the aim previews what the cut will become.
-  const AIM_N = Math.round((2 * AIM_R[1]) / SPACING);
-  const AIM_STEP = (2 * AIM_R[1]) / AIM_N;
-  /** The aim's grid points this frame: plane u and v, and how strong. */
-  const aimU = new Float32Array((AIM_N + 1) * (AIM_N + 1));
-  const aimV = new Float32Array(aimU.length);
-  const aimA = new Float32Array(aimU.length);
-  const drawAim = (f: Frame, w: number, px: number) => {
-    const th = d.threads;
+  /** The aim: the dab of light placed on the plane, faded with the knife. */
+  const drawAim = (f: Frame, w: number) => {
     const cv = d.feet()[1] + AIM_HEIGHT - f.o[1];
-    const boost = pulse < PULSE_S ? 1 + 2.2 * (1 - pulse / PULSE_S) : 1;
+    const boost = pulse < PULSE_S ? 1 + 1.6 * (1 - pulse / PULSE_S) : 1;
     const flick = refused ? 0.45 + 0.55 * Math.abs(Math.sin(time * 23)) : 1;
     const back = refused ? 1 : smooth(AIM_AWAY_S, AIM_AWAY_S + AIM_BACK_S, sinceCut) * (active ? AIM_OPEN : 1);
-    const a0 = AIM_ALPHA * w * boost * flick * back;
-    if (a0 < 0.004) return;
-    const p = p8;
-    const row = AIM_N + 1;
-    const r0 = AIM_R[1];
-    const r1 = AIM_R[0];
-    const ripple = d.reduced ? 0 : 1;
-    for (let iv = 0; iv <= AIM_N; iv++) {
-      for (let iu = 0; iu <= AIM_N; iu++) {
-        const u = -r0 + iu * AIM_STEP;
-        const v = -r0 + iv * AIM_STEP;
-        // A slow ripple through it, still under reduced motion.
-        const ph = ripple * (Math.sin(time * 2.1 + u * 2.3 + v * 1.7) * 0.5 + 0.5);
-        const g = iv * row + iu;
-        aimU[g] = u;
-        aimV[g] = v + cv;
-        const x = Math.max(0, Math.min(1, (Math.sqrt(u * u + v * v) - r0) / (r1 - r0)));
-        aimA[g] = x * x * (3 - 2 * x) * (0.7 + 0.3 * ph);
-      }
-    }
-    const ox = f.o[0];
-    const oy = f.o[1];
-    const oz = f.o[2];
-    const ux = f.u[0];
-    const uz = f.u[1];
-    const pw = PX_THREAD * px;
-    for (let iv = 0; iv <= AIM_N; iv++) {
-      for (let iu = 0; iu <= AIM_N; iu++) {
-        const q = iv * row + iu;
-        if (aimA[q] <= 0) continue;
-        for (let side = 0; side < 2; side++) {
-          if (side === 0 ? iu >= AIM_N : iv >= AIM_N) continue;
-          const r = side === 0 ? q + 1 : q + row;
-          p[0] = ox + ux * aimU[q];
-          p[1] = oy + aimV[q];
-          p[2] = oz + uz * aimU[q];
-          p[3] = ox + ux * aimU[r];
-          p[4] = oy + aimV[r];
-          p[5] = oz + uz * aimU[r];
-          p[6] = a0 * Math.min(aimA[q], aimA[r]);
-          p[7] = pw;
-          th.add(p);
-        }
-      }
-    }
+    const a0 = Math.min(0.85, GLOW_ALPHA * w * boost * flick * back);
+    const g = d.glow;
+    // Its dabs drift slowly, except under reduced motion.
+    g.set(a0, d.reduced ? 0 : time);
+    if (a0 <= 0.004) return;
+    const m = g.mesh;
+    m.position.set(f.o[0], f.o[1] + cv, f.o[2]);
+    glowAxes[0].set(f.u[0], 0, f.u[1]);
+    glowAxes[2].set(f.n[0], 0, f.n[1]);
+    glowBasis.makeBasis(glowAxes[0], glowAxes[1], glowAxes[2]);
+    m.quaternion.setFromRotationMatrix(glowBasis);
+    m.scale.set(GLOW_W, GLOW_H, 1);
   };
 
-  const drawStroke = (f: Frame, pts: V2[], alpha: number, px: number) => {
+  /** A brushstroke along pts: it swells from a thin start over its first quarter metre,
+   *  and (once landed, `both`) thins again into its end. */
+  const drawStroke = (f: Frame, pts: V2[], alpha: number, px: number, both: boolean) => {
     const p = p8;
     const c = d.camera.position;
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    let at = 0;
     for (let i = 1; i < pts.length; i++) {
+      const seg = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      const mid = at + seg / 2;
+      at += seg;
+      const taper = 0.3 + 0.7 * smooth(0, 0.25, mid) * (both ? smooth(0, 0.25, total - mid) : 1);
       toWorld(f, pts[i - 1][0], pts[i - 1][1], 0, p, 0);
       toWorld(f, pts[i][0], pts[i][1], 0, p, 3);
       // Lifted toward the camera.
@@ -535,8 +551,8 @@ export function createKnife(d: KnifeDeps) {
         p[o + 2] += dz * k;
       }
       p[6] = alpha;
-      p[7] = PX_STROKE * px;
-      d.threads.add(p);
+      p[7] = PX_STROKE * px * taper;
+      d.strokes.add(p);
     }
   };
 
@@ -578,6 +594,7 @@ export function createKnife(d: KnifeDeps) {
   const update = (dt: number, intent: Intent) => {
     const t0 = performance.now();
     time += dt;
+    const wasDrawn = drawn;
     drawn = intent.knife;
     const want = drawn ? 1 : 0;
     const wasW = drawnW;
@@ -591,6 +608,7 @@ export function createKnife(d: KnifeDeps) {
       refused = false;
       frame = null;
     }
+    if (drawn && !wasDrawn && frame) emit("draw", frame, 0, d.feet()[1] + AIM_HEIGHT - frame.o[1], 0, 1);
     if (drawn && frame) {
       strokeEvents(intent.stroke);
       if (intent.quickCut && !stroking) {
@@ -634,6 +652,9 @@ export function createKnife(d: KnifeDeps) {
       r.age += step;
       r.fabric.update(step);
       moving ||= r.fabric.moving;
+      r.fabric.takeTally(tallyBuf);
+      if (tallyBuf[0]) emit("snap", r.frame, tallyBuf[1], tallyBuf[2], 0, Math.min(1, tallyBuf[0] / 4));
+      if (tallyBuf[3]) emit("stitch", r.frame, tallyBuf[4], tallyBuf[5], 0, Math.min(1, tallyBuf[3] / 6));
     }
     if (active) {
       const dx = feet[0] - active.frame.o[0];
@@ -647,18 +668,27 @@ export function createKnife(d: KnifeDeps) {
     }
     if (healing?.fabric.done) {
       healing.hole.clear();
+      if (d.plant === "residue") {
+        residueRifts.push(healing);
+        if (residueRifts.length > RESIDUE_MAX) residueRifts.shift();
+      }
       healing = null;
     }
 
     // Drawing.
     const px = d.pxScale();
-    d.threads.begin();
-    if (frame && drawnW > 0.01) drawAim(stroking && strokeFrame ? strokeFrame : frame, drawnW, px);
-    if (stroking && strokeFrame) drawStroke(strokeFrame, stroke, 0.9, px);
-    if (healing) drawRift(healing, px);
-    if (active) drawRift(active, px);
-    if (scar && d.plant !== "none") drawStroke(scar.f, scar.pts, 1 - smooth(0, SCAR_S, scarT), px);
-    d.threads.end();
+    d.strokes.begin();
+    d.lip.begin();
+    if (frame && drawnW > 0.01) drawAim(stroking && strokeFrame ? strokeFrame : frame, drawnW);
+    else d.glow.set(0, time);
+    if (stroking && strokeFrame) drawStroke(strokeFrame, stroke, 0.9, px, false);
+    for (const r of residueRifts) drawLip(r);
+    if (healing) drawRift(healing);
+    if (active) drawRift(active);
+    if (d.plant === "residue") for (const r of residueSlashes) if (r !== scar) drawStroke(r.f, r.pts, 1, px, true);
+    if (scar && d.plant !== "none") drawStroke(scar.f, scar.pts, d.plant === "residue" ? 1 : 1 - smooth(0, SCAR_S, scarT), px, true);
+    d.strokes.end();
+    d.lip.end();
     // Frames keep coming while the knife is drawn, even under reduced motion where the aim
     // is still: a quick cut lands on a key press, and on the first frame after the page sat
     // idle (the processor wound down) a landing costs several times what it does otherwise.
@@ -670,17 +700,26 @@ export function createKnife(d: KnifeDeps) {
   };
 
   /** The fabric's warm-up (cloth.ts), with each step's rift and an aim drawn too, so their
-   *  loops are compiled before the first time the knife is drawn. The threads they push
-   *  never show: only threads.end() (in update) sets the count and uploads. */
+   *  loops are compiled before the first time the knife is drawn. What they push never
+   *  shows: only end() (in update) sets the counts and uploads, and the aim is put out. */
+  const WARM_STROKE: V2[] = [
+    [0, 1],
+    [0.3, 1.4],
+    [0.5, 2],
+  ];
   const warmUp = () => {
     const f0: Frame = { o: [0, -50, 0], u: [1, 0], n: [0, 1], d: REACH };
     const hole = { setVertices() {}, clear() {} } as unknown as Hole;
     return warmFabric((fabric, shape) => {
       const r: Rift = { fabric, frame: f0, hole, kind: shape.kind, length: 1, angle: 0, age: 0, u0: -PATCH / 2, v0: -0.6 };
-      d.threads.begin();
-      drawRift(r, 1);
-      drawAim(f0, 1, 1);
-      d.threads.begin();
+      d.strokes.begin();
+      d.lip.begin();
+      drawRift(r);
+      drawAim(f0, 1);
+      drawStroke(f0, WARM_STROKE, 1, 1, true);
+      d.strokes.begin();
+      d.lip.begin();
+      d.glow.set(0, 0);
     });
   };
 
@@ -704,6 +743,14 @@ export function createKnife(d: KnifeDeps) {
       return lastMs;
     },
     toScreen,
+    /** Listens for the knife's events (for Phase 4's sounds); returns a function that stops. */
+    on(l: (e: KnifeEvent) => void) {
+      listeners.push(l);
+      return () => {
+        const i = listeners.indexOf(l);
+        if (i >= 0) listeners.splice(i, 1);
+      };
+    },
     /** Heals the open rift now (the test hook). */
     heal() {
       if (!active) return;
@@ -723,7 +770,6 @@ export function createKnife(d: KnifeDeps) {
           healing: x.fabric.healing,
           cut: x.fabric.cut,
           snapped: x.fabric.snapped,
-          threads: x.fabric.alive.reduce((s, v) => s + v, 0),
         };
       return {
         drawn,
@@ -734,7 +780,7 @@ export function createKnife(d: KnifeDeps) {
         last,
         active: r(active),
         healing: r(healing),
-        threads: d.threads.count,
+        marks: d.strokes.count + d.lip.vertices,
         ms: lastMs,
         hitStop: hitStop > 0,
       };

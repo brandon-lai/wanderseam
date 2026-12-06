@@ -23,7 +23,7 @@ import { createGrass } from "./engine/grass";
 import { createFlowers } from "./engine/flowers";
 import { createSky, skyCloudAtlas } from "./engine/sky";
 import { createPost } from "./engine/post";
-import { createHole, createThreads } from "./engine/threads";
+import { createGlow, createHole, createLip, createStrokes } from "./engine/marks";
 import { createKnife, type Knife } from "./play/knife";
 import {
   LiveGpuTimer,
@@ -62,9 +62,10 @@ const CUT_IN_MS = 220;
 const SETTLE_S = 1.5;
 /** The handover yields to the browser once a task has run this long, where it can. */
 const SLICE_MS = 12;
-/** The knife's threads in one draw: the aim's grid, two rifts' lattices and loose ends,
- *  and the stroke; and each rift hole's vertices. */
-const THREAD_CAP = 10000;
+/** The knife's strokes (segments, in one draw), its rifts' torn lips (vertices, in one
+ *  draw), and each rift hole's vertices. */
+const STROKE_CAP = 2048;
+const LIP_CAP = 4096;
 const HOLE_CAP = 512;
 const HINT_KEY = "wanderseam.knifeHint";
 const HINT_DELAY_MS = 1800;
@@ -449,12 +450,15 @@ async function start(sw: Switches) {
     sky.dome.renderOrder = 10;
     scene.add(sky.dome, sky.clouds);
   }
-  // The knife's threads and rifts. The threads are transparent and write no depth, so on
-  // WebGPU they draw in the sky's pass (after the dome, which would otherwise paint over
-  // any seen against the sky); the holes are opaque and write depth, in the world's.
-  const threads = createThreads(s, THREAD_CAP);
+  // The knife's marks and rifts. The aim's glow, the strokes and the torn lips are
+  // transparent and write no depth, so on WebGPU they draw in the sky's pass (after the
+  // dome, which would otherwise paint over any seen against the sky); the holes are opaque
+  // and write depth, in the world's.
+  const strokes = createStrokes(s, STROKE_CAP);
+  const lip = createLip(s, LIP_CAP);
+  const glow = createGlow(s);
   const holes = [createHole(s, HOLE_CAP, "rift-0"), createHole(s, HOLE_CAP, "rift-1")] as [ReturnType<typeof createHole>, ReturnType<typeof createHole>];
-  (skyInWorld ? scene : sky.scene).add(threads.mesh);
+  (skyInWorld ? scene : sky.scene).add(glow.mesh, lip.mesh, strokes.mesh);
   scene.add(holes[0].mesh, holes[1].mesh);
 
   if (!painterly) {
@@ -578,7 +582,9 @@ async function start(sw: Switches) {
         feet: figureAt,
         groundAt: ground.height,
         physics: () => play?.physics ?? null,
-        threads,
+        strokes,
+        lip,
+        glow,
         holes,
         reduced: sw.reducedMotion,
         pxScale: () => sceneH / 900,
@@ -729,11 +735,11 @@ async function start(sw: Switches) {
   renderer.setMRT(post ? post.mrt : null);
   // The knife's meshes are built now too, hidden or empty as they are, so the first cut
   // doesn't stop to compile them.
-  threads.mesh.visible = true;
+  for (const m of [strokes.mesh, lip.mesh, glow.mesh]) m.visible = true;
   character.blade.visible = true;
   await renderer.compileAsync(scene, camera);
   if (!skyInWorld) await renderer.compileAsync(sky.scene, camera);
-  threads.mesh.visible = false;
+  for (const m of [strokes.mesh, lip.mesh, glow.mesh]) m.visible = false;
   character.blade.visible = false;
   renderer.setMRT(null);
   lap("compile");
