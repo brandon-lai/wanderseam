@@ -143,7 +143,8 @@ Simulation p95 (median of three seeds):
 | WebGPU | 0.7 ms | 0.91 |
 | WebGL2 | 0.7 ms | 0.91 |
 
-The p95 is under the line, with about 9% to spare, but not well under it. The knife adds
+The p95 is under the line, with about 9% to spare, but not well under it: the known risk
+Phase 3 starts on, by making room in the simulation first. The knife adds
 0.2 ms at p99 while cutting. Details are in
 [README, Phase 2's walks](../../README.md#performance-budget) and
 [round-5/speed/](phase-2/round-5/speed/).

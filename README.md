@@ -597,8 +597,11 @@ each frame.
 - **The p95 is set by the 2 to 5% of frames that run two physics steps,** along with
   walking itself. Moving frames with one step have a median of 0.5 and a p95 of 0.6;
   frames with two steps reach 0.8.
-- **It isn't yet "well under" the line.** The knife's own cost comes on top while
-  cutting: 0.2 ms at p99 in the gate's sessions.
+- **It isn't yet "well under" the line, and that is the known risk Phase 3 starts on.**
+  The pre-registered budget was the simulation, the fabric included, inside 1 ms once
+  scaled. 0.91 meets it, with about 9% headroom. The knife's own cost comes on top while
+  cutting: 0.2 ms at p99 in the gate's sessions. Phase 3 will start by making room in the
+  simulation before the portals add to it.
 - **WebGL2 dropped two frames,** one of 33 ms and one of 50 ms, on two of its three walks,
   as Phase 1's walks did.
 

@@ -102,3 +102,22 @@ Both ran on the gate build, from 15:27 EST (`input/`, `seats.json`).
 ## Tools
 
 No tool changed after the pre-registration.
+
+## Speed walks
+
+Phase 1's speed walks then ran on this build, on 6 Dec 2026 from 16:30 to 17:31 EST: three
+seeds for 10 minutes each at DPR 1, on WebGPU and then WebGL2. The Mac was on a 20 W
+adapter, the battery read 22% to 25% and charging, the load was 2.8 to 5.8, and no stray
+Chrome was running. Each walk's summary and the power log are in `speed/`.
+
+| Line | WebGPU | WebGL2 |
+| --- | --- | --- |
+| Simulation median / p95, this Mac → scaled ×1.30 | 0.5 / 0.7 → 0.65 / **0.91** | 0.4 / 0.7 → 0.52 / **0.91** |
+| Frames: median / max, dropped | 16.7 / 16.8, 0 in 108,275 | 16.7 / 50, 2 in 108,272 |
+
+**The known risk Phase 3 starts on.** The simulation's p95 scales to 0.91 ms against its
+1 ms line, about 9% headroom. That meets the pre-registered budget (the fabric inside the
+1 ms line once scaled), but it isn't well under it. Phase 1 was at 1.04. The knife adds
+0.2 ms at p99 while cutting. Changing the build now would mean judging a build that
+doesn't ship, so Phase 3 begins by making room in the simulation before the portals add
+to it.
