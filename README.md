@@ -53,6 +53,11 @@ every budget at the median. Two lines are over once scaled to an M1 Air: WebGPU'
 and WebGL2's scene line. Both have a measured cause and a fix listed for before Phase 2
 ([Performance budget](#performance-budget)).
 
+**Before Phase 2:** all seven fixes from the Phase 1 report are in, one commit each:
+[docs/gates/phase-2/before-fixes.md](docs/gates/phase-2/before-fixes.md). WebGPU's scene
+p95 is now inside its budget once scaled (5.58 against 6). WebGL2's scene line is closer
+but still over (about 7.7).
+
 **The Phase 0 gate passed at round 1.** Five fresh judges, each on a different model, saw
 seventeen shuffled images under random names: the nine references, four engine captures,
 and four controls (the same views in plain lit three.js). Every control was singled out by 4
