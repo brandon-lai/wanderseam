@@ -21,8 +21,10 @@ import { createCharacter } from "./engine/character";
 import { createSunShadow } from "./engine/sunshadow";
 import { createGrass } from "./engine/grass";
 import { createFlowers } from "./engine/flowers";
-import { createSky } from "./engine/sky";
+import { createSky, skyCloudAtlas } from "./engine/sky";
 import { createPost } from "./engine/post";
+import { createHole, createThreads } from "./engine/threads";
+import { createKnife, type Knife } from "./play/knife";
 import {
   LiveGpuTimer,
   PassInspector,
@@ -58,6 +60,74 @@ const CUT_IN_MS = 220;
 /** Under reduced motion the figure's animation runs while it moves and this long after, then
  *  holds, so a still scene stops drawing frames. */
 const SETTLE_S = 1.5;
+/** The handover yields to the browser once a task has run this long, where it can. */
+const SLICE_MS = 12;
+/** The knife's threads in one draw: the aim's grid, two rifts' lattices and loose ends,
+ *  and the stroke; and each rift hole's vertices. */
+const THREAD_CAP = 10000;
+const HOLE_CAP = 512;
+const HINT_KEY = "wanderseam.knifeHint";
+const HINT_DELAY_MS = 1800;
+
+/**
+ * The first-run hint, the only text in play: how to draw the knife, then how to cut with
+ * it. It goes for good after the first cut. Read out politely by screen readers.
+ */
+/** Steps `work` in idle time, a few milliseconds at a slice, so it never holds a frame. */
+function warmInIdle(work: Generator<void, void, void>) {
+  const idle = (cb: (d: { timeRemaining(): number }) => void) =>
+    "requestIdleCallback" in window ? requestIdleCallback(cb, { timeout: 500 }) : setTimeout(() => cb({ timeRemaining: () => 4 }), 50);
+  const slice = (d: { timeRemaining(): number }) => {
+    const end = performance.now() + Math.min(4, Math.max(1, d.timeRemaining()));
+    while (performance.now() < end) if (work.next().done) return;
+    idle(slice);
+  };
+  idle(slice);
+}
+
+function showKnifeHint() {
+  try {
+    if (localStorage.getItem(HINT_KEY)) return null;
+  } catch {
+    /* storage blocked: show it every time */
+  }
+  const el = document.createElement("p");
+  el.className = "hint";
+  el.setAttribute("role", "status");
+  const pad = () => (typeof navigator.getGamepads === "function" ? [...navigator.getGamepads()] : []).some((g) => g?.connected && g.mapping === "standard");
+  let drawn = false;
+  let gone = false;
+  const text = () =>
+    drawn ? (pad() ? "Flick the right stick to cut" : "Drag to cut, or press Space for a doorway") : pad() ? "Hold the left trigger to draw the knife" : "Hold right-click (or F) to draw the knife";
+  const show = () => {
+    if (!gone && el.textContent !== text()) el.textContent = text();
+  };
+  window.addEventListener("gamepadconnected", show);
+  const timer = setTimeout(() => {
+    show();
+    document.querySelector("main")?.append(el);
+  }, HINT_DELAY_MS);
+  return {
+    knife(on: boolean) {
+      if (on === drawn) return;
+      drawn = on;
+      show();
+    },
+    done() {
+      if (gone) return;
+      gone = true;
+      clearTimeout(timer);
+      window.removeEventListener("gamepadconnected", show);
+      try {
+        localStorage.setItem(HINT_KEY, "1");
+      } catch {
+        /* ignore */
+      }
+      el.classList.add("gone");
+      setTimeout(() => el.remove(), 700);
+    },
+  };
+}
 
 /** Gives the browser a turn (a frame can be drawn) between two pieces of main-thread work. */
 const yieldToBrowser = () =>
@@ -124,6 +194,11 @@ type Handover = {
   longTaskApi: boolean;
   longestTaskMs: number;
   longestPhysicsTaskMs: number;
+  /** The longest stretch of the handover's own work between two yields up to the first
+   *  frame (the Long Tasks API only sees tasks over 50 ms). */
+  longestStepMs: number;
+  /** How long the page, its renderer and textures ready, waited for the worker's world. */
+  waitedForWorldMs: number;
   /** Every long task (over 50 ms) in the handover, ms after the world arrived. */
   longTasks: { at: number; ms: number }[];
   /** Main-thread time per step from the world's arrival to the first frame, in order. */
@@ -235,23 +310,39 @@ async function start(sw: Switches) {
     noise: lowNoise(sw.seed ^ 0x51a7),
     blue: blueNoise(),
   };
+  // The cumulus sprites hang on the seed alone: built now, while the worker makes the world,
+  // they're off the handover (a tenth of a second of main thread).
+  await yieldToBrowser();
+  const cloudSprites = skyCloudAtlas(sw.seed);
   ws.stage = "world";
+  const waitT0 = performance.now();
   const { world, ms: genMs } = await built;
   const worldAt = performance.now();
+  // Time the page sat idle waiting for the worker: zero would mean its own work held the world back.
+  const waitedMs = worldAt - waitT0;
   // Main-thread laps through the handover, for the report (see Handover.mainMs).
   const laps: [string, number][] = [];
   let lapT = worldAt;
+  let away = 0;
   const lap = (name: string) => {
     const t = performance.now();
-    laps.push([name, t - lapT]);
+    laps.push([name, t - lapT - away]);
     lapT = t;
+    away = 0;
   };
   // A yield between the heavy steps, so no one task holds the page while the world is
   // handed over (Handover.longestTaskMs). The laps leave out the time spent away.
+  let taskT = worldAt;
+  let longestStep = 0;
   const breathe = async () => {
+    const t = performance.now();
+    longestStep = Math.max(longestStep, t - taskT);
     await yieldToBrowser();
-    lapT = performance.now();
+    taskT = performance.now();
+    away += taskT - t;
   };
+  // Inside a long step: yields once the current task has run SLICE_MS.
+  const slice = () => (performance.now() - taskT < SLICE_MS ? Promise.resolve() : breathe());
   ws.seed = world.seed;
   ws.hash = world.hash;
   ws.genMs = genMs;
@@ -265,6 +356,7 @@ async function start(sw: Switches) {
   s.clouds = { texture: cloudField.texture };
   const ground = createGround(world);
   lap("look+ground");
+  await breathe();
   ws.stage = "maps";
   const maps = createWorldMaps(world);
   lap("maps");
@@ -289,10 +381,12 @@ async function start(sw: Switches) {
   const treeOcc = treeOccluders(world.tree);
   ws.stage = "shadow";
   const groundShadow = bakeGroundShadow(renderer, treeOcc, s.sunDir, maps.nearHeight, [treeBase[0], treeBase[2]]);
+  lap("shadow:bake");
+  await breathe();
   const sunShadow = painterly ? createSunShadow(renderer, s.sunDir, { heightAt: maps.height }) : null;
   const sunAt = sunShadow?.at;
   const sunGround = sunShadow?.ground;
-  lap("shadow");
+  lap("shadow:sun");
   await breathe();
 
   ws.stage = "scene";
@@ -308,10 +402,11 @@ async function start(sw: Switches) {
     hole: sw.hole,
   });
   lap("terrain");
+  await breathe();
   const tree = createTree(world.tree, treeOcc, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes, weave: tex.weave, sunAt });
   lap("tree");
   await breathe();
-  const props = createProps(world, treeOcc, s, { strokes: tex.strokes, sunAt });
+  const props = await createProps(world, treeOcc, s, { strokes: tex.strokes, sunAt }, slice);
   lap("props");
   await breathe();
   // The walker, standing at the arrival spot facing the view. Its model faces +z; facing
@@ -324,6 +419,7 @@ async function start(sw: Switches) {
   if (sunShadow) for (const m of [...props.casters, character.mesh]) sunShadow.cast(m);
   const shadowFocus = new THREE.Vector3(...world.arrival.figure);
   lap("character");
+  await breathe();
   const woods = createWoods(world, s, { leafAtlas: tex.leaf });
   lap("woods");
   const floraDeps = { maps, groundShadow, sunGround, blue: tex.blue, tree: [treeBase[0], treeBase[2]] as [number, number], hole: sw.hole };
@@ -331,13 +427,14 @@ async function start(sw: Switches) {
   lap("grass");
   // ?flora=0, a planted frame for the gate's judges: bare ground, no grass and no flowers.
   grass.mesh.visible = sw.flora;
-  const flowers = sw.flowers !== 0 && sw.flora ? createFlowers(s, { atlas: tex.flower, noise: tex.noise, ...floraDeps }, { webgpu: isWebGPU }) : null;
+  const flowers = sw.flowers !== 0 && sw.flora ? createFlowers(s, { atlas: tex.flower, noise: tex.noise, heights: world.near.h, ...floraDeps }, { webgpu: isWebGPU }) : null;
   lap("flowers");
   await breathe();
   scene.add(terrain.mesh, tree.group, props.group, character.object, woods.mesh, grass.mesh);
   if (flowers) scene.add(flowers.mesh);
   const sky = createSky(s, rng.fork("sky"), {
     strokes: tex.strokes,
+    atlas: world.seed === sw.seed ? cloudSprites : undefined,
     heroAz: Math.atan2(world.arrival.camera.target[2] - world.arrival.camera.eye[2], world.arrival.camera.target[0] - world.arrival.camera.eye[0]) + 17 * DEG,
     canopyAz: Math.atan2(world.tree.canopyCenter[2] - world.arrival.camera.eye[2], world.tree.canopyCenter[0] - world.arrival.camera.eye[0]),
   });
@@ -346,11 +443,19 @@ async function start(sw: Switches) {
   // reload the 4x attachments: about 0.8 ms of the sky's 1.2 ms on this Mac. Drawn after
   // the world's opaque objects (the dome) and as the only transparent ones (the clouds),
   // it composites exactly as its own pass does. WebGPU keeps the separate pass.
+  await breathe();
   const skyInWorld = !isWebGPU;
   if (skyInWorld) {
     sky.dome.renderOrder = 10;
     scene.add(sky.dome, sky.clouds);
   }
+  // The knife's threads and rifts. The threads are transparent and write no depth, so on
+  // WebGPU they draw in the sky's pass (after the dome, which would otherwise paint over
+  // any seen against the sky); the holes are opaque and write depth, in the world's.
+  const threads = createThreads(s, THREAD_CAP);
+  const holes = [createHole(s, HOLE_CAP, "rift-0"), createHole(s, HOLE_CAP, "rift-1")] as [ReturnType<typeof createHole>, ReturnType<typeof createHole>];
+  (skyInWorld ? scene : sky.scene).add(threads.mesh);
+  scene.add(holes[0].mesh, holes[1].mesh);
 
   if (!painterly) {
     // The control: plain three.js lighting, a sun and a hemisphere light.
@@ -466,12 +571,29 @@ async function start(sw: Switches) {
   // has arrived; the rig every frame. simMs keeps each frame's main-thread simulation time
   // (input, physics steps, the figure's animation, the camera's sweeps), for the speed table.
   const input = rig ? createInput(canvas) : null;
-  const hook = createHook({ canvas, camera, rig, input, world, ground, client, play: () => play, invalidate, stage: () => ws.stage });
+  const knife: Knife | null = rig
+    ? createKnife({
+        camera,
+        heading: () => rig.heading(),
+        feet: figureAt,
+        groundAt: ground.height,
+        physics: () => play?.physics ?? null,
+        threads,
+        holes,
+        reduced: sw.reducedMotion,
+        pxScale: () => sceneH / 900,
+        plant: sw.knifePlant,
+      })
+    : null;
+  const hook = createHook({ canvas, camera, rig, input, world, ground, client, play: () => play, knife, invalidate, stage: () => ws.stage });
+
   ws.play = hook.api;
   const simMs: number[] = [];
   let lastSimMs = 0;
   let settle = 0;
   const lastShown = { x: NaN, y: NaN, z: NaN, f: NaN, sit: -1 };
+  let knifeChanged = false;
+  let hint: ReturnType<typeof showKnifeHint> = null;
   const stepPlay = (dt: number): boolean => {
     if (!rig || !input) return false;
     // The test hook's pilot sets its virtual pad before the input reads it, as a pad would.
@@ -481,7 +603,12 @@ async function start(sw: Switches) {
     let changed: boolean;
     if (play) {
       const { player } = play;
-      player.update(dt, intent);
+      // The knife first: a cut that lands holds the world still for its hit-stop, the
+      // figure and the camera with it.
+      const k = knife!.update(dt, intent);
+      knifeChanged = k.changed;
+      const pdt = k.held ? 0 : dt;
+      player.update(pdt, intent);
       player.apply();
       const { root, facing } = player.shown;
       const m = player.motion;
@@ -498,15 +625,24 @@ async function start(sw: Switches) {
       }
       // Under reduced motion the world holds still, and the figure's own idle motion with it:
       // it animates while it moves and for a moment after, then holds its pose.
-      if (figMoved || m.speed > 0.01 || !m.grounded) settle = 0;
+      const km = knife!.motion;
+      const knifeMoved = km.knife !== m.knife || km.slash < 1 || km.refused !== m.refused;
+      m.knife = km.knife;
+      m.slash = km.slash;
+      m.refused = km.refused;
+      if (figMoved || knifeMoved || m.speed > 0.01 || !m.grounded) settle = 0;
       else settle += dt;
       const animate = !sw.reducedMotion || settle < SETTLE_S;
-      if (animate) character.update(dt, m);
+      if (animate) character.update(pdt, m);
       const vel: [number, number] = player.sitting ? [0, 0] : player.walker.state.vel;
-      const moved = rig.update(dt, root, vel, intent.look, intent.zoom, camera.aspect);
+      const moved = rig.update(pdt, root, vel, intent.look, intent.zoom, camera.aspect);
       const posed = hook.applyPose();
       shadowFocus.set(root[0], root[1], root[2]);
-      changed = moved || figMoved || animate || posed;
+      changed = moved || figMoved || animate || posed || knifeChanged;
+      if (hint) {
+        hint.knife(intent.knife);
+        if (knife!.cuts > 0) hint.done();
+      }
     } else {
       // Physics is still on its way: the arrival holds, and the figure idles.
       if (!frozen) character.update(dt, idle);
@@ -525,7 +661,8 @@ async function start(sw: Switches) {
     const dt = Math.min(clock.getDelta(), 0.1);
     let changed = false;
     if (!frozen) {
-      worldTime += dt;
+      // The knife's hit-stop holds the world's clock too (the wind, the clouds).
+      if (!knife?.holding) worldTime += dt;
       changed = true;
     }
     if (rig) changed = stepPlay(dt) || changed;
@@ -576,19 +713,32 @@ async function start(sw: Switches) {
   if (post) steps.push(...post.steps(renderer));
   steps.splice(0, steps.length, ...labelSteps(steps, inspector));
   const renderFrame = () => {
+    // The knife's kick nudges the camera for the picture only; the rig never sees it.
+    const kick = knife?.kick;
+    if (kick) camera.position.add(kick);
     updateFrame();
     for (const [, run] of steps) run();
+    if (kick) camera.position.sub(kick);
     ws.frame++;
   };
 
   lap("sky+post+setup");
+  await breathe();
   ws.stage = "compile";
   renderer.setRenderTarget(post ? post.sceneRT : null);
   renderer.setMRT(post ? post.mrt : null);
+  // The knife's meshes are built now too, hidden or empty as they are, so the first cut
+  // doesn't stop to compile them.
+  threads.mesh.visible = true;
+  character.blade.visible = true;
   await renderer.compileAsync(scene, camera);
   if (!skyInWorld) await renderer.compileAsync(sky.scene, camera);
+  threads.mesh.visible = false;
+  character.blade.visible = false;
   renderer.setMRT(null);
   lap("compile");
+  // compileAsync yields on its own budget (its tasks are in longTasks), so the step starts here.
+  taskT = performance.now();
 
   // ?perf=1 overlay: frame time, pass timings, backend and resolution scale.
   const overlay = sw.perf ? document.createElement("pre") : null;
@@ -822,7 +972,10 @@ async function start(sw: Switches) {
   // A few frames so every pipeline and texture is warm before anyone looks.
   lap("overlay+hook");
   await breathe();
-  for (let i = 0; i < 3; i++) renderFrame();
+  for (let i = 0; i < 3; i++) {
+    renderFrame();
+    await breathe();
+  }
   lap("warm 3 frames");
   ws.stats = {
     ...(ws.stats ?? {}),
@@ -890,6 +1043,8 @@ async function start(sw: Switches) {
   rig.setPhysics(physics);
   play = { player, physics };
   hook.attach(play);
+  hint = sw.capture ? null : showKnifeHint();
+  if (knife) warmInIdle(knife.warmUp());
   invalidate();
   const playAt = performance.now();
   ws.stage = "play";
@@ -906,6 +1061,8 @@ async function start(sw: Switches) {
       longTaskApi: !!taskObserver,
       longestTaskMs: Math.max(0, ...inWindow.map((t) => t.ms)),
       longestPhysicsTaskMs: Math.max(0, ...inPhysics.map((t) => t.ms)),
+      longestStepMs: longestStep,
+      waitedForWorldMs: waitedMs,
       longTasks: inWindow.map((t) => ({ at: Math.round(t.at - worldAt), ms: Math.round(t.ms) })),
       mainMs: Object.fromEntries(laps.map(([k, v]) => [k, Math.round(v * 10) / 10])),
     };

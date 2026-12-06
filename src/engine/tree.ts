@@ -258,6 +258,13 @@ export function createTree(model: TreeModel, occ: Occluders, s: Shared, rng: Rng
   // the limb for the paint itself.
   const fissure = T.float(1).sub(T.smoothstep(0.06, 0.22, T.abs(T.mx_noise_float(T.vec3(bc.x.mul(1.8), bc.y.mul(1.8), bc.z.mul(0.3))))));
   const plates = T.mx_noise_float(T.vec3(bc.x.mul(1.1), bc.y.mul(1.1), bc.z.mul(0.25).add(5.3)));
+  // Within a few metres one broad plate filled the view and the bark went smooth, so a
+  // finer set of fissures (plates about a hand across) comes in near the eye.
+  const nearBark = T.smoothstep(5, 1.8, T.length(T.positionWorld.sub(T.cameraPosition)));
+  const fine = T.float(1)
+    .sub(T.smoothstep(0.03, 0.11, T.abs(T.mx_noise_float(T.vec3(bc.x.mul(6.5), bc.y.mul(6.5), bc.z.mul(1.2).add(11.7))))))
+    .mul(nearBark);
+  const finePlates = T.mx_noise_float(T.vec3(bc.x.mul(5), bc.y.mul(5), bc.z.mul(1.6).add(2.9))).mul(nearBark);
   // The trunk stands in the canopy's shade, where the stepped light alone would paint it
   // one flat brown: turn it, darker on the side away from the sun and lighter where the
   // sunlit meadow bounces into it, so it reads round.
@@ -270,7 +277,7 @@ export function createTree(model: TreeModel, occ: Occluders, s: Shared, rng: Rng
   const deep = T.attribute("deep", "float");
   // The bark's relief and turn belong to the limbs in the open; the buried branches keep
   // the canopy's coloured dusk, never a grey near-black.
-  const relief = T.mix(T.float(1).sub(fissure.mul(0.5)).add(plates.mul(0.16)).add(stroke.mul(0.3)), T.float(1).add(stroke.mul(0.7)), deep);
+  const relief = T.mix(T.float(1).sub(fissure.mul(0.5)).sub(fine.mul(0.38)).add(plates.mul(0.16)).add(finePlates.mul(0.14)).add(stroke.mul(0.3)), T.float(1).add(stroke.mul(0.7)), deep);
   const wk = relief.mul(T.mix(1, 0.5, deep));
   // Lichen: a cool grey-green on the plates of the shaded side.
   const lichen = T.smoothstep(0.3, 0.55, plates).mul(0.16);
@@ -289,6 +296,10 @@ export function createTree(model: TreeModel, occ: Occluders, s: Shared, rng: Rng
     n: T.normalize(T.normalWorld),
     vis: T.max(T.attribute("vis", "float"), fleck.mul(0.85)).mul(deps.sunAt ? deps.sunAt(T.positionWorld, T.normalize(T.normalWorld)) : 1),
     wrap: 0.25,
+    detail: nearBark.mul(0.5),
+    // The limb's terminator follows the bark's strokes and plates, so a limb reads as
+    // painted wood rather than a lit cylinder.
+    edgeBreak: stroke.mul(0.35).add(plates.mul(0.12)).mul(T.float(1).sub(deep)),
   });
   const wood = new THREE.Mesh(woodGeo, woodMat);
   wood.name = "wood";

@@ -5,15 +5,18 @@
 //
 // Keyboard: WASD or the arrows move, relative to the camera; Shift runs while held; Space
 // hops; E sits and stands. For anyone without a mouse, , and . turn the camera and - and =
-// zoom it.
-// Mouse: drag with the left button to look; the wheel (or a trackpad pinch) zooms. The
-// right button is left alone: from Phase 2 holding it draws the knife, and a left drag
-// while it is held cuts instead of looking. No pointer lock, so the cursor stays to aim
-// the cut, and no browser banner appears.
+// zoom it. F held draws the knife, and Space while it's drawn cuts a doorway straight
+// ahead, so the knife works without a mouse.
+// Mouse: drag with the left button to look; the wheel (or a trackpad pinch) zooms. Hold
+// the right button to draw the knife; a left drag while it is held is a cut, released to
+// land. A left drag that began as a look stays a look until it's released. No pointer
+// lock, so the cursor stays to aim the cut, and no browser banner appears.
 // Gamepad (standard mapping): left stick moves, right stick looks, clicking the left
 // stick runs until the stick comes back to rest, A hops, X sits, the d-pad's up and down
-// zoom. Pads without the standard mapping are ignored: their axes are in no fixed order,
-// and a trigger resting at -1 read as a stick would spin the camera.
+// zoom. Hold the left trigger to draw the knife; with it held the right stick no longer
+// looks, and a flick of it (out and back) cuts along the flick. Pads without the standard
+// mapping are ignored: their axes are in no fixed order, and a trigger resting at -1 read
+// as a stick would spin the camera.
 // Touch is Phase 5; touches are ignored until then.
 
 export type Intent = {
@@ -29,7 +32,17 @@ export type Intent = {
   zoom: number;
   /** Anything held, pressed or moved since the last read: the idle timer restarts. */
   active: boolean;
+  /** The knife is drawn (held) now. */
+  knife: boolean;
+  /** The cut being drawn since the last read, in order (screen points in NDC). */
+  stroke: StrokeEvent[];
+  /** A cut with no drawn stroke, through the middle of the knife's plane: a direction on
+   *  the plane (right, up; unit) and a length in metres. A pad's flick, or Space with the
+   *  knife drawn (a doorway). */
+  quickCut: { dir: [number, number]; len: number } | null;
 };
+
+export type StrokeEvent = { kind: "start" | "move" | "end" | "cancel"; x: number; y: number };
 
 /** A gamepad's state in the standard mapping: axes -1 to 1, buttons pressed or not. */
 export type PadState = { axes: number[]; buttons: boolean[] };
@@ -44,7 +57,7 @@ const MOVE: Record<string, [number, number]> = {
   KeyD: [1, 0],
   ArrowRight: [1, 0],
 };
-const HANDLED = new Set([...Object.keys(MOVE), "ShiftLeft", "ShiftRight", "Space", "KeyE", "Comma", "Period", "Minus", "Equal"]);
+const HANDLED = new Set([...Object.keys(MOVE), "ShiftLeft", "ShiftRight", "Space", "KeyE", "KeyF", "Comma", "Period", "Minus", "Equal"]);
 
 /** Mouse look, radians per CSS pixel of drag: a 400 px drag turns about 100°. */
 const MOUSE = 0.0044;
@@ -60,7 +73,16 @@ const DEADZONE = 0.2;
 const WHEEL = 0.0012;
 const PINCH = 0.01;
 
-const PAD = { A: 0, X: 2, L3: 10, UP: 12, DOWN: 13 } as const;
+const PAD = { A: 0, X: 2, LT: 6, L3: 10, UP: 12, DOWN: 13 } as const;
+/** A flick: the right stick out past FLICK_OUT and back under FLICK_BACK. Its cut is this
+ *  many metres long per unit of the flick's furthest reach. */
+const FLICK_OUT = 0.5;
+const FLICK_BACK = 0.25;
+const FLICK_LEN = 2.4;
+/** The keyboard's cut (Space with F held): a doorway this tall. */
+const KEY_CUT = 2.6;
+const LEFT = 1;
+const RIGHT = 2;
 
 function stick(x: number, y: number): [number, number] {
   const m = Math.hypot(x, y);
@@ -82,10 +104,23 @@ export function createInput(target: HTMLElement) {
   let lookY = 0;
   let zoom = 0;
   let poked = false;
-  let drag = -1;
+  /** The mouse's buttons held (bit 1 left, bit 2 right), and the pointer they belong to. */
+  let mask = 0;
+  let mouse = -1;
+  /** What the left button is doing: looking, or drawing a cut. */
+  let drag = false;
+  let stroking = false;
+  let stroke: StrokeEvent[] = [];
+  let quickCut: Intent["quickCut"] = null;
+  /** The pad's knife: the trigger held, and the flick being made. */
+  let padKnife = false;
+  let flickPeak = 0;
+  let flickDir: [number, number] = [0, 0];
   let virtual: PadState | null = null;
   let padRun = false;
   const prevButtons = new Map<number, boolean[]>();
+
+  const knifeHeld = () => (mask & RIGHT) !== 0 || keys.has("KeyF") || padKnife;
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey || !HANDLED.has(e.code)) return;
@@ -94,21 +129,61 @@ export function createInput(target: HTMLElement) {
     if (e.repeat) return;
     keys.add(e.code);
     tapped.add(e.code);
-    if (e.code === "Space") hop = true;
+    if (e.code === "Space") {
+      if (knifeHeld()) quickCut = { dir: [0, 1], len: KEY_CUT };
+      else hop = true;
+    }
     if (e.code === "KeyE") sit = true;
   };
   const onKeyUp = (e: KeyboardEvent) => {
     if (keys.delete(e.code)) e.preventDefault();
+    if (e.code === "KeyF") endKnife();
+  };
+  /** The knife was put away: a cut still being drawn is dropped. */
+  const endKnife = () => {
+    if (stroking && !knifeHeld()) {
+      stroking = false;
+      stroke.push({ kind: "cancel", x: 0, y: 0 });
+    }
   };
   const release = () => {
     keys.clear();
     tapped.clear();
-    drag = -1;
+    mask = 0;
+    drag = false;
+    endKnife();
+  };
+  const ndc = (e: PointerEvent): [number, number] => {
+    const r = target.getBoundingClientRect();
+    return [((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1, 1 - ((e.clientY - r.top) / Math.max(1, r.height)) * 2];
+  };
+  // The mouse's buttons, from each event's whole mask: a second button pressed while one
+  // is held arrives as a pointermove, not a pointerdown.
+  const onButtons = (e: PointerEvent, now: number) => {
+    const was = mask;
+    mask = now;
+    const [x, y] = ndc(e);
+    if (now & ~was & LEFT) {
+      if (knifeHeld()) {
+        stroking = true;
+        stroke.push({ kind: "start", x, y });
+      } else drag = true;
+    }
+    if (was & ~now & LEFT) {
+      if (stroking) {
+        stroking = false;
+        stroke.push({ kind: "end", x, y });
+      }
+      drag = false;
+    }
+    if (was & ~now & RIGHT) endKnife();
+    if (now !== was) poked = true;
   };
   const onPointerDown = (e: PointerEvent) => {
-    if (e.pointerType === "touch" || e.button !== 0) return;
-    drag = e.pointerId;
-    poked = true;
+    if (e.pointerType === "touch") return;
+    mouse = e.pointerId;
+    const bit = e.button === 0 ? LEFT : e.button === 2 ? RIGHT : 0;
+    onButtons(e, (e.buttons || bit) & (LEFT | RIGHT));
     // Capture can throw for a pointer that is no longer down; the drag still works without it.
     try {
       target.setPointerCapture(e.pointerId);
@@ -117,14 +192,24 @@ export function createInput(target: HTMLElement) {
     }
   };
   const onPointerMove = (e: PointerEvent) => {
-    if (e.pointerId !== drag) return;
-    lookX += e.movementX * MOUSE;
-    lookY -= e.movementY * MOUSE;
-    poked = true;
+    if (e.pointerType === "touch" || e.pointerId !== mouse) return;
+    if (e.button >= 0) onButtons(e, e.buttons & (LEFT | RIGHT));
+    if (stroking) {
+      const [x, y] = ndc(e);
+      stroke.push({ kind: "move", x, y });
+      poked = true;
+    } else if (drag) {
+      lookX += e.movementX * MOUSE;
+      lookY -= e.movementY * MOUSE;
+      poked = true;
+    }
   };
   const onPointerUp = (e: PointerEvent) => {
-    if (e.pointerId === drag) drag = -1;
+    if (e.pointerId !== mouse) return;
+    onButtons(e, e.type === "pointerup" ? e.buttons & (LEFT | RIGHT) : 0);
   };
+  // The right button is the knife's, so its menu doesn't open over the canvas.
+  const onContextMenu = (e: Event) => e.preventDefault();
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
     const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
@@ -142,6 +227,7 @@ export function createInput(target: HTMLElement) {
   target.addEventListener("pointercancel", onPointerUp);
   target.addEventListener("lostpointercapture", onPointerUp);
   target.addEventListener("wheel", onWheel, { passive: false });
+  target.addEventListener("contextmenu", onContextMenu);
 
   const pads = (): PadState[] => {
     const out: PadState[] = [];
@@ -181,9 +267,10 @@ export function createInput(target: HTMLElement) {
     if (down.has("Period")) yaw += KEY_TURN * dt;
     if (down.has("Minus")) z += KEY_ZOOM * dt;
     if (down.has("Equal")) z -= KEY_ZOOM * dt;
-    let active = poked || down.size > 0 || drag >= 0;
+    let active = poked || down.size > 0 || mask !== 0;
     poked = false;
 
+    let anyLT = false;
     pads().forEach((p, i) => {
       const prev = prevButtons.get(i) ?? [];
       const pressed = (b: number) => !!p.buttons[b] && !prev[b];
@@ -198,8 +285,25 @@ export function createInput(target: HTMLElement) {
       if (pressed(PAD.L3)) padRun = true;
       if (lm === 0) padRun = false;
       run ||= padRun;
-      yaw += rx * Math.abs(rx) * PAD_YAW * dt;
-      pitch -= ry * Math.abs(ry) * PAD_PITCH * dt;
+      if (p.buttons[PAD.LT]) {
+        // The knife: the right stick cuts instead of looking. A flick is measured raw (no
+        // dead zone), from its furthest reach.
+        anyLT = true;
+        const fx = p.axes[2] ?? 0;
+        const fy = -(p.axes[3] ?? 0);
+        const fm = Math.hypot(fx, fy);
+        if (fm > flickPeak) {
+          flickPeak = fm;
+          flickDir = [fx / fm, fy / fm];
+        }
+        if (flickPeak >= FLICK_OUT && fm < FLICK_BACK) {
+          quickCut = { dir: flickDir, len: FLICK_LEN * Math.min(1, flickPeak) };
+          flickPeak = 0;
+        } else if (flickPeak < FLICK_OUT && fm < FLICK_BACK) flickPeak = 0;
+      } else {
+        yaw += rx * Math.abs(rx) * PAD_YAW * dt;
+        pitch -= ry * Math.abs(ry) * PAD_PITCH * dt;
+      }
       if (p.buttons[PAD.UP]) z -= PAD_ZOOM * dt;
       if (p.buttons[PAD.DOWN]) z += PAD_ZOOM * dt;
       if (pressed(PAD.A)) hop = true;
@@ -207,9 +311,29 @@ export function createInput(target: HTMLElement) {
       if (lm > 0 || rx !== 0 || ry !== 0 || p.buttons.some(Boolean)) active = true;
       prevButtons.set(i, p.buttons.slice());
     });
+    if (padKnife && !anyLT) {
+      padKnife = false;
+      flickPeak = 0;
+      endKnife();
+    }
+    padKnife = anyLT;
 
-    const intent: Intent = { move: [mx, my], run, hop, sit, look: [yaw, pitch], zoom: z, active: active || hop || sit };
+    const knife = knifeHeld();
+    const intent: Intent = {
+      move: [mx, my],
+      run,
+      hop,
+      sit,
+      look: [yaw, pitch],
+      zoom: z,
+      active: active || hop || sit || knife || quickCut !== null,
+      knife,
+      stroke,
+      quickCut: knife ? quickCut : null,
+    };
     hop = sit = false;
+    stroke = [];
+    quickCut = null;
     return intent;
   };
 
@@ -221,7 +345,7 @@ export function createInput(target: HTMLElement) {
     },
     /** Keys and buttons currently held, for the test hook. */
     held: () => [...keys],
-    dragging: () => drag >= 0,
+    dragging: () => drag || stroking,
     dispose: () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
@@ -233,6 +357,7 @@ export function createInput(target: HTMLElement) {
       target.removeEventListener("pointercancel", onPointerUp);
       target.removeEventListener("lostpointercapture", onPointerUp);
       target.removeEventListener("wheel", onWheel);
+      target.removeEventListener("contextmenu", onContextMenu);
     },
   };
 }

@@ -1,0 +1,22 @@
+7e4186: ok
+50f028: ok
+b019e3: ugly - The wide opening frames the character’s head like a halo, making the tear hard to read.
+71e077: ok
+4164b2: ok
+4bdf87: ok
+a628e1: ok
+83f37c: ok
+c755b3: ok
+fa5759: ok
+0101cb: ok
+6c18d3: broken - Large blue rectangles spill far beyond the threaded opening and linger on screen.
+46d4b4: ok
+f2ad90: ugly - A thick white halo overwhelms the small opening and washes out the fine threads.
+c6372b: broken - Jagged blue polygons shift outside the thread rim, with a stray fragment elsewhere in the scene.
+d641fd: ok
+b15c6c: ok
+da0e66: ok
+b60ca1: ok
+4c4359: ok
+d85a3d: broken - The slash vanishes without opening a tear.
+0c7aba: ok

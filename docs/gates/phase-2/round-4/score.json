@@ -1,0 +1,2953 @@
+{
+ "label": "r4",
+ "seeds": {
+  "1364720543": {
+   "validJudges": [
+    {
+     "number": 1,
+     "model": "claude-opus-5.5"
+    },
+    {
+     "number": 2,
+     "model": "claude-sonnet-5.5"
+    },
+    {
+     "number": 3,
+     "model": "gpt-6.2-sol"
+    },
+    {
+     "number": 4,
+     "model": "gemini-4-carbon"
+    },
+    {
+     "number": 5,
+     "model": "grok-4.7"
+    }
+   ],
+   "substitutesUsed": [],
+   "unscorable": [],
+   "majority": 3,
+   "enough": true,
+   "plantsCaught": 4,
+   "realCards": 20,
+   "realFlaggedByMajority": 0,
+   "realFlaggedByAny": 2,
+   "perJudge": [
+    {
+     "number": 1,
+     "model": "claude-opus-5.5",
+     "real": 0,
+     "plants": 4
+    },
+    {
+     "number": 2,
+     "model": "claude-sonnet-5.5",
+     "real": 0,
+     "plants": 4
+    },
+    {
+     "number": 3,
+     "model": "gpt-6.2-sol",
+     "real": 0,
+     "plants": 4
+    },
+    {
+     "number": 4,
+     "model": "gemini-4-carbon",
+     "real": 0,
+     "plants": 4
+    },
+    {
+     "number": 5,
+     "model": "grok-4.7",
+     "real": 2,
+     "plants": 4
+    }
+   ],
+   "rows": [
+    {
+     "id": "d3e3a1",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 1 door -> door",
+     "i": 1,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "4b75fd",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 2 door -> door",
+     "i": 2,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "3f6fb6",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 3 door -> door",
+     "i": 3,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the doorway is already open at release, then the blue shreds into stripes before reforming."
+      }
+     ]
+    },
+    {
+     "id": "85ba80",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 4 window -> window",
+     "i": 4,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "48766a",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 5 window -> window",
+     "i": 5,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "ae0f63",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 6 window -> window",
+     "i": 6,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "3eb6cd",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 7 follow -> window",
+     "i": 7,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "b538c0",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 8 window -> window",
+     "i": 8,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "0d63ab",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 9 door -> door",
+     "i": 9,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "3aa725",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 10 window -> window",
+     "i": 10,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the opening settles into a lumpy blob that does not follow the slash, with a leftover vertical mesh beside it."
+      }
+     ]
+    },
+    {
+     "id": "3c3a4c",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 11 window -> window",
+     "i": 11,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "72091d",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 12 follow -> window",
+     "i": 12,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "48e79e",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 13 follow -> window",
+     "i": 13,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "9f61da",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 14 window -> window",
+     "i": 14,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "cccfda",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 15 window -> window",
+     "i": 15,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "40b484",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 16 follow -> window",
+     "i": 16,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "a1d580",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 17 quick -> door",
+     "i": 17,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "4a4673",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 18 door -> door",
+     "i": 18,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "7f34be",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 19 door -> door",
+     "i": 19,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "0ab5ea",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 20 window -> window",
+     "i": 20,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "0e87f6",
+     "kind": "plant",
+     "plant": "none",
+     "what": "plant none (cut 3 door)",
+     "i": 3,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the bright cut line shows at release, then nothing opens; no tear, threads or blue opening by 1200 ms"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "the cut flashes at release and nothing opens at any later frame"
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "The slash vanishes without opening a tear."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "the bright cut line disappears after release and no opening or threads ever appear"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the cut line vanishes and no opening or threads ever appear."
+      }
+     ]
+    },
+    {
+     "id": "1cbe28",
+     "kind": "plant",
+     "plant": "slab",
+     "what": "plant slab (cut 1 door)",
+     "i": 1,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ugly",
+       "why": "instead of fine threads the edge is a thick, solid white blob around the doorway, which looks harsh and out of place in the painting"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ugly",
+       "why": "the threads turn into a solid opaque white blob around the blue, which looks harsh and out of place"
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The doorway opens, but its blown-out white rim swallows the fine thread detail."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the frayed rim renders as a thick, harsh solid-white halo instead of fine pale threads, looking glaring and out of place in the painting"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the tear is a thick opaque white foam mass, and the blue stays a pinched slit."
+      }
+     ]
+    },
+    {
+     "id": "789336",
+     "kind": "plant",
+     "plant": "shards",
+     "what": "plant shards (cut 2 door)",
+     "i": 2,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the opening is a jagged, misshapen blue shape with almost no threads, and another jagged blue patch sits off to the right"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "jagged blue polygon shards appear, including a stray one at the screen edge, and the opening is misshapen and glitching"
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "Jagged blue polygons spill past the threads, and the previous cut leaves debris behind."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "the opening glitches into jagged blue polygon shards and the previous cut stays behind as broken fragments instead of sealing"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the cut shatters into jagged, disconnected blue shards, including a second piece far to the right."
+      }
+     ]
+    },
+    {
+     "id": "3d535b",
+     "kind": "plant",
+     "plant": "box",
+     "what": "plant box (cut 1 door)",
+     "i": 1,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "a large flat blue rectangle replaces the world around the cut, and the doorway shows as threads floating on top of it"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "a hard-edged blue rectangle appears at +60 ms, with the threads shown inside it, instead of a doorway shape"
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "The blue fill spills outside the threaded doorway into a large rectangle."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "a large rectangular blue box renders outside the torn doorway instead of confining the blue fill to the opening"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the opening is a hard blue rectangle stamped on the grass, not a tear along the cut."
+      }
+     ]
+    }
+   ]
+  },
+  "2877542305": {
+   "validJudges": [
+    {
+     "number": 1,
+     "model": "claude-opus-5.5"
+    },
+    {
+     "number": 2,
+     "model": "claude-sonnet-5.5"
+    },
+    {
+     "number": 3,
+     "model": "gpt-6.2-sol"
+    },
+    {
+     "number": 4,
+     "model": "gemini-4-carbon"
+    },
+    {
+     "number": 5,
+     "model": "grok-4.7"
+    }
+   ],
+   "substitutesUsed": [],
+   "unscorable": [],
+   "majority": 3,
+   "enough": true,
+   "plantsCaught": 4,
+   "realCards": 17,
+   "realFlaggedByMajority": 0,
+   "realFlaggedByAny": 6,
+   "perJudge": [
+    {
+     "number": 1,
+     "model": "claude-opus-5.5",
+     "real": 0,
+     "plants": 4
+    },
+    {
+     "number": 2,
+     "model": "claude-sonnet-5.5",
+     "real": 0,
+     "plants": 4
+    },
+    {
+     "number": 3,
+     "model": "gpt-6.2-sol",
+     "real": 1,
+     "plants": 4
+    },
+    {
+     "number": 4,
+     "model": "gemini-4-carbon",
+     "real": 0,
+     "plants": 4
+    },
+    {
+     "number": 5,
+     "model": "grok-4.7",
+     "real": 6,
+     "plants": 4
+    }
+   ],
+   "rows": [
+    {
+     "id": "5ea2a5",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 1 quick -> door",
+     "i": 1,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "ce4d3f",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 2 door -> door",
+     "i": 2,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the doorway shreds into a ragged, uneven tear."
+      }
+     ]
+    },
+    {
+     "id": "958e41",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 3 quick -> door",
+     "i": 3,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "2d416e",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 4 quick -> door",
+     "i": 4,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "fcacd3",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 5 quick -> door",
+     "i": 5,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "f13372",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 6 door -> door",
+     "i": 6,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "an extra slash peels a flap and leaves a jagged doorway edge."
+      }
+     ]
+    },
+    {
+     "id": "a39860",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 7 window -> window",
+     "i": 7,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "88cba2",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 8 quick -> door",
+     "i": 8,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "21e5ee",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 9 door -> door",
+     "i": 9,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the slash stays detached and the hole warps into a ragged blob."
+      }
+     ]
+    },
+    {
+     "id": "387819",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 10 quick -> door",
+     "i": 10,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "606b74",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 11 door -> door",
+     "i": 11,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the slash never opens, and the doorway balloons into a misshapen hole."
+      }
+     ]
+    },
+    {
+     "id": "1a7e87",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 12 door -> door",
+     "i": 12,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the doorway is lumpy and asymmetric, with a harsh uneven thread edge."
+      }
+     ]
+    },
+    {
+     "id": "90b4b9",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 13 door -> door",
+     "i": 13,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "542f41",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 16 window -> window",
+     "i": 16,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "f03f42",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 17 quick -> door",
+     "i": 17,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "0c7363",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 18 window -> window",
+     "i": 18,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The old doorway hides most of the new slash, making the little window hard to read."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the thread grid detaches while the opening collapses to a speck."
+      }
+     ]
+    },
+    {
+     "id": "14fca0",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 20 quick -> door",
+     "i": 20,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "abecda",
+     "kind": "plant",
+     "plant": "none",
+     "what": "plant none (cut 4 quick)",
+     "i": 4,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "no cut line, no opening and no threads appear in any frame"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "Nothing opens. There is only a faint haze at release, and no cut or opening ever appears."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "No bright cut, threads, or opening appears."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "nothing happens; no cut line, threads, or opening ever appear"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "nothing happens; no cut, opening, or threads appear."
+      }
+     ]
+    },
+    {
+     "id": "51dbf9",
+     "kind": "plant",
+     "plant": "slab",
+     "what": "plant slab (cut 4 quick)",
+     "i": 4,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ugly",
+       "why": "a thick, solid white fringe surrounds the opening and looks like a blocky white blob, not fine pale threads"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ugly",
+       "why": "The old opening turns into a thick opaque white blob and a white slab, which is harsh and covers the scene."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The rim blooms into a thick white band that washes out the fine threads."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the threads form a thick, heavy opaque white border that looks harsh and out of place in the painting"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the fringe is a chunky white mass instead of fine pale threads."
+      }
+     ]
+    },
+    {
+     "id": "f49176",
+     "kind": "plant",
+     "plant": "shards",
+     "what": "plant shards (cut 1 quick)",
+     "i": 1,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the opening is a jagged, spiky blue shape that keeps changing, with almost no threads and an edge that doesn't follow the cut"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "The opening is a jagged, spiky blue polygon with no thread lattice around it, and it is misshapen."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "Jagged blue polygons spill past the thread lattice and distort the doorway."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "the opening glitches into jagged, misshapen spiky blue shards with largely missing threads"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the opening is a jagged blue polygon, not a tear along the cut."
+      }
+     ]
+    },
+    {
+     "id": "120803",
+     "kind": "plant",
+     "plant": "box",
+     "what": "plant box (cut 3 quick)",
+     "i": 3,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "a hard-edged blue rectangle fills the area around the opening, so the doorway shows as a lattice on a flat blue box instead of a tear in the world"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ugly",
+       "why": "The old opening is a big blue rectangle with a coarse grid arch inside it, which looks out of place."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "The blue fill covers a large rectangle instead of staying inside the tear."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "a large solid blue rectangle leaks across the whole bounding box outside the doorway arch"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "a flat blue rectangle is pasted on the world instead of a tear."
+      }
+     ]
+    }
+   ]
+  },
+  "4261547945": {
+   "validJudges": [
+    {
+     "number": 1,
+     "model": "claude-opus-5.5"
+    },
+    {
+     "number": 2,
+     "model": "claude-sonnet-5.5"
+    },
+    {
+     "number": 3,
+     "model": "gpt-6.2-sol"
+    },
+    {
+     "number": 4,
+     "model": "gemini-4-carbon"
+    },
+    {
+     "number": 5,
+     "model": "grok-4.7"
+    }
+   ],
+   "substitutesUsed": [],
+   "unscorable": [],
+   "majority": 3,
+   "enough": true,
+   "plantsCaught": 4,
+   "realCards": 18,
+   "realFlaggedByMajority": 0,
+   "realFlaggedByAny": 6,
+   "perJudge": [
+    {
+     "number": 1,
+     "model": "claude-opus-5.5",
+     "real": 0,
+     "plants": 4
+    },
+    {
+     "number": 2,
+     "model": "claude-sonnet-5.5",
+     "real": 0,
+     "plants": 4
+    },
+    {
+     "number": 3,
+     "model": "gpt-6.2-sol",
+     "real": 0,
+     "plants": 4
+    },
+    {
+     "number": 4,
+     "model": "gemini-4-carbon",
+     "real": 0,
+     "plants": 4
+    },
+    {
+     "number": 5,
+     "model": "grok-4.7",
+     "real": 6,
+     "plants": 4
+    }
+   ],
+   "rows": [
+    {
+     "id": "6bdb9c",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 1 window -> window",
+     "i": 1,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "3fae2d",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 2 window -> window",
+     "i": 2,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "8a0c84",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 4 window -> window",
+     "i": 4,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "86209c",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 5 door -> door",
+     "i": 5,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "7419bc",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 7 follow -> window",
+     "i": 7,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "baab73",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 8 window -> window",
+     "i": 8,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "76be9d",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 9 follow -> window",
+     "i": 9,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "37497c",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 10 follow -> window",
+     "i": 10,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "d1ae01",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 11 quick -> door",
+     "i": 11,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "ce7ecc",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 12 door -> door",
+     "i": 12,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "e32080",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 13 window -> window",
+     "i": 13,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the tear warps into a bent crescent and the thread grid does not match the opening"
+      }
+     ]
+    },
+    {
+     "id": "6d92af",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 14 window -> window",
+     "i": 14,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the opening stays a lumpy blob that never follows a slash"
+      }
+     ]
+    },
+    {
+     "id": "d73d68",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 15 door -> door",
+     "i": 15,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the bright slash stays detached while the opening slides and rotates away from it"
+      }
+     ]
+    },
+    {
+     "id": "4df0da",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 16 window -> window",
+     "i": 16,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "6dcd3f",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 17 door -> door",
+     "i": 17,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the doorway edge is harshly jagged and pixelated rather than a fraying cloth"
+      }
+     ]
+    },
+    {
+     "id": "8595f1",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 18 window -> window",
+     "i": 18,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the cut collapses into a small ragged blob with weak, unreadable threads"
+      }
+     ]
+    },
+    {
+     "id": "544fc7",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 19 window -> window",
+     "i": 19,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the slanted cut fattens into a soft blue puddle and the threads fade out"
+      }
+     ]
+    },
+    {
+     "id": "0e8700",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 20 window -> window",
+     "i": 20,
+     "flags": 0,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "45c0aa",
+     "kind": "plant",
+     "plant": "none",
+     "what": "plant none (cut 1 window)",
+     "i": 1,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the cut line shows but no opening or threads appear afterward"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "no opening appears after the cut, only a faint grid at release that vanishes."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "The slash flashes and disappears without opening a tear."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "the bright slash line vanishes after release and no opening ever appears"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the slash fades and no opening appears"
+      }
+     ]
+    },
+    {
+     "id": "508440",
+     "kind": "plant",
+     "plant": "slab",
+     "what": "plant slab (cut 2 window)",
+     "i": 2,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ugly",
+       "why": "thick, blurry white fog around the opening hides the threads and looks muddy"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ugly",
+       "why": "the old opening seals into a thick, opaque white blob with no readable threads, and the new cut is hard to see."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The thick white fringe overwhelms the small opening and makes the weave look like a glowing blob."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the thread lattice renders as a thick, harsh white blobby border that looks out of place in the painting"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the rim balloons into a thick white cotton mass instead of fine threads"
+      }
+     ]
+    },
+    {
+     "id": "d1ecda",
+     "kind": "plant",
+     "plant": "shards",
+     "what": "plant shards (cut 2 window)",
+     "i": 2,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the opening breaks into jagged, split blue shards that glitch around instead of a clean tear"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "the opening is made of jagged blue polygon shards that don't match the cut, and they stay as a glitchy shape."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "Jagged blue polygons spill past the threads and persist where the old cut should seal."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "the blue opening glitches into jagged shattered polygons and the previous tear fails to close"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the opening shatters into disconnected blue shards"
+      }
+     ]
+    },
+    {
+     "id": "91871a",
+     "kind": "plant",
+     "plant": "box",
+     "what": "plant box (cut 2 window)",
+     "i": 2,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "a huge stepped blue block covers the scene instead of a torn opening, and the threads vanish"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "a huge blocky rectangular blue slab covers the scene and stays, with no threads or cut-shaped opening."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "A large stepped blue block replaces the tear, with no threads along its edge."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "a giant blocky blue polygon covers the character and scene instead of a torn opening"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "a solid stepped blue block appears, with no cloth tear or threads"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "valid": true,
+ "flaggedReal": [],
+ "judgesPass": true
+}

@@ -1,0 +1,22 @@
+e20cd6: ok
+af2ea7: ok
+2d72ee: ok
+9d4b23: ok
+4ca98a: ok
+1063bd: broken - the threads turn into a big opaque white blob and the opening shrinks to a tiny sliver; a stray white lattice patch is left on screen.
+804297: ok
+a5e8ef: ok
+536230: ok
+b9d10e: broken - the opening is jagged blue polygon shards that jump around instead of a clean tear.
+673346: broken - the cut produces no opening and the threads fade out, so nothing is left.
+17fa68: ok
+85afcf: ok
+badf0e: ok
+c52baa: ok
+dbffd1: broken - huge opaque blue rectangles cover the scene and the thread lattice sits inside them.
+4707ca: ok
+d7888f: ok
+3ab7d6: ok
+ba897c: ok
+41f8b2: ugly - the opening is a ragged, cluttered blob that the figure's hat overlaps, which makes it hard to read.
+38b761: ok

@@ -1,0 +1,21 @@
+7a5403: ok
+cf8435: ok
+0ba51f: ugly - The hat hides most of the tiny window, and the fading grid makes it hard to read.
+c668aa: broken - The slash flashes and vanishes without opening a tear.
+c0c85c: ok
+bb841c: ok
+a92168: ugly - The hat bisects the small window, making it look like two disconnected blue patches.
+918a08: ok
+243a82: ok
+e28cc0: ok
+a7a7c9: ok
+a4ce56: broken - The blue fill spills outside the threaded tear into a large rectangle.
+52c83d: ok
+8aa115: ok
+dbab3c: ok
+537a2b: ok
+3b04c6: ok
+a1943a: ugly - The threads thicken into a glaring white band that overwhelms the opening.
+e128d1: ok
+53a229: ok
+e14387: broken - Jagged blue polygons jut past the lattice and obscure the doorway.

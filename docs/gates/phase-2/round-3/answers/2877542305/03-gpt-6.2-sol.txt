@@ -1,0 +1,21 @@
+9bb117: ok
+7bdbe5: ok
+af3693: ok
+5509e2: ugly - The old window and new slit briefly form a cluttered cross that obscures the tear.
+a3aae3: ok
+b436f4: ugly - The thread lattice blows out into a thick white halo.
+5ea17a: ok
+09f74c: ok
+fb290e: ok
+cc9148: broken - No bright cut or blue opening appears.
+e1cb19: ok
+fc33df: ok
+830aaf: broken - Jagged blue polygons spill past the torn edge and break up the lattice.
+44856b: ok
+6470b1: ok
+4abdcb: ok
+96bc3d: ok
+ef93dc: broken - The blue fill covers a large rectangle instead of staying inside the tear.
+782f4c: ok
+81b430: ugly - The closing doorway hides most of the new slash, then its ghost lattice clutters the small window.
+41e691: ok

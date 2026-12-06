@@ -1,0 +1,21 @@
+120803: ugly - The old opening is a big blue rectangle with a coarse grid arch inside it, which looks out of place.
+1a7e87: ok
+ce4d3f: ok
+387819: ok
+14fca0: ok
+f03f42: ok
+abecda: broken - Nothing opens. There is only a faint haze at release, and no cut or opening ever appears.
+fcacd3: ok
+51dbf9: ugly - The old opening turns into a thick opaque white blob and a white slab, which is harsh and covers the scene.
+88cba2: ok
+f49176: broken - The opening is a jagged, spiky blue polygon with no thread lattice around it, and it is misshapen.
+5ea2a5: ok
+a39860: ok
+606b74: ok
+90b4b9: ok
+21e5ee: ok
+0c7363: ok
+f13372: ok
+958e41: ok
+2d416e: ok
+542f41: ok

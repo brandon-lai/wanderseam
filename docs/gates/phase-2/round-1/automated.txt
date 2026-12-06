@@ -1,0 +1,56 @@
+1364720543/session (WebGPU, seed 1364720543, sha d00aed0, 7321 frames, 127.646 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.4, max 1.7
+  ok   drift: p95 16.8->16.8, knife max 1.2->0.6
+  ok   finite: 0
+  ok   threads: 2226
+4261547945/session (WebGPU, seed 4261547945, sha d00aed0, 7220 frames, 125.469 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.5, max 2.4
+  ok   drift: p95 16.8->16.7, knife max 1.2->0.5
+  ok   finite: 0
+  ok   threads: 2240
+2877542305/session (WebGPU, seed 2877542305, sha d00aed0, 7061 frames, 122.932 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.4, max 1.8
+  ok   drift: p95 16.7->16.8, knife max 0.8->0.9
+  ok   finite: 0
+  ok   threads: 2233
+gl2 (WebGL2, seed 1364720543, sha d00aed0, 7322 frames, 127.42 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.4, max 1.8
+  ok   drift: p95 16.7->16.8, knife max 0.8->0.6
+  ok   finite: 0
+  ok   threads: 2226
+reduced (WebGPU, reduced, seed 4261547945, sha 95d6486, 5095 frames, 123.547 s): PASS
+  ok   each cut: 0
+  ok   end: {"active":null,"healing":null,"threads":0}
+  ok   hook checks: 0
+  ok   page errors: 0
+  ok   long tasks: 0
+  ok   frames: max 16.8, 0 over 25
+  ok   knife cost: p99 0.4, max 1.6
+  ok   drift: p95 16.7->16.8, knife max 1.2->0.5
+  ok   finite: 0
+  ok   threads: 2240
+ALL PASS

@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-// Draws the Phase 1 gate's three seeds, as docs/gates/phase-1-preregistration.md fixes it:
+// Draws a gate's three seeds, as docs/gates/phase-1-preregistration.md fixes it (and the
+// Phase 2 pre-registration reuses, with --prereg and --skip):
 // drand's quicknet beacon, the first round whose time is at least 60 s after the commit
 // that added the pre-registration (its committer time). seed_i is the first four bytes of
 // SHA-256("<randomness hex>:<i>") as an unsigned big-endian integer, for i = 1, 2, 3, …,
 // skipping 0, any seed used in development, and repeats, until there are three.
 //
-//   node tools/gate1-seeds.mjs [<commit>]     (default: the commit that added the file)
+//   node tools/gate1-seeds.mjs [<commit>] [--prereg=docs/gates/phase-N-preregistration.md] [--skip=a,b,…]
+//   (the commit defaults to the one that added the pre-registration; --skip adds seeds to
+//   pass over, beyond 0 and the development seeds)
 //
 // Prints the round, its randomness and signature, and the seeds, as JSON.
 
@@ -17,7 +20,10 @@ const API = `https://api.drand.sh/${CHAIN}`;
 const DEV_SEEDS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20251204]);
 const sh = (c) => execSync(c, { cwd: new URL("..", import.meta.url).pathname }).toString().trim();
 
-const commit = process.argv[2] ?? sh("git log --diff-filter=A --format=%H -- docs/gates/phase-1-preregistration.md").split("\n").pop();
+const opt = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
+const prereg = opt("prereg") ?? "docs/gates/phase-1-preregistration.md";
+for (const s of (opt("skip") ?? "").split(",").filter(Boolean)) DEV_SEEDS.add(Number(s));
+const commit = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? sh(`git log --diff-filter=A --format=%H -- ${prereg}`).split("\n").pop();
 if (!commit) throw new Error("the pre-registration isn't committed yet");
 const committed = Number(sh(`git show -s --format=%ct ${commit}`));
 const info = await (await fetch(`${API}/info`)).json();
@@ -40,6 +46,7 @@ for (let i = 1; seeds.length < 3; i++) {
 console.log(
   JSON.stringify(
     {
+      prereg,
       commit,
       committedAt: new Date(committed * 1000).toISOString(),
       chain: CHAIN,

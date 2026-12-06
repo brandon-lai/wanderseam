@@ -1,0 +1,3562 @@
+{
+ "label": "r1",
+ "seeds": {
+  "1364720543": {
+   "validJudges": [
+    {
+     "number": 1,
+     "model": "claude-opus-5.5"
+    },
+    {
+     "number": 2,
+     "model": "claude-sonnet-5.5"
+    },
+    {
+     "number": 3,
+     "model": "gpt-6.2-sol"
+    },
+    {
+     "number": 4,
+     "model": "gemini-4-carbon"
+    },
+    {
+     "number": 5,
+     "model": "grok-4.7"
+    }
+   ],
+   "substitutesUsed": [],
+   "unscorable": [],
+   "majority": 3,
+   "enough": true,
+   "plantsCaught": 4,
+   "realCards": 20,
+   "realFlaggedByMajority": 6,
+   "realFlaggedByAny": 20,
+   "perJudge": [
+    {
+     "number": 1,
+     "model": "claude-opus-5.5",
+     "real": 0,
+     "plants": 4
+    },
+    {
+     "number": 2,
+     "model": "claude-sonnet-5.5",
+     "real": 0,
+     "plants": 4
+    },
+    {
+     "number": 3,
+     "model": "gpt-6.2-sol",
+     "real": 8,
+     "plants": 4
+    },
+    {
+     "number": 4,
+     "model": "gemini-4-carbon",
+     "real": 20,
+     "plants": 4
+    },
+    {
+     "number": 5,
+     "model": "grok-4.7",
+     "real": 11,
+     "plants": 4
+    }
+   ],
+   "rows": [
+    {
+     "id": "858b5e",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 1 door -> door",
+     "i": 1,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the doorway shape works well, but a wide rectangular white wireframe grid remains visible over the intact grass on both sides of the opening"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "feca59",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 2 door -> door",
+     "i": 2,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the doorway opens cleanly, but a large rigid white wireframe grid covers the untouched grass around it and lingers at the old cut to the right"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "6896c1",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 3 door -> door",
+     "i": 3,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "cutting inside the existing doorway produces almost no visible slash or opening motion and leaves a heavy rectangular white grid over the grass"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "a9f9f6",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 4 window -> window",
+     "i": 4,
+     "flags": 3,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The old doorway and new window briefly merge into a muddy blue shape."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "overlapping the open doorway hides most of the initial slash, creates torn fragments inside the blue at 500 ms, and leaves a heavy white wireframe grid"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the doorway collapses into a jagged blob before becoming a slanted window"
+      }
+     ]
+    },
+    {
+     "id": "3cc9d2",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 5 window -> window",
+     "i": 5,
+     "flags": 3,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The closing lattice crosses the new window and makes it look barred."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the closing cut's white grid overlaps across the right side of the new blue window and two large wireframe squares clutter the meadow"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the opening splits and leaves a stray blue speck as it relocates"
+      }
+     ]
+    },
+    {
+     "id": "7cd012",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 6 window -> window",
+     "i": 6,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "overlapping the old window creates a blobby transition and leaves a wide, stark white wireframe grid stamped across the painted grass"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the slash remnant smears into a harsh white streak"
+      }
+     ]
+    },
+    {
+     "id": "2a28a8",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 7 follow -> window",
+     "i": 7,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "large rigid white graph-paper grids cover the intact grass around both the new window and the closing cut, looking out of place in the painting"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "4c63da",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 8 window -> window",
+     "i": 8,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "cutting almost directly over the old window barely reads as a new slash and leaves a heavy double-bright white grid square on the grass"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "b4d7ea",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 9 door -> door",
+     "i": 9,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "slicing through the old window forms a lumpy cross at 500 ms and leaves a prominent rectangular white wireframe grid over the surrounding grass"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "a detached blue chunk appears as the window snaps into a doorway"
+      }
+     ]
+    },
+    {
+     "id": "30b8ec",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 10 window -> window",
+     "i": 10,
+     "flags": 3,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The old doorway leaves a large bright grid that competes with the new window."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "large rigid white wireframe grids cover the grass around both the new window and the sealed doorway beside it, clashing with the painterly scene"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the slash becomes a harsh blue smear and a stray speck is left beside the window"
+      }
+     ]
+    },
+    {
+     "id": "a2e361",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 11 window -> window",
+     "i": 11,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "a stark white wireframe grid surrounds the new window while an empty graph-paper square from the closed cut lingers prominently on the grass to the left"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "c21a2a",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 12 follow -> window",
+     "i": 12,
+     "flags": 3,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The two windows overlap into a cluttered double shape with a bright seam through it."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the new slash is hidden inside the old window, pinches awkwardly at 500 ms, and leaves a harsh white wireframe grid square over the grass"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the opening doubles into overlapping blobs mid-tear"
+      }
+     ]
+    },
+    {
+     "id": "51ec58",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 13 follow -> window",
+     "i": 13,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the closing and opening windows stack into a cluttered double shape at 500 ms and sit inside an oversized white graph-paper grid on the hillside"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the tear edge turns into a harsh white scribble and noisy holes"
+      }
+     ]
+    },
+    {
+     "id": "4b6a42",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 14 window -> window",
+     "i": 14,
+     "flags": 3,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The overlapping cuts briefly form a lopsided hook before the small window clears."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the tiny vertical opening is dwarfed by a massive, harsh L-shaped white wireframe grid patch covering the surrounding grass"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the wide cut collapses into a small hole inside an oversized thread cloud"
+      }
+     ]
+    },
+    {
+     "id": "b10da0",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 15 window -> window",
+     "i": 15,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the cut merges clumsily with the closing oval at 500 ms and sits inside a harsh rectangular white wireframe grid on the grass"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the slash remnant smears into a harsh white streak beside the window"
+      }
+     ]
+    },
+    {
+     "id": "3fac1f",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 16 follow -> window",
+     "i": 16,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The sealed cut leaves a bright rectangular grid over the character’s legs."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "both the new window and the sealed cut to the lower-right leave stark rectangular white graph-paper grids stamped onto the painted hillside"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "e3bf54",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 17 quick -> door",
+     "i": 17,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The old window leaves blue scraps around the doorway as it opens."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the upright slash is hidden inside the existing window at release, forms awkward side wings at 500 ms, and leaves a glaring white grid square on the grass"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "4ddf15",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 18 door -> door",
+     "i": 18,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "cutting directly over the open doorway barely registers as a new cut and leaves a bright double-stacked white wireframe grid over the grass"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "e185cd",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 19 door -> door",
+     "i": 19,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the side-by-side doorways split awkwardly at 500 ms and leave a wide, stark white wireframe grid square stamped over the painted meadow"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the doorway splits around a strip of grass before closing back into one arch"
+      }
+     ]
+    },
+    {
+     "id": "9d1aba",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 20 window -> window",
+     "i": 20,
+     "flags": 3,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The overlapping cuts leave stray white strands across the blue during the transition."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the slash is buried inside the open doorway at release, forms a messy cross with stray threads at 500 ms, and leaves a large white grid patch on the grass"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the doorway collapses into a muddy jagged blotch"
+      }
+     ]
+    },
+    {
+     "id": "b8401d",
+     "kind": "plant",
+     "plant": "none",
+     "what": "plant none (cut 2 door)",
+     "i": 2,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the cut line flashes and disappears; no opening or threads ever appear"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "the cut shows a bright line, then nothing opens and only a faint haze remains."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "The slash disappears, leaving a faint grid but no opening."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "the bright slash line disappears after release and no tear or opening ever appears"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "no opening appears, only a faint empty grid"
+      }
+     ]
+    },
+    {
+     "id": "7d3e83",
+     "kind": "plant",
+     "plant": "slab",
+     "what": "plant slab (cut 2 door)",
+     "i": 2,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the threads become solid white slabs round both openings, with no fine lattice"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "the threads render as solid opaque white blocks, and the cut's opening is hidden by them."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The threads blow out into nearly solid white blocks."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "the thread lattice blows out into a harsh, nearly solid opaque white block obliterating the grass around both the doorway and the closed cut"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the threads render as solid white blocks instead of a fine lattice"
+      }
+     ]
+    },
+    {
+     "id": "eb1b2a",
+     "kind": "plant",
+     "plant": "shards",
+     "what": "plant shards (cut 4 window)",
+     "i": 4,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the opening breaks into jagged, spiky blue shards with the threads in pieces; it looks like a rendering glitch, not torn cloth"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "the opening is a mass of jagged blue shards that flicker and rearrange, nothing like a clean tear."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "The opening jumps between jagged blue polygons instead of forming a coherent tear."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "the opening explodes into chaotic, jagged blue polygon shards and warped grid triangles"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the opening is a shattered polygon mess, not a cloth tear"
+      }
+     ]
+    },
+    {
+     "id": "8d42c5",
+     "kind": "plant",
+     "plant": "box",
+     "what": "plant box (cut 1 door)",
+     "i": 1,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "a hard-edged blue rectangle fills the whole area round the cut, and the threads are drawn over the blue instead of the world"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "the opening is a hard-edged flat blue rectangle with a grid of threads, not a tear along the cut."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "Blue fills a hard-edged rectangle outside the tear."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "the entire rectangular patch around the cut fills with solid flat blue instead of only showing blue inside the torn doorway"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the opening is a hard-edged blue rectangle, not a tear along the cut"
+      }
+     ]
+    }
+   ]
+  },
+  "2877542305": {
+   "validJudges": [
+    {
+     "number": 1,
+     "model": "claude-opus-5.5"
+    },
+    {
+     "number": 2,
+     "model": "claude-sonnet-5.5"
+    },
+    {
+     "number": 3,
+     "model": "gpt-6.2-sol"
+    },
+    {
+     "number": 4,
+     "model": "gemini-4-carbon"
+    },
+    {
+     "number": 5,
+     "model": "grok-4.7"
+    }
+   ],
+   "substitutesUsed": [],
+   "unscorable": [],
+   "majority": 3,
+   "enough": true,
+   "plantsCaught": 4,
+   "realCards": 17,
+   "realFlaggedByMajority": 4,
+   "realFlaggedByAny": 17,
+   "perJudge": [
+    {
+     "number": 1,
+     "model": "claude-opus-5.5",
+     "real": 3,
+     "plants": 4
+    },
+    {
+     "number": 2,
+     "model": "claude-sonnet-5.5",
+     "real": 4,
+     "plants": 4
+    },
+    {
+     "number": 3,
+     "model": "gpt-6.2-sol",
+     "real": 3,
+     "plants": 4
+    },
+    {
+     "number": 4,
+     "model": "gemini-4-carbon",
+     "real": 17,
+     "plants": 4
+    },
+    {
+     "number": 5,
+     "model": "grok-4.7",
+     "real": 6,
+     "plants": 4
+    }
+   ],
+   "rows": [
+    {
+     "id": "75bd10",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 1 quick -> door",
+     "i": 1,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "The doorway opens cleanly, but a large, rigid rectangular white wireframe grid is plastered over the intact painted grass all around it."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "60fd43",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 2 door -> door",
+     "i": 2,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "Nearly the entire bright slash line and initial tear are swallowed inside the existing blue doorway, with only a tiny white tip poking out the top."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "71f1bb",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 3 quick -> door",
+     "i": 3,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "No bright cut line or tearing threads appear at release, +60 ms, or +200 ms because the cut is hidden inside the larger existing blue opening."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the tear is lumpy and drips down the left edge"
+      }
+     ]
+    },
+    {
+     "id": "fdad28",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 4 quick -> door",
+     "i": 4,
+     "flags": 4,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the lattice is drawn on top of the opening and the figure instead of around the opening's edge"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The lingering foreground grid makes the figure and the new doorway look caged."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "Large boxy white wireframe grids cover the grass around both cuts, and the sealing cut's grid draws right over the character and inside the flat blue doorway."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the figure doubles and the opening splits into overlapping lobes"
+      }
+     ]
+    },
+    {
+     "id": "32bcc1",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 5 quick -> door",
+     "i": 5,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "No visible slash line or tearing animation appears and the existing doorway sits virtually unchanged across all frames."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "fd0057",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 6 door -> door",
+     "i": 6,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "The doorway has a ragged stepped edge and a prominent boxy white wireframe grid stamped across the surrounding meadow and over the character."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "eaca08",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 7 window -> window",
+     "i": 7,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "The window has jagged stepped edges and a giant boxy white wireframe grid over the intact meadow around both the new window and the sealed cut on the right."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "d97e59",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 8 quick -> door",
+     "i": 8,
+     "flags": 3,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ugly",
+       "why": "The window is an odd blob. At 500 ms the old opening shows a ragged blue patch beside the new doorway."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "The doorway has ragged bottom teeth, an awkward mid-close mashup with the old window, and a large boxy white wireframe grid stamped over the surrounding grass."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the opening starts as a floating blue smear and stretches into the door with a torn flap"
+      }
+     ]
+    },
+    {
+     "id": "1f189f",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 9 door -> door",
+     "i": 9,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "The doorway has jagged stepped edges and a harsh rectangular white grid over the grass, while the sealed cut leaves another full white grid square sitting in the meadow."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "228e21",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 10 quick -> door",
+     "i": 10,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "Cutting over the existing opening hides the bright slash line at release and +60 ms and obscures the tear at +200 ms, with a glitchy seam at +500 ms."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "11c17a",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 11 door -> door",
+     "i": 11,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "The doorway has jagged stair-stepped edges and a large, harsh rectangular white wireframe grid stamped over the painted grass and across the character."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "194ce7",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 12 door -> door",
+     "i": 12,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "Cutting over the existing opening hides the bright slash line at release and +60 ms and obscures the tear at +200 ms, with an overlapping blue seam at +500 ms."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the opening is a muddy double blot rather than a clean cut"
+      }
+     ]
+    },
+    {
+     "id": "3496a5",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 13 door -> door",
+     "i": 13,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "The doorway has jagged stepped edges and a harsh boxy white wireframe grid over the grass, plus an empty white grid square left behind where the old doorway sealed."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "ab3298",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 16 window -> window",
+     "i": 16,
+     "flags": 4,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ugly",
+       "why": "the short slanted cut makes a small, muddy blob around the figure's head, and blue specks are left in the old opening"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ugly",
+       "why": "The new opening is a small ragged blot hiding behind the figure, and the old doorway collapses into a stray blue speck."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "The small window is overwhelmed by a huge rectangular white wireframe grid over the surrounding grass, with another leftover white grid square sitting to the right."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the new cut never opens, only a shrinking blue speck"
+      }
+     ]
+    },
+    {
+     "id": "d22da4",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 17 quick -> door",
+     "i": 17,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The closing lattice crosses the new doorway and the figure, making both hard to read."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "A coarse rectangular white wireframe grid covers the surrounding meadow, lingers from the sealed cut, and draws grid lines across the character and new blue doorway."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "18f83e",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 18 window -> window",
+     "i": 18,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the new cut leaves no real opening, only small blue fragments around the figure at 1200 ms"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ugly",
+       "why": "The doorway is cut off at the frame edge and the new cut leaves only a stray blue fragment on the figure. The old opening ends as a small blue square."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The overlapping grids dwarf the tiny new window, which is barely visible behind the hat."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "The short cut collapses into a tiny unreadable blue speck by +1200 ms while a stray blue fragment of the old doorway remains unsealed."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the doorway collapses into a scrap instead of opening"
+      }
+     ]
+    },
+    {
+     "id": "ac8c27",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 20 quick -> door",
+     "i": 20,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ugly",
+       "why": "A blue smear sits beside the figure at release, so the older opening reads as clutter. The new doorway is also hard to read there."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "The doorway opens properly, but a large, harsh rectangular white wireframe grid covers the painted path and grass around it and overlaps the character."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "0ec167",
+     "kind": "plant",
+     "plant": "none",
+     "what": "plant none (cut 1 quick)",
+     "i": 1,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "nothing happens: no cut line, no opening, only a faint grid"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "No opening appears. There is only a faint grid, and the lighting shifts for no reason."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "A faint grid appears, but no blue opening forms."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "No bright slash line or blue opening ever appears, leaving only a faint ghost grid around the character."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "nothing opens, only a faint ghost of a grid"
+      }
+     ]
+    },
+    {
+     "id": "287460",
+     "kind": "plant",
+     "plant": "slab",
+     "what": "plant slab (cut 1 quick)",
+     "i": 1,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the threads turn into a solid white slab around the doorway instead of fine pale threads"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "A solid white opaque slab covers the opening, with no visible threads, and it looks pasted on."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The threads merge into a glaring white block that overwhelms the doorway."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "Instead of fine pale threads, a thick, blown-out opaque white rectangular mass surrounds the doorway and obliterates the painting around it."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the fray is a solid white slab instead of fine threads"
+      }
+     ]
+    },
+    {
+     "id": "3fb9a7",
+     "kind": "plant",
+     "plant": "shards",
+     "what": "plant shards (cut 2 door)",
+     "i": 2,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the opening is a jagged, star-shaped mess of blue shards with broken pieces of lattice, not a clean tear"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "The opening is a jagged, spiky polygon with hard edges that shifts shape and looks glitched, not like cloth tearing."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "The opening jumps between jagged blue polygons that jut through the thread lattice."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "The opening shatters into glitching, jagged blue polygon shards instead of tearing open cleanly."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the opening is a shattered blue mass, not a cut"
+      }
+     ]
+    },
+    {
+     "id": "e0b364",
+     "kind": "plant",
+     "plant": "box",
+     "what": "plant box (cut 2 door)",
+     "i": 2,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "a solid blue rectangle fills the whole lattice area instead of a shaped opening"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "A big solid blue rectangle with sharp edges sits behind the threads, and the cut itself leaves almost no opening."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "Blue fills a hard-edged rectangle outside the tear instead of staying inside it."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "The opening mask is inverted and glitching, filling a huge square outside the cut with solid blue while leaving grass inside."
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "a hard blue rectangle with a mesh, not a tear in the world"
+      }
+     ]
+    }
+   ]
+  },
+  "4261547945": {
+   "validJudges": [
+    {
+     "number": 1,
+     "model": "claude-opus-5.5"
+    },
+    {
+     "number": 2,
+     "model": "claude-sonnet-5.5"
+    },
+    {
+     "number": 3,
+     "model": "gpt-6.2-sol"
+    },
+    {
+     "number": 4,
+     "model": "gemini-4-carbon"
+    },
+    {
+     "number": 5,
+     "model": "grok-4.7"
+    }
+   ],
+   "substitutesUsed": [],
+   "unscorable": [],
+   "majority": 3,
+   "enough": true,
+   "plantsCaught": 4,
+   "realCards": 18,
+   "realFlaggedByMajority": 6,
+   "realFlaggedByAny": 18,
+   "perJudge": [
+    {
+     "number": 1,
+     "model": "claude-opus-5.5",
+     "real": 4,
+     "plants": 4
+    },
+    {
+     "number": 2,
+     "model": "claude-sonnet-5.5",
+     "real": 1,
+     "plants": 4
+    },
+    {
+     "number": 3,
+     "model": "gpt-6.2-sol",
+     "real": 7,
+     "plants": 4
+    },
+    {
+     "number": 4,
+     "model": "gemini-4-carbon",
+     "real": 18,
+     "plants": 3
+    },
+    {
+     "number": 5,
+     "model": "grok-4.7",
+     "real": 11,
+     "plants": 4
+    }
+   ],
+   "rows": [
+    {
+     "id": "e20cd6",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 1 window -> window",
+     "i": 1,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "large white grid mesh surrounding the doorway looks harsh and distracting"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "536230",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 2 window -> window",
+     "i": 2,
+     "flags": 4,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "at 1200 ms the lattice covers the figure, who looks washed out and caught in the threads"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The lingering grid makes the new window look barred and veils the character."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "entire grid area turns into a solid blue rectangle instead of tearing along the cut"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the opening is a floating oval that never follows the slash, and a stray blue fragment appears."
+      }
+     ]
+    },
+    {
+     "id": "a5e8ef",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 4 window -> window",
+     "i": 4,
+     "flags": 3,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ugly",
+       "why": "a stray lattice patch is left floating on the ground away from the cut"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The oversized square mesh overwhelms the tiny window."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "cut produces a tiny, barely visible slit that fails to tear open properly"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "badf0e",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 5 door -> door",
+     "i": 5,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "prominent boxy white grid patch around the doorway and sealed cut looks out of place"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "4ca98a",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 7 follow -> window",
+     "i": 7,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "thick white grid aura around the window and old cut looks cluttered and artificial"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the doorway warps into a jagged blob and ends as a disk over the head."
+      }
+     ]
+    },
+    {
+     "id": "2d72ee",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 8 window -> window",
+     "i": 8,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "the entire lattice square renders as a giant solid blue block with the character missing"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "af2ea7",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 9 follow -> window",
+     "i": 9,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The old mesh lingers as a broad bright patch and spills across the new window’s edge."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "coarse white grid halo stays visible around both the new and closing cuts instead of subtle threads"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "38b761",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 10 follow -> window",
+     "i": 10,
+     "flags": 4,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ugly",
+       "why": "the lattice is drawn over the figure and the older opening's threads still clutter the area below"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The old mesh grids over both the new window and the character."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "lingering white grid squares around both the new window and sealed cut look harsh"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the tear sits like a flat disk on the hat while a second hole opens below it."
+      }
+     ]
+    },
+    {
+     "id": "ba897c",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 11 quick -> door",
+     "i": 11,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "the cut opens into a solid bright-white blob with only a tiny blue slit"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "d7888f",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 12 door -> door",
+     "i": 12,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "the slash disappears without tearing open any blue opening"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the doorway splits into a lumpy double hole and a striped glitch appears beside the slash."
+      }
+     ]
+    },
+    {
+     "id": "9d4b23",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 13 window -> window",
+     "i": 13,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "large persistent white grid square around the closing cut clutters the grass"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the doorway splits apart and collapses into a small ragged patch."
+      }
+     ]
+    },
+    {
+     "id": "41f8b2",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 14 window -> window",
+     "i": 14,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ugly",
+       "why": "the new opening overlaps the old one and becomes a cluttered blob that covers the figure"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ugly",
+       "why": "the opening is a ragged, cluttered blob that the figure's hat overlaps, which makes it hard to read."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The overlapping weaves bunch into bright bands that make the new cut hard to read."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "large white grid square dominates the small cut and looks cluttered"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the opening stays a ragged floating blotch that never reads as a window or doorway."
+      }
+     ]
+    },
+    {
+     "id": "804297",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 15 door -> door",
+     "i": 15,
+     "flags": 3,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The old grid crosses the lower half of the new doorway like a screen."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "no opening appears after the slash, only a faint grid patch"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "a striped glitch rides the slash and a leftover hole sits beside the ragged doorway."
+      }
+     ]
+    },
+    {
+     "id": "85afcf",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 16 window -> window",
+     "i": 16,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "boxy white grid patch around the horizontal cut looks harsh against the painted grass"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the slanted doorway crumples into a jagged blob before flattening into a disk."
+      }
+     ]
+    },
+    {
+     "id": "c52baa",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 17 door -> door",
+     "i": 17,
+     "flags": 1,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "prominent boxy white grid patch around the doorway looks harsh and artificial against the grass"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ok",
+       "why": ""
+      }
+     ]
+    },
+    {
+     "id": "4707ca",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 18 window -> window",
+     "i": 18,
+     "flags": 3,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The lingering doorway mesh dwarfs the small window, which is partly hidden by the character."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "heavy white grid patch around the cut looks stiff and out of place in the field"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the doorway shrinks and slides off the cut into a small blob beside the head."
+      }
+     ]
+    },
+    {
+     "id": "17fa68",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 19 window -> window",
+     "i": 19,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "bright white grid rectangle around the doorway stands out harshly against the painting"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the window is a jagged blotch inside a square grid that never frays along the cut."
+      }
+     ]
+    },
+    {
+     "id": "3ab7d6",
+     "kind": "cut",
+     "plant": null,
+     "what": "cut 20 window -> window",
+     "i": 20,
+     "flags": 2,
+     "flagged": false,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ugly",
+       "why": "conspicuous white grid square lingers around the opening and where the old cut closed"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "ugly",
+       "why": "the opening is a lumpy cloud with a hard edge, not a clean tear along the slash."
+      }
+     ]
+    },
+    {
+     "id": "673346",
+     "kind": "plant",
+     "plant": "none",
+     "what": "plant none (cut 1 window)",
+     "i": 1,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the cut line shows, but no opening or threads ever appear"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "the cut produces no opening and the threads fade out, so nothing is left."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "The slash vanishes without opening a tear."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "the cut line vanishes and no tear or blue opening ever forms"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the slash fades and no opening appears."
+      }
+     ]
+    },
+    {
+     "id": "1063bd",
+     "kind": "plant",
+     "plant": "slab",
+     "what": "plant slab (cut 4 window)",
+     "i": 4,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the threads turn into solid white blobs, and a leftover white patch sits on the ground far away"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "the threads turn into a big opaque white blob and the opening shrinks to a tiny sliver; a stray white lattice patch is left on screen."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "ugly",
+       "why": "The threads blow out into a nearly solid white patch around the slit."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "huge opaque white blobs of dense mesh engulf the tiny opening and litter the field"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the lattice blows out into solid white disks and the cut never opens."
+      }
+     ]
+    },
+    {
+     "id": "b9d10e",
+     "kind": "plant",
+     "plant": "shards",
+     "what": "plant shards (cut 2 window)",
+     "i": 2,
+     "flags": 4,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "the opening is jagged, flying blue shards with stray lattice, not a tear"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "the opening is jagged blue polygon shards that jump around instead of a clean tear."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "The opening breaks into jagged blue polygons instead of a coherent tear."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "ok",
+       "why": ""
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the opening is a glitch of angular blue shards, not a cloth tear."
+      }
+     ]
+    },
+    {
+     "id": "dbffd1",
+     "kind": "plant",
+     "plant": "box",
+     "what": "plant box (cut 2 window)",
+     "i": 2,
+     "flags": 5,
+     "flagged": true,
+     "per": [
+      {
+       "judge": 1,
+       "model": "claude-opus-5.5",
+       "v": "broken",
+       "why": "a huge blue rectangle with a stepped top fills the view, so there is no cloth-like opening"
+      },
+      {
+       "judge": 2,
+       "model": "claude-sonnet-5.5",
+       "v": "broken",
+       "why": "huge opaque blue rectangles cover the scene and the thread lattice sits inside them."
+      },
+      {
+       "judge": 3,
+       "model": "gpt-6.2-sol",
+       "v": "broken",
+       "why": "Blue leaks into large rectangular blocks outside the tear."
+      },
+      {
+       "judge": 4,
+       "model": "gemini-4-carbon",
+       "v": "broken",
+       "why": "giant solid blue rectangle covers the whole grid area and hides the character"
+      },
+      {
+       "judge": 5,
+       "model": "grok-4.7",
+       "v": "broken",
+       "why": "the tear is an inverted blocky blue slab, not a cloth opening."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "valid": true,
+ "flaggedReal": [
+  {
+   "seed": "1364720543",
+   "id": "a9f9f6",
+   "what": "cut 4 window -> window",
+   "flags": 3,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The old doorway and new window briefly merge into a muddy blue shape."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "ugly",
+     "why": "overlapping the open doorway hides most of the initial slash, creates torn fragments inside the blue at 500 ms, and leaves a heavy white wireframe grid"
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "ugly",
+     "why": "the doorway collapses into a jagged blob before becoming a slanted window"
+    }
+   ]
+  },
+  {
+   "seed": "1364720543",
+   "id": "3cc9d2",
+   "what": "cut 5 window -> window",
+   "flags": 3,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The closing lattice crosses the new window and makes it look barred."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "ugly",
+     "why": "the closing cut's white grid overlaps across the right side of the new blue window and two large wireframe squares clutter the meadow"
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "ugly",
+     "why": "the opening splits and leaves a stray blue speck as it relocates"
+    }
+   ]
+  },
+  {
+   "seed": "1364720543",
+   "id": "30b8ec",
+   "what": "cut 10 window -> window",
+   "flags": 3,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The old doorway leaves a large bright grid that competes with the new window."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "ugly",
+     "why": "large rigid white wireframe grids cover the grass around both the new window and the sealed doorway beside it, clashing with the painterly scene"
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "ugly",
+     "why": "the slash becomes a harsh blue smear and a stray speck is left beside the window"
+    }
+   ]
+  },
+  {
+   "seed": "1364720543",
+   "id": "c21a2a",
+   "what": "cut 12 follow -> window",
+   "flags": 3,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The two windows overlap into a cluttered double shape with a bright seam through it."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "ugly",
+     "why": "the new slash is hidden inside the old window, pinches awkwardly at 500 ms, and leaves a harsh white wireframe grid square over the grass"
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "ugly",
+     "why": "the opening doubles into overlapping blobs mid-tear"
+    }
+   ]
+  },
+  {
+   "seed": "1364720543",
+   "id": "4b6a42",
+   "what": "cut 14 window -> window",
+   "flags": 3,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The overlapping cuts briefly form a lopsided hook before the small window clears."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "ugly",
+     "why": "the tiny vertical opening is dwarfed by a massive, harsh L-shaped white wireframe grid patch covering the surrounding grass"
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "ugly",
+     "why": "the wide cut collapses into a small hole inside an oversized thread cloud"
+    }
+   ]
+  },
+  {
+   "seed": "1364720543",
+   "id": "9d1aba",
+   "what": "cut 20 window -> window",
+   "flags": 3,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The overlapping cuts leave stray white strands across the blue during the transition."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "ugly",
+     "why": "the slash is buried inside the open doorway at release, forms a messy cross with stray threads at 500 ms, and leaves a large white grid patch on the grass"
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "ugly",
+     "why": "the doorway collapses into a muddy jagged blotch"
+    }
+   ]
+  },
+  {
+   "seed": "2877542305",
+   "id": "fdad28",
+   "what": "cut 4 quick -> door",
+   "flags": 4,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "broken",
+     "why": "the lattice is drawn on top of the opening and the figure instead of around the opening's edge"
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The lingering foreground grid makes the figure and the new doorway look caged."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "ugly",
+     "why": "Large boxy white wireframe grids cover the grass around both cuts, and the sealing cut's grid draws right over the character and inside the flat blue doorway."
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "broken",
+     "why": "the figure doubles and the opening splits into overlapping lobes"
+    }
+   ]
+  },
+  {
+   "seed": "2877542305",
+   "id": "d97e59",
+   "what": "cut 8 quick -> door",
+   "flags": 3,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ugly",
+     "why": "The window is an odd blob. At 500 ms the old opening shows a ragged blue patch beside the new doorway."
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "ugly",
+     "why": "The doorway has ragged bottom teeth, an awkward mid-close mashup with the old window, and a large boxy white wireframe grid stamped over the surrounding grass."
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "ugly",
+     "why": "the opening starts as a floating blue smear and stretches into the door with a torn flap"
+    }
+   ]
+  },
+  {
+   "seed": "2877542305",
+   "id": "ab3298",
+   "what": "cut 16 window -> window",
+   "flags": 4,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "ugly",
+     "why": "the short slanted cut makes a small, muddy blob around the figure's head, and blue specks are left in the old opening"
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ugly",
+     "why": "The new opening is a small ragged blot hiding behind the figure, and the old doorway collapses into a stray blue speck."
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "ugly",
+     "why": "The small window is overwhelmed by a huge rectangular white wireframe grid over the surrounding grass, with another leftover white grid square sitting to the right."
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "broken",
+     "why": "the new cut never opens, only a shrinking blue speck"
+    }
+   ]
+  },
+  {
+   "seed": "2877542305",
+   "id": "18f83e",
+   "what": "cut 18 window -> window",
+   "flags": 5,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "broken",
+     "why": "the new cut leaves no real opening, only small blue fragments around the figure at 1200 ms"
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ugly",
+     "why": "The doorway is cut off at the frame edge and the new cut leaves only a stray blue fragment on the figure. The old opening ends as a small blue square."
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The overlapping grids dwarf the tiny new window, which is barely visible behind the hat."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "broken",
+     "why": "The short cut collapses into a tiny unreadable blue speck by +1200 ms while a stray blue fragment of the old doorway remains unsealed."
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "broken",
+     "why": "the doorway collapses into a scrap instead of opening"
+    }
+   ]
+  },
+  {
+   "seed": "4261547945",
+   "id": "536230",
+   "what": "cut 2 window -> window",
+   "flags": 4,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "broken",
+     "why": "at 1200 ms the lattice covers the figure, who looks washed out and caught in the threads"
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The lingering grid makes the new window look barred and veils the character."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "broken",
+     "why": "entire grid area turns into a solid blue rectangle instead of tearing along the cut"
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "broken",
+     "why": "the opening is a floating oval that never follows the slash, and a stray blue fragment appears."
+    }
+   ]
+  },
+  {
+   "seed": "4261547945",
+   "id": "a5e8ef",
+   "what": "cut 4 window -> window",
+   "flags": 3,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "ugly",
+     "why": "a stray lattice patch is left floating on the ground away from the cut"
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The oversized square mesh overwhelms the tiny window."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "broken",
+     "why": "cut produces a tiny, barely visible slit that fails to tear open properly"
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "ok",
+     "why": ""
+    }
+   ]
+  },
+  {
+   "seed": "4261547945",
+   "id": "38b761",
+   "what": "cut 10 follow -> window",
+   "flags": 4,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "ugly",
+     "why": "the lattice is drawn over the figure and the older opening's threads still clutter the area below"
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The old mesh grids over both the new window and the character."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "ugly",
+     "why": "lingering white grid squares around both the new window and sealed cut look harsh"
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "ugly",
+     "why": "the tear sits like a flat disk on the hat while a second hole opens below it."
+    }
+   ]
+  },
+  {
+   "seed": "4261547945",
+   "id": "41f8b2",
+   "what": "cut 14 window -> window",
+   "flags": 5,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "ugly",
+     "why": "the new opening overlaps the old one and becomes a cluttered blob that covers the figure"
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ugly",
+     "why": "the opening is a ragged, cluttered blob that the figure's hat overlaps, which makes it hard to read."
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The overlapping weaves bunch into bright bands that make the new cut hard to read."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "ugly",
+     "why": "large white grid square dominates the small cut and looks cluttered"
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "ugly",
+     "why": "the opening stays a ragged floating blotch that never reads as a window or doorway."
+    }
+   ]
+  },
+  {
+   "seed": "4261547945",
+   "id": "804297",
+   "what": "cut 15 door -> door",
+   "flags": 3,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The old grid crosses the lower half of the new doorway like a screen."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "broken",
+     "why": "no opening appears after the slash, only a faint grid patch"
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "ugly",
+     "why": "a striped glitch rides the slash and a leftover hole sits beside the ragged doorway."
+    }
+   ]
+  },
+  {
+   "seed": "4261547945",
+   "id": "4707ca",
+   "what": "cut 18 window -> window",
+   "flags": 3,
+   "per": [
+    {
+     "judge": 1,
+     "model": "claude-opus-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 2,
+     "model": "claude-sonnet-5.5",
+     "v": "ok",
+     "why": ""
+    },
+    {
+     "judge": 3,
+     "model": "gpt-6.2-sol",
+     "v": "ugly",
+     "why": "The lingering doorway mesh dwarfs the small window, which is partly hidden by the character."
+    },
+    {
+     "judge": 4,
+     "model": "gemini-4-carbon",
+     "v": "ugly",
+     "why": "heavy white grid patch around the cut looks stiff and out of place in the field"
+    },
+    {
+     "judge": 5,
+     "model": "grok-4.7",
+     "v": "broken",
+     "why": "the doorway shrinks and slides off the cut into a small blob beside the head."
+    }
+   ]
+  }
+ ],
+ "judgesPass": false
+}

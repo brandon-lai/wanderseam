@@ -1,0 +1,24 @@
+c21a2a: ugly - the new slash is hidden inside the old window, pinches awkwardly at 500 ms, and leaves a harsh white wireframe grid square over the grass
+2a28a8: ugly - large rigid white graph-paper grids cover the intact grass around both the new window and the closing cut, looking out of place in the painting
+7cd012: ugly - overlapping the old window creates a blobby transition and leaves a wide, stark white wireframe grid stamped across the painted grass
+eb1b2a: broken - the opening explodes into chaotic, jagged blue polygon shards and warped grid triangles
+b4d7ea: ugly - slicing through the old window forms a lumpy cross at 500 ms and leaves a prominent rectangular white wireframe grid over the surrounding grass
+3cc9d2: ugly - the closing cut's white grid overlaps across the right side of the new blue window and two large wireframe squares clutter the meadow
+b10da0: ugly - the cut merges clumsily with the closing oval at 500 ms and sits inside a harsh rectangular white wireframe grid on the grass
+4c63da: ugly - cutting almost directly over the old window barely reads as a new slash and leaves a heavy double-bright white grid square on the grass
+feca59: ugly - the doorway opens cleanly, but a large rigid white wireframe grid covers the untouched grass around it and lingers at the old cut to the right
+9d1aba: ugly - the slash is buried inside the open doorway at release, forms a messy cross with stray threads at 500 ms, and leaves a large white grid patch on the grass
+a9f9f6: ugly - overlapping the open doorway hides most of the initial slash, creates torn fragments inside the blue at 500 ms, and leaves a heavy white wireframe grid
+3fac1f: ugly - both the new window and the sealed cut to the lower-right leave stark rectangular white graph-paper grids stamped onto the painted hillside
+858b5e: ugly - the doorway shape works well, but a wide rectangular white wireframe grid remains visible over the intact grass on both sides of the opening
+e3bf54: ugly - the upright slash is hidden inside the existing window at release, forms awkward side wings at 500 ms, and leaves a glaring white grid square on the grass
+a2e361: ugly - a stark white wireframe grid surrounds the new window while an empty graph-paper square from the closed cut lingers prominently on the grass to the left
+4ddf15: ugly - cutting directly over the open doorway barely registers as a new cut and leaves a bright double-stacked white wireframe grid over the grass
+8d42c5: broken - the entire rectangular patch around the cut fills with solid flat blue instead of only showing blue inside the torn doorway
+4b6a42: ugly - the tiny vertical opening is dwarfed by a massive, harsh L-shaped white wireframe grid patch covering the surrounding grass
+51ec58: ugly - the closing and opening windows stack into a cluttered double shape at 500 ms and sit inside an oversized white graph-paper grid on the hillside
+30b8ec: ugly - large rigid white wireframe grids cover the grass around both the new window and the sealed doorway beside it, clashing with the painterly scene
+7d3e83: ugly - the thread lattice blows out into a harsh, nearly solid opaque white block obliterating the grass around both the doorway and the closed cut
+b8401d: broken - the bright slash line disappears after release and no tear or opening ever appears
+6896c1: ugly - cutting inside the existing doorway produces almost no visible slash or opening motion and leaves a heavy rectangular white grid over the grass
+e185cd: ugly - the side-by-side doorways split awkwardly at 500 ms and leave a wide, stark white wireframe grid square stamped over the painted meadow

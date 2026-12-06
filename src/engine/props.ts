@@ -16,8 +16,9 @@ import { visibilityCPU, type Occluders } from "./shadow";
 // vertex, or per wall stone), since the tree and these props stand still.
 
 const TILE = 160;
+const CAST_CELL = 32; // metres per wall cell (the fine pebble, and the shadow)
 const TREE_SHADE = 60; // metres from the trunk within which the tree's shadow is baked
-const LOD_NEAR = 90; // metres from the camera to a wall tile's nearest stone before it draws the coarse pebble
+const LOD_NEAR = 30; // metres from the camera to a wall cell's nearest stone within which it draws the fine pebble
 
 type Part = { geo: THREE.BufferGeometry; color: Rgb };
 
@@ -104,19 +105,19 @@ function concat(geos: THREE.BufferGeometry[], names: string[]): THREE.BufferGeom
   return out;
 }
 
-const tileOf = (x: number, z: number) => `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
-
-function byTile<V>(items: V[], at: (v: V) => [number, number]): Map<string, V[]> {
+/** Group items by the square cell of `size` metres their xz falls in. */
+function byCell<V>(items: V[], at: (v: V) => [number, number], size: number): Map<string, V[]> {
   const m = new Map<string, V[]>();
   for (const it of items) {
     const [x, z] = at(it);
-    const k = tileOf(x, z);
+    const k = `${Math.floor(x / size)},${Math.floor(z / size)}`;
     const l = m.get(k);
     if (l) l.push(it);
     else m.set(k, [it]);
   }
   return m;
 }
+const byTile = <V>(items: V[], at: (v: V) => [number, number]) => byCell(items, at, TILE);
 
 /**
  * A rock painted in planes, the way a painter blocks one in: a sphere cut by the
@@ -159,9 +160,22 @@ export function rockGeometry(rock: Rock): THREE.BufferGeometry {
     let val: number;
     if (o >= 0 && owner[t + 1] === o && owner[t + 2] === o) val = pl[o * 5 + 4];
     else {
-      const key = Math.round(nrm.getX(t) * 3) * 73 + Math.round(nrm.getY(t) * 3) * 19 + Math.round(nrm.getZ(t) * 3) * 7;
-      val = (((Math.sin(key * 12.9898) * 43758.5453) % 1) + 1) % 1;
-      val = val * 2 - 1;
+      // A chamfer takes the mean of the planes it joins: a value of its own made each small
+      // triangle read as a polygon facet (gemini-4-carbon, Phase 1 recheck).
+      let sum = 0;
+      let n = 0;
+      for (let j = 0; j < 3; j++) {
+        const oj = owner[t + j];
+        if (oj >= 0) {
+          sum += pl[oj * 5 + 4];
+          n++;
+        }
+      }
+      if (n > 0) val = sum / n;
+      else {
+        const key = Math.round(nrm.getX(t) * 3) * 73 + Math.round(nrm.getY(t) * 3) * 19 + Math.round(nrm.getZ(t) * 3) * 7;
+        val = ((((Math.sin(key * 12.9898) * 43758.5453) % 1) + 1) % 1) * 2 - 1;
+      }
     }
     facet[t] = facet[t + 1] = facet[t + 2] = val;
   }
@@ -288,12 +302,25 @@ export function rockMaterial(s: Shared, deps: RockDeps, name: string, opts: { ao
   // blue-grey rather than teal; bluer as the plane turns toward the sky.
   const cool = stone.mul(T.mix(T.vec3(1.16, 0.55, 0.56), T.vec3(0.98, 0.62, 0.8), up));
   const lit = T.mix(warm, c3(recipe.grassLit[1]), moss.mul(0.6)).mul(k);
-  // In shade the sides fall well below the sky-facing top, so the stone sits down into the
-  // shadow with the meadow instead of glowing grey out of it.
-  const shade = T.mix(cool, c3(recipe.grassDeep[2]), moss.mul(0.55))
-    .mul(k)
+  // In shade the sides fall below the sky-facing top, so the stone sits down into the
+  // shadow with the meadow instead of glowing grey out of it; but only so far: a side
+  // stated as one dark slate plane read as a hole at 100 m (the Phase 1 gate). The sides
+  // take the sunlit meadow's bounce and keep their planes and strokes.
+  const kShade = T.float(1).add(facet.mul(0.3)).add(tri.mul(0.5));
+  const bounce = T.smoothstep(0.45, -0.2, nw.y).mul(0.3);
+  // The lift: part of the side is the sky's cool light itself, red-heavy like the cool
+  // stone so that under the recipe's cyan shadow colour it lands on a blue-grey, not teal.
+  const sideCol = T.mix(T.mix(cool, c3(recipe.grassDeep[2]), moss.mul(0.55)), c3(recipe.grassLit[0]).mul(0.8), bounce);
+  // With distance the brush merges a wall's stones and gaps into one band, so the band is
+  // lifted further, or it reads as a ditch at 50 m and more.
+  const far = T.smoothstep(15, 150, T.length(pw.sub(T.cameraPosition)));
+  // Red-heavy, as the cool stone is, so under the cyan shadow colour it lands on a grey-green
+  // and not on the blue of water.
+  const farCol = T.vec3(1.45, 0.88, 0.55);
+  const shade = T.mix(T.mix(sideCol, T.vec3(0.95, 0.56, 0.52), 0.38), farCol, far.mul(0.5))
+    .mul(kShade)
     .mul(T.float(1).add(turn.mul(0.22)))
-    .mul(T.mix(0.62, 1.04, T.smoothstep(-0.15, 0.85, nw.y)));
+    .mul(T.mix(0.8, 1.04, T.smoothstep(-0.15, 0.85, nw.y)));
   return makeSurface(s, {
     name,
     lit,
@@ -303,6 +330,7 @@ export function rockMaterial(s: Shared, deps: RockDeps, name: string, opts: { ao
     vis: T.attribute("vis", "float").mul(deps.sunAt ? deps.sunAt(pw, nw) : 1),
     ao: opts.ao ?? T.attribute("ao", "float"),
     form: 0.5,
+    edgeBreak: tri.mul(0.4),
   });
 }
 
@@ -323,8 +351,9 @@ function gateLeaf(b: Box): THREE.BufferGeometry[] {
 
 export type PropDeps = RockDeps;
 
-/** treeOcc: only the tree's occluders, so no prop shadows itself. */
-export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: PropDeps) {
+/** treeOcc: only the tree's occluders, so no prop shadows itself. `slice` is awaited between
+ *  pieces of the build, so the page can yield to the browser (main.ts, the handover). */
+export async function createProps(world: World, treeOcc: Occluders, s: Shared, deps: PropDeps, slice: () => Promise<void> = async () => {}) {
   const { recipe } = s;
   const sun: Vec3 = [s.sunDir.x, s.sunDir.y, s.sunDir.z];
   const tree = world.tree.base;
@@ -336,10 +365,13 @@ export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: P
   // Stone. The rocks are merged by tile. The walls run to tens of thousands of stones, each
   // a scaled, turned copy of one pebble, so they are instances: copied out, they were ten
   // million vertices and a second of main thread, and as instances each stone is 22 floats.
-  // Tiles beyond LOD_NEAR draw a coarser pebble (update() picks, each frame).
+  // Tiles and cells pick a coarser pebble with distance (update(), each frame).
   const stone = rockMaterial(s, deps, "stone");
   const rocks: { geo: THREE.BufferGeometry; x: number; z: number }[] = [];
-  for (const r of world.rocks) rocks.push({ geo: rockGeometry(r), x: r.c[0], z: r.c[2] });
+  for (const r of world.rocks) {
+    rocks.push({ geo: rockGeometry(r), x: r.c[0], z: r.c[2] });
+    await slice();
+  }
   let stoneVerts = 0;
   for (const [key, list] of byTile(rocks, (v) => [v.x, v.z])) {
     const geo = concat(
@@ -352,33 +384,47 @@ export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: P
     mesh.name = `stone:${key}`;
     group.add(mesh);
     casters.push(mesh);
+    await slice();
   }
 
   const set: StoneSet = { matrices: [], facet: [], foot: [], top: [] };
   const wallRng = rng.fork("walls");
-  for (const l of world.walls) wallStones(l, wallRng, set);
+  for (const l of world.walls) {
+    wallStones(l, wallRng, set);
+    await slice();
+  }
   const foot = T.attribute("foot", "vec2");
-  const wallMat = rockMaterial(s, deps, "wall", { ao: T.clamp(T.positionWorld.y.sub(foot.x).mul(foot.y), 0.3, 1) });
+  const wallMat = rockMaterial(s, deps, "wall", {
+    ao: T.max(
+      T.clamp(T.positionWorld.y.sub(foot.x).mul(foot.y), 0.3, 1),
+      T.smoothstep(15, 150, T.length(T.positionWorld.sub(T.cameraPosition))).mul(0.85),
+    ),
+  });
   const pebbles = [pebble(1), pebble(0)];
-  const lods: { near: THREE.InstancedMesh; far: THREE.InstancedMesh; center: THREE.Vector3; radius: number }[] = [];
   const stoneCount = set.facet.length;
   const ids: number[] = [];
-  for (let i = 0; i < stoneCount; i++) ids.push(i);
-  for (const [key, list] of byTile(ids, (i) => [set.top[i * 3], set.top[i * 3 + 2]])) {
+  const visAll = new Float32Array(stoneCount).fill(1);
+  for (let i = 0; i < stoneCount; i++) {
+    ids.push(i);
+    const tx = set.top[i * 3];
+    const ty = set.top[i * 3 + 1];
+    const tz = set.top[i * 3 + 2];
+    if ((tx - tree[0]) ** 2 + (tz - tree[2]) ** 2 < TREE_SHADE * TREE_SHADE) visAll[i] = visibilityCPU(treeOcc, [tx, ty + 0.05, tz], sun);
+    if (i % 4096 === 4095) await slice();
+  }
+  /** One set of instances, and a mesh of it per pebble (index 0 the fine one, 1 the coarse). */
+  const instances = (list: number[], lodsWanted: number[], name: string) => {
     const n = list.length;
     const matrices = new Float32Array(n * 16);
     const facet = new Float32Array(n);
     const footA = new Float32Array(n * 2);
-    const vis = new Float32Array(n).fill(1);
+    const vis = new Float32Array(n);
     list.forEach((id, j) => {
       for (let k = 0; k < 16; k++) matrices[j * 16 + k] = set.matrices[id * 16 + k];
       facet[j] = set.facet[id];
       footA[j * 2] = set.foot[id * 2];
       footA[j * 2 + 1] = set.foot[id * 2 + 1];
-      const tx = set.top[id * 3];
-      const ty = set.top[id * 3 + 1];
-      const tz = set.top[id * 3 + 2];
-      if ((tx - tree[0]) ** 2 + (tz - tree[2]) ** 2 < TREE_SHADE * TREE_SHADE) vis[j] = visibilityCPU(treeOcc, [tx, ty + 0.05, tz], sun);
+      vis[j] = visAll[id];
     });
     const instanceMatrix = new THREE.InstancedBufferAttribute(matrices, 16);
     const attrs = {
@@ -386,29 +432,59 @@ export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: P
       foot: new THREE.InstancedBufferAttribute(footA, 2),
       vis: new THREE.InstancedBufferAttribute(vis, 1),
     };
-    const [near, far] = pebbles.map((p, lod) => {
+    return lodsWanted.map((lod) => {
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", p.getAttribute("position"));
-      geo.setAttribute("normal", p.getAttribute("normal"));
-      for (const [name, a] of Object.entries(attrs)) geo.setAttribute(name, a);
+      geo.setAttribute("position", pebbles[lod].getAttribute("position"));
+      geo.setAttribute("normal", pebbles[lod].getAttribute("normal"));
+      for (const [k, a] of Object.entries(attrs)) geo.setAttribute(k, a);
       const mesh = new THREE.InstancedMesh(geo, wallMat, n);
       mesh.instanceMatrix = instanceMatrix;
       mesh.computeBoundingSphere();
-      mesh.name = `wall:${key}:${lod ? "far" : "near"}`;
+      mesh.name = `wall:${name}:${lod ? "coarse" : "fine"}`;
       group.add(mesh);
       return mesh;
     });
-    far.visible = false;
-    stoneVerts += n * pebbles[0].attributes.position.count;
-    casters.push(near);
-    lods.push({ near, far, center: near.boundingSphere!.center.clone(), radius: near.boundingSphere!.radius });
+  };
+  // Each 160 m tile draws its stones as one mesh of the coarse pebble while it is all far
+  // from the camera. Within LOD_NEAR of it, the tile splits into cells of CAST_CELL metres
+  // and each cell draws the fine pebble only while its own nearest stone is within LOD_NEAR.
+  // The cells' coarse meshes also cast the walls' shadow, so the shadow pass culls to its
+  // window by the cell; a coarse stone sits inside its fine one, so it never shades the
+  // stone it stands for.
+  type Cell = { fine: THREE.InstancedMesh; coarse: THREE.InstancedMesh; center: THREE.Vector3; radius: number };
+  const tiles: { whole: THREE.InstancedMesh; cells: Cell[]; center: THREE.Vector3; radius: number }[] = [];
+  const castMat = new THREE.MeshBasicNodeMaterial();
+  for (const [key, list] of byTile(ids, (i) => [set.top[i * 3], set.top[i * 3 + 2]])) {
+    const [whole] = instances(list, [1], key);
+    const cells: Cell[] = [];
+    for (const [ck, cl] of byCell(list, (i) => [set.top[i * 3], set.top[i * 3 + 2]], CAST_CELL)) {
+      const [fine, coarse] = instances(cl, [0, 1], `${key}:${ck}`);
+      fine.visible = coarse.visible = false;
+      cells.push({ fine, coarse, center: fine.boundingSphere!.center.clone(), radius: fine.boundingSphere!.radius });
+      // The caster: the coarse geometry and instances, on no layer of its own, so only its
+      // twin (sunshadow.ts cast()) draws, whichever pebble the cell shows.
+      const cast = new THREE.InstancedMesh(coarse.geometry, castMat, cl.length);
+      cast.instanceMatrix = coarse.instanceMatrix;
+      cast.layers.disableAll();
+      cast.name = `wall:${key}:${ck}:shadow`;
+      group.add(cast);
+      casters.push(cast);
+    }
+    stoneVerts += list.length * pebbles[0].attributes.position.count;
+    tiles.push({ whole, cells, center: whole.boundingSphere!.center.clone(), radius: whole.boundingSphere!.radius });
+    await slice();
   }
-  /** Picks each wall tile's pebble for the camera: the coarse one where the nearest stone is far. */
+  /** Picks each wall tile's and cell's pebble for the camera. */
   const update = (camera: THREE.Camera) => {
-    for (const l of lods) {
-      const far = camera.position.distanceTo(l.center) - l.radius > LOD_NEAR;
-      l.near.visible = !far;
-      l.far.visible = far;
+    const p = camera.position;
+    for (const t of tiles) {
+      const split = p.distanceTo(t.center) - t.radius <= LOD_NEAR;
+      t.whole.visible = !split;
+      for (const c of t.cells) {
+        const near = split && p.distanceTo(c.center) - c.radius <= LOD_NEAR;
+        c.fine.visible = near;
+        c.coarse.visible = split && !near;
+      }
     }
   };
 
@@ -449,6 +525,7 @@ export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: P
     mesh.name = `built:${key}`;
     group.add(mesh);
     casters.push(mesh);
+    await slice();
   }
 
   // The rucksack, the world's one warm accent (PRD rule 4), vertex-coloured: a padded body,
@@ -489,5 +566,5 @@ export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: P
     group.add(mesh);
     casters.push(mesh);
   }
-  return { group, casters, update, stats: { rocks: world.rocks.length, wallStones: stoneCount, wallTiles: lods.length, stoneVerts } };
+  return { group, casters, update, stats: { rocks: world.rocks.length, wallStones: stoneCount, wallTiles: tiles.length, stoneVerts } };
 }

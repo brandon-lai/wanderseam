@@ -1,0 +1,137 @@
+{
+ "seed": 1364720543,
+ "url": "http://localhost:5392/?seed=1364720543&gl=2",
+ "sha": "53e3330",
+ "gl": 2,
+ "reduced": false,
+ "plant": null,
+ "cuts": 20,
+ "startedAt": "2026-12-06T05:52:09.190Z",
+ "load": [
+  {
+   "t": 0,
+   "load": [
+    4,
+    3.74,
+    4.04
+   ]
+  },
+  {
+   "t": 125.391,
+   "load": [
+    4.17,
+    3.96,
+    4.09
+   ]
+  }
+ ],
+ "plan": [
+  "door",
+  "door",
+  "door",
+  "window",
+  "window",
+  "window",
+  "follow",
+  "window",
+  "door",
+  "window",
+  "window",
+  "follow",
+  "follow",
+  "window",
+  "window",
+  "follow",
+  "quick",
+  "door",
+  "door",
+  "window"
+ ],
+ "backend": "WebGL2",
+ "hash": "51336dc3",
+ "end": {
+  "active": null,
+  "healing": null,
+  "threads": 0
+ },
+ "frameStatsHook": {
+  "seconds": 122.051,
+  "frames": 7322,
+  "frameMs": {
+   "median": 16.7,
+   "p95": 16.7,
+   "p99": 16.8,
+   "max": 33.2
+  },
+  "dropped": 1,
+  "simMs": {
+   "median": 0.3,
+   "p95": 0.4,
+   "p99": 0.6,
+   "max": 2.7
+  }
+ },
+ "checks": {
+  "total": 0,
+  "counts": {
+   "nan": 0,
+   "fallThrough": 0,
+   "pastEdge": 0,
+   "stuck": 0,
+   "slopeStand": 0,
+   "slopeTerrain": 0,
+   "slopeClimb": 0,
+   "slopeSlide": 0,
+   "cameraInSolid": 0,
+   "cameraInCanopy": 0,
+   "cameraUnderGround": 0,
+   "figureShare": 0
+  },
+  "extremes": {
+   "maxEdge": 119.658,
+   "maxGroundDeg": 9.666,
+   "maxTerrainDeg": 8.427,
+   "maxClimbExcess": -0.15,
+   "minSlideVy": 0,
+   "minEyeClear": 4.067,
+   "minNearClear": 3.956
+  }
+ },
+ "longTasks": [],
+ "pageErrors": [],
+ "frames": 7322,
+ "frameMs": {
+  "median": 16.7,
+  "p95": 16.7,
+  "p99": 16.8,
+  "max": 33.2,
+  "dropped": 1
+ },
+ "knifeMs": {
+  "median": 0.1,
+  "p95": 0.3,
+  "p99": 0.3,
+  "max": 1.8
+ },
+ "threadsMax": 1000,
+ "nonFinite": 0,
+ "drift": {
+  "first5": {
+   "frameP95": 16.7,
+   "knifeMax": 0.8
+  },
+  "last5": {
+   "frameP95": 16.7,
+   "knifeMax": 0.8
+  }
+ },
+ "seconds": 125.391,
+ "video": {
+  "frames": 3662,
+  "seconds": 122.06666666666666,
+  "err": ""
+ },
+ "screencastFrames": 7329,
+ "cutFails": [],
+ "endFails": []
+}

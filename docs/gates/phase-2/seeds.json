@@ -1,0 +1,17 @@
+{
+ "prereg": "docs/gates/phase-2-preregistration.md",
+ "commit": "a712c17739ceec33b45ca9119dffd2e91ea8d69d",
+ "committedAt": "2026-12-06T02:59:32.000Z",
+ "chain": "52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971",
+ "round": 34574223,
+ "roundTime": "2026-12-06T03:00:33.000Z",
+ "randomness": "30ee9b1ec617321a98d7595b1e1a171bc84af2e7635ee859fdb370d612c759ef",
+ "signature": "999dc9d1cb37b9ec2ebce31e132225610ff7e490159ca16c82048e3bb178e073a6b4bcbeacadc3016628517642b3ee73",
+ "seeds": [
+  1364720543,
+  4261547945,
+  2877542305
+ ],
+ "skipped": [],
+ "drawnAt": "2026-12-06T03:00:35.728Z"
+}

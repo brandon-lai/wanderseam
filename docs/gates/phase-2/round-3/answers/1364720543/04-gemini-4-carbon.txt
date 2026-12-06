@@ -1,0 +1,24 @@
+ba4359: ok
+bfe245: ok
+992320: ok
+43344d: ok
+5e321d: ok
+735936: ok
+4dc2f9: ok
+b291af: ok
+69729e: ok
+caaaa8: ok
+31b68f: broken - the opening and closing cuts tear into jagged, glitching polygonal shards with broken thread geometry
+391ab9: ok
+e0dd92: ok
+b60c28: ok
+7dc63a: ok
+bd7d2b: ok
+b1e52f: broken - the slash line vanishes after release and no opening or threads ever appear
+89742a: ok
+a0620e: ugly - the border is blown out into a thick, harsh solid-white rim instead of fine pale lattice threads
+628cf9: ok
+6116af: ok
+aadc4c: ok
+5f05c6: broken - a large solid-blue rectangular quad leaks across the surrounding grass instead of staying inside the cut
+bc3404: ok

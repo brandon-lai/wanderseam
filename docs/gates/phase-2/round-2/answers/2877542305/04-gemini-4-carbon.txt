@@ -1,0 +1,21 @@
+a7a7c9: ok
+537a2b: ok
+243a82: ok
+a4ce56: broken - the deep-blue fill renders as an unmasked solid rectangle around the entire doorway instead of clipping to the torn opening
+bb841c: ok
+cf8435: ok
+e28cc0: ok
+8aa115: ok
+918a08: ok
+c0c85c: ok
+a1943a: ugly - the lattice threads fuse into a thick, harsh opaque white band around the doorway that looks heavy and out of place in the painting
+3b04c6: ok
+e14387: broken - the opening tears into wildly jagged, spiky blue polygon shards that protrude past misaligned threads
+53a229: ok
+c668aa: broken - the bright cut line disappears after release and no tear, threads or opening ever appear
+7a5403: ok
+a92168: ok
+52c83d: ok
+0ba51f: ugly - the short cut produces a tiny speck of an opening cramped behind the figure's straw hat that is hard to read on screen
+dbab3c: ok
+e128d1: ok

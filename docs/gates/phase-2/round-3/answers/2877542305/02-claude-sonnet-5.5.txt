@@ -1,0 +1,21 @@
+81b430: broken - no new cut or opening appears; only the older door shrinks away
+4abdcb: ok
+7bdbe5: ok
+fc33df: ok
+830aaf: broken - the opening is a jagged, shattered blue shape with no clean threads
+a3aae3: ok
+5ea17a: ok
+cc9148: broken - nothing happens, so no opening appears
+fb290e: ok
+6470b1: ok
+41e691: ok
+09f74c: ok
+96bc3d: ok
+e1cb19: ok
+5509e2: ok
+b436f4: ugly - the opening is wrapped in a solid, opaque white blob instead of fine pale threads
+44856b: ok
+9bb117: ok
+782f4c: ok
+af3693: ok
+ef93dc: broken - a large flat blue rectangle sits over the scene instead of a door-shaped opening

@@ -1,0 +1,21 @@
+53a229: ok
+537a2b: ok
+c0c85c: ok
+dbab3c: ok
+7a5403: ok
+e128d1: ok
+c668aa: broken - the cut shows a line at release, then nothing opens at any later frame.
+a92168: ok
+3b04c6: ok
+918a08: ok
+8aa115: ok
+bb841c: ok
+e14387: broken - the opening is a jagged, shard-shaped blue polygon that doesn't match the cut, and it has no thread lattice.
+a4ce56: broken - a large hard-edged blue rectangle covers the scene and the cut's threads sit inside it, so the opening is misshapen.
+a7a7c9: ok
+cf8435: ok
+0ba51f: ok
+52c83d: ok
+243a82: ok
+a1943a: ugly - a thick opaque white blob covers the opening and hides the threads, which looks harsh and out of place in the painting.
+e28cc0: ok

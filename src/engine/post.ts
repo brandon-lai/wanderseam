@@ -350,7 +350,12 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     const tooth = T.mix(0.35, 1.3, T.smoothstep(-0.4, 0.4, lf2))
       .mul(T.float(1).sub(T.smoothstep(0.012, 0.06, T.abs(shade)).mul(0.7)))
       .mul(T.float(1).sub(T.smoothstep(0.12, 0.32, T.abs(streak.mul(streakAmt))).mul(0.5)));
-    const grain = T.mix(grainTex.g.sub(0.5).mul(0.05), grainTex.r.sub(0.5).mul(0.085).mul(tooth), b);
+    // The tooth shows where paint is thin, as on a real canvas: most in the flat, light
+    // washes (sky, distance) and least in the busy, dark strokes of the near meadow, so the
+    // grain is not one even layer over the frame.
+    const busy = T.smoothstep(0.015, 0.09, T.abs(hx).add(T.abs(hy)));
+    const thin = T.mix(0.55, 1.2, T.smoothstep(0.15, 0.75, lum(paint))).mul(T.float(1).sub(busy.mul(0.45)));
+    const grain = T.mix(grainTex.g.sub(0.5).mul(0.05), grainTex.r.sub(0.5).mul(0.085).mul(tooth), b).mul(thin);
     const n = T.fract(T.sin(T.dot(T.floor(uv.mul(u.size)), T.vec2(12.9898, 78.233))).mul(43758.5453));
     return T.vec4(col.mul(T.float(1).add(grain)).add(n.sub(0.5).div(255)), 1);
   })();

@@ -1,0 +1,22 @@
+9fdf77: ok
+401ff8: ok
+337301: ok
+b078f3: broken - jagged blue shards spray across the figure and ground instead of forming one clean opening
+98c08d: ok
+0e7505: ok
+da0cbc: ok
+d92d48: ok
+fe677e: ok
+0b6715: broken - the cut line shows, then nothing opens: no tear, no threads, no blue
+9fc0f6: ok
+1dd597: ok
+c6ebb5: ok
+1f1cba: ok
+188cf2: ok
+2f7c21: ok
+9c47c8: broken - a big flat blue rectangle fills the area behind the figure, with the threads floating on top of it
+cdf6cd: ok
+c7b07d: ok
+79e2cb: ugly - a thick, blurry white glow surrounds the opening instead of fine threads, so it looks harsh and out of place
+de432c: ok
+cbe3d0: ok

@@ -1,0 +1,21 @@
+606b74: ok
+abecda: broken - nothing happens; no cut line, threads, or opening ever appear
+5ea2a5: ok
+21e5ee: ok
+1a7e87: ok
+0c7363: ok
+f03f42: ok
+f13372: ok
+fcacd3: ok
+958e41: ok
+2d416e: ok
+387819: ok
+14fca0: ok
+51dbf9: ugly - the threads form a thick, heavy opaque white border that looks harsh and out of place in the painting
+f49176: broken - the opening glitches into jagged, misshapen spiky blue shards with largely missing threads
+542f41: ok
+90b4b9: ok
+88cba2: ok
+ce4d3f: ok
+120803: broken - a large solid blue rectangle leaks across the whole bounding box outside the doorway arch
+a39860: ok

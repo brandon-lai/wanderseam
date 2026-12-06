@@ -1,0 +1,24 @@
+05e480: ok
+d63798: ugly - the doorway fills with a thick, opaque white blob and only a thin sliver of blue shows, with no readable threads
+a91947: broken - the cut line appears and then nothing opens
+d62834: broken - a large hard-edged blue rectangle pops in, the threads sit inside it and the opening is the wrong shape
+153320: ok
+bcde5a: ok
+c37844: ok
+466459: ok
+58afb7: ok
+4e3aaa: ok
+ac6d02: ok
+eeba98: ok
+65d9f2: ok
+4e60d6: ok
+faea07: ok
+9cf28f: ok
+42535b: ok
+15cd5e: ok
+b4316a: ok
+4dbfd2: ok
+ffd159: broken - the opening is made of jagged blue shards with no thread lattice, and a stray fragment shows far to the right
+c0e51e: ok
+b5bffc: ok
+aec978: ok

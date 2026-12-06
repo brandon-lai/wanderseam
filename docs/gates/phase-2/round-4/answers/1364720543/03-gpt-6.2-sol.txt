@@ -1,0 +1,24 @@
+0e87f6: broken - The slash vanishes without opening a tear.
+9f61da: ok
+85ba80: ok
+ae0f63: ok
+3d535b: broken - The blue fill spills outside the threaded doorway into a large rectangle.
+72091d: ok
+0d63ab: ok
+48e79e: ok
+4b75fd: ok
+40b484: ok
+b538c0: ok
+1cbe28: ugly - The doorway opens, but its blown-out white rim swallows the fine thread detail.
+48766a: ok
+0ab5ea: ok
+789336: broken - Jagged blue polygons spill past the threads, and the previous cut leaves debris behind.
+3c3a4c: ok
+3f6fb6: ok
+cccfda: ok
+d3e3a1: ok
+3aa725: ok
+4a4673: ok
+a1d580: ok
+3eb6cd: ok
+7f34be: ok

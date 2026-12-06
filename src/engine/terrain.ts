@@ -2,7 +2,7 @@ import * as THREE from "three/webgpu";
 import { edgeDistance, WOBBLE_K0, WOBBLE_TERMS } from "../world/edge";
 import { NEAR_BLEND } from "../world/grid";
 import { EDGE, FAR, FLORA, NEAR, type World } from "../world/types";
-import { T, type N, type Shared, driftTint, makeSurface, rot2 } from "./paint";
+import { T, type N, type Shared, driftTint, hash21, makeSurface, rot2 } from "./paint";
 import type { GroundShadow } from "./shadow";
 
 // The ground: a camera-centred geometry clipmap over the generated grids. Level k is a
@@ -208,7 +208,9 @@ export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: Te
     .sub(0.5);
 
   let lit: N = T.mix(T.mix(c(recipe.grassDeep[0]), c(recipe.grassLit[1]), tone), c(recipe.grassLit[0]), T.smoothstep(0.6, 1, tone));
-  let shade: N = T.mix(c(recipe.grassDeep[1]), c(recipe.grassDeep[0]), tone);
+  // Part of the meadow's cool blue-green in the shaded ground, near the value of the shaded
+  // tufts' lower blades, so the gaps between them don't read as dark dashes.
+  let shade: N = T.mix(T.mix(c(recipe.grassDeep[1]), c(recipe.grassDeep[0]), tone), c(recipe.grassCool), 0.4);
   // Drier ground leans toward straw.
   const dry = flora.a.mul(inCore).mul(0.28);
   lit = T.mix(lit, c(recipe.grassDry), dry);
@@ -260,9 +262,49 @@ export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: Te
   const ndl = T.dot(nrm, s.u.sunDir);
   const hatch = T.float(1).sub(T.smoothstep(hatchW.mul(0.5), hatchW.mul(1.4), hatchD)).mul(T.smoothstep(0.55, 0.25, ndl)).mul(hatchFade);
   const pencilZone = T.smoothstep(536, 562, e).mul(T.float(1).sub(T.smoothstep(608, 646, e)));
-  const pencil = T.max(contour.mul(0.8), hatch.mul(0.55)).mul(pencilZone);
+  // Stray marks across the bare canvas, as a painter leaves them: a lone construction
+  // line here and there, and small patches of hatching, each in its own 7 m cell.
+  const strayZone = T.smoothstep(532, 556, e).mul(T.float(1).sub(T.smoothstep(700, 780, e)));
+  const cellId = T.floor(xz.div(7));
+  const local = xz.sub(cellId.mul(7));
+  const h1 = hash21(cellId);
+  const h2 = hash21(cellId.add(17.31));
+  const h3 = hash21(cellId.add(41.7));
+  const h4 = hash21(cellId.add(73.9));
+  const ce = T.vec2(T.mix(2.2, 4.8, h2), T.mix(2.2, 4.8, h3));
+  const ang = h4.mul(Math.PI);
+  const dir = T.vec2(T.cos(ang), T.sin(ang));
+  const nrmDir = T.vec2(dir.y.negate(), dir.x);
+  const rel = local.sub(ce);
+  const along = T.dot(rel, dir);
+  const acr = T.dot(rel, nrmDir);
+  const halfLen = T.mix(0.7, 2.0, hash21(cellId.add(5.3)));
+  const tAlong = T.clamp(along, halfLen.negate(), halfLen);
+  // A slight bow, so a line reads drawn by hand rather than ruled.
+  const bow = tAlong.div(halfLen).mul(tAlong.div(halfLen)).mul(0.12).mul(h1.sub(0.5).sign());
+  const segD = T.length(T.vec2(along.sub(tAlong), acr.sub(bow)));
+  const lineW = T.max(T.fwidth(along), 1e-4);
+  const taper = T.smoothstep(halfLen, halfLen.mul(0.6), T.abs(along));
+  const lineMark = T.float(1).sub(T.smoothstep(lineW.mul(0.5), lineW.mul(1.3), segD)).mul(taper.mul(0.5).add(0.5)).mul(T.step(h1, 0.22));
+  // Hatch strokes slant across the patch, each its own length.
+  const slant = along.add(acr.mul(0.45));
+  const hp = T.abs(T.fract(slant.div(0.16)).sub(0.5)).mul(0.16);
+  const hatchBox = T.smoothstep(0.65, 0.5, T.abs(acr).add(hash21(T.floor(slant.div(0.16)).add(cellId)).mul(0.25))).mul(T.smoothstep(0.7, 0.55, T.abs(along)));
+  const hatchMark = T.float(1)
+    .sub(T.smoothstep(lineW.mul(0.5), lineW.mul(1.3), hp))
+    .mul(hatchBox)
+    .mul(T.step(0.92, h1))
+    .mul(0.65);
+  const stray = T.max(lineMark, hatchMark).mul(T.mix(0.45, 0.8, h2)).mul(strayZone).mul(T.float(1).sub(T.smoothstep(0.05, 0.12, lineW)));
+  const pencil = T.max(T.max(contour.mul(0.8), hatch.mul(0.55)).mul(pencilZone), stray);
+  // The canvas's own weave, laid in the world so it recedes with the ground (the post's
+  // grain is fixed to the frame): threads at two pitches, and slubs in broad patches.
   const weave = T.texture(deps.weave, xz.div(1.7)).r;
-  const canvasCol = c(recipe.canvas).mul(T.float(0.95).add(weave.mul(0.07)));
+  const weaveFine = T.texture(deps.weave, rot2(xz.div(0.55), T.float(0.05)).add(0.29)).r;
+  const slub = T.texture(deps.strokes, xz.div(23)).g;
+  const canvasCol = c(recipe.canvas).mul(
+    T.float(0.93).add(weave.mul(0.1)).add(weaveFine.sub(0.5).mul(0.07)).add(slub.sub(0.5).mul(0.06)),
+  );
   const bare = T.mix(canvasCol, c(recipe.pencil), pencil.mul(0.85));
 
   const material = makeSurface(s, {
@@ -275,8 +317,8 @@ export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: Te
     plainNormal: true,
     vis: visF,
     castEdge: true,
-    // The pencil lines keep their edge through the brush.
-    detail: pencil.mul(T.float(1).sub(coverage)),
+    // The pencil lines keep their edge through the brush, and the canvas some of its weave.
+    detail: T.max(pencil, 0.4).mul(T.float(1).sub(coverage)),
     ...(deps.hole ? { opacity: T.step(deps.hole[2], T.distance(xz, T.vec2(deps.hole[0], deps.hole[1]))), alphaTest: 0.5 } : {}),
   });
   if (s.painterly) {

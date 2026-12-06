@@ -1,0 +1,24 @@
+4dbfd2: ok
+153320: ok
+9cf28f: ok
+a91947: broken - the bright slash line fades away and no opening or thread lattice ever appears
+b5bffc: ok
+c0e51e: ok
+c37844: ok
+eeba98: ok
+ffd159: broken - the opening glitches into jagged, shattered blue polygons and the previous opening nearby fails to seal
+bcde5a: ok
+aec978: ok
+ac6d02: ok
+4e60d6: ok
+b4316a: ok
+4e3aaa: ok
+58afb7: ok
+faea07: ok
+15cd5e: ok
+65d9f2: ok
+d63798: ugly - the frayed edge fuses into a thick, harsh solid-white border instead of fine pale threads, looking heavy and out of place in the painting
+05e480: ok
+466459: ok
+d62834: broken - the deep-blue colour leaks into a large unmasked rectangle around the cut instead of staying inside the tear
+42535b: ok

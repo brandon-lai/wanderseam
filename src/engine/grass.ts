@@ -162,8 +162,10 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   // come through cooled and darkened, the roots go deep and the upper blades catch the
   // sky, so the tree's big shadow (and a cloud's) reads as shaded grass, not a flat slab.
   const shadeBody = T.mix(T.mix(c3(recipe.grassDeep[1]), c3(recipe.grassDeep[0]), t), body, 0.55);
+  // The roots only a little deeper than the body: where one tuft's roots cross the next
+  // tuft's blades, a near-black root band read as a dark dash.
   const shade = T.mix(
-    T.mix(c3(recipe.grassDeep[1]).mul(0.8), shadeBody, T.smoothstep(0.0, 0.5, along)),
+    T.mix(T.mix(c3(recipe.grassDeep[1]), shadeBody, 0.4), shadeBody, T.smoothstep(0.0, 0.5, along)),
     T.mix(c3(recipe.grassCool), c3(recipe.grassTip), 0.35),
     T.smoothstep(0.45, 1, along).mul(0.6),
   );
@@ -178,7 +180,7 @@ export function createGrass(s: Shared, deps: GrassDeps) {
     plainNormal: true,
     vis: vVis,
     castEdge: true,
-    ao: T.mix(T.float(0.45), T.float(1), along),
+    ao: T.mix(T.float(0.7), T.float(1), along),
     translucency: T.float(0.45).mul(along),
     opacity: tex.a,
     side: THREE.DoubleSide,

@@ -1,0 +1,22 @@
+4164b2: ok
+46d4b4: ok
+83f37c: ok
+da0e66: ok
+7e4186: ok
+b15c6c: ok
+6c18d3: broken - giant unmasked blue squares appear in the scene instead of an opening bounded by the tear
+71e077: ok
+4c4359: ok
+fa5759: ok
+0c7aba: ok
+50f028: ok
+c6372b: broken - the cut glitches into jagged angular blue shards, including a stray patch on the ground away from the slash
+d85a3d: broken - the slash disappears right after release and no opening ever appears
+b60ca1: ok
+0101cb: ok
+c755b3: ok
+4bdf87: ok
+a628e1: ok
+f2ad90: ugly - the frayed threads are thickened into a harsh, opaque white blob around the opening that looks out of place in the painting
+d641fd: ok
+b019e3: ok

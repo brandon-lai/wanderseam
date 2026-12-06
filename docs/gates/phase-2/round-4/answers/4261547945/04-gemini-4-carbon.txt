@@ -1,0 +1,22 @@
+544fc7: ok
+3fae2d: ok
+ce7ecc: ok
+6d92af: ok
+4df0da: ok
+d73d68: ok
+45c0aa: broken - the bright slash line vanishes after release and no opening ever appears
+6dcd3f: ok
+86209c: ok
+0e8700: ok
+76be9d: ok
+6bdb9c: ok
+91871a: broken - a giant blocky blue polygon covers the character and scene instead of a torn opening
+d1ae01: ok
+e32080: ok
+37497c: ok
+baab73: ok
+d1ecda: broken - the blue opening glitches into jagged shattered polygons and the previous tear fails to close
+8a0c84: ok
+508440: ugly - the thread lattice renders as a thick, harsh white blobby border that looks out of place in the painting
+7419bc: ok
+8595f1: ok

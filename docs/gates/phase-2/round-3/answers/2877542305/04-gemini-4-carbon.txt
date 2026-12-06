@@ -1,0 +1,21 @@
+ef93dc: broken - large unmasked rectangular blue box surrounds the doorway opening
+6470b1: ok
+fc33df: ok
+cc9148: broken - nothing happens and no cut line or opening appears
+e1cb19: ok
+5ea17a: ok
+782f4c: ok
+830aaf: broken - opening mesh is severely glitching into jagged fractured blue polygons
+9bb117: broken - opening fails to tear open cleanly along the cut
+af3693: ugly - thread lattice looks harsh and cluttered against the grass
+5509e2: ok
+a3aae3: ok
+fb290e: ok
+41e691: ok
+81b430: ok
+96bc3d: ok
+09f74c: ok
+b436f4: ok
+44856b: ok
+4abdcb: ok
+7bdbe5: ugly - slanted doorway opening has a wobbly, jagged left edge and looks lopsided

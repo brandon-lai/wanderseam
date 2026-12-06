@@ -1,0 +1,1241 @@
+[
+ {
+  "i": 1,
+  "type": "quick",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526555182.9,
+  "box": [
+   [
+    -0.09120816837455943,
+    -0.49941325529581887
+   ],
+   [
+    0.2619482850933726,
+    -0.5029158844259555
+   ],
+   [
+    0.2594145082499903,
+    -0.0008698873865287328
+   ],
+   [
+    -0.0903763673153832,
+    -0.002345875411272808
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.6,
+   "angle": 0
+  },
+  "refused": false,
+  "sealing": null,
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 17,
+   "snapped": 9,
+   "threads": 1365
+  },
+  "prevHealing": null,
+  "stripMs": [
+   13,
+   63,
+   213,
+   513,
+   1213
+  ],
+  "fails": [],
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.7,
+   "frameMax": 16.8,
+   "knifeMax": 1.6
+  }
+ },
+ {
+  "i": 2,
+  "type": "door",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526559500,
+  "box": [
+   [
+    -0.1443749395015373,
+    -0.3382199414959148
+   ],
+   [
+    0.14437493950152405,
+    -0.3382199414959144
+   ],
+   [
+    0.14627508102219644,
+    0.07063923370291983
+   ],
+   [
+    -0.14627508102220968,
+    0.07063923370291983
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.853,
+   "angle": 10.716
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 24,
+   "snapped": 12,
+   "threads": 2180
+  },
+  "prevHealing": {
+   "kind": "door",
+   "healing": true
+  },
+  "stripMs": [
+   12,
+   62,
+   212,
+   512,
+   1212
+  ],
+  "fails": [],
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.7,
+   "frameMax": 16.8,
+   "knifeMax": 1.7
+  }
+ },
+ {
+  "i": 3,
+  "type": "quick",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526562516.6,
+  "box": [
+   [
+    -0.14437493950153898,
+    -0.3382199414959433
+   ],
+   [
+    0.14437493950152205,
+    -0.3382199414959429
+   ],
+   [
+    0.14627508102219441,
+    0.07063923370289046
+   ],
+   [
+    -0.14627508102221143,
+    0.07063923370289046
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.6,
+   "angle": 0
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 17,
+   "snapped": 10,
+   "threads": 2180
+  },
+  "prevHealing": {
+   "kind": "door",
+   "healing": true
+  },
+  "stripMs": [
+   12,
+   62,
+   212,
+   512,
+   1212
+  ],
+  "fails": [],
+  "walk": {
+   "from": [
+    -113.038,
+    1.746,
+    -240.251
+   ],
+   "to": [
+    -107.133,
+    2.225,
+    -239.399
+   ],
+   "seconds": 4.434
+  },
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.7,
+   "frameMax": 16.8,
+   "knifeMax": 0.8
+  }
+ },
+ {
+  "i": 4,
+  "type": "quick",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526569882.2,
+  "box": [
+   [
+    -0.14432658527232928,
+    -0.3445630073562447
+   ],
+   [
+    0.14370044482583427,
+    -0.34456300735624446
+   ],
+   [
+    0.145586912519008,
+    0.06317593345424896
+   ],
+   [
+    -0.1462212727989568,
+    0.06317593345424886
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.6,
+   "angle": 0
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 17,
+   "snapped": 12,
+   "threads": 2174
+  },
+  "prevHealing": {
+   "kind": "door",
+   "healing": true
+  },
+  "stripMs": [
+   13,
+   63,
+   213,
+   513,
+   1213
+  ],
+  "fails": [],
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.8,
+   "frameMax": 16.8,
+   "knifeMax": 0.8
+  }
+ },
+ {
+  "i": 5,
+  "type": "quick",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526572798.8,
+  "box": [
+   [
+    -0.14433362924287338,
+    -0.34710879416988544
+   ],
+   [
+    0.14433362923138535,
+    -0.34710879416988527
+   ],
+   [
+    0.14623267637415913,
+    0.061514900473922524
+   ],
+   [
+    -0.14623267638579834,
+    0.06151490047392243
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.6,
+   "angle": 0
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 17,
+   "snapped": 9,
+   "threads": 2159
+  },
+  "prevHealing": {
+   "kind": "door",
+   "healing": true
+  },
+  "stripMs": [
+   13,
+   63,
+   213,
+   513,
+   1213
+  ],
+  "fails": [],
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.7,
+   "frameMax": 16.8,
+   "knifeMax": 0.7
+  }
+ },
+ {
+  "i": 6,
+  "type": "door",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526576732.1,
+  "box": [
+   [
+    -0.14433362902566077,
+    -0.34710884103581624
+   ],
+   [
+    0.14433362902567384,
+    -0.34710884103581646
+   ],
+   [
+    0.14623267616292213,
+    0.06151485238481192
+   ],
+   [
+    -0.1462326761629089,
+    0.06151485238481202
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.813,
+   "angle": 7.835
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 22,
+   "snapped": 17,
+   "threads": 2193
+  },
+  "prevHealing": {
+   "kind": "door",
+   "healing": true
+  },
+  "stripMs": [
+   13,
+   63,
+   213,
+   513,
+   1213
+  ],
+  "fails": [],
+  "walk": {
+   "from": [
+    -107.035,
+    2.231,
+    -239.384
+   ],
+   "to": [
+    -101.716,
+    2.424,
+    -242.373
+   ],
+   "seconds": 4.494
+  },
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.8,
+   "frameMax": 16.8,
+   "knifeMax": 1.3
+  }
+ },
+ {
+  "i": 7,
+  "type": "window",
+  "expect": "window",
+  "turns": 0,
+  "releasedAt": 1796526584666.3,
+  "box": [
+   [
+    -0.1443743501703186,
+    -0.35407369313982723
+   ],
+   [
+    0.14420701072479794,
+    -0.35407369313982723
+   ],
+   [
+    0.14610381988179172,
+    0.054335197667150364
+   ],
+   [
+    -0.14627336040610178,
+    0.054335197667150364
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "window",
+   "length": 2.017,
+   "angle": 71.985
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "window",
+   "width": 0.706,
+   "cut": 16,
+   "snapped": 6,
+   "threads": 2173
+  },
+  "prevHealing": {
+   "kind": "door",
+   "healing": true
+  },
+  "stripMs": [
+   11,
+   61,
+   211,
+   511,
+   1211
+  ],
+  "fails": [],
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.7,
+   "frameMax": 16.8,
+   "knifeMax": 0.5
+  }
+ },
+ {
+  "i": 8,
+  "type": "quick",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526588181.9,
+  "box": [
+   [
+    -0.14430090182993602,
+    -0.354150850337516
+   ],
+   [
+    0.14430090182988195,
+    -0.35415085033751603
+   ],
+   [
+    0.14619908219584918,
+    0.05428633729549203
+   ],
+   [
+    -0.14619908219590394,
+    0.05428633729549208
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.6,
+   "angle": 0
+  },
+  "refused": false,
+  "sealing": "window",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 18,
+   "snapped": 16,
+   "threads": 2160
+  },
+  "prevHealing": {
+   "kind": "window",
+   "healing": true
+  },
+  "stripMs": [
+   12,
+   62,
+   212,
+   512,
+   1212
+  ],
+  "fails": [],
+  "walk": {
+   "from": [
+    -101.626,
+    2.426,
+    -242.424
+   ],
+   "to": [
+    -99.352,
+    2.343,
+    -245.301
+   ],
+   "seconds": 2.722
+  },
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.7,
+   "frameMax": 16.8,
+   "knifeMax": 0.5
+  }
+ },
+ {
+  "i": 9,
+  "type": "door",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526595548.5,
+  "box": [
+   [
+    -0.1443438895022435,
+    -0.35896004669412535
+   ],
+   [
+    0.1442030045384801,
+    -0.35896004669412535
+   ],
+   [
+    0.14609953148116442,
+    0.049335159802525196
+   ],
+   [
+    -0.1462422693337109,
+    0.04933515980252517
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.829,
+   "angle": 17.971
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 26,
+   "snapped": 5,
+   "threads": 2177
+  },
+  "prevHealing": {
+   "kind": "door",
+   "healing": true
+  },
+  "stripMs": [
+   12,
+   62,
+   212,
+   512,
+   1212
+  ],
+  "fails": [],
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.8,
+   "frameMax": 16.8,
+   "knifeMax": 1.1
+  }
+ },
+ {
+  "i": 10,
+  "type": "quick",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526598348.8,
+  "box": [
+   [
+    -0.1442788185812888,
+    -0.35890256985804403
+   ],
+   [
+    0.14427881857740063,
+    -0.35890256985804403
+   ],
+   [
+    0.14617641418744645,
+    0.04940879408758469
+   ],
+   [
+    -0.14617641419138577,
+    0.04940879408758469
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.6,
+   "angle": 0
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 18,
+   "snapped": 9,
+   "threads": 2168
+  },
+  "prevHealing": {
+   "kind": "door",
+   "healing": true
+  },
+  "stripMs": [
+   12,
+   62,
+   212,
+   512,
+   1212
+  ],
+  "fails": [],
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.7,
+   "frameMax": 16.8,
+   "knifeMax": 1.4
+  }
+ },
+ {
+  "i": 11,
+  "type": "door",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526602148.7,
+  "box": [
+   [
+    -0.14427881859692696,
+    -0.35890256610627835
+   ],
+   [
+    0.14427881859691574,
+    -0.35890256610627835
+   ],
+   [
+    0.14617641420745245,
+    0.04940879793909098
+   ],
+   [
+    -0.14617641420746377,
+    0.04940879793909098
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.578,
+   "angle": 18.746
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 22,
+   "snapped": 9,
+   "threads": 2170
+  },
+  "prevHealing": {
+   "kind": "door",
+   "healing": true
+  },
+  "stripMs": [
+   12,
+   62,
+   212,
+   512,
+   1212
+  ],
+  "fails": [],
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.8,
+   "frameMax": 16.8,
+   "knifeMax": 0.9
+  }
+ },
+ {
+  "i": 12,
+  "type": "door",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526605980.4,
+  "box": [
+   [
+    -0.14427881859692704,
+    -0.35890256610627164
+   ],
+   [
+    0.14427881859691583,
+    -0.35890256610627164
+   ],
+   [
+    0.14617641420745253,
+    0.04940879793909802
+   ],
+   [
+    -0.14617641420746386,
+    0.04940879793909802
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.545,
+   "angle": 10.543
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 21,
+   "snapped": 9,
+   "threads": 2186
+  },
+  "prevHealing": {
+   "kind": "door",
+   "healing": true
+  },
+  "stripMs": [
+   13,
+   63,
+   213,
+   513,
+   1213
+  ],
+  "fails": [],
+  "walk": {
+   "from": [
+    -99.287,
+    2.339,
+    -245.386
+   ],
+   "to": [
+    -93.358,
+    2.17,
+    -249.259
+   ],
+   "seconds": 5.152
+  },
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.7,
+   "frameMax": 16.8,
+   "knifeMax": 0.9
+  }
+ },
+ {
+  "i": 13,
+  "type": "door",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526615263.4,
+  "box": [
+   [
+    -0.14457125179760252,
+    -0.3533955605801029
+   ],
+   [
+    0.14391079834728343,
+    -0.3533955605801029
+   ],
+   [
+    0.14580305132959565,
+    0.054879851304476965
+   ],
+   [
+    -0.14647218894417063,
+    0.054879851304476965
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.73,
+   "angle": 7.768
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 22,
+   "snapped": 15,
+   "threads": 2190
+  },
+  "prevHealing": {
+   "kind": "door",
+   "healing": true
+  },
+  "stripMs": [
+   13,
+   63,
+   213,
+   513,
+   1213
+  ],
+  "fails": [],
+  "walk": {
+   "from": [
+    -93.272,
+    2.169,
+    -249.319
+   ],
+   "to": [
+    -88.328,
+    2.089,
+    -254.346
+   ],
+   "seconds": 5.143
+  },
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.7,
+   "frameMax": 16.8,
+   "knifeMax": 0.5
+  }
+ },
+ {
+  "i": 14,
+  "type": "scratch",
+  "expect": null,
+  "turns": 0,
+  "releasedAt": 1796526623963.7,
+  "box": [
+   [
+    -0.1446277531549907,
+    -0.35468512715499373
+   ],
+   [
+    0.14384447042509585,
+    -0.35468512715499384
+   ],
+   [
+    0.14573578600222764,
+    0.0535592391321958
+   ],
+   [
+    -0.1465293675974454,
+    0.0535592391321958
+   ]
+  ],
+  "landed": false,
+  "last": {
+   "kind": "shimmer",
+   "length": 0.212,
+   "angle": 7.113
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 22,
+   "snapped": 15,
+   "threads": 1382
+  },
+  "prevHealing": null,
+  "stripMs": [
+   13,
+   63,
+   213,
+   513,
+   1213
+  ],
+  "fails": [],
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.8,
+   "frameMax": 16.8,
+   "knifeMax": 0.3
+  }
+ },
+ {
+  "i": 15,
+  "type": "scratch",
+  "expect": null,
+  "turns": 0,
+  "releasedAt": 1796526626346.8,
+  "box": [
+   [
+    -0.14429767633285637,
+    -0.35484491425208564
+   ],
+   [
+    0.14429767606761398,
+    -0.3548449142520856
+   ],
+   [
+    0.14619577101272455,
+    0.05357389355287472
+   ],
+   [
+    -0.14619577128145594,
+    0.05357389355287472
+   ]
+  ],
+  "landed": false,
+  "last": {
+   "kind": "shimmer",
+   "length": 0.174,
+   "angle": 40.378
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 22,
+   "snapped": 15,
+   "threads": 1382
+  },
+  "prevHealing": null,
+  "stripMs": [
+   13,
+   63,
+   213,
+   513,
+   1213
+  ],
+  "fails": [],
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.7,
+   "frameMax": 16.8,
+   "knifeMax": 0.4
+  }
+ },
+ {
+  "i": 16,
+  "type": "window",
+  "expect": "window",
+  "turns": 0,
+  "releasedAt": 1796526628730.3,
+  "box": [
+   [
+    -0.144297676307167,
+    -0.35484489578485284
+   ],
+   [
+    0.14429767630715207,
+    -0.35484489578485273
+   ],
+   [
+    0.14619577125683852,
+    0.053573912569644576
+   ],
+   [
+    -0.14619577125685365,
+    0.053573912569644576
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "window",
+   "length": 1.443,
+   "angle": 49.234
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "window",
+   "width": 0.505,
+   "cut": 12,
+   "snapped": 4,
+   "threads": 2147
+  },
+  "prevHealing": {
+   "kind": "door",
+   "healing": true
+  },
+  "stripMs": [
+   13,
+   63,
+   212,
+   512,
+   1212
+  ],
+  "fails": [],
+  "walk": {
+   "from": [
+    -88.257,
+    2.087,
+    -254.424
+   ],
+   "to": [
+    -85.206,
+    2.079,
+    -256.315
+   ],
+   "seconds": 2.676
+  },
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.7,
+   "frameMax": 16.8,
+   "knifeMax": 1.1
+  }
+ },
+ {
+  "i": 17,
+  "type": "quick",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526634363.9,
+  "box": [
+   [
+    -0.1447373731453973,
+    -0.35963349007261375
+   ],
+   [
+    0.14313372808861147,
+    -0.35963349007261425
+   ],
+   [
+    0.14501172545556643,
+    0.04768408391710363
+   ],
+   [
+    -0.14663641126378377,
+    0.047684083917103895
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.6,
+   "angle": 0
+  },
+  "refused": false,
+  "sealing": "window",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 18,
+   "snapped": 9,
+   "threads": 2147
+  },
+  "prevHealing": {
+   "kind": "window",
+   "healing": true
+  },
+  "stripMs": [
+   12,
+   62,
+   212,
+   512,
+   1212
+  ],
+  "fails": [],
+  "walk": {
+   "from": [
+    -85.119,
+    2.077,
+    -256.374
+   ],
+   "to": [
+    -78.595,
+    2.058,
+    -258.41
+   ],
+   "seconds": 4.984
+  },
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.8,
+   "frameMax": 16.8,
+   "knifeMax": 0.5
+  }
+ },
+ {
+  "i": 18,
+  "type": "window",
+  "expect": "window",
+  "turns": 0,
+  "releasedAt": 1796526643479.7,
+  "box": [
+   [
+    -0.14421463917114313,
+    -0.36429093634935256
+   ],
+   [
+    0.14420978146445676,
+    -0.3642909363493526
+   ],
+   [
+    0.14610558193640238,
+    0.0437586109092582
+   ],
+   [
+    -0.14611050350313026,
+    0.0437586109092583
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "window",
+   "length": 0.926,
+   "angle": 88.143
+  },
+  "refused": false,
+  "sealing": "door",
+  "at1": {
+   "kind": "window",
+   "width": 0.324,
+   "cut": 6,
+   "snapped": 4,
+   "threads": 2060
+  },
+  "prevHealing": {
+   "kind": "door",
+   "healing": true
+  },
+  "stripMs": [
+   13,
+   63,
+   213,
+   513,
+   1213
+  ],
+  "fails": [],
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.8,
+   "frameMax": 16.8,
+   "knifeMax": 1.4
+  }
+ },
+ {
+  "i": 19,
+  "type": "scratch",
+  "expect": null,
+  "turns": 0,
+  "releasedAt": 1796526647345.7,
+  "box": [
+   [
+    -0.1442533724817964,
+    -0.3643778833560672
+   ],
+   [
+    0.14425337248177406,
+    -0.3643778833560675
+   ],
+   [
+    0.14615029440223698,
+    0.0437885207666538
+   ],
+   [
+    -0.14615029440225963,
+    0.04378852076665399
+   ]
+  ],
+  "landed": false,
+  "last": {
+   "kind": "shimmer",
+   "length": 0.318,
+   "angle": 31.249
+  },
+  "refused": false,
+  "sealing": "window",
+  "at1": {
+   "kind": "window",
+   "width": 0.324,
+   "cut": 6,
+   "snapped": 4,
+   "threads": 1267
+  },
+  "prevHealing": null,
+  "stripMs": [
+   13,
+   63,
+   213,
+   513,
+   1213
+  ],
+  "fails": [],
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.7,
+   "frameMax": 16.8,
+   "knifeMax": 0.4
+  }
+ },
+ {
+  "i": 20,
+  "type": "quick",
+  "expect": "door",
+  "turns": 0,
+  "releasedAt": 1796526649663.3,
+  "box": [
+   [
+    -0.14425337248224623,
+    -0.3643778832603457
+   ],
+   [
+    0.14425337248221642,
+    -0.3643778832603458
+   ],
+   [
+    0.1461502944026911,
+    0.04378852086491303
+   ],
+   [
+    -0.14615029440272131,
+    0.04378852086491312
+   ]
+  ],
+  "landed": true,
+  "last": {
+   "kind": "door",
+   "length": 2.6,
+   "angle": 0
+  },
+  "refused": false,
+  "sealing": "window",
+  "at1": {
+   "kind": "door",
+   "width": 1,
+   "cut": 18,
+   "snapped": 9,
+   "threads": 2071
+  },
+  "prevHealing": {
+   "kind": "window",
+   "healing": true
+  },
+  "stripMs": [
+   12,
+   62,
+   212,
+   512,
+   1212
+  ],
+  "fails": [],
+  "cost": {
+   "frames": 90,
+   "frameP95": 16.8,
+   "frameMax": 16.8,
+   "knifeMax": 0.9
+  }
+ }
+]

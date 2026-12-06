@@ -1,0 +1,22 @@
+4164b2: ok
+0101cb: ok
+fa5759: broken - the slash never joins the tear, which slumps from a doorway into a misshapen crescent
+4c4359: ok
+d641fd: ok
+da0e66: ok
+b019e3: broken - the opening ends as a hole around the character instead of a tear in front of them
+f2ad90: ugly - the fringe balloons into a solid white blob around a tiny blue slit
+d85a3d: broken - the cut never opens; a faint grid appears and then nothing
+b15c6c: ok
+7e4186: broken - the doorway shreds into a small ragged scrap instead of holding as a tear
+a628e1: ok
+4bdf87: broken - the opening collapses into a tiny ragged scrap
+b60ca1: ok
+50f028: ok
+71e077: ok
+0c7aba: ok
+83f37c: ok
+c755b3: ok
+46d4b4: ok
+6c18d3: broken - the tear is solid blue rectangles, with a second square left behind
+c6372b: broken - the opening shatters into disconnected blue polygons and a floating grid

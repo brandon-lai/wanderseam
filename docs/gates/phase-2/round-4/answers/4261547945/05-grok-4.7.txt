@@ -1,0 +1,22 @@
+37497c: ok
+76be9d: ok
+e32080: broken - the tear warps into a bent crescent and the thread grid does not match the opening
+91871a: broken - a solid stepped blue block appears, with no cloth tear or threads
+6dcd3f: ugly - the doorway edge is harshly jagged and pixelated rather than a fraying cloth
+4df0da: ok
+45c0aa: broken - the slash fades and no opening appears
+508440: ugly - the rim balloons into a thick white cotton mass instead of fine threads
+8595f1: ugly - the cut collapses into a small ragged blob with weak, unreadable threads
+3fae2d: ok
+7419bc: ok
+6d92af: broken - the opening stays a lumpy blob that never follows a slash
+8a0c84: ok
+544fc7: ugly - the slanted cut fattens into a soft blue puddle and the threads fade out
+d73d68: broken - the bright slash stays detached while the opening slides and rotates away from it
+6bdb9c: ok
+d1ae01: ok
+baab73: ok
+d1ecda: broken - the opening shatters into disconnected blue shards
+0e8700: ok
+ce7ecc: ok
+86209c: ok
