@@ -21,7 +21,7 @@ import { createCharacter } from "./engine/character";
 import { createSunShadow } from "./engine/sunshadow";
 import { createGrass } from "./engine/grass";
 import { createFlowers } from "./engine/flowers";
-import { createSky } from "./engine/sky";
+import { createSky, skyCloudAtlas } from "./engine/sky";
 import { createPost } from "./engine/post";
 import {
   LiveGpuTimer,
@@ -58,6 +58,8 @@ const CUT_IN_MS = 220;
 /** Under reduced motion the figure's animation runs while it moves and this long after, then
  *  holds, so a still scene stops drawing frames. */
 const SETTLE_S = 1.5;
+/** The handover yields to the browser once a task has run this long, where it can. */
+const SLICE_MS = 12;
 
 /** Gives the browser a turn (a frame can be drawn) between two pieces of main-thread work. */
 const yieldToBrowser = () =>
@@ -124,6 +126,11 @@ type Handover = {
   longTaskApi: boolean;
   longestTaskMs: number;
   longestPhysicsTaskMs: number;
+  /** The longest stretch of the handover's own work between two yields up to the first
+   *  frame (the Long Tasks API only sees tasks over 50 ms). */
+  longestStepMs: number;
+  /** How long the page, its renderer and textures ready, waited for the worker's world. */
+  waitedForWorldMs: number;
   /** Every long task (over 50 ms) in the handover, ms after the world arrived. */
   longTasks: { at: number; ms: number }[];
   /** Main-thread time per step from the world's arrival to the first frame, in order. */
@@ -235,23 +242,39 @@ async function start(sw: Switches) {
     noise: lowNoise(sw.seed ^ 0x51a7),
     blue: blueNoise(),
   };
+  // The cumulus sprites hang on the seed alone: built now, while the worker makes the world,
+  // they're off the handover (a tenth of a second of main thread).
+  await yieldToBrowser();
+  const cloudSprites = skyCloudAtlas(sw.seed);
   ws.stage = "world";
+  const waitT0 = performance.now();
   const { world, ms: genMs } = await built;
   const worldAt = performance.now();
+  // Time the page sat idle waiting for the worker: zero would mean its own work held the world back.
+  const waitedMs = worldAt - waitT0;
   // Main-thread laps through the handover, for the report (see Handover.mainMs).
   const laps: [string, number][] = [];
   let lapT = worldAt;
+  let away = 0;
   const lap = (name: string) => {
     const t = performance.now();
-    laps.push([name, t - lapT]);
+    laps.push([name, t - lapT - away]);
     lapT = t;
+    away = 0;
   };
   // A yield between the heavy steps, so no one task holds the page while the world is
   // handed over (Handover.longestTaskMs). The laps leave out the time spent away.
+  let taskT = worldAt;
+  let longestStep = 0;
   const breathe = async () => {
+    const t = performance.now();
+    longestStep = Math.max(longestStep, t - taskT);
     await yieldToBrowser();
-    lapT = performance.now();
+    taskT = performance.now();
+    away += taskT - t;
   };
+  // Inside a long step: yields once the current task has run SLICE_MS.
+  const slice = () => (performance.now() - taskT < SLICE_MS ? Promise.resolve() : breathe());
   ws.seed = world.seed;
   ws.hash = world.hash;
   ws.genMs = genMs;
@@ -265,6 +288,7 @@ async function start(sw: Switches) {
   s.clouds = { texture: cloudField.texture };
   const ground = createGround(world);
   lap("look+ground");
+  await breathe();
   ws.stage = "maps";
   const maps = createWorldMaps(world);
   lap("maps");
@@ -289,10 +313,12 @@ async function start(sw: Switches) {
   const treeOcc = treeOccluders(world.tree);
   ws.stage = "shadow";
   const groundShadow = bakeGroundShadow(renderer, treeOcc, s.sunDir, maps.nearHeight, [treeBase[0], treeBase[2]]);
+  lap("shadow:bake");
+  await breathe();
   const sunShadow = painterly ? createSunShadow(renderer, s.sunDir, { heightAt: maps.height }) : null;
   const sunAt = sunShadow?.at;
   const sunGround = sunShadow?.ground;
-  lap("shadow");
+  lap("shadow:sun");
   await breathe();
 
   ws.stage = "scene";
@@ -308,10 +334,11 @@ async function start(sw: Switches) {
     hole: sw.hole,
   });
   lap("terrain");
+  await breathe();
   const tree = createTree(world.tree, treeOcc, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes, weave: tex.weave, sunAt });
   lap("tree");
   await breathe();
-  const props = createProps(world, treeOcc, s, { strokes: tex.strokes, sunAt });
+  const props = await createProps(world, treeOcc, s, { strokes: tex.strokes, sunAt }, slice);
   lap("props");
   await breathe();
   // The walker, standing at the arrival spot facing the view. Its model faces +z; facing
@@ -324,6 +351,7 @@ async function start(sw: Switches) {
   if (sunShadow) for (const m of [...props.casters, character.mesh]) sunShadow.cast(m);
   const shadowFocus = new THREE.Vector3(...world.arrival.figure);
   lap("character");
+  await breathe();
   const woods = createWoods(world, s, { leafAtlas: tex.leaf });
   lap("woods");
   const floraDeps = { maps, groundShadow, sunGround, blue: tex.blue, tree: [treeBase[0], treeBase[2]] as [number, number], hole: sw.hole };
@@ -338,6 +366,7 @@ async function start(sw: Switches) {
   if (flowers) scene.add(flowers.mesh);
   const sky = createSky(s, rng.fork("sky"), {
     strokes: tex.strokes,
+    atlas: world.seed === sw.seed ? cloudSprites : undefined,
     heroAz: Math.atan2(world.arrival.camera.target[2] - world.arrival.camera.eye[2], world.arrival.camera.target[0] - world.arrival.camera.eye[0]) + 17 * DEG,
     canopyAz: Math.atan2(world.tree.canopyCenter[2] - world.arrival.camera.eye[2], world.tree.canopyCenter[0] - world.arrival.camera.eye[0]),
   });
@@ -346,6 +375,7 @@ async function start(sw: Switches) {
   // reload the 4x attachments: about 0.8 ms of the sky's 1.2 ms on this Mac. Drawn after
   // the world's opaque objects (the dome) and as the only transparent ones (the clouds),
   // it composites exactly as its own pass does. WebGPU keeps the separate pass.
+  await breathe();
   const skyInWorld = !isWebGPU;
   if (skyInWorld) {
     sky.dome.renderOrder = 10;
@@ -582,6 +612,7 @@ async function start(sw: Switches) {
   };
 
   lap("sky+post+setup");
+  await breathe();
   ws.stage = "compile";
   renderer.setRenderTarget(post ? post.sceneRT : null);
   renderer.setMRT(post ? post.mrt : null);
@@ -589,6 +620,8 @@ async function start(sw: Switches) {
   if (!skyInWorld) await renderer.compileAsync(sky.scene, camera);
   renderer.setMRT(null);
   lap("compile");
+  // compileAsync yields on its own budget (its tasks are in longTasks), so the step starts here.
+  taskT = performance.now();
 
   // ?perf=1 overlay: frame time, pass timings, backend and resolution scale.
   const overlay = sw.perf ? document.createElement("pre") : null;
@@ -822,7 +855,10 @@ async function start(sw: Switches) {
   // A few frames so every pipeline and texture is warm before anyone looks.
   lap("overlay+hook");
   await breathe();
-  for (let i = 0; i < 3; i++) renderFrame();
+  for (let i = 0; i < 3; i++) {
+    renderFrame();
+    await breathe();
+  }
   lap("warm 3 frames");
   ws.stats = {
     ...(ws.stats ?? {}),
@@ -906,6 +942,8 @@ async function start(sw: Switches) {
       longTaskApi: !!taskObserver,
       longestTaskMs: Math.max(0, ...inWindow.map((t) => t.ms)),
       longestPhysicsTaskMs: Math.max(0, ...inPhysics.map((t) => t.ms)),
+      longestStepMs: longestStep,
+      waitedForWorldMs: waitedMs,
       longTasks: inWindow.map((t) => ({ at: Math.round(t.at - worldAt), ms: Math.round(t.ms) })),
       mainMs: Object.fromEntries(laps.map(([k, v]) => [k, Math.round(v * 10) / 10])),
     };

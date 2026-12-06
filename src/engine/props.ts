@@ -350,8 +350,9 @@ function gateLeaf(b: Box): THREE.BufferGeometry[] {
 
 export type PropDeps = RockDeps;
 
-/** treeOcc: only the tree's occluders, so no prop shadows itself. */
-export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: PropDeps) {
+/** treeOcc: only the tree's occluders, so no prop shadows itself. `slice` is awaited between
+ *  pieces of the build, so the page can yield to the browser (main.ts, the handover). */
+export async function createProps(world: World, treeOcc: Occluders, s: Shared, deps: PropDeps, slice: () => Promise<void> = async () => {}) {
   const { recipe } = s;
   const sun: Vec3 = [s.sunDir.x, s.sunDir.y, s.sunDir.z];
   const tree = world.tree.base;
@@ -366,7 +367,10 @@ export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: P
   // Tiles beyond LOD_NEAR draw a coarser pebble (update() picks, each frame).
   const stone = rockMaterial(s, deps, "stone");
   const rocks: { geo: THREE.BufferGeometry; x: number; z: number }[] = [];
-  for (const r of world.rocks) rocks.push({ geo: rockGeometry(r), x: r.c[0], z: r.c[2] });
+  for (const r of world.rocks) {
+    rocks.push({ geo: rockGeometry(r), x: r.c[0], z: r.c[2] });
+    await slice();
+  }
   let stoneVerts = 0;
   for (const [key, list] of byTile(rocks, (v) => [v.x, v.z])) {
     const geo = concat(
@@ -379,11 +383,15 @@ export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: P
     mesh.name = `stone:${key}`;
     group.add(mesh);
     casters.push(mesh);
+    await slice();
   }
 
   const set: StoneSet = { matrices: [], facet: [], foot: [], top: [] };
   const wallRng = rng.fork("walls");
-  for (const l of world.walls) wallStones(l, wallRng, set);
+  for (const l of world.walls) {
+    wallStones(l, wallRng, set);
+    await slice();
+  }
   const foot = T.attribute("foot", "vec2");
   const wallMat = rockMaterial(s, deps, "wall", {
     ao: T.max(
@@ -434,6 +442,7 @@ export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: P
     stoneVerts += n * pebbles[0].attributes.position.count;
     casters.push(near);
     lods.push({ near, far, center: near.boundingSphere!.center.clone(), radius: near.boundingSphere!.radius });
+    await slice();
   }
   /** Picks each wall tile's pebble for the camera: the coarse one where the nearest stone is far. */
   const update = (camera: THREE.Camera) => {
@@ -481,6 +490,7 @@ export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: P
     mesh.name = `built:${key}`;
     group.add(mesh);
     casters.push(mesh);
+    await slice();
   }
 
   // The rucksack, the world's one warm accent (PRD rule 4), vertex-coloured: a padded body,

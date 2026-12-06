@@ -1,5 +1,5 @@
 import * as THREE from "three/webgpu";
-import type { Rng } from "../world/rng";
+import { createRng, type Rng } from "../world/rng";
 import { T, type Shared } from "./paint";
 
 // The sky: a painted gradient dome with long horizontal brush sweeps and a soft glow
@@ -26,6 +26,8 @@ export type SkyDeps = {
   heroAz: number;
   /** Azimuth of the tree's canopy as the arrival view sees it; high cloud keeps clear of it. */
   canopyAz: number;
+  /** skyCloudAtlas(seed), built ahead (main.ts builds it while the worker makes the world). */
+  atlas?: THREE.DataTexture;
 };
 
 type Puff = { u: number; v: number; z: number; r: number };
@@ -44,6 +46,12 @@ const KINDS: SpriteKind[] = [
 ];
 
 /** Bake the cloud sprites: RGBA = sprite normal xy, crevice, coverage. Row 0 is the base. */
+/** The cumulus sprites for the world `seed`, the same as createSky would draw. They depend on
+ *  the seed alone, so they can be built before the world arrives. */
+export function skyCloudAtlas(seed: number): THREE.DataTexture {
+  return cloudAtlas(createRng(seed).fork("scene").fork("sky").fork("cloud-atlas"));
+}
+
 function cloudAtlas(rng: Rng): THREE.DataTexture {
   const data = new Uint8Array(ATLAS * ATLAS * 4);
   // Outside the silhouette the normal faces the viewer, so filtered edges stay neutral.
@@ -376,7 +384,7 @@ export function createSky(s: Shared, rng: Rng, deps: SkyDeps) {
   scene.add(domeMesh);
 
   // Clouds
-  const atlas = cloudAtlas(rng.fork("cloud-atlas"));
+  const atlas = deps.atlas ?? cloudAtlas(rng.fork("cloud-atlas"));
   const clouds = layoutClouds(rng.fork("clouds"), deps.heroAz, deps.canopyAz);
   const A = new Float32Array(clouds.length * 4);
   const B = new Float32Array(clouds.length * 4);
