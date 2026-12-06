@@ -4,6 +4,7 @@ import { edgeDistance } from "../world/edge.ts";
 import type { CamPose, Vec3, World } from "../world/types.ts";
 import { createChecks, type Checks } from "./checks.ts";
 import type { Input, PadState } from "./input.ts";
+import type { Knife } from "./knife.ts";
 import { SOLID_QUERY, type Physics } from "./physics.ts";
 import type { Player } from "./player.ts";
 import type { Rig } from "./rig.ts";
@@ -38,6 +39,7 @@ export type HookDeps = {
   ground: Ground;
   client: WorldClient;
   play: () => { player: Player; physics: Physics } | null;
+  knife: Knife | null;
   invalidate: () => void;
   stage: () => string;
 };
@@ -170,6 +172,90 @@ export function createHook(d: HookDeps) {
     }
     pointer("pointerup", { button: 0, buttons: 0, clientX: x, clientY: y });
   };
+  // The knife, as the mouse draws it: the right button held, and a left drag while it is
+  // (the second button arrives as a pointermove, as a real chorded press does).
+  const center = () => {
+    const r = canvas.getBoundingClientRect();
+    return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+  };
+  let knifeHeld = false;
+  const draw = async (frames = 4) => {
+    if (!knifeHeld) pointer("pointerdown", { button: 2, buttons: 2, ...center() });
+    knifeHeld = true;
+    for (let i = 0; i < frames; i++) await nextFrame();
+  };
+  const sheathe = () => {
+    if (knifeHeld) pointer("pointerup", { button: 2, buttons: 0, ...center() });
+    knifeHeld = false;
+  };
+  const toClient = (ndc: [number, number]) => {
+    const r = canvas.getBoundingClientRect();
+    return { clientX: r.left + ((ndc[0] + 1) / 2) * r.width, clientY: r.top + ((1 - ndc[1]) / 2) * r.height };
+  };
+  type CutOptions = {
+    /** The curve passes this many metres to the left of the chord's middle (0: straight). */
+    bend?: number;
+    /** How long the drag takes. */
+    ms?: number;
+    /** Keep the knife drawn afterwards (the next cut follows at once). */
+    keep?: boolean;
+  };
+  /**
+   * A cut on the knife's plane from a to b: u metres right of its centre, v above the
+   * ground there. The knife is drawn if it isn't, the drag is drawn over `ms`, released,
+   * and the knife's state read a frame after the cut lands.
+   */
+  const cut = async (a: [number, number], b: [number, number], o: CutOptions = {}) => {
+    need();
+    const k = d.knife!;
+    await draw();
+    const ms = o.ms ?? 350;
+    const bend = o.bend ?? 0;
+    const cu = b[0] - a[0];
+    const cv = b[1] - a[1];
+    const l = Math.hypot(cu, cv) || 1;
+    // The control point that puts the curve's middle `bend` to the chord's left.
+    const c: [number, number] = [(a[0] + b[0]) / 2 - (cv / l) * bend * 2, (a[1] + b[1]) / 2 + (cu / l) * bend * 2];
+    const at = (t: number): [number, number] => {
+      const m = 1 - t;
+      return [m * m * a[0] + 2 * m * t * c[0] + t * t * b[0], m * m * a[1] + 2 * m * t * c[1] + t * t * b[1]];
+    };
+    const screen = (t: number) => {
+      const p = at(t);
+      const s = k.toScreen(p[0], p[1]);
+      if (!s) throw new Error(`cut point ${p.map(r3)} is behind the camera`);
+      return toClient(s);
+    };
+    const before = k.cuts;
+    pointer("pointermove", { button: 0, buttons: 3, ...screen(0) });
+    const t0 = performance.now();
+    for (;;) {
+      await nextFrame();
+      const t = Math.min(1, (performance.now() - t0) / Math.max(1, ms));
+      pointer("pointermove", { button: -1, buttons: 3, ...screen(t) });
+      if (t >= 1) break;
+    }
+    pointer("pointermove", { button: 0, buttons: 2, ...screen(1) });
+    const releasedAt = performance.timeOrigin + performance.now();
+    await nextFrame();
+    await nextFrame();
+    if (!o.keep) sheathe();
+    return { landed: k.cuts > before, releasedAt, ...knifeState() };
+  };
+  const knifeState = () => {
+    const st = d.knife!.state();
+    const rift = (x: typeof st.active) =>
+      x && { ...x, length: r3(x.length), angle: r3(x.angle), age: r3(x.age), width: r3(x.width) };
+    return {
+      ...st,
+      reach: st.reach === null ? null : r3(st.reach),
+      ms: r3(st.ms),
+      last: st.last && { ...st.last, length: r3(st.last.length), angle: r3(st.last.angle) },
+      active: rift(st.active),
+      healing: rift(st.healing),
+    };
+  };
+
   /** Scroll: positive dy zooms out (wider), negative in. Sent in notches of at most 100 px. */
   const wheel = async (dy: number, ms = 300) => {
     const r = canvas.getBoundingClientRect();
@@ -490,6 +576,9 @@ export function createHook(d: HookDeps) {
       w ? r3(w.speed) : NaN,
       ["follow", "arrival", "wide", "sit"].indexOf(rig?.mode ?? "") ,
       p?.player.sitting ? 1 : 0,
+      r3(d.knife?.ms ?? 0),
+      d.knife?.state().threads ?? 0,
+      d.knife?.holding ? 1 : 0,
     ]);
   };
 
@@ -574,6 +663,30 @@ export function createHook(d: HookDeps) {
         manualPad = s ? { axes: s.axes.slice(), buttons: s.buttons.slice() } : null;
       },
       hop: () => press(A),
+      knife: {
+        draw,
+        sheathe,
+        cut,
+        /** Space with F held: a doorway straight ahead. */
+        doorway: async () => {
+          need();
+          const before = d.knife!.cuts;
+          key("KeyF", true);
+          await nextFrame();
+          await nextFrame();
+          const releasedAt = performance.timeOrigin + performance.now();
+          await tap("Space");
+          await nextFrame();
+          key("KeyF", false);
+          await nextFrame();
+          return { landed: d.knife!.cuts > before, releasedAt, ...knifeState() };
+        },
+        /** Heals the open rift now. */
+        heal: () => d.knife?.heal(),
+        state: knifeState,
+        /** A plane point (u, v) on screen, in NDC, or null behind the camera. */
+        toScreen: (u: number, v: number) => d.knife?.toScreen(u, v) ?? null,
+      },
       sit: () => press(X),
       release: () => {
         stop();
@@ -620,7 +733,8 @@ export function createHook(d: HookDeps) {
         },
         /** Rows since the last drain: epoch ms, frame ms, sim ms, physics steps, camera pitch
          *  and fov (degrees), figure share (NaN unless measured), eye xyz, feet xyz, speed,
-         *  camera mode (0 follow, 1 arrival, 2 wide, 3 sit), seated. */
+         *  camera mode (0 follow, 1 arrival, 2 wide, 3 sit), seated, the knife's ms (its
+         *  fabric steps and drawing, inside sim ms), threads drawn, in the hit-stop. */
         drain() {
           const out = rows;
           rows = [];
@@ -630,7 +744,7 @@ export function createHook(d: HookDeps) {
           recording = false;
           return frameStats();
         },
-        columns: ["t", "frameMs", "simMs", "steps", "pitchDeg", "fovDeg", "share", "eyeX", "eyeY", "eyeZ", "feetX", "feetY", "feetZ", "speed", "mode", "seated"],
+        columns: ["t", "frameMs", "simMs", "steps", "pitchDeg", "fovDeg", "share", "eyeX", "eyeY", "eyeZ", "feetX", "feetY", "feetZ", "speed", "mode", "seated", "knifeMs", "threads", "hitStop"],
       },
       frameStats,
       checks: {

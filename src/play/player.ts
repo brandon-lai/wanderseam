@@ -211,11 +211,11 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
     // doesn't also hop, or the figure would rise off the seat into the air.
     let stood = false;
     if (sit) {
-      if (intent.sit || intent.hop || moving > STAND_MOVE) {
+      if (intent.sit || intent.hop || intent.knife || moving > STAND_MOVE) {
         standUp();
         stood = true;
       }
-    } else if (intent.sit) {
+    } else if (intent.sit && !intent.knife) {
       const plan = planSit();
       if (plan) sitDown(plan);
     }
@@ -232,7 +232,9 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
     steps = 0;
     while (acc >= STEP && steps < MAX_STEPS) {
       prev = { feet: w.feet, facing: w.facing };
-      if (!sit) walker.step({ move, run: intent.run, hop: hopHeld });
+      // The knife drawn: no running, and the figure faces the way the camera looks, where
+      // the cut will land.
+      if (!sit) walker.step({ move, run: intent.run && !intent.knife, hop: hopHeld, face: intent.knife ? yaw : undefined });
       hopHeld = false;
       acc -= STEP;
       steps++;

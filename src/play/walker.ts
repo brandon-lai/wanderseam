@@ -51,6 +51,9 @@ export type WalkInput = {
   run: boolean;
   /** Ask for a hop (taken on the next grounded step). */
   hop: boolean;
+  /** Face this azimuth, moving or not (the knife drawn: the figure squares up to its cut).
+   *  Otherwise facing follows the heading. */
+  face?: number;
 };
 
 export type WalkState = {
@@ -154,9 +157,19 @@ export function createWalker(ph: Physics, edge: EdgeField, feet: Vec3, facing: n
     return [(nx * c - nz * s) * m, (nz * c + nx * s) * m, k];
   };
 
+  const turnTo = (want: number, dt: number) => {
+    let d = want - state.facing;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    const maxTurn = TURN * dt;
+    state.facing += Math.max(-maxTurn, Math.min(maxTurn, d));
+    state.facing = Math.atan2(Math.sin(state.facing), Math.cos(state.facing));
+  };
+
   const step = (input: WalkInput) => {
     const dt = STEP;
     const [px, py, pz] = state.feet;
+    // Turning on the spot needs no physics, so a figure at rest can square up to its cut.
+    if (input.face !== undefined) turnTo(input.face, dt);
     if (input.hop) hopQueued = true;
     const asked = hopQueued || Math.hypot(input.move[0], input.move[1]) > 1e-3;
     if (asked) restSteps = 0;
@@ -195,14 +208,7 @@ export function createWalker(ph: Physics, edge: EdgeField, feet: Vec3, facing: n
     vz += (tz - vz) * a;
 
     // Facing turns toward the heading asked for (after the edge has bent it).
-    if (Math.hypot(sx, sz) > 0.08) {
-      const want = Math.atan2(sz, sx);
-      let d = want - state.facing;
-      d = Math.atan2(Math.sin(d), Math.cos(d));
-      const maxTurn = TURN * dt;
-      state.facing += Math.max(-maxTurn, Math.min(maxTurn, d));
-      state.facing = Math.atan2(Math.sin(state.facing), Math.cos(state.facing));
-    }
+    if (input.face === undefined && Math.hypot(sx, sz) > 0.08) turnTo(Math.atan2(sz, sx), dt);
 
     // Up and down: gravity, the hop, and a gentle slide off anything too steep. A hop
     // only leaves walkable ground, so nobody hops their way up a steep face.

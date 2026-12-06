@@ -1,5 +1,5 @@
 import * as THREE from "three/webgpu";
-import type { Recipe, Rgb } from "./recipe";
+import { lin, type Recipe, type Rgb } from "./recipe";
 import { T, type N, type Shared, makeSurface } from "./paint";
 
 // The walker: one small figure in a white shirt, dark trousers and a straw hat, seen
@@ -639,7 +639,30 @@ export type Motion = {
   sit: number;
   /** The seat's height above the ground under the feet, metres. */
   seat: number;
+  /** The knife: 1 drawn, 0 put away (the arm eases between them). */
+  knife?: number;
+  /** Seconds since the last slash landed (Infinity for none). */
+  slash?: number;
+  /** The knife refuses (too close to a wall): the blade flickers. */
+  refused?: boolean;
 };
+
+// The knife arm. Drawn, the right arm reaches forward with the blade pointing ahead, toward
+// where the cut will land; a slash snaps the arm down and across the body, then it eases
+// back. Negative x raises an arm forward; positive z brings the right arm across.
+const KNIFE_ARM: Partial<Record<BoneName, V3>> = {
+  upperArmR: [-1.05, 0.05, -0.15],
+  foreArmR: [-0.6, 0, 0],
+  handR: [-0.2, 0, 0.1],
+};
+const STRIKE_ARM: Partial<Record<BoneName, V3>> = {
+  upperArmR: [-0.45, 0.1, 0.28],
+  foreArmR: [-0.25, 0, 0],
+  handR: [0.35, 0, 0.1],
+};
+/** The slash: into the strike over SLASH_IN seconds, back over SLASH_OUT. */
+const SLASH_IN = 0.06;
+const SLASH_OUT = 0.45;
 
 export type CharacterDeps = {
   /** Sun visibility from the shadow map at a surface point (sunshadow.ts). */
@@ -709,9 +732,32 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
 
   const mesh = new THREE.SkinnedMesh(geo, mat);
   mesh.name = "figure";
+
+  // The knife's blade, held in the right hand: a slim leaf of pale steel, in the hand bone's
+  // own frame (its origin at the wrist, pointing down the hand at rest).
+  const bladeGeo = new THREE.CylinderGeometry(0.004, 0.016, 0.24, 6, 1);
+  bladeGeo.scale(1, 1, 0.45);
+  bladeGeo.translate(0, -0.22, 0.008);
+  const bladeCol = T.vec3(...lin("cobalt", 100));
+  const blade = new THREE.Mesh(
+    bladeGeo,
+    makeSurface(s, {
+      name: "blade",
+      lit: bladeCol,
+      shade: bladeCol.mul(T.vec3(0.62, 0.7, 0.86)),
+      n: T.normalize(T.normalWorld),
+      form: 0.3,
+      detail: T.float(0.9),
+    }),
+  );
+  blade.name = "blade";
+  blade.frustumCulled = false;
+  blade.visible = false;
   mesh.frustumCulled = false;
   mesh.add(bones[0]);
   mesh.bind(skeleton);
+
+  bones[B.handR].add(blade);
 
   const object = new THREE.Group();
   object.name = "character";
@@ -729,6 +775,9 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
   let look = 0;
   let lookTarget = 0;
   let lookTimer = 3;
+  let knifeW = 0;
+  let slash = Infinity;
+  let refused = false;
   const pose = zeroPose();
   const footL = new THREE.Vector3();
   const footR = new THREE.Vector3();
@@ -755,6 +804,9 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
       lookTarget = (hash3(time * 1.3, 2.1, phase) - 0.5) * 0.9;
     }
     look = approach(look, lookTarget * (1 - moveW), 1.2, dt);
+    knifeW = approach(knifeW, m.knife ?? 0, (m.knife ?? 0) > knifeW ? 9 : 6, dt);
+    slash = m.slash ?? Infinity;
+    refused = !!m.refused;
     applyPose(time);
   };
 
@@ -767,6 +819,19 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
     addScaled(pose, gaitPose(phase, runW), groundW * moveW);
     addScaled(pose, airPose(), standW * airW);
     addScaled(pose, sitPose(seat, t), sitW);
+    // The knife arm over whatever the rest of the body is doing.
+    const kw = knifeW * standW;
+    if (kw > 0.001) {
+      const k = slash < SLASH_IN ? sstep(0, SLASH_IN, slash) : 1 - sstep(SLASH_IN, SLASH_OUT, slash);
+      for (const name of Object.keys(KNIFE_ARM) as BoneName[]) {
+        const r = (pose.rot[name] ??= [0, 0, 0]);
+        const a = KNIFE_ARM[name]!;
+        const b = STRIKE_ARM[name]!;
+        for (let c = 0; c < 3; c++) r[c] += (a[c] + (b[c] - a[c]) * k - r[c]) * kw;
+      }
+    }
+    blade.visible = kw > 0.05 && !(refused && Math.sin(t * 47) > 0.2);
+    blade.scale.setScalar(Math.max(0.001, sstep(0.05, 0.6, knifeW)));
     for (let i = 0; i < bones.length; i++) {
       const r = pose.rot[BONES[i]];
       if (r) bones[i].rotation.set(r[0], r[1], r[2]);
@@ -799,5 +864,5 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
     applyPose(t);
   };
 
-  return { object, mesh, skeleton, update, setStill, height };
+  return { object, mesh, blade, skeleton, update, setStill, height };
 }

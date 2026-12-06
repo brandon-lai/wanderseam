@@ -23,6 +23,7 @@ export function describeWorld(world: World): string {
     `A painted meadow in ${light} light: one huge tree, a boulder, ${list(things)}, ` +
     `and ${/^[aeiou]/.test(colour) ? "an" : "a"} ${colour} rucksack resting against ${by}. ` +
     "You are the small figure in the straw hat. W A S D or the arrow keys walk, Shift runs, Space hops, E sits, " +
-    "drag to look around and scroll to zoom; a gamepad works too."
+    "drag to look around and scroll to zoom. Hold the right mouse button or F to draw the knife, then drag to cut " +
+    "or press Space to cut a doorway ahead; a gamepad works too."
   );
 }

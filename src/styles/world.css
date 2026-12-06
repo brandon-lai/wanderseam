@@ -66,6 +66,43 @@ body {
   text-wrap: pretty;
 }
 
+/* The first-run hint: one line at the bottom centre, gone after the first cut. */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  max-width: min(60ch, calc(100% - 2 * var(--space-4)));
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sheet);
+  background: var(--sheet);
+  box-shadow: inset 0 0 0 1px var(--sheet-ring);
+  color: var(--text);
+  font-size: var(--text-label);
+  line-height: 1.4;
+  text-wrap: balance;
+  pointer-events: none;
+  translate: -50% 0;
+  transition: opacity 600ms ease-out;
+}
+
+@starting-style {
+  .hint {
+    opacity: 0;
+  }
+}
+
+.hint.gone {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint {
+    transition-duration: 200ms;
+  }
+}
+
 /* ?perf=1 only: frame and pass timings for measurement. Never shown in play. */
 .perf {
   position: absolute;
