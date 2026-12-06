@@ -184,12 +184,27 @@ function cloudAtlas(rng: Rng): THREE.DataTexture {
     blur(by, 15);
     const ox = (cell % COLS) * CELL_W;
     const oy = Math.floor(cell / COLS) * CELL_H;
-    const baseY = BASE_V * px;
+    // The underside: a painted base rather than one ruler-straight cut. It wanders a few
+    // pixels along the cloud, lifts toward the ends so the corners round off, and fades
+    // over about ten pixels, so the post's relief finds no hard edge to draw a rim on.
+    const knots = 11;
+    const wob = Array.from({ length: knots + 1 }, () => rng.range(-1, 1));
+    const baseY = new Float32Array(CELL_W);
+    for (let x = 0; x < CELL_W; x++) {
+      const u = (x + 0.5) / px - 1;
+      const t = ((u + 1) / 2) * knots;
+      const j = Math.min(knots - 1, Math.floor(t));
+      const f = t - j;
+      const sm = f * f * (3 - 2 * f);
+      const w = wob[j] * (1 - sm) + wob[j + 1] * sm;
+      const end = Math.min(1, Math.max(0, (Math.abs(u) / k.bodyW - 0.55) / 0.45));
+      baseY[x] = (BASE_V + 0.016 * w + 0.075 * end * end) * px;
+    }
     for (let y = 0; y < CELL_H; y++) {
-      const cut = Math.min(1, Math.max(0, (y + 0.5 - baseY) / 1.5 + 0.5));
       for (let x = 0; x < CELL_W; x++) {
         const i = y * CELL_W + x;
-        const a = cov[i] * cut;
+        const q = Math.min(1, Math.max(0, (y + 0.5 - (baseY[x] - 3)) / 11));
+        const a = cov[i] * q * q * (3 - 2 * q);
         // Keep a margin so mip levels never bleed between cells.
         const edge = Math.min(x, CELL_W - 1 - x, y, CELL_H - 1 - y) < 6 ? 0 : 1;
         const o = ((oy + y) * ATLAS + ox + x) * 4;
