@@ -62,3 +62,47 @@ bundle, `main-DfKCYDB5.js`. On 6 December 2026:
   WebGL2 (S2, 4261547945), and `tools/gate2-auto.mjs` passed every check on both: knife p99
   0.2 ms and max 1.5 and 1.4 ms, one dropped frame (33.3 ms) each, at most 956 threads, and
   nothing left drawn once the last rift healed.
+
+## After the gate: real input, seats and the simulation
+
+Boss's review of the passed gate asked for four more things before Phase 2 counts as done
+(branch `phase-2-fixes`).
+
+**How the gate's cuts were input.** `tools/cuts.mjs` drives the knife through the test hook,
+which dispatches DOM `PointerEvent`s and `KeyboardEvent`s on the canvas and window (the
+right button held, a chorded left drag). They reach the game's own handlers in
+`src/play/input.ts`, but not through the browser's input pipeline, so they say nothing
+about how a real mouse, trackpad or pad arrives. That is said here plainly; the judged
+strips were all made that way.
+
+**Real input.** `tools/knife-input.mjs` makes 20 cuts in a row, alternating doorways and
+windows, with Chrome DevTools Protocol mouse and key events (the path a real mouse, trackpad
+and keyboard take), and with a pad read through `navigator.getGamepads` (a stand-in pad
+connected with `gamepadconnected`). The hook is only read, for where the plane is on
+screen. Before and after each mode a plain drag must still turn the camera.
+
+| Way of cutting | WebGPU, S1 1364720543 | WebGL2, S2 4261547945 |
+| --- | --- | --- |
+| Mouse: right button held, left drag | 20 of 20 | 20 of 20 |
+| Trackpad: F held, one-finger drag | 20 of 20 | 20 of 20 |
+| Trackpad: Ctrl-press drag | 20 of 20 | 20 of 20 |
+| Gamepad: LT held, right-stick flick | 20 of 20 | 20 of 20 |
+
+Every cut landed as what was drawn, no cut was refused, mouse look turned the camera before
+and after each mode, and no page logged an error. The first run caught a real bug: a
+Ctrl-press lets go of both buttons in one event, so the knife was put away in the frame
+the cut was let go and the stroke was dropped (0 of 6). A mouse whose two buttons are
+released together lost the cut the same way. The knife now stays drawn for the frame a
+stroke ends in.
+
+**Seats.** Boss found 8 of 144 rocks in reach on two seeds that sat you on the grass or did
+nothing. The world worker now checks each rock with the sit's own steps from 16 sides
+before listing it (README, "A rock is listed as a seat only once the world worker has sat on
+it"). `tools/seats.mjs` walks at every listed seat with a held W from three sides and
+presses a real E, on 3059416663, 648952733 and the gate's three seeds: 1,134 tries, **no
+mismatch**, every seat taken from at least one side. Two tries at one rock on 1364720543
+couldn't come within its reach, because a neighbouring rock is in the way, and E there sits
+on the grass as it should. Boss's own replay (`ws-replay.mjs`, E from where the route
+planner stands you in front of each seat) at first still found 5 rocks giving grass, each
+pressed 3 to 10 cm past the new reach; the reach was widened (1.2 m past a rock's widest
+point, at least 1.8 m), and it then sat correctly at all 155 seats on its two seeds.
