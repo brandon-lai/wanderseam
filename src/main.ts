@@ -25,7 +25,6 @@ import { createSky, skyCloudAtlas } from "./engine/sky";
 import { createPost } from "./engine/post";
 import { createHole, createThreads } from "./engine/threads";
 import { createKnife, type Knife } from "./play/knife";
-import { warmUp } from "./play/cloth";
 import {
   LiveGpuTimer,
   PassInspector,
@@ -1045,7 +1044,7 @@ async function start(sw: Switches) {
   play = { player, physics };
   hook.attach(play);
   hint = sw.capture ? null : showKnifeHint();
-  if (knife) warmInIdle(warmUp());
+  if (knife) warmInIdle(knife.warmUp());
   invalidate();
   const playAt = performance.now();
   ws.stage = "play";

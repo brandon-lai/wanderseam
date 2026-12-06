@@ -33,6 +33,10 @@ colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
   the doorway while the old rift was still zipping shut, so for a quarter of a second it
   couldn't be told from it. The slow frame came in an idle stretch, while the whole
   simulation stalled for 9.5 ms. [round-3/RESULT.md](phase-2/round-3/RESULT.md)
+- **Round 4 changes the game, not the test:** a new cut seals the old rift all at once in
+  0.15 s instead of zipping it in 0.35 s, the knife's every-frame work allocates almost
+  nothing, and its code is compiled in idle time before it's needed. Round 4 is the last
+  round allowed. [What changes for round 4](phase-2/round-3/RESULT.md#what-changes-for-round-4)
 - **The design was fixed before any gate run:**
   [the pre-registration](phase-2-preregistration.md), commit a712c17 (02:59:32Z, 6 Dec 2026),
   unchanged since. The seeds were drawn after it from a public randomness beacon

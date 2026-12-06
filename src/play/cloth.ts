@@ -4,7 +4,7 @@
 // 60 Hz. The blade removes the threads it crosses; the two sides then sag and curl apart
 // into the opening's shape over about 0.8 s, the cut threads hang loose and sway, and a
 // few more around the cut fray and snap. Healing re-knits it from both ends to the middle,
-// like a zip, over about 1.5 s.
+// like a zip, over about 1.5 s; a rift sealed by a new cut snaps shut all along it at once.
 //
 // Pure arithmetic, no three.js: coordinates are the cut plane's, in metres, u to the right
 // and v up (v = 0 at the ground under the plane's centre), w out of the plane toward the
@@ -29,11 +29,14 @@ export const REVEAL_S = 0.3;
 export const HEAL_S = 1.5;
 /** After the zip, the lattice fades back into paint over this long. */
 const FADE_S = 0.6;
-/** A rift sealed by a new cut zips shut this fast, and its lattice fades from
- *  SEAL_FADE_AT over SEAL_FADE_S, most of the way in the first half. */
-export const SEAL_S = 0.35;
-const SEAL_FADE_AT = 0.1;
-const SEAL_FADE_S = 1.1;
+/** A rift sealed by a new cut closes all along its length at once, mostly in the first
+ *  half of SEAL_S (an ease-out), so it is out of the way of the new one. Its lattice
+ *  fades from SEAL_FADE_AT over SEAL_FADE_S, as (1 - x)^12: a quarter left after 0.13 s,
+ *  under a twentieth after 0.3 s, nothing to see after about 0.5 s; the patch goes at
+ *  1.2 s. */
+export const SEAL_S = 0.15;
+const SEAL_FADE_AT = 0;
+const SEAL_FADE_S = 1.2;
 /** Once the spread has reached the patch, the lattice draws back to a fringe around the
  *  opening over this long (an ease-out from SETTLE_AT). */
 const SETTLE_AT = 0.25;
@@ -43,7 +46,7 @@ const SEAM_R = 1.3;
 /** While healing, every point is pulled to its target at least this hard (Hz), so the
  *  threads close with the zip instead of lagging it as an empty ring. */
 const HEAL_HZ = 3.5;
-const SEAL_HZ = 6;
+const SEAL_HZ = 9;
 
 /** Samples along the cut's curve. */
 const K = 64;
@@ -388,23 +391,39 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
   let fadeAt = HEAL_S;
   let fadeS = FADE_S;
   let healK = 0;
+  let sealed = false;
 
   /** The zip's front, 0 (not begun) to 0.5 (met in the middle), as a share of the cut. */
   const zipFront = () => (healT < 0 ? 0 : 0.5 * smoother(healT / healS) * 1.06);
-  /** How much of the opening is left at x along the cut (the zip closes from both ends). */
+  /** How much of the opening is left at x along the cut (the zip closes from both ends; a
+   *  seal closes everywhere at once). */
   const zipScale = (x: number) => {
     if (healT < 0) return 1;
+    if (sealed) return (1 - Math.min(1, healT / healS)) ** 3;
     const z = zipFront();
     const xv = shape.kind === "door" ? Math.max(0, (x - shape.x0) / (1 - shape.x0)) : x;
     return smooth(z, z + 0.12, Math.min(xv, 1 - xv));
   };
   const opening = () => (opts.reduced ? smoother(t / TEAR_S) : easeOutBack(t / TEAR_S));
 
+  // The per-point loops below work zipScale and smooth out inline: a call that isn't
+  // inlined boxes its numbers, an allocation a garbage collection can land in.
   const targets = () => {
     const o = opening();
-    const zip = healT >= 0;
+    const zip = healT >= 0 && !sealed;
+    const all = healT < 0 ? 1 : sealed ? (1 - Math.min(1, healT / healS)) ** 3 : 1;
+    const z = zip ? zipFront() : 0;
+    const door = shape.kind === "door";
+    const x0 = shape.x0;
     for (let i = 0; i < n; i++) {
-      const hw = prof[i] * o * (zip ? zipScale(sx[i]) : 1);
+      let zs = all;
+      if (zip) {
+        const x = sx[i];
+        const xv = door ? Math.max(0, (x - x0) / (1 - x0)) : x;
+        const e = Math.max(0, Math.min(1, (Math.min(xv, 1 - xv) - z) / 0.12));
+        zs = e * e * (3 - 2 * e);
+      }
+      const hw = prof[i] * o * zs;
       const push = hw * fPush[i];
       openAt[i] = hw;
       tgt[i * 3] = rest[i * 2] + nrm[i * 2] * push;
@@ -503,7 +522,8 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
     }
     // The fray snaps as the sides pull apart.
     if (healT < 0) {
-      for (const f of fray) {
+      for (let q = 0; q < fray.length; q++) {
+        const f = fray[q];
         if (alive[f.k] && cutAt[f.k] < 0 && t >= f.at) {
           alive[f.k] = 0;
           addStrands(f.k, 0.3 + 0.4 * rand(), pos, 3);
@@ -543,15 +563,25 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
     // Healed, what's left of the lattice draws in to a seam along the cut as it fades,
     // rather than fading in place as an empty grid.
     const fx = fadeT < 0 ? 0 : Math.min(1, fadeT / fadeS);
-    const fade = healS === SEAL_S ? (1 - fx) ** 3 : 1 - smoother(fx);
+    const fade = sealed ? (1 - fx) ** 12 : 1 - smoother(fx);
     const seam = fadeT < 0 ? Infinity : SEAM_R * (1 - fx) ** 2 + 0.02;
     const spread = r >= 2.5;
     const x = Math.max(0, Math.min(1, (t - SETTLE_AT) / SETTLE_S));
     const st = 1 - (1 - x) * (1 - x);
+    const healed = seam !== Infinity;
     for (let i = 0; i < n; i++) {
       const a = bloom[i] + (fringe[i] - bloom[i]) * st;
-      const m = seam === Infinity ? 1 : 1 - smooth(seam * 0.4, seam, dist[i]);
-      alpha[i] = a * fade * m * (spread ? 1 : smooth(r, r - 0.5, dist[i]));
+      let m = 1;
+      if (healed) {
+        const e = Math.max(0, Math.min(1, (dist[i] - seam * 0.4) / (seam * 0.6)));
+        m = 1 - e * e * (3 - 2 * e);
+      }
+      let sp = 1;
+      if (!spread) {
+        const e = Math.max(0, Math.min(1, (dist[i] - r) / -0.5));
+        sp = e * e * (3 - 2 * e);
+      }
+      alpha[i] = a * fade * m * sp;
     }
   };
 
@@ -604,6 +634,7 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
     heal(fast = false) {
       if (healT >= 0) return;
       healT = 0;
+      sealed = fast;
       healS = fast ? SEAL_S : HEAL_S;
       fadeAt = fast ? SEAL_FADE_AT : HEAL_S;
       fadeS = fast ? SEAL_FADE_S : FADE_S;
@@ -633,7 +664,9 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
       let v = 0;
       // Between the cut (closed) and the point (open): closed, it lies exactly on the cut
       // wherever the point has got to, so a zip leaves no blue behind it.
-      const put = (i: number) => {
+      const na = chainA.length;
+      for (let c = 0; c < na + chainB.length; c++) {
+        const i = c < na ? chainA[c] : chainB[c - na];
         const e = Math.min(1, openAt[i] / 0.15);
         const qu = rest[i * 2] - off[i * 2];
         const qv = rest[i * 2 + 1] - off[i * 2 + 1];
@@ -641,10 +674,8 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
         out[v * 3 + 1] = qv + (pos[i * 3 + 1] - qv) * e;
         out[v * 3 + 2] = pos[i * 3 + 2] * e - 0.012;
         v++;
-      };
-      for (const i of chainA) put(i);
-      for (const i of chainB) put(i);
-      for (const end of [0, K]) {
+      }
+      for (let end = 0; end <= K; end += K) {
         out[v * 3] = curve.pts[end * 2];
         out[v * 3 + 1] = curve.pts[end * 2 + 1];
         out[v * 3 + 2] = -0.012;
@@ -661,22 +692,26 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
  * Runs a window and a doorway through a whole tear and heal off screen, a few steps at a
  * time, so the engine has compiled the hot loops before the first real cut (cold, the
  * first cut's frames cost 2 to 3 ms instead of a few tenths). Each `next()` is about a
- * millisecond of work.
+ * millisecond of work. `each` sees every fabric after every step (the knife draws it).
  */
-export function* warmUp(): Generator<void, void, void> {
+export function* warmUp(each?: (f: Fabric, shape: Shape) => void): Generator<void, void, void> {
   const shapes: Shape[] = [
     { kind: "window", a: [-0.9, 0.8], c: [0, 1.6], b: [0.9, 1.0], x0: 0, half: 0.35 },
     { kind: "door", a: [-0.1, -0.45], c: [0, 1.0], b: [0.05, 2.7], x0: 0.14, half: 0.5 },
   ];
   const out = new Float32Array(GRID * GRID * 3);
-  for (const shape of shapes) {
-    const f = createFabric(shape, -PATCH / 2, -0.6, { seed: 1, reduced: false });
+  // Six fabrics, not two: each is a new set of closures, and the engine's compiled code
+  // takes a few new ones before it stops throwing itself away for each new rift.
+  for (let r = 0; r < 6; r++) {
+    const shape = shapes[r % 2];
+    const f = createFabric(shape, -PATCH / 2, -0.6, { seed: r + 1, reduced: false });
     yield;
     for (let i = 0; i < 80; i++) {
       f.update(STEP);
-      if (i === 50) f.heal(shape.kind === "window");
+      if (i === 50) f.heal(r % 3 !== 2);
       f.hole(out);
       f.width();
+      each?.(f, shape);
       yield;
     }
   }

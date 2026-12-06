@@ -15,7 +15,7 @@
 import * as THREE from "three/webgpu";
 import type { Hole, Threads } from "../engine/threads.ts";
 import type { Vec3 } from "../world/types.ts";
-import { GRID, PATCH, SPACING, createFabric, sampleCurve, type Fabric, type Shape, type V2 } from "./cloth.ts";
+import { GRID, PATCH, SPACING, createFabric, sampleCurve, warmUp as warmFabric, type Fabric, type Shape, type V2 } from "./cloth.ts";
 import type { Intent, StrokeEvent } from "./input.ts";
 import { SOLID_QUERY, type Physics } from "./physics.ts";
 
@@ -30,6 +30,8 @@ export const AIM_SIDE = 1.2;
 const WALL_GAP = 0.3;
 /** A ray hit facing up more than this (cos 40°) is ground, not a wall. */
 const WALKABLE_NY = Math.cos((40 * Math.PI) / 180);
+/** The wall rays' heights above the feet. */
+const AIM_RAY_UP = [0.5, 1.2, 1.9];
 /** Where on the plane strokes can land: u either side of centre, v above the ground. */
 const U_MAX = 2.2;
 const V_MIN = -0.3;
@@ -159,15 +161,68 @@ export function createKnife(d: KnifeDeps) {
   const kick = new THREE.Vector3();
   const ray = new THREE.Vector3();
   const holeBuf = new Float32Array(GRID * GRID * 3);
+  const result = { changed: false, held: false };
 
-  const toWorld = (f: Frame, u: number, v: number, w: number, out: Float32Array | number[], o: number) => {
+  const toWorld = (f: Frame, u: number, v: number, w: number, out: Float32Array, o: number) => {
     out[o] = f.o[0] + f.u[0] * u + f.n[0] * w;
     out[o + 1] = f.o[1] + v;
     out[o + 2] = f.o[2] + f.u[1] * u + f.n[1] * w;
   };
 
+  // The knife's every-frame work allocates nothing (a frame that allocates is one a
+  // garbage collection can land in): these are reused, and a frame is copied only where
+  // it's kept (a stroke's, a rift's).
+  const live: Frame = { o: [0, 0, 0], u: [0, 0], n: [0, 0], d: 0 };
+  const keep = (f: Frame): Frame => ({ o: [f.o[0], f.o[1], f.o[2]], u: [f.u[0], f.u[1]], n: [f.n[0], f.n[1]], d: f.d });
+  /** One thread for threads.add: a, b, opacity, width. */
+  const p8 = new Float32Array(8);
+  const rayOrigin = { x: 0, y: 0, z: 0 };
+  const rayDir = { x: 0, y: 0, z: 0 };
+  let wallRay: InstanceType<Physics["R"]["Ray"]> | null = null;
+  /** The last wall casts: what they were cast from, and what they found. */
+  let wallPh: Physics | null = null;
+  let wallX = NaN;
+  let wallY = NaN;
+  let wallZ = NaN;
+  let wallH = NaN;
+  let wallDist = REACH;
+
+  /** How far ahead the plane can stand: REACH, or short of a wall. The world's solids
+   *  don't move, so the rays are cast again only once the figure has moved or turned. */
+  const wallAhead = (ph: Physics, feet: Vec3, h: number, fx: number, fz: number) => {
+    if (ph === wallPh && feet[0] === wallX && feet[1] === wallY && feet[2] === wallZ && h === wallH) return wallDist;
+    if (!wallRay || ph !== wallPh) wallRay = new ph.R.Ray(rayOrigin, rayDir);
+    wallPh = ph;
+    wallX = feet[0];
+    wallY = feet[1];
+    wallZ = feet[2];
+    wallH = h;
+    let dist = REACH;
+    // Straight ahead, and from the feet toward the plane's centre (a wall there is in the
+    // way too), counting how far ahead each hit is.
+    const len = Math.hypot(REACH, AIM_SIDE);
+    for (let k = 0; k < 2; k++) {
+      const ahead = k === 0 ? 1 : REACH / len;
+      rayDir.x = k === 0 ? fx : (fx * REACH - fz * AIM_SIDE) / len;
+      rayDir.y = 0;
+      rayDir.z = k === 0 ? fz : (fz * REACH + fx * AIM_SIDE) / len;
+      for (let j = 0; j < AIM_RAY_UP.length; j++) {
+        rayOrigin.x = feet[0];
+        rayOrigin.y = feet[1] + AIM_RAY_UP[j];
+        rayOrigin.z = feet[2];
+        wallRay.origin = rayOrigin;
+        wallRay.dir = rayDir;
+        const hit = ph.world.castRayAndGetNormal(wallRay, (REACH + WALL_GAP) / ahead, true, undefined, SOLID_QUERY);
+        // Ground you could walk up isn't a wall: facing uphill, the low ray meets the slope.
+        if (hit && hit.normal.y < WALKABLE_NY) dist = Math.min(dist, hit.timeOfImpact * ahead - WALL_GAP);
+      }
+    }
+    wallDist = dist;
+    return dist;
+  };
+
   /** The plane in front of the figure now: square to the camera's heading, pulled in short
-   *  of anything solid. */
+   *  of anything solid. Written into one reused frame; keep() it to hold on to it. */
   const aim = (): Frame => {
     const h = d.heading();
     const fx = Math.cos(h);
@@ -175,32 +230,21 @@ export function createKnife(d: KnifeDeps) {
     const feet = d.feet();
     const rx = -fz;
     const rz = fx;
-    let dist = REACH;
     const ph = d.physics();
-    if (ph) {
-      // Straight ahead, and from the feet toward the plane's centre (a wall there is in the
-      // way too), counting how far ahead each hit is.
-      const len = Math.hypot(REACH, AIM_SIDE);
-      const rays: [number, number, number][] = [
-        [fx, fz, 1],
-        [(fx * REACH + rx * AIM_SIDE) / len, (fz * REACH + rz * AIM_SIDE) / len, REACH / len],
-      ];
-      const r = new ph.R.Ray({ x: 0, y: 0, z: 0 }, { x: fx, y: 0, z: fz });
-      for (const [dx, dz, ahead] of rays) {
-        r.dir = { x: dx, y: 0, z: dz };
-        for (const up of [0.5, 1.2, 1.9]) {
-          r.origin = { x: feet[0], y: feet[1] + up, z: feet[2] };
-          const hit = ph.world.castRayAndGetNormal(r, (REACH + WALL_GAP) / ahead, true, undefined, SOLID_QUERY);
-          // Ground you could walk up isn't a wall: facing uphill, the low ray meets the slope.
-          if (hit && hit.normal.y < WALKABLE_NY) dist = Math.min(dist, hit.timeOfImpact * ahead - WALL_GAP);
-        }
-      }
-    }
+    const dist = ph ? wallAhead(ph, feet, h, fx, fz) : REACH;
     // A refused plane still shows, just ahead of the figure.
     const at = Math.max(0.5, dist);
     const ox = feet[0] + fx * at + rx * AIM_SIDE;
     const oz = feet[2] + fz * at + rz * AIM_SIDE;
-    return { o: [ox, d.groundAt(ox, oz), oz], u: [-fz, fx], n: [-fx, -fz], d: dist };
+    live.o[0] = ox;
+    live.o[1] = d.groundAt(ox, oz);
+    live.o[2] = oz;
+    live.u[0] = -fz;
+    live.u[1] = fx;
+    live.n[0] = -fx;
+    live.n[1] = -fz;
+    live.d = dist;
+    return live;
   };
 
   /** A screen point (NDC) on the plane, or null if the ray misses it. */
@@ -224,7 +268,7 @@ export function createKnife(d: KnifeDeps) {
   /** A point on the plane (u, v) to the screen (NDC), for the test hook. */
   const toScreen = (u: number, v: number): [number, number] | null => {
     const f = frame ?? aim();
-    const p: number[] = [0, 0, 0];
+    const p = new Float32Array(3);
     toWorld(f, u, v, 0, p, 0);
     const cam = d.camera;
     cam.updateMatrixWorld();
@@ -258,7 +302,8 @@ export function createKnife(d: KnifeDeps) {
   };
 
   /** Lands a cut on frame f: a curve from a through c to b on the plane. */
-  const land = (f: Frame, a: V2, c: V2, b: V2, drawnPts?: V2[]) => {
+  const land = (shown: Frame, a: V2, c: V2, b: V2, drawnPts?: V2[]) => {
+    const f = keep(shown);
     const probe: Shape = { kind: "window", a, b, c, x0: 0, half: 0 };
     const length = sampleCurve(probe).total;
     const angle = (Math.atan2(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) * 180) / Math.PI;
@@ -340,6 +385,8 @@ export function createKnife(d: KnifeDeps) {
     kickT = d.reduced ? Infinity : 0;
   };
 
+  // drawRift and drawAim project inline rather than through toWorld: a call that isn't
+  // inlined boxes its numbers, and these run for every thread of every frame.
   const drawRift = (r: Rift, px: number) => {
     if (d.plant === "none") return;
     const f = r.fabric;
@@ -347,31 +394,59 @@ export function createKnife(d: KnifeDeps) {
     const th = d.threads;
     const pos = f.pos;
     const al = f.alpha;
-    const W = (i: number, out: number[], o: number) => toWorld(fr, pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], out, o);
-    const pa = [0, 0, 0, 0, 0, 0];
-    for (let k = 0; k < f.ca.length; k++) {
-      if (!f.alive[k]) continue;
-      const i = f.ca[k];
-      const j = f.cb[k];
-      const a = Math.min(al[i], al[j]) * 0.85;
+    const pa = p8;
+    const ox = fr.o[0];
+    const oy = fr.o[1];
+    const oz = fr.o[2];
+    const ux = fr.u[0];
+    const uz = fr.u[1];
+    const nx = fr.n[0];
+    const nz = fr.n[1];
+    const slab = d.plant === "slab";
+    const ca = f.ca;
+    const cb = f.cb;
+    const alive = f.alive;
+    for (let k = 0; k < ca.length; k++) {
+      if (!alive[k]) continue;
+      const i = ca[k] * 3;
+      const j = cb[k] * 3;
+      const a = Math.min(al[ca[k]], al[cb[k]]) * 0.85;
       if (a < 0.004) continue;
-      W(i, pa, 0);
-      W(j, pa, 3);
-      if (d.plant === "slab") th.push(pa[0], pa[1], pa[2], pa[3], pa[4], pa[5], Math.min(1, a * 4), PX_THREAD * 9 * px);
-      else th.push(pa[0], pa[1], pa[2], pa[3], pa[4], pa[5], a, PX_THREAD * px);
+      pa[0] = ox + ux * pos[i] + nx * pos[i + 2];
+      pa[1] = oy + pos[i + 1];
+      pa[2] = oz + uz * pos[i] + nz * pos[i + 2];
+      pa[3] = ox + ux * pos[j] + nx * pos[j + 2];
+      pa[4] = oy + pos[j + 1];
+      pa[5] = oz + uz * pos[j] + nz * pos[j + 2];
+      pa[6] = slab ? Math.min(1, a * 4) : a;
+      pa[7] = slab ? PX_THREAD * 9 * px : PX_THREAD * px;
+      th.add(pa);
     }
     const sp = f.strandPos;
-    for (let s = 0; s < f.strandCount; s++) {
-      if (!f.strandAlive[s]) continue;
-      const root = f.strandRoot[s];
-      const a = al[root] * 0.95;
-      W(root, pa, 0);
-      toWorld(fr, sp[s * 3], sp[s * 3 + 1], sp[s * 3 + 2], pa, 3);
-      th.push(pa[0], pa[1], pa[2], pa[3], pa[4], pa[5], a, PX_STRAND * px);
+    const sAlive = f.strandAlive;
+    const sRoot = f.strandRoot;
+    const sn = f.strandCount;
+    for (let s = 0; s < sn; s++) {
+      if (!sAlive[s]) continue;
+      const i = sRoot[s] * 3;
+      const j = s * 3;
+      pa[0] = ox + ux * pos[i] + nx * pos[i + 2];
+      pa[1] = oy + pos[i + 1];
+      pa[2] = oz + uz * pos[i] + nz * pos[i + 2];
+      pa[3] = ox + ux * sp[j] + nx * sp[j + 2];
+      pa[4] = oy + sp[j + 1];
+      pa[5] = oz + uz * sp[j] + nz * sp[j + 2];
+      pa[6] = al[sRoot[s]] * 0.95;
+      pa[7] = PX_STRAND * px;
+      th.add(pa);
     }
     let n = f.hole(holeBuf);
     if (d.plant === "box") {
-      holeBuf.set([r.u0, r.v0, 0, r.u0 + PATCH, r.v0, 0, r.u0 + PATCH, r.v0 + PATCH, 0, r.u0, r.v0 + PATCH, 0]);
+      for (let v = 0; v < 4; v++) {
+        holeBuf[v * 3] = r.u0 + (v === 1 || v === 2 ? PATCH : 0);
+        holeBuf[v * 3 + 1] = r.v0 + (v >= 2 ? PATCH : 0);
+        holeBuf[v * 3 + 2] = 0;
+      }
       n = 4;
     } else if (d.plant === "shards") {
       for (let v = 0; v < n; v++) {
@@ -386,6 +461,10 @@ export function createKnife(d: KnifeDeps) {
   // The fabric's own weave, so the aim previews what the cut will become.
   const AIM_N = Math.round((2 * AIM_R[1]) / SPACING);
   const AIM_STEP = (2 * AIM_R[1]) / AIM_N;
+  /** The aim's grid points this frame: plane u and v, and how strong. */
+  const aimU = new Float32Array((AIM_N + 1) * (AIM_N + 1));
+  const aimV = new Float32Array(aimU.length);
+  const aimA = new Float32Array(aimU.length);
   const drawAim = (f: Frame, w: number, px: number) => {
     const th = d.threads;
     const cv = d.feet()[1] + AIM_HEIGHT - f.o[1];
@@ -394,53 +473,70 @@ export function createKnife(d: KnifeDeps) {
     const back = refused ? 1 : smooth(AIM_AWAY_S, AIM_AWAY_S + AIM_BACK_S, sinceCut) * (active ? AIM_OPEN : 1);
     const a0 = AIM_ALPHA * w * boost * flick * back;
     if (a0 < 0.004) return;
-    const p = [0, 0, 0, 0, 0, 0];
-    const at = (iu: number, iv: number) => {
-      const u = -AIM_R[1] + iu * AIM_STEP;
-      const v = -AIM_R[1] + iv * AIM_STEP;
-      const r = Math.hypot(u, v);
-      // A slow ripple through it, still under reduced motion.
-      const ph = d.reduced ? 0 : Math.sin(time * 2.1 + u * 2.3 + v * 1.7) * 0.5 + 0.5;
-      return { u, v: v + cv, a: smooth(AIM_R[1], AIM_R[0], r) * (0.7 + 0.3 * ph) };
-    };
+    const p = p8;
+    const row = AIM_N + 1;
+    const r0 = AIM_R[1];
+    const r1 = AIM_R[0];
+    const ripple = d.reduced ? 0 : 1;
     for (let iv = 0; iv <= AIM_N; iv++) {
       for (let iu = 0; iu <= AIM_N; iu++) {
-        const q = at(iu, iv);
-        if (q.a <= 0) continue;
-        if (iu < AIM_N) {
-          const r = at(iu + 1, iv);
-          toWorld(f, q.u, q.v, 0, p, 0);
-          toWorld(f, r.u, r.v, 0, p, 3);
-          th.push(p[0], p[1], p[2], p[3], p[4], p[5], a0 * Math.min(q.a, r.a), PX_THREAD * px);
-        }
-        if (iv < AIM_N) {
-          const r = at(iu, iv + 1);
-          toWorld(f, q.u, q.v, 0, p, 0);
-          toWorld(f, r.u, r.v, 0, p, 3);
-          th.push(p[0], p[1], p[2], p[3], p[4], p[5], a0 * Math.min(q.a, r.a), PX_THREAD * px);
+        const u = -r0 + iu * AIM_STEP;
+        const v = -r0 + iv * AIM_STEP;
+        // A slow ripple through it, still under reduced motion.
+        const ph = ripple * (Math.sin(time * 2.1 + u * 2.3 + v * 1.7) * 0.5 + 0.5);
+        const g = iv * row + iu;
+        aimU[g] = u;
+        aimV[g] = v + cv;
+        const x = Math.max(0, Math.min(1, (Math.sqrt(u * u + v * v) - r0) / (r1 - r0)));
+        aimA[g] = x * x * (3 - 2 * x) * (0.7 + 0.3 * ph);
+      }
+    }
+    const ox = f.o[0];
+    const oy = f.o[1];
+    const oz = f.o[2];
+    const ux = f.u[0];
+    const uz = f.u[1];
+    const pw = PX_THREAD * px;
+    for (let iv = 0; iv <= AIM_N; iv++) {
+      for (let iu = 0; iu <= AIM_N; iu++) {
+        const q = iv * row + iu;
+        if (aimA[q] <= 0) continue;
+        for (let side = 0; side < 2; side++) {
+          if (side === 0 ? iu >= AIM_N : iv >= AIM_N) continue;
+          const r = side === 0 ? q + 1 : q + row;
+          p[0] = ox + ux * aimU[q];
+          p[1] = oy + aimV[q];
+          p[2] = oz + uz * aimU[q];
+          p[3] = ox + ux * aimU[r];
+          p[4] = oy + aimV[r];
+          p[5] = oz + uz * aimU[r];
+          p[6] = a0 * Math.min(aimA[q], aimA[r]);
+          p[7] = pw;
+          th.add(p);
         }
       }
     }
   };
 
   const drawStroke = (f: Frame, pts: V2[], alpha: number, px: number) => {
-    const p = [0, 0, 0, 0, 0, 0];
+    const p = p8;
     const c = d.camera.position;
-    const lift = (o: number) => {
-      const dx = c.x - p[o];
-      const dy = c.y - p[o + 1];
-      const dz = c.z - p[o + 2];
-      const k = STROKE_LIFT / (Math.hypot(dx, dy, dz) || 1);
-      p[o] += dx * k;
-      p[o + 1] += dy * k;
-      p[o + 2] += dz * k;
-    };
     for (let i = 1; i < pts.length; i++) {
       toWorld(f, pts[i - 1][0], pts[i - 1][1], 0, p, 0);
       toWorld(f, pts[i][0], pts[i][1], 0, p, 3);
-      lift(0);
-      lift(3);
-      d.threads.push(p[0], p[1], p[2], p[3], p[4], p[5], alpha, PX_STROKE * px);
+      // Lifted toward the camera.
+      for (let o = 0; o <= 3; o += 3) {
+        const dx = c.x - p[o];
+        const dy = c.y - p[o + 1];
+        const dz = c.z - p[o + 2];
+        const k = STROKE_LIFT / (Math.sqrt(dx * dx + dy * dy + dz * dz) || 1);
+        p[o] += dx * k;
+        p[o + 1] += dy * k;
+        p[o + 2] += dz * k;
+      }
+      p[6] = alpha;
+      p[7] = PX_STROKE * px;
+      d.threads.add(p);
     }
   };
 
@@ -448,7 +544,7 @@ export function createKnife(d: KnifeDeps) {
     for (const e of events) {
       if (e.kind === "start") {
         stroking = true;
-        strokeFrame = frame;
+        strokeFrame = frame && keep(frame);
         stroke = [];
       }
       if (!stroking || !strokeFrame) continue;
@@ -532,7 +628,8 @@ export function createKnife(d: KnifeDeps) {
     }
     let moving = held || scar !== null || kickT < KICK_S || stroking || pulse < PULSE_S || drawnW !== wasW;
     const feet = d.feet();
-    for (const r of [active, healing]) {
+    for (let k = 0; k < 2; k++) {
+      const r = k === 0 ? active : healing;
       if (!r) continue;
       r.age += step;
       r.fabric.update(step);
@@ -541,7 +638,7 @@ export function createKnife(d: KnifeDeps) {
     if (active) {
       const dx = feet[0] - active.frame.o[0];
       const dz = feet[2] - active.frame.o[2];
-      if (active.age >= HEAL_AGE || Math.hypot(dx, dz) > HEAL_DIST) {
+      if (active.age >= HEAL_AGE || dx * dx + dz * dz > HEAL_DIST * HEAL_DIST) {
         active.fabric.heal();
         if (healing) healing.hole.clear();
         healing = active;
@@ -558,7 +655,8 @@ export function createKnife(d: KnifeDeps) {
     d.threads.begin();
     if (frame && drawnW > 0.01) drawAim(stroking && strokeFrame ? strokeFrame : frame, drawnW, px);
     if (stroking && strokeFrame) drawStroke(strokeFrame, stroke, 0.9, px);
-    for (const r of [healing, active]) if (r) drawRift(r, px);
+    if (healing) drawRift(healing, px);
+    if (active) drawRift(active, px);
     if (scar && d.plant !== "none") drawStroke(scar.f, scar.pts, 1 - smooth(0, SCAR_S, scarT), px);
     d.threads.end();
     // Frames keep coming while the knife is drawn, even under reduced motion where the aim
@@ -566,11 +664,29 @@ export function createKnife(d: KnifeDeps) {
     // idle (the processor wound down) a landing costs several times what it does otherwise.
     if (drawnW > 0.01) moving = true;
     lastMs = performance.now() - t0;
-    return { changed: moving, held };
+    result.changed = moving;
+    result.held = held;
+    return result;
+  };
+
+  /** The fabric's warm-up (cloth.ts), with each step's rift and an aim drawn too, so their
+   *  loops are compiled before the first time the knife is drawn. The threads they push
+   *  never show: only threads.end() (in update) sets the count and uploads. */
+  const warmUp = () => {
+    const f0: Frame = { o: [0, -50, 0], u: [1, 0], n: [0, 1], d: REACH };
+    const hole = { setVertices() {}, clear() {} } as unknown as Hole;
+    return warmFabric((fabric, shape) => {
+      const r: Rift = { fabric, frame: f0, hole, kind: shape.kind, length: 1, angle: 0, age: 0, u0: -PATCH / 2, v0: -0.6 };
+      d.threads.begin();
+      drawRift(r, 1);
+      drawAim(f0, 1, 1);
+      d.threads.begin();
+    });
   };
 
   return {
     update,
+    warmUp,
     /** The camera's kick this frame (world metres), added for the render only. */
     kick,
     /** For the figure: the knife's arm and blade. */
