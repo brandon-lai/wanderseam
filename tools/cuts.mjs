@@ -160,8 +160,10 @@ try {
   });
   const stripOf = async (rel) => {
     await sleep(Math.max(0, rel + STRIP_MS.at(-1) + 100 - Date.now()));
-    await screencast.next(rel + STRIP_MS.at(-1), 6000);
-    return STRIP_MS.map((ms) => recent.find((f) => f.ts >= rel + ms));
+    // Chrome sends a frame only when the page composites a new one, so a still screen (under
+    // reduced motion it can be) sends none: whatever was last sent is still what shows.
+    await screencast.next(rel + STRIP_MS.at(-1), 1000).catch(() => {});
+    return STRIP_MS.map((ms) => recent.find((f) => f.ts >= rel + ms) ?? recent.at(-1));
   };
   video?.start();
   const columns = await H("p.record.columns");
