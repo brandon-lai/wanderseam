@@ -1,13 +1,16 @@
 #!/usr/bin/env node
-// The Phase 2 gate's judges, exactly as docs/gates/phase-2-preregistration.md fixes them.
+// The Phase 2 gate's judges, exactly as docs/gates/phase-2-preregistration.md fixes them
+// (rounds 1 to 4) or docs/gates/phase-2-round-5-preregistration.md (round 5 on, the cut with
+// no visible threads: --prereg= that file and --plants=none,shards,box,edge,residue).
 //
 //   node tools/gate2-judge.mjs encode <secret-dir> --label=r1 --run=<seed>:<dir> [--run=…] [--judges=9]
+//        [--prereg=docs/gates/…md] [--plants=a,b,…]
 //   node tools/gate2-judge.mjs score <secret-dir> <answers-dir> [out-dir]
 //   node tools/gate2-judge.mjs record <secret-dir> <out-dir>
 //
 // encode: a seed's cards are its 20-cut session's cuts (<dir>/session/cuts.json), every one
 // but the scratches (which are meant to draw nothing), and one planted cut from each of its
-// four planted sessions (<dir>/plant-<P>/cuts.json), picked at random among that session's
+// planted sessions (<dir>/plant-<P>/cuts.json), picked at random among that session's
 // non-scratch cuts. A card is one cut: its strip's five frames (at release and 60, 200, 500
 // and 1200 ms after) each cropped round the knife's plane as it stood at release (16:10, at
 // least 480 px wide, with 10% to spare), and the whole frame at 1200 ms; six 640×400 cells
@@ -40,7 +43,8 @@ const CELL = { w: 640, h: 400, label: 30, gap: 6 };
 const ID_STRIP = 44;
 const CARD = { w: 3 * CELL.w + 4 * CELL.gap, h: 2 * (CELL.h + CELL.label) + 3 * CELL.gap + ID_STRIP };
 const GUTTER = { r: 128, g: 128, b: 128 };
-const PLANTS = ["none", "slab", "shards", "box"];
+const PLANTS = typeof flags.plants === "string" ? flags.plants.split(",") : ["none", "slab", "shards", "box"];
+const PREREG = typeof flags.prereg === "string" ? resolve(flags.prereg) : new URL("../docs/gates/phase-2-preregistration.md", import.meta.url);
 
 const shuffle = (a) => {
   const b = a.slice();
@@ -124,7 +128,7 @@ async function card(c, file, idText) {
 /** The exact prompt from the pre-registration's "The prompt (exact)" block. */
 const PLACEHOLDER = "<one line per card: its path, then its ID>";
 function promptBlock() {
-  const prereg = readFileSync(new URL("../docs/gates/phase-2-preregistration.md", import.meta.url), "utf8");
+  const prereg = readFileSync(PREREG, "utf8");
   const block = prereg.split("## The prompt (exact)")[1].split("```text\n")[1].split("\n```")[0];
   if (!block.includes(PLACEHOLDER)) throw new Error("prompt placeholder not found in the pre-registration");
   return block;
@@ -138,7 +142,7 @@ async function encode() {
   const label = flags.label ?? "r";
   const block = promptBlock();
   const used = new Set();
-  const mapping = { created: new Date().toISOString(), label, cell: CELL, card: CARD, seeds: {} };
+  const mapping = { created: new Date().toISOString(), label, prereg: String(PREREG), plants: PLANTS, cell: CELL, card: CARD, seeds: {} };
   mkdirSync(join(secretDir, "prompts"), { recursive: true });
   for (const run of runs) {
     const seed = run.slice(0, run.indexOf(":"));
@@ -173,7 +177,7 @@ async function encode() {
       seedMap.judges.push({ n, folder, prompt, cards: list });
     }
     mapping.seeds[seed] = seedMap;
-    console.error(`seed ${seed}: ${cards.length} cards (${cards.filter((c) => c.kind === "cut").length} cuts, 4 planted), ${judges} judges`);
+    console.error(`seed ${seed}: ${cards.length} cards (${cards.filter((c) => c.kind === "cut").length} cuts, ${PLANTS.length} planted), ${judges} judges`);
   }
   mapping.sharp = sharp.versions?.sharp ?? null;
   writeFileSync(join(secretDir, "mapping.json"), JSON.stringify(mapping, null, 1));
@@ -236,7 +240,9 @@ function score() {
     const caught = plants.filter((r) => r.flagged).length;
     const real = rows.filter((r) => r.kind !== "plant");
     const flaggedReal = real.filter((r) => r.flagged);
-    if (!(n >= 3 && caught >= 3)) result.valid = false;
+    // Valid when all but one of the seed's planted cards are caught (3 of 4, or 4 of 5).
+    const need = plants.length - 1;
+    if (!(n >= 3 && caught >= need)) result.valid = false;
     result.flaggedReal.push(...flaggedReal.map((r) => ({ seed, id: r.id, what: r.what, flags: r.flags, per: r.per })));
     const perJudge = valid.map((j) => ({ number: j.number, model: j.model, real: real.filter((r) => FLAG.has(r.per.find((p) => p.judge === j.number)?.v)).length, plants: plants.filter((r) => FLAG.has(r.per.find((p) => p.judge === j.number)?.v)).length }));
     const unscorable = judged.filter((j) => j.problems.length).map((j) => ({ number: j.number, model: j.model, problems: [...new Set(j.problems)].slice(0, 12) }));
@@ -246,7 +252,7 @@ function score() {
     md += "\n\n";
     for (const u of unscorable) md += `- J${u.number} (${u.model}) can't be scored: ${u.problems.join("; ")}.\n`;
     if (unscorable.length) md += "\n";
-    md += `**Planted cuts caught: ${caught} of 4** (the seed is valid at 3 or more).\n\n`;
+    md += `**Planted cuts caught: ${caught} of ${plants.length}** (the seed is valid at ${need} or more).\n\n`;
     md += `| Planted cut | ID | ${valid.map((j) => `J${j.number}`).join(" | ")} | Flags | Caught |\n| --- | --- | ${valid.map(() => "---").join(" | ")} | --- | --- |\n`;
     for (const r of plants) md += `| ${r.plant} | ${r.id} | ${r.per.map((p) => p.v ?? "?").join(" | ")} | ${r.flags} | ${r.flagged ? "**yes**" : "no"} |\n`;
     md += `\n**Real cuts flagged by a majority: ${flaggedReal.length} of ${real.length}.** Flagged by at least one judge: ${result.seeds[seed].realFlaggedByAny}.\n\n`;

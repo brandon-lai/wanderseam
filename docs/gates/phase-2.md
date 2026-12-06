@@ -5,7 +5,7 @@ colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
 **Live:** https://wanderseam.vercel.app ([production check](#production-check)) ·
 **Repo:** https://github.com/brandon-lai/wanderseam
 
-## Verdict: PASS, at round 4
+## Verdict: PASS at round 4; round 5, on the cut with no visible threads, to come
 
 - **Round 1 failed.** 16 real cuts were flagged by a majority of judges (6, 6 and 4 on the
   three seeds). The round was valid, with all 12 planted cuts caught, and every automated
@@ -45,6 +45,17 @@ colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
   that count. Brandon then played at least twenty cuts in a row and said cutting feels good: "really
   cool, but im not sure i want to show the cut threads".
   [round-4/RESULT.md](phase-2/round-4/RESULT.md)
+- **Then the threads were hidden, a change from PRD p.13.** The PRD shows the tear as a
+  lattice of threads. After playing round 4's build on 6 Dec 2026 Brandon wrote "really
+  cool, but im not sure i want to show the cut threads", and asked to choose, answered
+  "Hide them now". Nothing in the knife is drawn as a thread now: the aim is a soft dab of
+  light, the stroke a brushstroke, the tear a ragged pale lip round the opening that
+  follows the blade and curls open in about 0.8 s, and the heal closes it from both ends in
+  about 1.5 s, leaving nothing. The fabric still runs unseen and shapes the opening.
+  Round 4 judged the look that's gone, so the gate runs again:
+  [round 5's pre-registration](phase-2-round-5-preregistration.md), with three new seeds,
+  fresh judges and two planted faults recast for the new look (`edge`, a hard square patch,
+  and `residue`, marks left behind, in place of `slab`).
 - **The design was fixed before any gate run:**
   [the pre-registration](phase-2-preregistration.md), commit a712c17 (02:59:32Z, 6 Dec 2026),
   unchanged since. The seeds were drawn after it from a public randomness beacon

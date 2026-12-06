@@ -1,5 +1,5 @@
 // The thread fabric a cut tears open: the "tearable cloth" of the PRD. A patch of the world
-// 4 m square, standing upright in front of the figure, becomes a grid of 40 × 40 points
+// 4 m square, standing upright in front of the figure, becomes a grid of 24 × 24 points
 // joined by threads (distance constraints), simulated with Verlet integration at a fixed
 // 60 Hz. The blade removes the threads it crosses; the two sides then sag and curl apart
 // into the opening's shape over about 0.8 s, and a few more threads around the cut fray
