@@ -678,18 +678,30 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
   let vis: N = T.float(1);
   if (deps.stillVis) vis = vis.mul(deps.stillVis(pw));
   if (deps.sunAt) vis = vis.mul(deps.sunAt(pw, nw));
+  // Folds: soft creases hanging down the shirt and trousers, fixed to the bind pose so they
+  // move with the cloth. Without them the cloth was one smooth plane of colour, and the
+  // figure read as a mannequin (gemini-4-carbon, Phase 1 recheck).
+  const clothW = T.attribute("cloth", "float");
+  const bp = T.positionGeometry;
+  const foldN = T.mx_noise_float(T.vec3(bp.x.mul(13), bp.y.mul(2.6), bp.z.mul(13)));
+  const crease = T.float(1).sub(T.smoothstep(0.0, 0.22, T.abs(foldN)))    // On the shirt (cloth 1) and trousers (0.3), not the straw hat (0.5).
+    .mul(T.smoothstep(0.2, 0.3, clothW).mul(T.float(1).sub(T.smoothstep(0.4, 0.5, clothW))).add(T.smoothstep(0.6, 0.95, clothW)));
+  const folded = col.mul(T.float(1).sub(crease.mul(0.13)));
   const mat = makeSurface(s, {
     name: "figure",
-    lit: col,
+    lit: folded,
     // Cloth in shade takes the cool of the sky but not its green: red-heavy, so under the
     // recipe's cyan shadow colour the white shirt lands on a blue-lavender, not on cyan.
-    shade: col.mul(T.mix(T.vec3(1), T.vec3(1.7, 0.9, 0.95), T.attribute("cloth", "float"))),
+    // Skin, hair and shoes in shade stay warm (a grey-green face read as a mannequin's).
+    shade: folded.mul(T.mix(T.vec3(1.45, 0.88, 0.78), T.vec3(1.7, 0.9, 0.95), T.smoothstep(0.1, 0.3, clothW))),
+    base: col,
+    edgeBreak: foldN.mul(0.22).mul(T.smoothstep(0.6, 0.95, clothW)),
     n: nw,
     vis,
     ao: T.attribute("ao", "float"),
     form: 0.45,
     // Thin cotton glows a little with the sun behind it.
-    translucency: T.attribute("cloth", "float").mul(0.22),
+    translucency: clothW.mul(0.22),
     side: THREE.DoubleSide,
     // The brush spares the figure's small shapes (hat brim, hands, the gap between the legs).
     detail: T.float(0.6),

@@ -1,5 +1,5 @@
 import * as THREE from "three/webgpu";
-import { T, type N, type Shared, makeSurface } from "./paint";
+import { T, type N, type Shared, makeSurface, rot2 } from "./paint";
 import type { GroundShadow } from "./shadow";
 import type { WorldMaps } from "./terrain";
 import { BLUE_N } from "./textures";
@@ -159,7 +159,12 @@ export function createFlowers(s: Shared, deps: FlowerDeps, opts: { webgpu: boole
     .mul(0.06)
     .mul(u.wind);
   const head = T.vec3(xz.x.add(sway.mul(fb.w)), ground.add(fb.w), xz.y.add(sway.mul(fb.w).mul(0.4)));
-  const corner = T.attribute("position", "vec3").xy;
+  // Each head turned, mirrored and squashed its own way, so the four sprite variants don't
+  // read as stamped repeats.
+  const spin = T.fract(fb.y.mul(91.7).add(fb.z.mul(37.3))).sub(0.5).mul(1.1);
+  const flip = T.select(T.fract(fb.x.mul(53.1)).lessThan(0.5), T.float(-1), T.float(1));
+  const squash = T.mix(0.82, 1.08, T.fract(fb.w.mul(71.9)));
+  const corner = rot2(T.attribute("position", "vec3").xy.mul(T.vec2(flip, squash)), spin);
   // A dab stays brush-sized however close it comes: at most about 4% of the frame's
   // height, so a flower by the lens never turns into a sticker. (At 2% the flowers at
   // the walker's feet read small, shrunk below their own size within 2.5 m.)

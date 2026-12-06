@@ -123,10 +123,13 @@ export function paint(
     haze?: boolean;
     form?: number;
     castEdge?: boolean;
+    edgeBreak?: N;
   },
 ): N {
   const { u } = s;
-  const ndlRaw = T.dot(opts.n, u.sunDir);
+  // edgeBreak moves the terminator with the paint's strokes, so the edge between light and
+  // shade is a brushed one, not the clean line of a turned polygon or cylinder.
+  const ndlRaw = opts.edgeBreak ? T.dot(opts.n, u.sunDir).add(opts.edgeBreak) : T.dot(opts.n, u.sunDir);
   const wrap = opts.wrap ?? 0;
   const ndl = wrap ? ndlRaw.add(wrap).div(1 + wrap) : ndlRaw;
   const cast = opts.vis && opts.castEdge ? shapeShadow(s, opts.vis, opts.worldPos) : (opts.vis ?? T.float(1));
@@ -184,6 +187,8 @@ export type SurfaceSpec = {
   detail?: N;
   /** Ground receivers: give the cast shadow a painted edge (shapeShadow). */
   castEdge?: boolean;
+  /** An offset to n·L that breaks the terminator with the strokes (about ±0.2). */
+  edgeBreak?: N;
 };
 
 /**

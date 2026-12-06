@@ -159,9 +159,22 @@ export function rockGeometry(rock: Rock): THREE.BufferGeometry {
     let val: number;
     if (o >= 0 && owner[t + 1] === o && owner[t + 2] === o) val = pl[o * 5 + 4];
     else {
-      const key = Math.round(nrm.getX(t) * 3) * 73 + Math.round(nrm.getY(t) * 3) * 19 + Math.round(nrm.getZ(t) * 3) * 7;
-      val = (((Math.sin(key * 12.9898) * 43758.5453) % 1) + 1) % 1;
-      val = val * 2 - 1;
+      // A chamfer takes the mean of the planes it joins: a value of its own made each small
+      // triangle read as a polygon facet (gemini-4-carbon, Phase 1 recheck).
+      let sum = 0;
+      let n = 0;
+      for (let j = 0; j < 3; j++) {
+        const oj = owner[t + j];
+        if (oj >= 0) {
+          sum += pl[oj * 5 + 4];
+          n++;
+        }
+      }
+      if (n > 0) val = sum / n;
+      else {
+        const key = Math.round(nrm.getX(t) * 3) * 73 + Math.round(nrm.getY(t) * 3) * 19 + Math.round(nrm.getZ(t) * 3) * 7;
+        val = ((((Math.sin(key * 12.9898) * 43758.5453) % 1) + 1) % 1) * 2 - 1;
+      }
     }
     facet[t] = facet[t + 1] = facet[t + 2] = val;
   }
@@ -294,8 +307,8 @@ export function rockMaterial(s: Shared, deps: RockDeps, name: string, opts: { ao
   // take the sunlit meadow's bounce and keep their planes and strokes.
   const kShade = T.float(1).add(facet.mul(0.3)).add(tri.mul(0.5));
   const bounce = T.smoothstep(0.45, -0.2, nw.y).mul(0.3);
-  // The lift: part of the side is the recipe's shadow colour itself (a white albedo under
-  // paint()'s shadow multiply), so a side never falls below the sky's cool light.
+  // The lift: part of the side is the sky's cool light itself, red-heavy like the cool
+  // stone so that under the recipe's cyan shadow colour it lands on a blue-grey, not teal.
   const sideCol = T.mix(T.mix(cool, c3(recipe.grassDeep[2]), moss.mul(0.55)), c3(recipe.grassLit[0]).mul(0.8), bounce);
   // With distance the brush merges a wall's stones and gaps into one band, so the band is
   // lifted further, or it reads as a ditch at 50 m and more.
@@ -303,7 +316,7 @@ export function rockMaterial(s: Shared, deps: RockDeps, name: string, opts: { ao
   // Red-heavy, as the cool stone is, so under the cyan shadow colour it lands on a grey-green
   // and not on the blue of water.
   const farCol = T.vec3(1.45, 0.88, 0.55);
-  const shade = T.mix(T.mix(sideCol, T.vec3(0.62), 0.38), farCol, far.mul(0.5))
+  const shade = T.mix(T.mix(sideCol, T.vec3(0.95, 0.56, 0.52), 0.38), farCol, far.mul(0.5))
     .mul(kShade)
     .mul(T.float(1).add(turn.mul(0.22)))
     .mul(T.mix(0.8, 1.04, T.smoothstep(-0.15, 0.85, nw.y)));
@@ -316,6 +329,7 @@ export function rockMaterial(s: Shared, deps: RockDeps, name: string, opts: { ao
     vis: T.attribute("vis", "float").mul(deps.sunAt ? deps.sunAt(pw, nw) : 1),
     ao: opts.ao ?? T.attribute("ao", "float"),
     form: 0.5,
+    edgeBreak: tri.mul(0.4),
   });
 }
 

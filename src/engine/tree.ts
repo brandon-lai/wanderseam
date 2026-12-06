@@ -297,6 +297,9 @@ export function createTree(model: TreeModel, occ: Occluders, s: Shared, rng: Rng
     vis: T.max(T.attribute("vis", "float"), fleck.mul(0.85)).mul(deps.sunAt ? deps.sunAt(T.positionWorld, T.normalize(T.normalWorld)) : 1),
     wrap: 0.25,
     detail: nearBark.mul(0.5),
+    // The limb's terminator follows the bark's strokes and plates, so a limb reads as
+    // painted wood rather than a lit cylinder.
+    edgeBreak: stroke.mul(0.35).add(plates.mul(0.12)).mul(T.float(1).sub(deep)),
   });
   const wood = new THREE.Mesh(woodGeo, woodMat);
   wood.name = "wood";
