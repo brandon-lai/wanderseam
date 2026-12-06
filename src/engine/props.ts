@@ -16,8 +16,9 @@ import { visibilityCPU, type Occluders } from "./shadow";
 // vertex, or per wall stone), since the tree and these props stand still.
 
 const TILE = 160;
+const CAST_CELL = 32; // metres per wall cell (the fine pebble, and the shadow)
 const TREE_SHADE = 60; // metres from the trunk within which the tree's shadow is baked
-const LOD_NEAR = 90; // metres from the camera to a wall tile's nearest stone before it draws the coarse pebble
+const LOD_NEAR = 30; // metres from the camera to a wall cell's nearest stone within which it draws the fine pebble
 
 type Part = { geo: THREE.BufferGeometry; color: Rgb };
 
@@ -104,19 +105,19 @@ function concat(geos: THREE.BufferGeometry[], names: string[]): THREE.BufferGeom
   return out;
 }
 
-const tileOf = (x: number, z: number) => `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
-
-function byTile<V>(items: V[], at: (v: V) => [number, number]): Map<string, V[]> {
+/** Group items by the square cell of `size` metres their xz falls in. */
+function byCell<V>(items: V[], at: (v: V) => [number, number], size: number): Map<string, V[]> {
   const m = new Map<string, V[]>();
   for (const it of items) {
     const [x, z] = at(it);
-    const k = tileOf(x, z);
+    const k = `${Math.floor(x / size)},${Math.floor(z / size)}`;
     const l = m.get(k);
     if (l) l.push(it);
     else m.set(k, [it]);
   }
   return m;
 }
+const byTile = <V>(items: V[], at: (v: V) => [number, number]) => byCell(items, at, TILE);
 
 /**
  * A rock painted in planes, the way a painter blocks one in: a sphere cut by the
@@ -364,7 +365,7 @@ export async function createProps(world: World, treeOcc: Occluders, s: Shared, d
   // Stone. The rocks are merged by tile. The walls run to tens of thousands of stones, each
   // a scaled, turned copy of one pebble, so they are instances: copied out, they were ten
   // million vertices and a second of main thread, and as instances each stone is 22 floats.
-  // Tiles beyond LOD_NEAR draw a coarser pebble (update() picks, each frame).
+  // Tiles and cells pick a coarser pebble with distance (update(), each frame).
   const stone = rockMaterial(s, deps, "stone");
   const rocks: { geo: THREE.BufferGeometry; x: number; z: number }[] = [];
   for (const r of world.rocks) {
@@ -400,25 +401,30 @@ export async function createProps(world: World, treeOcc: Occluders, s: Shared, d
     ),
   });
   const pebbles = [pebble(1), pebble(0)];
-  const lods: { near: THREE.InstancedMesh; far: THREE.InstancedMesh; center: THREE.Vector3; radius: number }[] = [];
   const stoneCount = set.facet.length;
   const ids: number[] = [];
-  for (let i = 0; i < stoneCount; i++) ids.push(i);
-  for (const [key, list] of byTile(ids, (i) => [set.top[i * 3], set.top[i * 3 + 2]])) {
+  const visAll = new Float32Array(stoneCount).fill(1);
+  for (let i = 0; i < stoneCount; i++) {
+    ids.push(i);
+    const tx = set.top[i * 3];
+    const ty = set.top[i * 3 + 1];
+    const tz = set.top[i * 3 + 2];
+    if ((tx - tree[0]) ** 2 + (tz - tree[2]) ** 2 < TREE_SHADE * TREE_SHADE) visAll[i] = visibilityCPU(treeOcc, [tx, ty + 0.05, tz], sun);
+    if (i % 4096 === 4095) await slice();
+  }
+  /** One set of instances, and a mesh of it per pebble (index 0 the fine one, 1 the coarse). */
+  const instances = (list: number[], lodsWanted: number[], name: string) => {
     const n = list.length;
     const matrices = new Float32Array(n * 16);
     const facet = new Float32Array(n);
     const footA = new Float32Array(n * 2);
-    const vis = new Float32Array(n).fill(1);
+    const vis = new Float32Array(n);
     list.forEach((id, j) => {
       for (let k = 0; k < 16; k++) matrices[j * 16 + k] = set.matrices[id * 16 + k];
       facet[j] = set.facet[id];
       footA[j * 2] = set.foot[id * 2];
       footA[j * 2 + 1] = set.foot[id * 2 + 1];
-      const tx = set.top[id * 3];
-      const ty = set.top[id * 3 + 1];
-      const tz = set.top[id * 3 + 2];
-      if ((tx - tree[0]) ** 2 + (tz - tree[2]) ** 2 < TREE_SHADE * TREE_SHADE) vis[j] = visibilityCPU(treeOcc, [tx, ty + 0.05, tz], sun);
+      vis[j] = visAll[id];
     });
     const instanceMatrix = new THREE.InstancedBufferAttribute(matrices, 16);
     const attrs = {
@@ -426,30 +432,59 @@ export async function createProps(world: World, treeOcc: Occluders, s: Shared, d
       foot: new THREE.InstancedBufferAttribute(footA, 2),
       vis: new THREE.InstancedBufferAttribute(vis, 1),
     };
-    const [near, far] = pebbles.map((p, lod) => {
+    return lodsWanted.map((lod) => {
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", p.getAttribute("position"));
-      geo.setAttribute("normal", p.getAttribute("normal"));
-      for (const [name, a] of Object.entries(attrs)) geo.setAttribute(name, a);
+      geo.setAttribute("position", pebbles[lod].getAttribute("position"));
+      geo.setAttribute("normal", pebbles[lod].getAttribute("normal"));
+      for (const [k, a] of Object.entries(attrs)) geo.setAttribute(k, a);
       const mesh = new THREE.InstancedMesh(geo, wallMat, n);
       mesh.instanceMatrix = instanceMatrix;
       mesh.computeBoundingSphere();
-      mesh.name = `wall:${key}:${lod ? "far" : "near"}`;
+      mesh.name = `wall:${name}:${lod ? "coarse" : "fine"}`;
       group.add(mesh);
       return mesh;
     });
-    far.visible = false;
-    stoneVerts += n * pebbles[0].attributes.position.count;
-    casters.push(near);
-    lods.push({ near, far, center: near.boundingSphere!.center.clone(), radius: near.boundingSphere!.radius });
+  };
+  // Each 160 m tile draws its stones as one mesh of the coarse pebble while it is all far
+  // from the camera. Within LOD_NEAR of it, the tile splits into cells of CAST_CELL metres
+  // and each cell draws the fine pebble only while its own nearest stone is within LOD_NEAR.
+  // The cells' coarse meshes also cast the walls' shadow, so the shadow pass culls to its
+  // window by the cell; a coarse stone sits inside its fine one, so it never shades the
+  // stone it stands for.
+  type Cell = { fine: THREE.InstancedMesh; coarse: THREE.InstancedMesh; center: THREE.Vector3; radius: number };
+  const tiles: { whole: THREE.InstancedMesh; cells: Cell[]; center: THREE.Vector3; radius: number }[] = [];
+  const castMat = new THREE.MeshBasicNodeMaterial();
+  for (const [key, list] of byTile(ids, (i) => [set.top[i * 3], set.top[i * 3 + 2]])) {
+    const [whole] = instances(list, [1], key);
+    const cells: Cell[] = [];
+    for (const [ck, cl] of byCell(list, (i) => [set.top[i * 3], set.top[i * 3 + 2]], CAST_CELL)) {
+      const [fine, coarse] = instances(cl, [0, 1], `${key}:${ck}`);
+      fine.visible = coarse.visible = false;
+      cells.push({ fine, coarse, center: fine.boundingSphere!.center.clone(), radius: fine.boundingSphere!.radius });
+      // The caster: the coarse geometry and instances, on no layer of its own, so only its
+      // twin (sunshadow.ts cast()) draws, whichever pebble the cell shows.
+      const cast = new THREE.InstancedMesh(coarse.geometry, castMat, cl.length);
+      cast.instanceMatrix = coarse.instanceMatrix;
+      cast.layers.disableAll();
+      cast.name = `wall:${key}:${ck}:shadow`;
+      group.add(cast);
+      casters.push(cast);
+    }
+    stoneVerts += list.length * pebbles[0].attributes.position.count;
+    tiles.push({ whole, cells, center: whole.boundingSphere!.center.clone(), radius: whole.boundingSphere!.radius });
     await slice();
   }
-  /** Picks each wall tile's pebble for the camera: the coarse one where the nearest stone is far. */
+  /** Picks each wall tile's and cell's pebble for the camera. */
   const update = (camera: THREE.Camera) => {
-    for (const l of lods) {
-      const far = camera.position.distanceTo(l.center) - l.radius > LOD_NEAR;
-      l.near.visible = !far;
-      l.far.visible = far;
+    const p = camera.position;
+    for (const t of tiles) {
+      const split = p.distanceTo(t.center) - t.radius <= LOD_NEAR;
+      t.whole.visible = !split;
+      for (const c of t.cells) {
+        const near = split && p.distanceTo(c.center) - c.radius <= LOD_NEAR;
+        c.fine.visible = near;
+        c.coarse.visible = split && !near;
+      }
     }
   };
 
@@ -531,5 +566,5 @@ export async function createProps(world: World, treeOcc: Occluders, s: Shared, d
     group.add(mesh);
     casters.push(mesh);
   }
-  return { group, casters, update, stats: { rocks: world.rocks.length, wallStones: stoneCount, wallTiles: lods.length, stoneVerts } };
+  return { group, casters, update, stats: { rocks: world.rocks.length, wallStones: stoneCount, wallTiles: tiles.length, stoneVerts } };
 }

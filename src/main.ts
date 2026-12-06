@@ -359,7 +359,7 @@ async function start(sw: Switches) {
   lap("grass");
   // ?flora=0, a planted frame for the gate's judges: bare ground, no grass and no flowers.
   grass.mesh.visible = sw.flora;
-  const flowers = sw.flowers !== 0 && sw.flora ? createFlowers(s, { atlas: tex.flower, noise: tex.noise, ...floraDeps }, { webgpu: isWebGPU }) : null;
+  const flowers = sw.flowers !== 0 && sw.flora ? createFlowers(s, { atlas: tex.flower, noise: tex.noise, heights: world.near.h, ...floraDeps }, { webgpu: isWebGPU }) : null;
   lap("flowers");
   await breathe();
   scene.add(terrain.mesh, tree.group, props.group, character.object, woods.mesh, grass.mesh);

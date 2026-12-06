@@ -178,7 +178,9 @@ export function createSunShadow(renderer: THREE.WebGPURenderer, sunDir: THREE.Ve
     } else twin = new THREE.Mesh(mesh.geometry, depthMaterial);
     twin.name = `${mesh.name}:caster`;
     twin.layers.set(SHADOW_LAYER);
-    twin.frustumCulled = false;
+    // Culled against the sun camera, so only casters in the window and up-sun of it draw.
+    // (A skinned mesh's bounds don't follow its pose, and the walker is always in view.)
+    twin.frustumCulled = !(mesh as THREE.SkinnedMesh).isSkinnedMesh;
     mesh.add(twin);
     return twin;
   };

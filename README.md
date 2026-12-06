@@ -254,7 +254,7 @@ clusters stopped short of it, so they now reach the edge band.
 | **First load shows bare primed canvas.** The page background is the recipe's primed canvas with its weave, and when the first frame is ready the painting fades in over it in 1400 ms (400 ms under reduced motion). There is no spinner and no progress bar. | The PRD forbids spinners and loading screens. A painting arriving on its canvas is the world's own metaphor, and the same canvas is what the world's edge fades to. Ready to play takes 1.3–1.7 s on this Mac. |
 | **The test hook drives the game through its own input,** never by moving the walker: keys and the mouse as DOM events on the same listeners, and a stick through a virtual pad the game's pad poller reads like a real one. Only the sweep's `place()` and the planted frames' `pose()` move things directly. | The spec asks for a hook that "drives the same input path a player uses". A stick, unlike keys, steers in any direction, so the pilot can follow a route smoothly; clicking it runs, as on a real pad. |
 | **Routes for the hook are planned in the world worker** on a 1 m grid of everything the walker can't pass (rock footprints, walls, benches, the trunk, ground over 30°, the edge band), each grown by 0.45 m, with A* and string pulling. | The game itself never routes: you walk where you like. The hook needs routes so its walks visit every point of interest without pushing into rocks, and a route that fails is a finding, not a pilot error. Building the grid takes 70 ms in the worker, so the main thread never waits on it. |
-| **The handover from painting to play is sliced.** Field walls are instances of one pebble per tile, with a 20-face pebble beyond 90 m, and the heavy steps yield in between. | Measuring found one 1397 ms main-thread task: every wall stone (41,304 on seed 1) was a cloned mesh. The longest task is now about 120 ms (121.5, the median over the 12 speed-walk loads). |
+| **The handover from painting to play is sliced.** Field walls are instances of one pebble per tile, with 80-face pebbles only in 32 m cells within 30 m and a 20-face pebble beyond, and the heavy steps yield in between. | Measuring found one 1397 ms main-thread task: every wall stone (41,304 on seed 1) was a cloned mesh. The longest task is now about 120 ms (121.5, the median over the 12 speed-walk loads). |
 
 ## Engine
 
@@ -501,6 +501,19 @@ scaled to an M1 Air.
 
 Each finding has a fix listed for before Phase 2
 ([items 6 and 7](docs/gates/phase-1.md#before-phase-2)).
+
+**Since the fixes (before Phase 2, item 7)**, measured at the walks' slowest poses with
+`tools/world-attrib.mjs`:
+- **Field walls** draw 80-face pebbles only in 32 m cells within 30 m of the camera, and
+  20-face pebbles beyond. Their shadow comes from the 20-face cells, culled against the
+  sun. WebGPU's scene goes from 2.51 to 2.07 ms there, or 6.78 → 5.58 scaled, now inside 6.
+  The walls' shadow cost falls from 0.43 to 0.02 ms.
+- **WebGL2's flowers** are culled on the CPU in 16×16-cell chunks and drawn as indexed
+  quads: 0.38 → 0.02 ms. Its frame goes from 4.81 to 3.99 ms (80 → 44 draws). Its scene
+  line still scales to about 7.7 ms; what is left is the terrain and grass fill.
+- **The dropped WebGL2 frame** during the orbit is headless Chrome's own scheduling: a CDP
+  trace shows the page idle (1.7 ms of work in the 34 ms gap, no GC) while the browser's
+  compositor took the begin-frame.
 
 ## Licences and names
 

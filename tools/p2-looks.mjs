@@ -39,6 +39,8 @@ const SHOTS = {
   3775892196: [
     { name: "walls-sweep18", place: [-200, -200, 39.201] },
     { name: "walls-sweep37", place: [0, 0, 183.384] },
+    // The walls-sweep18 wall from close by, where it draws the fine pebble.
+    { name: "walls-close", place: [-200, -200, 39.201], close: close(-12, 1.6, 22, 0.2) },
     { name: "rock-sweep72", place: [400, 400, 40.666] },
     { name: "rock-close", near: "rock", dist: 7, close: close(3.2, 1.7, 3, 0.7) },
   ],
