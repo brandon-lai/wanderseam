@@ -117,7 +117,27 @@ export function createSunShadow(renderer: THREE.WebGPURenderer, sunDir: THREE.Ve
     const uv = T.vec2(T.dot(d, u.r), T.dot(d, u.a)).div(2 * Em).add(0.5);
     const edge = T.max(T.abs(uv.x.sub(0.5)), T.abs(uv.y.sub(0.5)));
     const inside = T.float(1).sub(T.smoothstep(0.44, 0.5, edge));
-    return T.mix(T.float(1), T.texture(mask.texture, uv).r, inside);
+    // A cubic B-spline from four bilinear taps, not one bilinear tap: the receivers sharpen
+    // the mask (shapeShadow), and bilinear's isolines step at the 6 cm texel, so the
+    // figure's shadow read blocky at the feet.
+    const tc = uv.mul(maskSize).sub(0.5);
+    const f = T.fract(tc);
+    const b = T.floor(tc);
+    const f2 = f.mul(f);
+    const f3 = f2.mul(f);
+    const w0 = T.vec2(1).sub(f).pow(3).div(6);
+    const w1 = f3.mul(3).sub(f2.mul(6)).add(4).div(6);
+    const w2 = f2.sub(f3).mul(3).add(f.mul(3)).add(1).div(6);
+    const w3 = f3.div(6);
+    const g0 = w0.add(w1);
+    const g1 = w2.add(w3);
+    const p0 = b.sub(0.5).add(w1.div(g0)).div(maskSize);
+    const p1 = b.add(1.5).add(w3.div(g1)).div(maskSize);
+    const tx = (x: N, y: N) => T.texture(mask.texture, T.vec2(x, y)).r;
+    const cubic = g0.y
+      .mul(g0.x.mul(tx(p0.x, p0.y)).add(g1.x.mul(tx(p1.x, p0.y))))
+      .add(g1.y.mul(g0.x.mul(tx(p0.x, p1.y)).add(g1.x.mul(tx(p1.x, p1.y)))));
+    return T.mix(T.float(1), cubic, inside);
   };
 
   /** Sun visibility at a solid surface point, compared against the depth map (fragment only). */

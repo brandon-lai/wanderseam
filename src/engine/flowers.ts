@@ -160,10 +160,11 @@ export function createFlowers(s: Shared, deps: FlowerDeps, opts: { webgpu: boole
     .mul(u.wind);
   const head = T.vec3(xz.x.add(sway.mul(fb.w)), ground.add(fb.w), xz.y.add(sway.mul(fb.w).mul(0.4)));
   const corner = T.attribute("position", "vec3").xy;
-  // A dab stays brush-sized however close it comes: at most about 2% of the frame's
-  // height, so a flower by the lens never turns into a sticker.
+  // A dab stays brush-sized however close it comes: at most about 4% of the frame's
+  // height, so a flower by the lens never turns into a sticker. (At 2% the flowers at
+  // the walker's feet read small, shrunk below their own size within 2.5 m.)
   const dist = T.length(head.sub(T.cameraPosition));
-  const size = T.min(fa.w.mul(vertexGrow), dist.mul(0.011)).mul(vertexKeep).mul(2);
+  const size = T.min(fa.w.mul(vertexGrow), dist.mul(0.019)).mul(vertexKeep).mul(2);
   // Face the camera, tipped a little toward the sky as flowers turn up to the light.
   const upTilt = T.normalize(u.camUp.add(T.vec3(0, 0.6, 0)));
   const world = head.add(u.camRight.mul(corner.x.mul(size))).add(upTilt.mul(corner.y.mul(size)));

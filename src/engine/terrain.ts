@@ -208,7 +208,9 @@ export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: Te
     .sub(0.5);
 
   let lit: N = T.mix(T.mix(c(recipe.grassDeep[0]), c(recipe.grassLit[1]), tone), c(recipe.grassLit[0]), T.smoothstep(0.6, 1, tone));
-  let shade: N = T.mix(c(recipe.grassDeep[1]), c(recipe.grassDeep[0]), tone);
+  // Part of the meadow's cool blue-green in the shaded ground, near the value of the shaded
+  // tufts' lower blades, so the gaps between them don't read as dark dashes.
+  let shade: N = T.mix(T.mix(c(recipe.grassDeep[1]), c(recipe.grassDeep[0]), tone), c(recipe.grassCool), 0.4);
   // Drier ground leans toward straw.
   const dry = flora.a.mul(inCore).mul(0.28);
   lit = T.mix(lit, c(recipe.grassDry), dry);

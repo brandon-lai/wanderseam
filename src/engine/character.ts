@@ -681,7 +681,9 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
   const mat = makeSurface(s, {
     name: "figure",
     lit: col,
-    shade: col,
+    // Cloth in shade takes the cool of the sky but not its green: red-heavy, so under the
+    // recipe's cyan shadow colour the white shirt lands on a blue-lavender, not on cyan.
+    shade: col.mul(T.mix(T.vec3(1), T.vec3(1.7, 0.9, 0.95), T.attribute("cloth", "float"))),
     n: nw,
     vis,
     ao: T.attribute("ao", "float"),
