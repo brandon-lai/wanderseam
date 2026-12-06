@@ -1,0 +1,24 @@
+58afb7: ok
+d62834: broken - a hard-edged blue rectangle fills the area around the doorway instead of a torn opening
+153320: ok
+b4316a: ok
+eeba98: ok
+4e60d6: ok
+d63798: ugly - a thick, flat white rim replaces the fine thread lattice, so it looks like a paper cutout
+15cd5e: ok
+ac6d02: ok
+4e3aaa: ok
+bcde5a: ok
+b5bffc: ok
+ffd159: broken - jagged blue polygon shards spike out around the cut and stay on screen, with a stray blue blob elsewhere
+aec978: ok
+faea07: ok
+65d9f2: ok
+466459: ok
+a91947: broken - the cut line shows, then nothing opens; no tear or threads appear
+c0e51e: ok
+4dbfd2: ok
+42535b: ok
+05e480: ok
+9cf28f: ok
+c37844: ok

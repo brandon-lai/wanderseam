@@ -1,0 +1,22 @@
+9fdf77: ok
+fe677e: ok
+337301: ok
+b078f3: broken - the opening glitches into jagged, shattered blue polygons across the character and ground
+79e2cb: ugly - the lattice threads blow out into a thick, harsh solid-white halo that looks out of place in the painting
+da0cbc: ok
+de432c: ok
+c6ebb5: ok
+401ff8: ok
+0b6715: broken - the cut vanishes right after release and no opening or threads appear
+0e7505: ok
+c7b07d: ok
+cbe3d0: ok
+2f7c21: ok
+d92d48: ok
+98c08d: ok
+9c47c8: broken - a large unclipped blue rectangle appears around the cut instead of staying inside the opening
+188cf2: ok
+cdf6cd: ok
+9fc0f6: ok
+1f1cba: ok
+1dd597: ok

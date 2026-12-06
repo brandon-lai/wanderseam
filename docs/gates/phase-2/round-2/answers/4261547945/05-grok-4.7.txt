@@ -1,0 +1,22 @@
+98c08d: ok
+401ff8: ok
+9fc0f6: broken - the opening stays a jagged blob and never becomes a cloth tear
+b078f3: broken - the cut shatters into jagged blue shards instead of an opening
+1dd597: ok
+fe677e: ok
+de432c: ugly - the tear ends as a soft lumpy blot with almost no threads
+d92d48: ugly - the opening is a harsh pixel-stepped blot rather than a cloth tear
+da0cbc: ok
+c7b07d: ugly - the threads split into two overlapping lattices before the window settles
+c6ebb5: ok
+2f7c21: ok
+79e2cb: ugly - a solid white cloud replaces the fine thread lattice
+337301: ok
+9fdf77: broken - a stray blue spike shoots out of the tear before it becomes a ragged doorway
+cdf6cd: ok
+0b6715: broken - the slash vanishes and no opening ever appears
+9c47c8: broken - the opening is a solid blue rectangle instead of a tear
+0e7505: ugly - the doorway edge stays stair-stepped and a stray blue feather flashes beside it
+cbe3d0: ugly - the tear's edge is chewed and pixelated, and a stray blue crescent splits off
+188cf2: ugly - the doorway edge is harshly stair-stepped and does not meet the ground
+1f1cba: ok

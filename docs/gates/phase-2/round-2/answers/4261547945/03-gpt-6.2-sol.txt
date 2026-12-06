@@ -1,0 +1,22 @@
+9fdf77: ok
+98c08d: ok
+cdf6cd: ok
+cbe3d0: ok
+337301: ok
+da0cbc: ok
+0b6715: broken - The slash line vanishes without opening a tear.
+c7b07d: ok
+b078f3: broken - Jagged blue polygons spill past the thread lattice and obscure the figure.
+9fc0f6: ugly - The tiny window is mostly hidden behind the figure, so it reads as a blue scrap.
+2f7c21: ok
+1f1cba: ok
+de432c: ok
+1dd597: ok
+c6ebb5: ok
+fe677e: ok
+0e7505: ok
+79e2cb: ugly - The thick white glare swallows the fine thread detail.
+d92d48: ok
+401ff8: ok
+9c47c8: broken - The blue fill renders as a large rectangle instead of staying inside the tear.
+188cf2: ok

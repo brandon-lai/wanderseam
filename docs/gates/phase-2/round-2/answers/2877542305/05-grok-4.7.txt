@@ -1,0 +1,21 @@
+a92168: broken - the opening sits far from the slash and collapses into a scrap on the figure
+c0c85c: ok
+0ba51f: broken - the doorway opens on the body, then collapses into a scrap
+dbab3c: ok
+cf8435: broken - the slash opens a detached slit beside the old doorway, then vanishes
+bb841c: broken - the opening is a ragged blob stuck on the figure, not a window or doorway
+e128d1: ok
+e28cc0: ugly - the opening settles into a lumpy uneven hole instead of a clean tear
+3b04c6: ok
+53a229: ugly - the edges stay ragged and harsh instead of a fine cloth fringe
+7a5403: ok
+243a82: ok
+537a2b: ok
+52c83d: ugly - the doorway’s left edge stays bitten and jagged
+a4ce56: broken - the opening is a flat blue square with a lattice drawn on it, not a tear
+a7a7c9: ok
+c668aa: broken - nothing happens and no opening appears
+918a08: ok
+8aa115: ugly - a second slit flashes open beside the doorway
+e14387: broken - the opening shatters into a jagged polygonal shard
+a1943a: ugly - the thread fringe blows out into a thick white mass

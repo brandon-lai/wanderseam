@@ -1,0 +1,24 @@
+b4316a: ok
+aec978: ok
+9cf28f: ok
+d62834: broken - A solid blue rectangle extends well beyond the torn edges.
+15cd5e: ok
+b5bffc: ok
+ffd159: broken - The opening splinters into jagged blue polygons, and the previous cut remains visible.
+bcde5a: ok
+4dbfd2: ok
+c0e51e: ok
+eeba98: ok
+42535b: ok
+d63798: ugly - The doorway opens, but its blown-out white rim swallows the fine thread detail.
+faea07: ok
+65d9f2: ok
+c37844: ok
+ac6d02: ok
+a91947: broken - The slash line fades without opening a tear.
+05e480: ok
+4e60d6: ok
+153320: ok
+4e3aaa: ok
+466459: ok
+58afb7: ok

@@ -15,7 +15,7 @@ starts.
 | --- | --- | --- | --- |
 | 0 · Look test | One static Lone Tree Meadow scene with an orbit camera | Screenshot sits beside the references without standing out | **passed** at round 1, 5 Dec 2026; live |
 | 1 · Walkable world | Character, camera, recipe system, generator, world edges | 10 minutes walking 3 seeds with no ugly or empty spot | **passed** at round 2, 5 Dec 2026; live |
-| 2 · The knife | Thread fabric, cut, tear and heal; the rift shows a flat colour | Cutting still feels good after 20 cuts in a row | built on `phase-2`; gate round 1 failed ([report](docs/gates/phase-2.md)), round 2 next |
+| 2 · The knife | Thread fabric, cut, tear and heal; the rift shows a flat colour | Cutting still feels good after 20 cuts in a row | built on `phase-2`; gate rounds 1 and 2 failed (16 cuts flagged, then 1; [report](docs/gates/phase-2.md)), round 3 next |
 | 3 · Portals | Next-world warm-up, portal render, crossing and world swap | 50 crossings with no visible hitch or clipping | not started |
 | 4 · Content | Nine recipes, audio, postcards, world codes and links | A play test with five friends who get no instructions | not started |
 | 5 · Mobile and polish | Touch controls, phone performance, final tuning passes | 30 fps on recent phones with a rift open | not started |

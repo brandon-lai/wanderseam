@@ -1,0 +1,41 @@
+You are judging a knife in a quiet, painterly third-person game. A small figure in a straw hat draws a knife and slashes the air in front of them, and the slash cuts the world open like cloth: the cut shows as a bright line, then the world tears along it into a lattice of fine pale threads that pull apart, fray and sway, and the opening shows a flat deep-blue colour (for now a stand-in for another world). A long, nearly upright cut opens a doorway from the ground up; a shorter or slanted one opens a window in the air. Each new cut seals the one before, so an older opening may be closing nearby.
+
+Each card below is one cut. Its six frames are: the moment the cut is released (the world holds still for an instant), then 60, 200, 500 and 1200 ms after, each cropped round where the cut is; and the whole screen at 1200 ms. Each card's six-character ID is in the strip along its bottom.
+
+Look at every card listed below, using your file-viewing tool on each one. Do not open, list or search any other file or folder, and do not run any commands.
+
+Cards (path, then its ID):
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/578bcee3.jpg  05e480
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/7d905024.jpg  d63798
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/cc11638e.jpg  a91947
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/09220159.jpg  d62834
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/12eae46f.jpg  153320
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/d075ab43.jpg  bcde5a
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/68caa4a0.jpg  c37844
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/fd84b5f6.jpg  466459
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/d606c037.jpg  58afb7
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/e4d9d928.jpg  4e3aaa
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/b8d41b88.jpg  ac6d02
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/107327b8.jpg  eeba98
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/5bcbc2a3.jpg  65d9f2
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/02a1d2b6.jpg  4e60d6
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/66da79d3.jpg  faea07
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/70f28d89.jpg  9cf28f
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/0b3a15a1.jpg  42535b
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/fc7429d3.jpg  15cd5e
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/bc5fbb19.jpg  b4316a
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/8b5330a9.jpg  4dbfd2
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/0ecc7976.jpg  ffd159
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/ff84833e.jpg  c0e51e
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/5b85c95a.jpg  b5bffc
+/tmp/ws-gate2-r2-1364720543-j02-zuX2qO/79a378e1.jpg  aec978
+
+For each card, decide whether the cut is:
+- ok: it works and looks good, a cut you would enjoy making again and again in a finished game of this kind;
+- broken: it doesn't work, for example nothing happens, no opening appears, or the opening or threads are missing, misshapen, misplaced or glitching;
+- ugly: it works, but something about it looks wrong or unpleasant, for example harsh, cluttered, muddy, hard to read or out of place in the painting.
+
+Reply in exactly this format and nothing else, one line per card, every ID exactly once:
+<ID>: ok
+<ID>: broken - <one line on why>
+<ID>: ugly - <one line on why>

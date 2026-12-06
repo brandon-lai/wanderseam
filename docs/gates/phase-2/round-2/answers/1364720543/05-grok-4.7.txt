@@ -1,0 +1,24 @@
+466459: ugly - the slash stays as a hard white stroke across a lumpy, stiff opening
+b5bffc: ok
+4e3aaa: ok
+d63798: ugly - the fringe blooms into a solid white smear instead of fine threads
+65d9f2: ok
+eeba98: ok
+15cd5e: ok
+faea07: ugly - a detached lattice spike floats beside the tear as it collapses
+bcde5a: ok
+a91947: broken - the slash fades and no opening or threads appear
+ffd159: broken - the tear shatters into jagged blue shards that drift apart
+153320: ok
+aec978: ok
+4e60d6: ok
+c0e51e: ugly - the slash line never leaves the opening
+ac6d02: ok
+b4316a: ok
+05e480: ok
+4dbfd2: ugly - the upright door slumps into a muddy slanted blob
+58afb7: ok
+42535b: ok
+9cf28f: ugly - the tear sprouts a jagged lattice wing before a lopsided door
+c37844: ok
+d62834: broken - the opening is a hard blue rectangle with a lattice arch drawn on it, not a tear

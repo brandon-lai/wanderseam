@@ -1,0 +1,22 @@
+9c47c8: broken - a huge blue rectangle with hard square edges appears at 60 ms, far bigger than the cut, with a tiny lattice in the middle.
+79e2cb: ugly - the opening is smothered in a thick, opaque white blob with no readable threads, and the blue is only a small sliver.
+9fdf77: ok
+2f7c21: ok
+98c08d: ok
+401ff8: ok
+cdf6cd: ok
+da0cbc: ok
+1f1cba: ok
+0e7505: ok
+188cf2: ok
+0b6715: broken - nothing opens; the cut shows at release and then vanishes, leaving no blue and no threads.
+c7b07d: ok
+d92d48: ok
+de432c: ok
+fe677e: ok
+1dd597: ok
+b078f3: broken - huge jagged blue polygon shards cover the figure and the screen, misshapen and glitching.
+c6ebb5: ok
+cbe3d0: ok
+337301: ok
+9fc0f6: ok

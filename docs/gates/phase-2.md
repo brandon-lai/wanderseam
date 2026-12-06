@@ -16,6 +16,12 @@ colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
   fringe, a new cut seals the old rift in 0.35 s, the slash is drawn in front of an open
   rift's rim, the aim steps aside after a cut, and under reduced motion frames keep coming
   while the knife is drawn. [What changes for round 2](phase-2/round-1/RESULT.md#what-changes-for-round-2)
+- **Round 2 failed on one cut.** 1 real cut was flagged by a majority, against 16 in round 1:
+  0, 0 and 1 on the three seeds. The round was valid, with all 12 planted cuts caught by
+  every judge, and every automated check passed. None of round 1's causes came back. The
+  cut was a short window, cut across the figure's head and opened just behind it. It
+  was only 0.32 m tall, and the figure covered half of it. The two cuts with 2 flags were
+  the same kind. [round-2/RESULT.md](phase-2/round-2/RESULT.md)
 - **The design was fixed before any gate run:**
   [the pre-registration](phase-2-preregistration.md), commit a712c17 (02:59:32Z, 6 Dec 2026),
   unchanged since. The seeds were drawn after it from a public randomness beacon

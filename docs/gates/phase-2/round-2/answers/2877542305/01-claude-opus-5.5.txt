@@ -1,0 +1,21 @@
+e28cc0: ok
+3b04c6: ok
+243a82: ok
+e128d1: ok
+c0c85c: ok
+8aa115: ok
+7a5403: ok
+53a229: ok
+a7a7c9: ok
+a92168: ok
+a4ce56: broken - a big flat blue rectangle fills the area around the cut, and the threads float on top of it instead of edging a torn opening
+a1943a: ugly - thick, solid white fringe around the doorway that looks like a glowing blob, not fine pale threads
+e14387: broken - the opening is a jagged mess of spiky blue shards instead of a clean torn doorway
+918a08: ok
+537a2b: ok
+c668aa: broken - the bright cut line appears, then disappears with no opening or threads
+0ba51f: ok
+cf8435: ok
+dbab3c: ok
+bb841c: ok
+52c83d: ok
