@@ -7,6 +7,7 @@ import { LONE_TREE_MEADOW, resolveRecipe, type PoiKind, type Recipe } from "./re
 import { createRng, type Rng } from "./rng.ts";
 import { makeRock, rockPlanes } from "./rocks.ts";
 import { aimAt, cast, followFrame, scoreFrame, toPose, type Frame, type Scene, type Subject } from "./scorer.ts";
+import { rockSeats, SIT_REACH } from "./seats.ts";
 import { createTerrain, type Terrain } from "./terrain.ts";
 import { buildTreeModel } from "./tree.ts";
 import { EDGE, FAR, FLORA, NEAR, type Accent, type Arrival, type Box, type CamPose, type Poi, type Rock, type Seat, type Vec2, type Vec3, type World } from "./types.ts";
@@ -20,7 +21,7 @@ import { EDGE, FAR, FLORA, NEAR, type Accent, type Arrival, type Box, type CamPo
 // points of interest, which shape the land under them; a footpath linking them; rocks and
 // human-scale props; flora density maps; then the view scorer picks the arrival.
 
-export const GENERATOR_VERSION = 2;
+export const GENERATOR_VERSION = 3;
 
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
@@ -94,6 +95,8 @@ export function generate(seedIn: number, recipe: Recipe = LONE_TREE_MEADOW): { w
   const seats = placeSeats(pois, rocks, boxes, terrain, hAt);
   const accent = placeAccent(recipe, resolved.accentColor, pois, rocks, path, resolved.look.sunDir, hAt, root.fork("accent"));
   boxes.push(packBox(accent));
+  // Rocks after the pack, which can stand in a rock seat's way.
+  seats.push(...rockSeats(rocks, boxes, tree, hAt, atan2(terrain.fall[1], terrain.fall[0])));
   // Nobody sits on the rucksack.
   for (let i = seats.length - 1; i >= 0; i--) if (sq(seats[i].pos[0] - accent.pos[0]) + sq(seats[i].pos[2] - accent.pos[2]) < 0.81) seats.splice(i, 1);
   stage("seats");
@@ -854,7 +857,7 @@ function placeSeats(pois: Placed[], rocks: Rock[], boxes: Box[], terrain: Terrai
   pois.forEach((p, i) => {
     if (p.kind === "bench") {
       const b = boxes.find((q) => q.kind === "bench-seat" && Math.abs(q.c[0] - p.pos[0]) < 0.01 && Math.abs(q.c[2] - p.pos[2]) < 0.01);
-      if (b) seats.push({ kind: "bench", pos: [b.c[0], b.c[1] + b.half[1], b.c[2]], facing: p.facing, poi: i });
+      if (b) seats.push({ kind: "bench", pos: [b.c[0], b.c[1] + b.half[1], b.c[2]], facing: p.facing, poi: i, reach: SIT_REACH });
     }
     if (p.kind === "lone-tree" || p.kind === "boulder") {
       // At the foot, back to the trunk or the stone: one facing the fall of the land, one
@@ -865,16 +868,10 @@ function placeSeats(pois: Placed[], rocks: Rock[], boxes: Box[], terrain: Terrai
         const reach = p.kind === "lone-tree" ? 1.5 : reachAlong(rocks, p.pos, d, p.pos[1] + 0.9, 0.5) + 0.3;
         const x = p.pos[0] + d[0] * reach;
         const z = p.pos[2] + d[1] * reach;
-        seats.push({ kind: "foot", pos: [x, hAt(x, z), z], facing: a, poi: i });
+        seats.push({ kind: "foot", pos: [x, hAt(x, z), z], facing: a, poi: i, reach: SIT_REACH });
       }
     }
   });
-  for (const r of rocks) {
-    if (r.kind !== "field" && r.kind !== "outcrop") continue;
-    const ground = hAt(r.c[0], r.c[2]);
-    const top = r.c[1] + r.top - ground;
-    if (top > 0.32 && top < 0.75 && Math.min(r.r[0], r.r[2]) > 0.38) seats.push({ kind: "rock", pos: [r.c[0], r.c[1] + r.top, r.c[2]], facing: view, poi: -1 });
-  }
   return seats;
 }
 
@@ -1307,7 +1304,7 @@ export function hashWorld(w: World): string {
   for (const r of w.rocks) f.text(r.kind).numbers([...r.c, ...r.r, r.yaw, ...r.planes, ...r.hull, r.top]);
   for (const b of w.boxes) f.text(b.kind).numbers([...b.c, ...b.half, b.yaw]);
   for (const p of w.pois) f.text(p.kind).numbers([...p.pos, p.radius, p.facing, p.height]);
-  for (const s of w.seats) f.text(s.kind).numbers([...s.pos, s.facing, s.poi]);
+  for (const s of w.seats) f.text(s.kind).numbers([...s.pos, s.facing, s.poi, s.reach, ...(s.sides ?? [])]);
   f.numbers([w.accent.poi, ...w.accent.pos, w.accent.yaw, w.accent.lean, w.accent.color]);
   f.numbers(w.path);
   for (const l of w.walls) f.numbers(l);

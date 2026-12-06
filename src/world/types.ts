@@ -69,8 +69,9 @@ export type BoxKind = "bench-seat" | "bench-back" | "bench-leg" | "gate-rail" | 
 export type Poi = { kind: PoiKind; pos: Vec3; radius: number; facing: number; height: number };
 
 export type SeatKind = "bench" | "rock" | "foot";
-/** Where a sitter's hips go, and which way they face. */
-export type Seat = { kind: SeatKind; pos: Vec3; facing: number; poi: number };
+/** Where a sitter's hips go, and which way they face. `reach`: E takes the seat from within
+ *  this far of `pos`, metres. `sides`: a rock's facings a sitter fits on (src/world/seats.ts). */
+export type Seat = { kind: SeatKind; pos: Vec3; facing: number; poi: number; reach: number; sides?: number[] };
 
 export type Accent = { poi: number; pos: Vec3; yaw: number; lean: number; color: number };
 

@@ -218,7 +218,12 @@ export function createRig(d: RigDeps) {
 
   /** Where sweeps start: the figure's chin, or higher when that is within CLEAR_R of
    *  something (a figure with its back to a wall). */
+  let startAt = -1;
+  let updates = 0;
   const start = () => {
+    // The same all update long (the pivot moves only at its top), so found once.
+    if (startAt === updates) return S;
+    startAt = updates;
     S.copy(P);
     S.y += SIGHT_Y;
     for (let i = 0; i < 3 && overlaps(S); i++) S.y += 0.9;
@@ -447,6 +452,7 @@ export function createRig(d: RigDeps) {
       pivot.z += (figure[2] - pivot.z) * kx;
       pivot.y += (figure[1] - pivot.y) * ky;
       P.set(pivot.x, pivot.y + PIVOT_Y, pivot.z);
+      updates++;
 
       const vfov = fitFov(BASE_FOV, aspect);
       zoomWant = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoomWant + zoom));

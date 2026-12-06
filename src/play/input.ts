@@ -107,6 +107,21 @@ export function createInput(target: HTMLElement) {
   /** The mouse's buttons held (bit 1 left, bit 2 right), and the pointer they belong to. */
   let mask = 0;
   let mouse = -1;
+  /**
+   * A press made with Ctrl held, the trackpad's one-press cut: macOS turns Ctrl-click into a
+   * right click (button 2, or button 0 with ctrlKey, by browser), and a trackpad can't hold
+   * the right button while dragging with the left. While it is held, it is both: the knife
+   * drawn and the left drag cutting.
+   */
+  let ctrlPress = false;
+  /** A cut was released this frame: the knife stays drawn for it even if both buttons let go
+   *  at once (a Ctrl-press, or a mouse's two buttons released together). */
+  let ended = false;
+  const held = (buttons: number) => {
+    const b = buttons & (LEFT | RIGHT);
+    if (!b) ctrlPress = false;
+    return ctrlPress && b ? LEFT | RIGHT : b;
+  };
   /** What the left button is doing: looking, or drawing a cut. */
   let drag = false;
   let stroking = false;
@@ -150,6 +165,7 @@ export function createInput(target: HTMLElement) {
     keys.clear();
     tapped.clear();
     mask = 0;
+    ctrlPress = false;
     drag = false;
     endKnife();
   };
@@ -173,6 +189,7 @@ export function createInput(target: HTMLElement) {
       if (stroking) {
         stroking = false;
         stroke.push({ kind: "end", x, y });
+        ended = true;
       }
       drag = false;
     }
@@ -183,7 +200,8 @@ export function createInput(target: HTMLElement) {
     if (e.pointerType === "touch") return;
     mouse = e.pointerId;
     const bit = e.button === 0 ? LEFT : e.button === 2 ? RIGHT : 0;
-    onButtons(e, (e.buttons || bit) & (LEFT | RIGHT));
+    if (e.ctrlKey && bit && !(mask & (LEFT | RIGHT))) ctrlPress = true;
+    onButtons(e, held(e.buttons || bit));
     // Capture can throw for a pointer that is no longer down; the drag still works without it.
     try {
       target.setPointerCapture(e.pointerId);
@@ -193,7 +211,7 @@ export function createInput(target: HTMLElement) {
   };
   const onPointerMove = (e: PointerEvent) => {
     if (e.pointerType === "touch" || e.pointerId !== mouse) return;
-    if (e.button >= 0) onButtons(e, e.buttons & (LEFT | RIGHT));
+    if (e.button >= 0) onButtons(e, held(e.buttons));
     if (stroking) {
       const [x, y] = ndc(e);
       stroke.push({ kind: "move", x, y });
@@ -206,7 +224,7 @@ export function createInput(target: HTMLElement) {
   };
   const onPointerUp = (e: PointerEvent) => {
     if (e.pointerId !== mouse) return;
-    onButtons(e, e.type === "pointerup" ? e.buttons & (LEFT | RIGHT) : 0);
+    onButtons(e, held(e.type === "pointerup" ? e.buttons : 0));
   };
   // The right button is the knife's, so its menu doesn't open over the canvas.
   const onContextMenu = (e: Event) => e.preventDefault();
@@ -229,9 +247,14 @@ export function createInput(target: HTMLElement) {
   target.addEventListener("wheel", onWheel, { passive: false });
   target.addEventListener("contextmenu", onContextMenu);
 
+  // The browser shows a pad only once it has been used on the page, and says so with
+  // gamepadconnected; until then there is nothing to poll (getGamepads costs a few µs a frame).
+  let padSeen = typeof navigator.getGamepads === "function" && navigator.getGamepads().some((g) => !!g);
+  const onPad = () => (padSeen = true);
+  window.addEventListener("gamepadconnected", onPad);
   const pads = (): PadState[] => {
     const out: PadState[] = [];
-    const list = typeof navigator.getGamepads === "function" ? navigator.getGamepads() : [];
+    const list = padSeen && typeof navigator.getGamepads === "function" ? navigator.getGamepads() : [];
     for (const gp of list) {
       if (!gp || !gp.connected || gp.mapping !== "standard") continue;
       out.push({ axes: Array.from(gp.axes), buttons: gp.buttons.map((b) => b.pressed) });
@@ -318,7 +341,8 @@ export function createInput(target: HTMLElement) {
     }
     padKnife = anyLT;
 
-    const knife = knifeHeld();
+    const knife = knifeHeld() || ended;
+    ended = false;
     const intent: Intent = {
       move: [mx, my],
       run,
@@ -347,6 +371,7 @@ export function createInput(target: HTMLElement) {
     held: () => [...keys],
     dragging: () => drag || stroking,
     dispose: () => {
+      window.removeEventListener("gamepadconnected", onPad);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", release);

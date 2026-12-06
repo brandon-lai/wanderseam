@@ -538,6 +538,7 @@ export function createHook(d: HookDeps) {
       steer: r3(w.steer),
       groundDeg: Number.isFinite(w.groundDeg) ? r3(w.groundDeg) : null,
       sitting: p.player.sitting,
+      seat: p.player.seatIndex,
       idle: r3(p.player.idle),
       held: input?.held() ?? [],
     };
@@ -700,7 +701,7 @@ export function createHook(d: HookDeps) {
       // Reads.
       state,
       pois: () => world.pois.map((p) => ({ kind: p.kind, pos: p.pos.map(r3), radius: p.radius, facing: r3(p.facing), height: p.height })),
-      seats: () => world.seats.map((s) => ({ kind: s.kind, pos: s.pos.map(r3), facing: r3(s.facing), poi: s.poi })),
+      seats: () => world.seats.map((s) => ({ kind: s.kind, pos: s.pos.map(r3), facing: r3(s.facing), poi: s.poi, reach: r3(s.reach), sides: s.sides?.map(r3) })),
       accent: () => ({ ...world.accent, pos: world.accent.pos.map(r3) }),
       /** Every rock: kind, centre, radii and top above the centre (metres). */
       rocks: () => world.rocks.map((r) => ({ kind: r.kind, c: r.c.map(r3), r: r.r.map(r3), top: r3(r.top), rise: r3(r.c[1] + r.top - ground.height(r.c[0], r.c[2])) })),

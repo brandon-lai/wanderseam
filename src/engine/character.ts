@@ -815,10 +815,14 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
     pose.hips[0] = pose.hips[1] = pose.hips[2] = 0;
     const standW = 1 - sitW;
     const groundW = standW * (1 - airW);
-    addScaled(pose, idlePose(t, look), groundW * (1 - moveW));
-    addScaled(pose, gaitPose(phase, runW), groundW * moveW);
-    addScaled(pose, airPose(), standW * airW);
-    addScaled(pose, sitPose(seat, t), sitW);
+    // Each pose only while it shows: the weights ease toward 0 and never quite reach it.
+    const wIdle = groundW * (1 - moveW);
+    const wGait = groundW * moveW;
+    const wAir = standW * airW;
+    if (wIdle > 1e-4) addScaled(pose, idlePose(t, look), wIdle);
+    if (wGait > 1e-4) addScaled(pose, gaitPose(phase, runW), wGait);
+    if (wAir > 1e-4) addScaled(pose, airPose(), wAir);
+    if (sitW > 1e-4) addScaled(pose, sitPose(seat, t), sitW);
     // The knife arm over whatever the rest of the body is doing.
     const kw = knifeW * standW;
     if (kw > 0.001) {
@@ -838,7 +842,10 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
       else bones[i].rotation.set(0, 0, 0);
     }
     const hips = bones[B.hips];
-    hips.position.copy(bindRest[B.hips]).add(new THREE.Vector3(...pose.hips));
+    hips.position.copy(bindRest[B.hips]);
+    hips.position.x += pose.hips[0];
+    hips.position.y += pose.hips[1];
+    hips.position.z += pose.hips[2];
     // Standing or walking, the lower foot rests on the ground: the hips drop or rise to
     // meet it, which gives the walk its bob and keeps the stance foot planted.
     if (groundW > 0.001) {

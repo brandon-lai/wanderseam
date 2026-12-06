@@ -4,6 +4,7 @@ import type { CamPose, Seat, Vec3, World } from "../world/types.ts";
 import type { Intent } from "./input.ts";
 import { CAPSULE, CAPSULE_LIFT, SOLID_QUERY, type Physics } from "./physics.ts";
 import type { Rig } from "./rig.ts";
+import { ROCK_SIT } from "../world/seats.ts";
 import { STEP, createWalker, type WalkState } from "./walker.ts";
 
 // The player: input in, the walker stepped at a fixed 60 Hz, the figure placed and
@@ -21,8 +22,6 @@ import { STEP, createWalker, type WalkState } from "./walker.ts";
 
 /** At most this many physics steps a frame; a longer frame drops the rest. */
 const MAX_STEPS = 5;
-/** Seats count within this reach of the feet, metres. */
-const SIT_REACH = 1.8;
 /** Flat enough to sit on the grass, degrees. */
 const GRASS_SIT_SLOPE = 10;
 const IDLE_ASK = 4.5;
@@ -40,7 +39,8 @@ const STAND_MOVE = 0.3;
 const AIR_GRACE = 0.1;
 
 export type SitKind = Seat["kind"] | "grass";
-type SitPlan = { kind: SitKind; root: Vec3; facing: number; seat: number; stand: Vec3 };
+/** `index`: the world's seat, or -1 on the grass. */
+type SitPlan = { kind: SitKind; root: Vec3; facing: number; seat: number; stand: Vec3; index: number };
 
 export type PlayerDeps = {
   physics: Physics;
@@ -104,21 +104,36 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
     return hit ? null : [x, y, z];
   };
 
-  /** A rock seat facing `facing`: hips on the rock's front edge, feet on the ground below. */
-  const rockSeat = (top: Vec3, facing: number): SitPlan | null => {
+  /** A rock seat facing `facing`: hips on the rock's front edge, feet on the ground below.
+   *  The farthest step out that fits, so the same steps the worker checked (world/seats.ts). */
+  const rockSeat = (top: Vec3, facing: number, index: number): SitPlan | null => {
     const fx = Math.cos(facing);
     const fz = Math.sin(facing);
-    for (let dd = 0.6; dd >= 0; dd -= 0.05) {
+    const L = ROCK_SIT;
+    for (let i = Math.round(L.out / L.step); i >= 0; i--) {
+      const dd = i * L.step;
       const hx = top[0] + fx * dd;
       const hz = top[2] + fz * dd;
       const hip = dropTo(hx, top[1] + 0.3, hz, 1);
-      if (Number.isNaN(hip) || hip < top[1] - 0.12) continue;
-      const foot = dropTo(hx + fx * 0.45, top[1] + 0.3, hz + fz * 0.45, 2);
+      if (Number.isNaN(hip) || hip < top[1] - L.below) continue;
+      const foot = dropTo(hx + fx * L.feet, hip + 0.3, hz + fz * L.feet, 2);
       const drop = hip - foot;
-      if (Number.isNaN(foot) || drop < 0.25 || drop > 0.8) return null;
-      const stand = standAt(hx + fx * 0.75, hz + fz * 0.75, foot);
-      if (!stand) return null;
-      return { kind: "rock", root: [hx + fx * 0.06, foot, hz + fz * 0.06], facing, seat: drop, stand };
+      if (Number.isNaN(foot) || drop < L.drop[0] || drop > L.drop[1]) continue;
+      const stand = standAt(hx + fx * L.stand, hz + fz * L.stand, foot);
+      if (!stand) continue;
+      return { kind: "rock", root: [hx + fx * 0.06, foot, hz + fz * 0.06], facing, seat: drop, stand, index };
+    }
+    return null;
+  };
+
+  /** A rock's seat from the side you're on, else the sides the worker found it fits, nearest yours first. */
+  const rockPlan = (s: Seat, index: number, px: number, pz: number): SitPlan | null => {
+    const mine = Math.atan2(pz - s.pos[2], px - s.pos[0]);
+    const off = (a: number) => Math.abs(Math.atan2(Math.sin(a - mine), Math.cos(a - mine)));
+    const sides = (s.sides ?? [s.facing]).slice().sort((a, b) => off(a) - off(b));
+    for (const a of [mine, ...sides]) {
+      const plan = rockSeat(s.pos, a, index);
+      if (plan) return plan;
     }
     return null;
   };
@@ -126,15 +141,15 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
   const planSit = (): SitPlan | null => {
     const [px, py, pz] = w.feet;
     const near = world.seats
-      .map((s) => ({ s, dist: Math.hypot(s.pos[0] - px, s.pos[2] - pz) }))
-      .filter((c) => c.dist < SIT_REACH)
+      .map((s, index) => ({ s, index, dist: Math.hypot(s.pos[0] - px, s.pos[2] - pz) }))
+      .filter((c) => c.dist < c.s.reach)
       .sort((a, b) => a.dist - b.dist);
-    for (const { s } of near) {
+    for (const { s, index } of near) {
       if (s.kind === "foot") {
         const fx = Math.cos(s.facing);
         const fz = Math.sin(s.facing);
         const stand = standAt(s.pos[0] + fx * 0.6, s.pos[2] + fz * 0.6, s.pos[1]) ?? standAt(px, pz, py);
-        if (stand) return { kind: "foot", root: s.pos, facing: s.facing, seat: 0, stand };
+        if (stand) return { kind: "foot", root: s.pos, facing: s.facing, seat: 0, stand, index };
       } else if (s.kind === "bench") {
         // A plank bench with no back: sit on the side you came from, facing back that way,
         // so the glide onto the seat never passes through the plank.
@@ -146,17 +161,15 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
         const rz = s.pos[2] + fz * 0.06;
         const gy = ground.height(rx, rz);
         const stand = standAt(s.pos[0] + fx * 0.6, s.pos[2] + fz * 0.6, gy) ?? standAt(px, pz, py);
-        if (stand) return { kind: "bench", root: [rx, gy, rz], facing: f, seat: s.pos[1] - gy, stand };
+        if (stand) return { kind: "bench", root: [rx, gy, rz], facing: f, seat: s.pos[1] - gy, stand, index };
       } else {
-        // A rock: on the side you're on, or else facing the view.
-        const mine = Math.atan2(pz - s.pos[2], px - s.pos[0]);
-        const plan = rockSeat(s.pos, mine) ?? rockSeat(s.pos, s.facing);
+        const plan = rockPlan(s, index, px, pz);
         if (plan) return plan;
       }
     }
     // The grass where you stand, if it's flat and it is the grass (not a rock top).
     if (w.grounded && ground.slope(px, pz) < GRASS_SIT_SLOPE && Math.abs(py - ground.height(px, pz)) < 0.08) {
-      return { kind: "grass", root: [px, py, pz], facing: w.facing, seat: 0, stand: [px, py, pz] };
+      return { kind: "grass", root: [px, py, pz], facing: w.facing, seat: 0, stand: [px, py, pz], index: -1 };
     }
     return null;
   };
@@ -313,6 +326,10 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
     /** The figure as shown: root, facing and the motion its animation follows. */
     shown,
     motion,
+    /** The world's seat sat on (`world.seats` index), -1 on the grass, null standing. */
+    get seatIndex(): number | null {
+      return sit ? sit.index : null;
+    },
     get sitting(): SitKind | null {
       return sit?.kind ?? null;
     },

@@ -220,6 +220,22 @@ try {
 
   await H(`p.checks.start(${JSON.stringify(band)})`);
   await H("p.record.start()");
+  // WS_PROFILE=prefix: CPU profiles of the whole walk, one file per 45 s (prefix-N.cpuprofile;
+  // one long profile is too big for a CDP reply), sampled every WS_PROFILE_US µs.
+  let profN = 0;
+  let profTimer = null;
+  let profBusy = Promise.resolve();
+  const profCut = async (again) => {
+    const { profile } = await page.send("Profiler.stop");
+    writeFileSync(`${process.env.WS_PROFILE}-${profN++}.cpuprofile`, JSON.stringify(profile));
+    if (again) await page.send("Profiler.start");
+  };
+  if (process.env.WS_PROFILE) {
+    await page.send("Profiler.enable");
+    await page.send("Profiler.setSamplingInterval", { interval: +(process.env.WS_PROFILE_US ?? 100) });
+    await page.send("Profiler.start");
+    profTimer = setInterval(() => (profBusy = profBusy.then(() => profCut(true))), 45000);
+  }
   t0 = Date.now();
   video?.start();
   const deadline = t0 + minutes * 60000;
@@ -504,6 +520,11 @@ try {
   summary.load.push({ t: now(), load: loadavg() });
   summary.seconds = now();
   summary.frameStatsHook = await H("p.record.stop()");
+  if (process.env.WS_PROFILE) {
+    clearInterval(profTimer);
+    await profBusy;
+    await profCut(false);
+  }
   const checks = await H("p.checks.report()");
   await H("p.checks.stop()");
   await screencast?.stop();
