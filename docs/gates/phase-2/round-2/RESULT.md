@@ -81,3 +81,32 @@ frame over 25 ms, any drift or a non-finite value. No frame was dropped. The lat
 draws back to a fringe, so the most threads at once fell from about 2,230 to about 1,000.
 The reduced-motion session's knife max was 1.6 ms. Round 1's quick cuts there could reach
 4.3 ms, and the fix for that held.
+
+## What changes for round 3
+
+The game changes and the test doesn't. Both changes answer the one cause above. I tuned
+them on seeds 7, 3 and 11, never on the gate's seeds.
+
+1. **The aim moves over the figure's shoulder.** The plane's centre now sits 1.2 m to the
+   figure's right, still 2.5 m ahead (or nearer, against a wall). The aim's shimmer, the
+   quick cut's doorway (Space) and the plane's own coordinates all centre there. Measured
+   from the default camera, the figure used to cover the plane from u −0.3 to 0.3 m, up to
+   1.2–1.5 m above the ground, right where the aim is centred. Now it covers u −1.5 to
+   −0.9 m. The walls are found by rays from the feet at three heights, straight ahead as
+   before and now also toward the plane's centre, and the nearer hit sets the distance.
+   **A tie to the session tool, disclosed:** `tools/cuts.mjs` draws its strokes in the
+   plane's coordinates (it turns them into screen points through the hook's `toScreen`),
+   so its windows, doorways and follow-up cuts move with the plane, as a player's do when
+   they aim at the shimmer. Its stroke plan is unchanged.
+2. **A window opens at least 0.44 m wide.** Its half-width is still 0.175 m per metre of
+   cut, but now at least 0.22 m (at most 0.6 m, as before). A cut under about 1.26 m
+   opens wider than before. Round 2's flagged cut (0.93 m) would open 0.44 m instead of
+   0.32 m. Nothing else about windows changed.
+
+Seed 7 (production build, the same 20 cuts) before and after: cut 7
+([round 2](fixes/seed7-cut7-round2.jpg), [round 3](fixes/seed7-cut7-round3.jpg)), a 1.1 m
+window that used to open on the hat, and cut 12 ([round 2](fixes/seed7-cut12-round2.jpg),
+[round 3](fixes/seed7-cut12-round3.jpg)), a 1.0 m upright window. On the round-3 build
+seeds 7, 3 and 11 pass every automated check (`tools/gate2-auto.mjs`): worst frame
+16.8 ms on seeds 3 and 11 and 33.3 ms on seed 7 (one dropped frame), knife p99 0.3 ms and
+max 2.2–2.4 ms, and at most about 1,000 threads. On seed 11 the knife refused once against a wall, and the tool turned away and cut.

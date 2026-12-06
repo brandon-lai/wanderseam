@@ -22,6 +22,10 @@ colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
   cut was a short window, cut across the figure's head and opened just behind it. It
   was only 0.32 m tall, and the figure covered half of it. The two cuts with 2 flags were
   the same kind. [round-2/RESULT.md](phase-2/round-2/RESULT.md)
+- **Round 3 changes the game, not the test:** the aim's centre moves 1.2 m to the
+  figure's right, over its shoulder, so the figure no longer stands in front of where you
+  cut, and a window opens at least 0.44 m wide.
+  [What changes for round 3](phase-2/round-2/RESULT.md#what-changes-for-round-3)
 - **The design was fixed before any gate run:**
   [the pre-registration](phase-2-preregistration.md), commit a712c17 (02:59:32Z, 6 Dec 2026),
   unchanged since. The seeds were drawn after it from a public randomness beacon

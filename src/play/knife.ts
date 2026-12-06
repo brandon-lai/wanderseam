@@ -2,8 +2,9 @@
 // the blade onto a flat colour (the other worlds come in Phase 3).
 //
 // Drawn, the knife aims at an invisible upright plane about 2.5 m ahead of the figure, in
-// the direction the camera looks across the ground; a faint grid of threads shimmers on
-// it. Facing a hill or a wall, the plane comes closer, down to 1 m; closer than that the
+// the direction the camera looks across the ground, centred 1.2 m to its right (over its
+// shoulder, so the figure doesn't stand in front of the cut); a faint grid of threads
+// shimmers on it. Facing a hill or a wall, the plane comes closer, down to 1 m; closer than that the
 // knife shimmers and refuses. A stroke is projected onto the plane as it's drawn, and on
 // release smoothed into a curve with at most one bend. A long, near-vertical cut becomes a
 // doorway down to the ground; anything else a window; a scratch under 0.5 m only shimmers.
@@ -21,6 +22,10 @@ import { SOLID_QUERY, type Physics } from "./physics.ts";
 /** The plane's distance ahead of the feet, and the nearest it comes before refusing. */
 export const REACH = 2.5;
 export const REACH_MIN = 1;
+/** The plane's centre sits this far right of the figure, over its shoulder: straight
+ *  ahead, the figure (nearer the camera) stands in front of the middle of the plane and
+ *  hides what's cut there. */
+export const AIM_SIDE = 1.2;
 /** The plane stops this short of a wall. */
 const WALL_GAP = 0.3;
 /** A ray hit facing up more than this (cos 40°) is ground, not a wall. */
@@ -35,8 +40,10 @@ const DOOR_LEN = 1.8;
 const DOOR_DEG = 35;
 /** A bend kept only if it's further than this from the chord (metres, or share of it). */
 const BEND = 0.12;
-/** A window's widest half-width per metre of cut, and at most. */
+/** A window's widest half-width per metre of cut, at least (so a short cut still opens
+ *  into more than a slit), and at most. */
 const WINDOW_HALF = 0.175;
+const WINDOW_HALF_MIN = 0.22;
 const WINDOW_HALF_MAX = 0.6;
 /** A window fits inside the patch, clear of its fading border. */
 const WINDOW_SPAN = 3.0;
@@ -166,21 +173,33 @@ export function createKnife(d: KnifeDeps) {
     const fx = Math.cos(h);
     const fz = Math.sin(h);
     const feet = d.feet();
+    const rx = -fz;
+    const rz = fx;
     let dist = REACH;
     const ph = d.physics();
     if (ph) {
+      // Straight ahead, and from the feet toward the plane's centre (a wall there is in the
+      // way too), counting how far ahead each hit is.
+      const len = Math.hypot(REACH, AIM_SIDE);
+      const rays: [number, number, number][] = [
+        [fx, fz, 1],
+        [(fx * REACH + rx * AIM_SIDE) / len, (fz * REACH + rz * AIM_SIDE) / len, REACH / len],
+      ];
       const r = new ph.R.Ray({ x: 0, y: 0, z: 0 }, { x: fx, y: 0, z: fz });
-      for (const up of [0.5, 1.2, 1.9]) {
-        r.origin = { x: feet[0], y: feet[1] + up, z: feet[2] };
-        const hit = ph.world.castRayAndGetNormal(r, REACH + WALL_GAP, true, undefined, SOLID_QUERY);
-        // Ground you could walk up isn't a wall: facing uphill, the low ray meets the slope.
-        if (hit && hit.normal.y < WALKABLE_NY) dist = Math.min(dist, hit.timeOfImpact - WALL_GAP);
+      for (const [dx, dz, ahead] of rays) {
+        r.dir = { x: dx, y: 0, z: dz };
+        for (const up of [0.5, 1.2, 1.9]) {
+          r.origin = { x: feet[0], y: feet[1] + up, z: feet[2] };
+          const hit = ph.world.castRayAndGetNormal(r, (REACH + WALL_GAP) / ahead, true, undefined, SOLID_QUERY);
+          // Ground you could walk up isn't a wall: facing uphill, the low ray meets the slope.
+          if (hit && hit.normal.y < WALKABLE_NY) dist = Math.min(dist, hit.timeOfImpact * ahead - WALL_GAP);
+        }
       }
     }
     // A refused plane still shows, just ahead of the figure.
     const at = Math.max(0.5, dist);
-    const ox = feet[0] + fx * at;
-    const oz = feet[2] + fz * at;
+    const ox = feet[0] + fx * at + rx * AIM_SIDE;
+    const oz = feet[2] + fz * at + rz * AIM_SIDE;
     return { o: [ox, d.groundAt(ox, oz), oz], u: [-fz, fx], n: [-fx, -fz], d: dist };
   };
 
@@ -287,7 +306,7 @@ export function createKnife(d: KnifeDeps) {
       B = fit(B);
       C = fit(C);
       const len = sampleCurve({ kind: "window", a: A, b: B, c: C, x0: 0, half: 0 }).total;
-      const half = Math.min(WINDOW_HALF_MAX, WINDOW_HALF * len);
+      const half = Math.min(WINDOW_HALF_MAX, Math.max(WINDOW_HALF_MIN, WINDOW_HALF * len));
       const low = Math.min(A[1], B[1], (A[1] + 2 * C[1] + B[1]) / 4);
       const lift = Math.max(0, 0.1 + half * 0.5 - low);
       A = [A[0], A[1] + lift];
