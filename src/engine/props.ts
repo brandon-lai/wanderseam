@@ -288,12 +288,25 @@ export function rockMaterial(s: Shared, deps: RockDeps, name: string, opts: { ao
   // blue-grey rather than teal; bluer as the plane turns toward the sky.
   const cool = stone.mul(T.mix(T.vec3(1.16, 0.55, 0.56), T.vec3(0.98, 0.62, 0.8), up));
   const lit = T.mix(warm, c3(recipe.grassLit[1]), moss.mul(0.6)).mul(k);
-  // In shade the sides fall well below the sky-facing top, so the stone sits down into the
-  // shadow with the meadow instead of glowing grey out of it.
-  const shade = T.mix(cool, c3(recipe.grassDeep[2]), moss.mul(0.55))
-    .mul(k)
+  // In shade the sides fall below the sky-facing top, so the stone sits down into the
+  // shadow with the meadow instead of glowing grey out of it; but only so far: a side
+  // stated as one dark slate plane read as a hole at 100 m (the Phase 1 gate). The sides
+  // take the sunlit meadow's bounce and keep their planes and strokes.
+  const kShade = T.float(1).add(facet.mul(0.3)).add(tri.mul(0.5));
+  const bounce = T.smoothstep(0.45, -0.2, nw.y).mul(0.3);
+  // The lift: part of the side is the recipe's shadow colour itself (a white albedo under
+  // paint()'s shadow multiply), so a side never falls below the sky's cool light.
+  const sideCol = T.mix(T.mix(cool, c3(recipe.grassDeep[2]), moss.mul(0.55)), c3(recipe.grassLit[0]).mul(0.8), bounce);
+  // With distance the brush merges a wall's stones and gaps into one band, so the band is
+  // lifted further, or it reads as a ditch at 50 m and more.
+  const far = T.smoothstep(15, 150, T.length(pw.sub(T.cameraPosition)));
+  // Red-heavy, as the cool stone is, so under the cyan shadow colour it lands on a grey-green
+  // and not on the blue of water.
+  const farCol = T.vec3(1.45, 0.88, 0.55);
+  const shade = T.mix(T.mix(sideCol, T.vec3(0.62), 0.38), farCol, far.mul(0.5))
+    .mul(kShade)
     .mul(T.float(1).add(turn.mul(0.22)))
-    .mul(T.mix(0.62, 1.04, T.smoothstep(-0.15, 0.85, nw.y)));
+    .mul(T.mix(0.8, 1.04, T.smoothstep(-0.15, 0.85, nw.y)));
   return makeSurface(s, {
     name,
     lit,
@@ -358,7 +371,12 @@ export function createProps(world: World, treeOcc: Occluders, s: Shared, deps: P
   const wallRng = rng.fork("walls");
   for (const l of world.walls) wallStones(l, wallRng, set);
   const foot = T.attribute("foot", "vec2");
-  const wallMat = rockMaterial(s, deps, "wall", { ao: T.clamp(T.positionWorld.y.sub(foot.x).mul(foot.y), 0.3, 1) });
+  const wallMat = rockMaterial(s, deps, "wall", {
+    ao: T.max(
+      T.clamp(T.positionWorld.y.sub(foot.x).mul(foot.y), 0.3, 1),
+      T.smoothstep(15, 150, T.length(T.positionWorld.sub(T.cameraPosition))).mul(0.85),
+    ),
+  });
   const pebbles = [pebble(1), pebble(0)];
   const lods: { near: THREE.InstancedMesh; far: THREE.InstancedMesh; center: THREE.Vector3; radius: number }[] = [];
   const stoneCount = set.facet.length;
