@@ -18,6 +18,9 @@
 //   &flora=0     a planted frame for the Phase 1 gate's judges: no grass and no flowers
 //   &hole=x,z,r  a planted frame: a hole of radius r metres in the land at x, z, with the sky
 //                showing through it (the land is drawn only; nothing collides differently)
+//   &knife=P     a planted strip for the Phase 2 gate's judges: P is none (a cut lands and
+//                nothing is drawn), slab (the threads drawn as an opaque slab), shards (the
+//                rift's outline jitters into shards) or box (the rift fills its 4 m patch)
 
 export type Switches = {
   capture: boolean;
@@ -33,6 +36,7 @@ export type Switches = {
   flowers: number | null;
   flora: boolean;
   hole: [number, number, number] | null;
+  knifePlant: "none" | "slab" | "shards" | "box" | null;
   reducedMotion: boolean;
 };
 
@@ -79,6 +83,7 @@ export function readSwitches(search = location.search): Switches {
     flowers: flowers === null ? null : Math.max(0, Math.min(2_000_000, Math.floor(flowers))),
     flora: params.get("flora") !== "0",
     hole: hole(params),
+    knifePlant: (["none", "slab", "shards", "box"] as const).find((k) => k === params.get("knife")) ?? null,
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
   };
 }

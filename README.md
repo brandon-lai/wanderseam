@@ -126,6 +126,7 @@ All are harmless in production.
 | `&flowers=0` | No flowers, for budget tests. |
 | `&flora=0` | A planted frame for the Phase 1 gate's judges: no grass and no flowers. |
 | `&hole=x,z,r` | A planted frame: the land, grass and flowers aren't drawn within `r` metres (100 at most) of `x, z`, so the sky shows through. Nothing collides differently. |
+| `&knife=P` | A planted cut for the Phase 2 gate's judges: `none` draws nothing (no slash, no tear, no opening), `slab` draws the threads nine times wider and opaque, `shards` jitters the opening's outline up to 0.8 m every frame, `box` fills the whole 4 m patch with the opening. What the knife does is unchanged. |
 
 ### The test hook: `window.__ws.play`
 
@@ -133,8 +134,8 @@ All are harmless in production.
 backend, the seed, the layout hash and the generation time. `window.__ws.play` plays the game
 through the player's own input path and reads back what happened. The Phase 1 gate's walks,
 sweep and planted frames are driven through it (`tools/walk.mjs`), and so are the Phase 2
-gate's 20-cut sessions (`tools/cuts.mjs`). It's present in production
-and harmless there: it can only do what a player's keys, mouse and pad can, plus stand the
+gate's 20-cut sessions (`tools/cuts.mjs`, judged through `tools/gate2-judge.mjs`). It's
+present in production and harmless there: it can only do what a player's keys, mouse and pad can, plus stand the
 walker somewhere and hold the camera at a pose, and both show on screen.
 
 | Call | What it does |

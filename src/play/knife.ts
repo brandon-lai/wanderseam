@@ -84,7 +84,14 @@ type Rift = {
   /** Degrees from vertical. */
   angle: number;
   age: number;
+  /** The patch's lower-left corner on the plane. */
+  u0: number;
+  v0: number;
 };
+
+/** Planted strips for the Phase 2 gate's judges (src/switches.ts): a cut that draws nothing,
+ *  threads as an opaque slab, a rift in jittering shards, a rift that fills the patch. */
+export type KnifePlant = "none" | "slab" | "shards" | "box" | null;
 
 export type KnifeDeps = {
   camera: THREE.PerspectiveCamera;
@@ -98,6 +105,7 @@ export type KnifeDeps = {
   reduced: boolean;
   /** Pixels per 900 of frame height. */
   pxScale: () => number;
+  plant?: KnifePlant;
 };
 
 const smooth = (a: number, b: number, x: number) => {
@@ -291,8 +299,8 @@ export function createKnife(d: KnifeDeps) {
     const hole = healing && healing.hole === d.holes[0] ? d.holes[1] : d.holes[0];
     cuts++;
     const fabric = createFabric(shape, u0, v0, { seed: 0x9e37 + cuts * 7919, reduced: d.reduced });
-    hole.setIndex(fabric.holeIndex);
-    active = { fabric, frame: f, hole, kind, length, angle, age: 0 };
+    hole.setIndex(d.plant === "box" ? [0, 1, 2, 0, 2, 3] : fabric.holeIndex);
+    active = { fabric, frame: f, hole, kind, length, angle, age: 0, u0, v0 };
     last = { kind, length, angle };
     hitStop = HIT_STOP;
     scar = { f, pts: drawnPts && drawnPts.length > 1 ? drawnPts : [a, c, b] };
@@ -303,6 +311,7 @@ export function createKnife(d: KnifeDeps) {
   };
 
   const drawRift = (r: Rift, px: number) => {
+    if (d.plant === "none") return;
     const f = r.fabric;
     const fr = r.frame;
     const th = d.threads;
@@ -318,7 +327,8 @@ export function createKnife(d: KnifeDeps) {
       if (a < 0.004) continue;
       W(i, pa, 0);
       W(j, pa, 3);
-      th.push(pa[0], pa[1], pa[2], pa[3], pa[4], pa[5], a, PX_THREAD * px);
+      if (d.plant === "slab") th.push(pa[0], pa[1], pa[2], pa[3], pa[4], pa[5], Math.min(1, a * 4), PX_THREAD * 9 * px);
+      else th.push(pa[0], pa[1], pa[2], pa[3], pa[4], pa[5], a, PX_THREAD * px);
     }
     const sp = f.strandPos;
     for (let s = 0; s < f.strandCount; s++) {
@@ -329,7 +339,16 @@ export function createKnife(d: KnifeDeps) {
       toWorld(fr, sp[s * 3], sp[s * 3 + 1], sp[s * 3 + 2], pa, 3);
       th.push(pa[0], pa[1], pa[2], pa[3], pa[4], pa[5], a, PX_STRAND * px);
     }
-    const n = f.hole(holeBuf);
+    let n = f.hole(holeBuf);
+    if (d.plant === "box") {
+      holeBuf.set([r.u0, r.v0, 0, r.u0 + PATCH, r.v0, 0, r.u0 + PATCH, r.v0 + PATCH, 0, r.u0, r.v0 + PATCH, 0]);
+      n = 4;
+    } else if (d.plant === "shards") {
+      for (let v = 0; v < n; v++) {
+        holeBuf[v * 3] += (Math.random() - 0.5) * 1.6;
+        holeBuf[v * 3 + 1] += (Math.random() - 0.5) * 1.6;
+      }
+    }
     for (let v = 0; v < n; v++) toWorld(fr, holeBuf[v * 3], holeBuf[v * 3 + 1], holeBuf[v * 3 + 2], holeBuf, v * 3);
     r.hole.setVertices(holeBuf, n);
   };
@@ -495,7 +514,7 @@ export function createKnife(d: KnifeDeps) {
     if (frame && drawnW > 0.01) drawAim(stroking && strokeFrame ? strokeFrame : frame, drawnW, px);
     if (stroking && strokeFrame) drawStroke(strokeFrame, stroke, 0.9, px);
     for (const r of [healing, active]) if (r) drawRift(r, px);
-    if (scar) drawStroke(scar.f, scar.pts, 1 - smooth(0, SCAR_S, scarT), px);
+    if (scar && d.plant !== "none") drawStroke(scar.f, scar.pts, 1 - smooth(0, SCAR_S, scarT), px);
     d.threads.end();
     // The aim's ripple and flicker move while it shows (not under reduced motion's ripple,
     // but a refusal still flickers).

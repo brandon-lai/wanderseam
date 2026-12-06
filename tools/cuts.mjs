@@ -3,25 +3,32 @@
 // cuts in a row with the knife.
 //
 //   node tools/cuts.mjs --seed=S --out=DIR [--url=http://localhost:5391/] [--gl=2]
-//        [--cuts=20] [--video] [--no-age-heal] [--reduced]
+//        [--cuts=20] [--video] [--no-age-heal] [--reduced] [--plant=none|slab|shards|box]
 //
 // The game runs on the real GPU in headless Chrome at 1440×900 (WebGPU unless --gl=2). The
 // session drives the knife through the test hook (window.__ws.play.knife) as the mouse does:
 // the right button held, a left drag across the screen, released. The cuts are drawn from a
 // PRNG seeded by the world seed: dragged doorways, windows at every angle with and without a
-// bend, quick doorways (F and Space), short scratches that must only shimmer, and cuts that
-// follow the last one at once (which must seal it first). Between some cuts the figure
-// walks for a few seconds, so the plane is somewhere new; if the knife then refuses (a wall
-// closer than a metre), the camera turns away until it doesn't, and the turns are logged. After the last cut the session waits
+// bend, quick doorways (F and Space), short scratches that must only shimmer, and windows
+// straight across the last rift (every cut but the first must seal the one before). Between
+// some cuts the figure walks for a few seconds, so the plane is somewhere new; if the knife
+// then refuses (a wall closer than a metre), the camera turns away until it doesn't (at
+// most six turns), and the turns are logged. After the last cut the session waits
 // for the open rift to heal by itself (20 s) and for every thread to be gone.
 //
 // Each cut is checked as it lands (what it became, that it opened, the rift before it
 // sealing) and every drawn frame's row comes back from the hook (frame, simulation and knife
-// ms, threads, hit-stop). The page's screencast gives each cut a strip of five frames, at
-// release and 60, 200, 500 and 1200 ms after it, for the judges, and (with --video) an
+// ms, threads, hit-stop). The page's screencast gives each cut a strip of five frames, the first
+// swapped at or after release and 60, 200, 500 and 1200 ms after it (their actual offsets
+// in stripMs), for the judges, and (with --video) an
 // H.264 video of the whole session.
 //
-// Writes DIR/summary.json, cuts.json, trace.jsonl, strips/NN-T.jpg and video.mp4.
+// With --plant, the page draws a planted fault (src/switches.ts, &knife=) for the judges'
+// validity check; its cuts are expected to fail their checks.
+//
+// Writes DIR/summary.json, cuts.json, trace.jsonl, strips/NN-T.jpg and video.mp4. Each cut in
+// cuts.json carries `box`: its plane's 4.4 m by 3.9 m reach on screen at release (NDC
+// corners), which tools/gate2-judge.mjs crops the strip's frames round.
 
 import { mkdirSync, writeFileSync, createWriteStream } from "node:fs";
 import { join } from "node:path";
@@ -35,7 +42,7 @@ const arg = (name, dflt) => {
 const seed = Number(arg("seed"));
 const out = arg("out");
 if (!Number.isFinite(seed) || !out) {
-  console.error("usage: node tools/cuts.mjs --seed=S --out=DIR [--url=…] [--gl=2] [--cuts=20] [--video] [--no-age-heal] [--reduced]");
+  console.error("usage: node tools/cuts.mjs --seed=S --out=DIR [--url=…] [--gl=2] [--cuts=20] [--video] [--no-age-heal] [--reduced] [--plant=P]");
   process.exit(2);
 }
 const base = arg("url", "http://localhost:5391/");
@@ -45,6 +52,7 @@ const wantVideo = !!arg("video", false);
 const ageHeal = !arg("no-age-heal", false);
 /** Emulates prefers-reduced-motion: reduce. */
 const reduced = !!arg("reduced", false);
+const plant = arg("plant", null);
 
 /** Frames in each cut's strip, ms after release. */
 export const STRIP_MS = [0, 60, 200, 500, 1200];
@@ -58,11 +66,11 @@ const SEAL_S = 1.5 + 0.6 + 0.4;
 const AGE_HEAL_S = 20;
 
 mkdirSync(join(out, "strips"), { recursive: true });
-const url = gameUrl(base, { seed, gl });
+const url = gameUrl(base, { seed, gl, knife: plant });
 const t0 = Date.now();
 const now = () => r3((Date.now() - t0) / 1000);
 const log = (...a) => console.log(`[${now().toFixed(1)}s]`, ...a);
-const summary = { seed, url, sha: gitSha(), gl: gl ? Number(gl) : null, reduced, cuts: total, startedAt: new Date().toISOString(), load: [{ t: 0, load: loadavg() }] };
+const summary = { seed, url, sha: gitSha(), gl: gl ? Number(gl) : null, reduced, plant, cuts: total, startedAt: new Date().toISOString(), load: [{ t: 0, load: loadavg() }] };
 
 /** The session's plan: drawn before the page opens, from the seed alone. */
 function plan() {
@@ -104,7 +112,8 @@ function plan() {
       const dv = (Math.sin((deg * Math.PI) / 180) * len) / 2;
       c = { type: "scratch", a: [cu - du, cv - dv], b: [cu + du, cv + dv], bend: 0, ms: Math.round(r.range(120, 250)), expect: null };
     } else {
-      // At once after the last: a window straight across, which must seal the last first.
+      // A window straight across the middle of the plane, over where the last rift (still
+      // open) most likely is: it must seal the last first.
       const cv = r.range(1.2, 1.9);
       c = { type: "follow", a: [-0.8, cv], b: [0.8, cv + r.range(-0.3, 0.3)], bend: r.range(-0.2, 0.2), ms, expect: "window" };
     }
@@ -139,7 +148,21 @@ try {
   await page.evaluate(`(() => { window.__longTasks = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__longTasks.push([Math.round(performance.timeOrigin + e.startTime), Math.round(e.duration)]); }).observe({ type: "longtask" }); })()`);
 
   video = wantVideo ? videoWriter(join(out, "video.mp4"), { bitrate: "4M" }) : null;
-  screencast = await startScreencast(page, { onFrame: (f) => video?.frame(f.buf) });
+  // The last few seconds of frames, so each strip takes the first frame swapped at or after
+  // each of its times, whenever it's asked for.
+  const recent = [];
+  screencast = await startScreencast(page, {
+    onFrame: (f) => {
+      video?.frame(f.buf);
+      recent.push(f);
+      while (recent.length && recent[0].ts < f.ts - 4000) recent.shift();
+    },
+  });
+  const stripOf = async (rel) => {
+    await sleep(Math.max(0, rel + STRIP_MS.at(-1) + 100 - Date.now()));
+    await screencast.next(rel + STRIP_MS.at(-1), 6000);
+    return STRIP_MS.map((ms) => recent.find((f) => f.ts >= rel + ms));
+  };
   video?.start();
   const columns = await H("p.record.columns");
   const rows = [];
@@ -154,7 +177,6 @@ try {
   await H("p.record.start()");
   const drainTimer = setInterval(() => drain().catch(() => {}), 1000);
 
-  let prevKind = null;
   for (let i = 0; i < cutsPlan.length; i++) {
     const c = cutsPlan[i];
     const tag = String(i + 1).padStart(2, "0");
@@ -174,15 +196,16 @@ try {
         ? await H("p.knife.doorway()")
         : await H(`p.knife.cut(${JSON.stringify(c.a)}, ${JSON.stringify(c.b)}, { bend: ${c.bend}, ms: ${c.ms}, keep: true })`);
     const rel = res.releasedAt;
+    const box = await H("[[-2.2, -0.3], [2.2, -0.3], [2.2, 3.6], [-2.2, 3.6]].map(([u, v]) => p.knife.toScreen(u, v))");
     // The strip, from the screencast (frames swapped at or after each time).
-    const strip = Promise.all(STRIP_MS.map((ms) => screencast.next(rel + ms, 6000).then((f) => writeFileSync(join(out, "strips", `${tag}-${ms}.jpg`), f.buf))));
-    const row = { i: i + 1, type: c.type, expect: c.expect, turns, releasedAt: rel, landed: res.landed, last: res.last, refused: res.refused, sealing: before.active?.kind ?? null };
+    const strip = stripOf(rel).then((fs) => fs.map((f, k) => (writeFileSync(join(out, "strips", `${tag}-${STRIP_MS[k]}.jpg`), f.buf), Math.round(f.ts - rel))));
+    const row = { i: i + 1, type: c.type, expect: c.expect, turns, releasedAt: rel, box, landed: res.landed, last: res.last, refused: res.refused, sealing: before.active?.kind ?? null };
     // Open by now?
     await sleep(Math.max(0, rel + OPEN_BY_S * 1000 - Date.now()));
     const at1 = await H("p.knife.state()");
     row.at1 = at1.active && { kind: at1.active.kind, width: at1.active.width, cut: at1.active.cut, snapped: at1.active.snapped, threads: at1.threads };
     row.prevHealing = at1.healing ? { kind: at1.healing.kind, healing: at1.healing.healing } : null;
-    await strip;
+    row.stripMs = await strip;
     // The checks for this cut.
     const fails = [];
     if (c.expect === null) {
@@ -193,12 +216,11 @@ try {
       if (!at1.active) fails.push("no open rift 1 s after release");
       else if (c.expect === "door" && at1.active.width < DOOR_W * 0.9) fails.push(`doorway only ${at1.active.width} m wide at 1 s`);
       else if (c.expect === "window" && at1.active.width < 0.2) fails.push(`window only ${at1.active.width} m wide at 1 s`);
-      if (prevKind && !at1.healing?.healing && !at1.healing && before.active) fails.push("the last rift did not seal");
+      if (before.active && !at1.healing) fails.push("the last rift did not seal");
     }
     row.fails = fails;
     results.push(row);
     log(`cut ${tag} ${c.type} -> ${res.landed ? res.last?.kind : "nothing"}${row.at1 ? ` w=${row.at1.width}` : ""}${fails.length ? " FAIL " + fails.join("; ") : ""}`);
-    if (res.landed) prevKind = res.last?.kind;
 
     await sleep(c.pauseMs);
     if (c.walk) {
@@ -243,7 +265,8 @@ try {
   summary.frameMs = { median: r3(median(fm)), p95: r3(percentile(fm, 95)), p99: r3(percentile(fm, 99)), max: r3(percentile(fm, 100)), dropped: fm.filter((v) => v > 25).length };
   summary.knifeMs = { median: r3(median(km)), p95: r3(percentile(km, 95)), p99: r3(percentile(km, 99)), max: r3(percentile(km, 100)) };
   summary.threadsMax = Math.max(...th);
-  summary.nonFinite = rows.filter((r) => r.some((v) => typeof v === "number" && !Number.isFinite(v) && v !== r[columns.indexOf("share")])).length;
+  const shareCol = columns.indexOf("share");
+  summary.nonFinite = rows.filter((r) => r.some((v, k) => k !== shareCol && typeof v === "number" && !Number.isFinite(v))).length;
   // Does the last cut cost what the first did? Frame and knife ms in the 1.5 s after each
   // landed cut's release, the first five against the last five.
   const tcol = columns.indexOf("t");

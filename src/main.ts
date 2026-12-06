@@ -583,6 +583,7 @@ async function start(sw: Switches) {
         holes,
         reduced: sw.reducedMotion,
         pxScale: () => sceneH / 900,
+        plant: sw.knifePlant,
       })
     : null;
   const hook = createHook({ canvas, camera, rig, input, world, ground, client, play: () => play, knife, invalidate, stage: () => ws.stage });
