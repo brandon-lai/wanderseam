@@ -34,8 +34,10 @@ const MARGIN = 0.03;
 const CAP = { half: 0.6, radius: 0.25, lift: 0.6 + 0.25 + 0.02 };
 /** Benches and the foot seats are taken from within this reach of where the hips go, metres. */
 export const SIT_REACH = 1.8;
-/** How far beyond a rock's widest point you can stand and still take it, metres. */
-export const ROCK_REACH = 0.9;
+/** How far beyond a rock's widest point you can stand and still take it (and never less
+ *  than SIT_REACH from its seat), metres. Standing against a rock is 0.25 m out, and the
+ *  route planner's free spots near one up to about 1.2. */
+export const ROCK_REACH = 1.2;
 
 type Span = { lo: number; hi: number };
 type Solids = {
@@ -230,7 +232,7 @@ export function rockSeats(rocks: Rock[], boxes: Box[], tree: TreeModel, height: 
       const d = Math.abs(atan2(sin(a - view), cos(a - view)));
       if (d < best) [best, facing] = [d, a];
     }
-    seats.push({ kind: "rock", pos, facing, poi: -1, reach: extent + ROCK_REACH, sides });
+    seats.push({ kind: "rock", pos, facing, poi: -1, reach: Math.max(SIT_REACH, extent + ROCK_REACH), sides });
   }
   return seats;
 }

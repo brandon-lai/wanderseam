@@ -58,6 +58,7 @@ try {
     await page.goto(gameUrl(base, { seed, gl }));
     await waitPlay(page);
     const H = hook(page);
+    const backend = await page.evaluate("window.__ws.backend");
     const mouse = (type, x, y, o = {}) => page.send("Input.dispatchMouseEvent", { type, x, y, pointerType: "mouse", ...o });
     const key = (type, code, k, vk, modifiers = 0) =>
       page.send("Input.dispatchKeyEvent", { type, code, key: k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers });
@@ -177,8 +178,8 @@ try {
     if (!lookBefore.ok || !lookAfter.ok) failures++;
     const errors = page.logs.filter((l) => /error|exception/i.test(l));
     const ok = rows.filter((r) => r.ok).length;
-    report.modes[mode] = { ok, total, turns, lookBefore, lookAfter, pageErrors: errors.length, rows };
-    log(mode, `${ok}/${total} cuts`, "turns", turns, "look", lookBefore.yawDeg, lookAfter.yawDeg, "page errors", errors.length);
+    report.modes[mode] = { backend, ok, total, turns, lookBefore, lookAfter, pageErrors: errors.length, rows };
+    log(mode, backend, `${ok}/${total} cuts`, "turns", turns, "look", lookBefore.yawDeg, lookAfter.yawDeg, "page errors", errors.length);
     await page.close();
     report.load.push(loadavg());
   }

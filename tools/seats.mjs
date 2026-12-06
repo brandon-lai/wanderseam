@@ -8,13 +8,14 @@
 // The sides: a rock from its listed facing and 120° either way round (you can reach a rock
 // from anywhere); a bench or a foot seat from in front and 60° either side (the trunk, the
 // boulder or the bench's back is behind them). Each try starts the walker 1.5 m beyond the
-// spot it walks to, facing the seat: for a rock, 0.35 m past its widest point; for a bench
-// or a foot seat, 0.7 m out. W is held until the walker is there or stops, then E is
+// spot it walks to, facing the seat: for a rock, 0.5 m inside its reach (or against it);
+// for a bench or a foot seat, 0.7 m out. W is held until the walker is there or stops, then E is
 // pressed. A try counts against the seat the sit's own rule says E takes from where the
 // walker stands (the nearest listed seat within its reach), which is the approached one
 // unless another seat is nearer. A walk stopped short of every seat's reach (a trunk or a
-// wall in the way) is retried by placing the walker at its spot directly ("placed"); a try
-// still out of reach after that is reported apart, as unreached. Writes DIR/seats.json and a PNG per mismatch.
+// wall in the way) is retried by walking in from 5 m nearer the world's centre ("inward"),
+// then by placing the walker at its spot directly ("placed"); a try still out of reach
+// after that is reported apart, as unreached. Writes DIR/seats.json and a PNG per mismatch.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -29,6 +30,8 @@ if (!out) throw new Error("--out=DIR is needed");
 const base = arg("url", "http://localhost:5392/");
 const seeds = arg("seeds", "3059416663,648952733,1364720543,4261547945,2877542305").split(",").map(Number);
 const gl = arg("gl", null);
+/** Only these seats (seat indices, comma separated), for rerunning a few. */
+const only = arg("only", null)?.split(",").map(Number) ?? null;
 mkdirSync(out, { recursive: true });
 
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -64,37 +67,50 @@ try {
       return best;
     };
     for (let i = 0; i < seats.length; i++) {
+      if (only && !only.includes(i)) continue;
       const s = seats[i];
       const rock = s.kind === "rock";
       const turns = rock ? [0, 120, -120] : [0, 60, -60];
-      const stop = rock ? s.reach - 0.9 + 0.35 : 0.7;
+      const stop = rock ? s.reach - 0.5 : 0.7;
       for (const t of turns) {
         const a = s.facing + t * DEG;
         const dx = Math.cos(a);
         const dz = Math.sin(a);
         const from = stop + 1.5;
         let how = "walked";
-        const st = await H(`p.place(${s.pos[0] + dx * from}, ${s.pos[2] + dz * from}, ${Math.atan2(-dz, -dx) / DEG})`);
+        await H(`p.place(${s.pos[0] + dx * from}, ${s.pos[2] + dz * from}, ${Math.atan2(-dz, -dx) / DEG})`);
         // Walk at it with W until there, or stopped against it.
-        await key("keyDown", "KeyW", "w", 87);
-        const t0 = Date.now();
-        let feet = st.feet;
-        let last = Infinity;
-        let still = 0;
-        while (Date.now() - t0 < 3000) {
-          await sleep(50);
-          const now = await H("p.state()");
-          feet = now.feet;
-          const d = d2(feet, s.pos);
-          if (d <= stop + 0.05) break;
-          still = last - d < 0.01 ? still + 1 : 0;
-          if (still >= 4) break;
-          last = d;
-        }
-        await key("keyUp", "KeyW", "w", 87);
-        await sleep(350);
-        feet = (await H("p.state()")).feet;
+        const walk = async (ms) => {
+          await key("keyDown", "KeyW", "w", 87);
+          const t0 = Date.now();
+          let last = Infinity;
+          let still = 0;
+          while (Date.now() - t0 < ms) {
+            await sleep(50);
+            const d = d2((await H("p.state()")).feet, s.pos);
+            if (d <= stop + 0.05) break;
+            still = last - d < 0.01 ? still + 1 : 0;
+            if (still >= 4) break;
+            last = d;
+          }
+          await key("keyUp", "KeyW", "w", 87);
+          await sleep(350);
+          return (await H("p.state()")).feet;
+        };
+        let feet = await walk(3000);
         let want = expected(feet);
+        if (want < 0) {
+          // The test's placement goes through the route planner, which keeps off ground past
+          // the core and near rocks; walk in from 5 m nearer the centre instead, as a player would.
+          const m = Math.hypot(s.pos[0], s.pos[2]) || 1;
+          const ix = s.pos[0] - (s.pos[0] / m) * (stop + 5);
+          const iz = s.pos[2] - (s.pos[2] / m) * (stop + 5);
+          const f = (await H(`p.place(${ix}, ${iz}, 0)`)).feet;
+          await H(`p.place(${f[0]}, ${f[2]}, ${Math.atan2(s.pos[2] - f[2], s.pos[0] - f[0]) / DEG})`);
+          feet = await walk(8000);
+          want = expected(feet);
+          how = "inward";
+        }
         if (want < 0) {
           // The walk was stopped short (a trunk, a wall, a steep bank): stand at the spot it
           // was walking to instead, so the seat is still tried from this side.
