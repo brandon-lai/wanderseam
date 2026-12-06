@@ -1,0 +1,22 @@
+a5e8ef: ugly - The oversized square mesh overwhelms the tiny window.
+c52baa: ok
+d7888f: ok
+673346: broken - The slash vanishes without opening a tear.
+1063bd: ugly - The threads blow out into a nearly solid white patch around the slit.
+4ca98a: ok
+ba897c: ok
+badf0e: ok
+4707ca: ugly - The lingering doorway mesh dwarfs the small window, which is partly hidden by the character.
+b9d10e: broken - The opening breaks into jagged blue polygons instead of a coherent tear.
+38b761: ugly - The old mesh grids over both the new window and the character.
+41f8b2: ugly - The overlapping weaves bunch into bright bands that make the new cut hard to read.
+536230: ugly - The lingering grid makes the new window look barred and veils the character.
+804297: ugly - The old grid crosses the lower half of the new doorway like a screen.
+3ab7d6: ok
+2d72ee: ok
+9d4b23: ok
+e20cd6: ok
+af2ea7: ugly - The old mesh lingers as a broad bright patch and spills across the new window’s edge.
+dbffd1: broken - Blue leaks into large rectangular blocks outside the tear.
+85afcf: ok
+17fa68: ok

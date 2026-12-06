@@ -1,0 +1,21 @@
+11c17a: ok
+32bcc1: ok
+194ce7: ok
+3fb9a7: broken - the opening is a jagged, star-shaped mess of blue shards with broken pieces of lattice, not a clean tear
+18f83e: broken - the new cut leaves no real opening, only small blue fragments around the figure at 1200 ms
+ac8c27: ok
+3496a5: ok
+fd0057: ok
+d97e59: ok
+1f189f: ok
+60fd43: ok
+e0b364: broken - a solid blue rectangle fills the whole lattice area instead of a shaped opening
+228e21: ok
+ab3298: ugly - the short slanted cut makes a small, muddy blob around the figure's head, and blue specks are left in the old opening
+0ec167: broken - nothing happens: no cut line, no opening, only a faint grid
+d22da4: ok
+75bd10: ok
+71f1bb: ok
+fdad28: broken - the lattice is drawn on top of the opening and the figure instead of around the opening's edge
+eaca08: ok
+287460: broken - the threads turn into a solid white slab around the doorway instead of fine pale threads

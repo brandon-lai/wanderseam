@@ -134,7 +134,8 @@ All are harmless in production.
 backend, the seed, the layout hash and the generation time. `window.__ws.play` plays the game
 through the player's own input path and reads back what happened. The Phase 1 gate's walks,
 sweep and planted frames are driven through it (`tools/walk.mjs`), and so are the Phase 2
-gate's 20-cut sessions (`tools/cuts.mjs`, judged through `tools/gate2-judge.mjs`). It's
+gate's 20-cut sessions (`tools/cuts.mjs`, judged through `tools/gate2-judge.mjs` and checked by
+`tools/gate2-auto.mjs`). It's
 present in production and harmless there: it can only do what a player's keys, mouse and pad can, plus stand the
 walker somewhere and hold the camera at a pose, and both show on screen.
 

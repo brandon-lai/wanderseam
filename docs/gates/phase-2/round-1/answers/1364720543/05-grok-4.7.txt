@@ -1,0 +1,24 @@
+e3bf54: ok
+b10da0: ugly - the slash remnant smears into a harsh white streak beside the window
+e185cd: ugly - the doorway splits around a strip of grass before closing back into one arch
+b8401d: broken - no opening appears, only a faint empty grid
+4ddf15: ok
+feca59: ok
+3cc9d2: ugly - the opening splits and leaves a stray blue speck as it relocates
+30b8ec: ugly - the slash becomes a harsh blue smear and a stray speck is left beside the window
+c21a2a: ugly - the opening doubles into overlapping blobs mid-tear
+6896c1: ok
+2a28a8: ok
+eb1b2a: broken - the opening is a shattered polygon mess, not a cloth tear
+7cd012: ugly - the slash remnant smears into a harsh white streak
+8d42c5: broken - the opening is a hard-edged blue rectangle, not a tear along the cut
+a2e361: ok
+a9f9f6: ugly - the doorway collapses into a jagged blob before becoming a slanted window
+9d1aba: ugly - the doorway collapses into a muddy jagged blotch
+858b5e: ok
+b4d7ea: ugly - a detached blue chunk appears as the window snaps into a doorway
+51ec58: ugly - the tear edge turns into a harsh white scribble and noisy holes
+4c63da: ok
+4b6a42: ugly - the wide cut collapses into a small hole inside an oversized thread cloud
+3fac1f: ok
+7d3e83: broken - the threads render as solid white blocks instead of a fine lattice

@@ -1,0 +1,22 @@
+3ab7d6: ok
+804297: ok
+e20cd6: ok
+4ca98a: ok
+2d72ee: ok
+badf0e: ok
+673346: broken - the cut line shows, but no opening or threads ever appear
+41f8b2: ugly - the new opening overlaps the old one and becomes a cluttered blob that covers the figure
+17fa68: ok
+d7888f: ok
+b9d10e: broken - the opening is jagged, flying blue shards with stray lattice, not a tear
+1063bd: broken - the threads turn into solid white blobs, and a leftover white patch sits on the ground far away
+536230: broken - at 1200 ms the lattice covers the figure, who looks washed out and caught in the threads
+af2ea7: ok
+4707ca: ok
+a5e8ef: ugly - a stray lattice patch is left floating on the ground away from the cut
+ba897c: ok
+9d4b23: ok
+38b761: ugly - the lattice is drawn over the figure and the older opening's threads still clutter the area below
+dbffd1: broken - a huge blue rectangle with a stepped top fills the view, so there is no cloth-like opening
+c52baa: ok
+85afcf: ok

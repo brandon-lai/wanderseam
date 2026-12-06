@@ -1,0 +1,24 @@
+b8401d: broken - The slash disappears, leaving a faint grid but no opening.
+7cd012: ok
+3cc9d2: ugly - The closing lattice crosses the new window and makes it look barred.
+4b6a42: ugly - The overlapping cuts briefly form a lopsided hook before the small window clears.
+858b5e: ok
+e3bf54: ugly - The old window leaves blue scraps around the doorway as it opens.
+4ddf15: ok
+7d3e83: ugly - The threads blow out into nearly solid white blocks.
+30b8ec: ugly - The old doorway leaves a large bright grid that competes with the new window.
+51ec58: ok
+6896c1: ok
+b4d7ea: ok
+8d42c5: broken - Blue fills a hard-edged rectangle outside the tear.
+9d1aba: ugly - The overlapping cuts leave stray white strands across the blue during the transition.
+eb1b2a: broken - The opening jumps between jagged blue polygons instead of forming a coherent tear.
+e185cd: ok
+4c63da: ok
+b10da0: ok
+3fac1f: ugly - The sealed cut leaves a bright rectangular grid over the character’s legs.
+feca59: ok
+a9f9f6: ugly - The old doorway and new window briefly merge into a muddy blue shape.
+2a28a8: ok
+a2e361: ok
+c21a2a: ugly - The two windows overlap into a cluttered double shape with a bright seam through it.

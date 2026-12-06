@@ -1,0 +1,21 @@
+d22da4: ugly - A coarse rectangular white wireframe grid covers the surrounding meadow, lingers from the sealed cut, and draws grid lines across the character and new blue doorway.
+11c17a: ugly - The doorway has jagged stair-stepped edges and a large, harsh rectangular white wireframe grid stamped over the painted grass and across the character.
+eaca08: ugly - The window has jagged stepped edges and a giant boxy white wireframe grid over the intact meadow around both the new window and the sealed cut on the right.
+0ec167: broken - No bright slash line or blue opening ever appears, leaving only a faint ghost grid around the character.
+fdad28: ugly - Large boxy white wireframe grids cover the grass around both cuts, and the sealing cut's grid draws right over the character and inside the flat blue doorway.
+228e21: broken - Cutting over the existing opening hides the bright slash line at release and +60 ms and obscures the tear at +200 ms, with a glitchy seam at +500 ms.
+1f189f: ugly - The doorway has jagged stepped edges and a harsh rectangular white grid over the grass, while the sealed cut leaves another full white grid square sitting in the meadow.
+fd0057: ugly - The doorway has a ragged stepped edge and a prominent boxy white wireframe grid stamped across the surrounding meadow and over the character.
+75bd10: ugly - The doorway opens cleanly, but a large, rigid rectangular white wireframe grid is plastered over the intact painted grass all around it.
+d97e59: ugly - The doorway has ragged bottom teeth, an awkward mid-close mashup with the old window, and a large boxy white wireframe grid stamped over the surrounding grass.
+32bcc1: broken - No visible slash line or tearing animation appears and the existing doorway sits virtually unchanged across all frames.
+ac8c27: ugly - The doorway opens properly, but a large, harsh rectangular white wireframe grid covers the painted path and grass around it and overlaps the character.
+71f1bb: broken - No bright cut line or tearing threads appear at release, +60 ms, or +200 ms because the cut is hidden inside the larger existing blue opening.
+287460: ugly - Instead of fine pale threads, a thick, blown-out opaque white rectangular mass surrounds the doorway and obliterates the painting around it.
+3fb9a7: broken - The opening shatters into glitching, jagged blue polygon shards instead of tearing open cleanly.
+e0b364: broken - The opening mask is inverted and glitching, filling a huge square outside the cut with solid blue while leaving grass inside.
+60fd43: broken - Nearly the entire bright slash line and initial tear are swallowed inside the existing blue doorway, with only a tiny white tip poking out the top.
+3496a5: ugly - The doorway has jagged stepped edges and a harsh boxy white wireframe grid over the grass, plus an empty white grid square left behind where the old doorway sealed.
+18f83e: broken - The short cut collapses into a tiny unreadable blue speck by +1200 ms while a stray blue fragment of the old doorway remains unsealed.
+ab3298: ugly - The small window is overwhelmed by a huge rectangular white wireframe grid over the surrounding grass, with another leftover white grid square sitting to the right.
+194ce7: broken - Cutting over the existing opening hides the bright slash line at release and +60 ms and obscures the tear at +200 ms, with an overlapping blue seam at +500 ms.

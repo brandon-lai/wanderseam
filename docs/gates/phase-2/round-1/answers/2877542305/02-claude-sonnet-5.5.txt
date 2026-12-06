@@ -1,0 +1,21 @@
+d97e59: ugly - The window is an odd blob. At 500 ms the old opening shows a ragged blue patch beside the new doorway.
+fd0057: ok
+e0b364: broken - A big solid blue rectangle with sharp edges sits behind the threads, and the cut itself leaves almost no opening.
+0ec167: broken - No opening appears. There is only a faint grid, and the lighting shifts for no reason.
+fdad28: ok
+194ce7: ok
+228e21: ok
+60fd43: ok
+eaca08: ok
+ab3298: ugly - The new opening is a small ragged blot hiding behind the figure, and the old doorway collapses into a stray blue speck.
+3fb9a7: broken - The opening is a jagged, spiky polygon with hard edges that shifts shape and looks glitched, not like cloth tearing.
+18f83e: ugly - The doorway is cut off at the frame edge and the new cut leaves only a stray blue fragment on the figure. The old opening ends as a small blue square.
+75bd10: ok
+3496a5: ok
+71f1bb: ok
+d22da4: ok
+32bcc1: ok
+287460: broken - A solid white opaque slab covers the opening, with no visible threads, and it looks pasted on.
+1f189f: ok
+ac8c27: ugly - A blue smear sits beside the figure at release, so the older opening reads as clutter. The new doorway is also hard to read there.
+11c17a: ok

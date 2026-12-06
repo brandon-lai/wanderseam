@@ -1,0 +1,21 @@
+3496a5: ok
+3fb9a7: broken - The opening jumps between jagged blue polygons that jut through the thread lattice.
+287460: ugly - The threads merge into a glaring white block that overwhelms the doorway.
+71f1bb: ok
+194ce7: ok
+eaca08: ok
+d97e59: ok
+228e21: ok
+60fd43: ok
+d22da4: ugly - The closing lattice crosses the new doorway and the figure, making both hard to read.
+75bd10: ok
+0ec167: broken - A faint grid appears, but no blue opening forms.
+ac8c27: ok
+32bcc1: ok
+1f189f: ok
+ab3298: ok
+fdad28: ugly - The lingering foreground grid makes the figure and the new doorway look caged.
+18f83e: ugly - The overlapping grids dwarf the tiny new window, which is barely visible behind the hat.
+fd0057: ok
+11c17a: ok
+e0b364: broken - Blue fills a hard-edged rectangle outside the tear instead of staying inside it.

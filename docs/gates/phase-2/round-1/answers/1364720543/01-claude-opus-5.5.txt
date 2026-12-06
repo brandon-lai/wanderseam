@@ -1,0 +1,24 @@
+2a28a8: ok
+a9f9f6: ok
+6896c1: ok
+51ec58: ok
+30b8ec: ok
+feca59: ok
+e3bf54: ok
+3fac1f: ok
+b8401d: broken - the cut line flashes and disappears; no opening or threads ever appear
+858b5e: ok
+e185cd: ok
+eb1b2a: broken - the opening breaks into jagged, spiky blue shards with the threads in pieces; it looks like a rendering glitch, not torn cloth
+4c63da: ok
+7cd012: ok
+4ddf15: ok
+8d42c5: broken - a hard-edged blue rectangle fills the whole area round the cut, and the threads are drawn over the blue instead of the world
+7d3e83: broken - the threads become solid white slabs round both openings, with no fine lattice
+b10da0: ok
+4b6a42: ok
+b4d7ea: ok
+3cc9d2: ok
+c21a2a: ok
+a2e361: ok
+9d1aba: ok

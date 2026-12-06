@@ -1,0 +1,22 @@
+c52baa: ugly - prominent boxy white grid patch around the doorway looks harsh and artificial against the grass
+af2ea7: ugly - coarse white grid halo stays visible around both the new and closing cuts instead of subtle threads
+9d4b23: ugly - large persistent white grid square around the closing cut clutters the grass
+b9d10e: ok
+804297: broken - no opening appears after the slash, only a faint grid patch
+17fa68: ugly - bright white grid rectangle around the doorway stands out harshly against the painting
+4707ca: ugly - heavy white grid patch around the cut looks stiff and out of place in the field
+ba897c: broken - the cut opens into a solid bright-white blob with only a tiny blue slit
+2d72ee: broken - the entire lattice square renders as a giant solid blue block with the character missing
+4ca98a: ugly - thick white grid aura around the window and old cut looks cluttered and artificial
+e20cd6: ugly - large white grid mesh surrounding the doorway looks harsh and distracting
+d7888f: broken - the slash disappears without tearing open any blue opening
+3ab7d6: ugly - conspicuous white grid square lingers around the opening and where the old cut closed
+badf0e: ugly - prominent boxy white grid patch around the doorway and sealed cut looks out of place
+41f8b2: ugly - large white grid square dominates the small cut and looks cluttered
+38b761: ugly - lingering white grid squares around both the new window and sealed cut look harsh
+1063bd: broken - huge opaque white blobs of dense mesh engulf the tiny opening and litter the field
+dbffd1: broken - giant solid blue rectangle covers the whole grid area and hides the character
+673346: broken - the cut line vanishes and no tear or blue opening ever forms
+85afcf: ugly - boxy white grid patch around the horizontal cut looks harsh against the painted grass
+a5e8ef: broken - cut produces a tiny, barely visible slit that fails to tear open properly
+536230: broken - entire grid area turns into a solid blue rectangle instead of tearing along the cut

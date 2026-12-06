@@ -1,0 +1,22 @@
+536230: broken - the opening is a floating oval that never follows the slash, and a stray blue fragment appears.
+38b761: ugly - the tear sits like a flat disk on the hat while a second hole opens below it.
+ba897c: ok
+4ca98a: broken - the doorway warps into a jagged blob and ends as a disk over the head.
+4707ca: broken - the doorway shrinks and slides off the cut into a small blob beside the head.
+e20cd6: ok
+d7888f: broken - the doorway splits into a lumpy double hole and a striped glitch appears beside the slash.
+17fa68: ugly - the window is a jagged blotch inside a square grid that never frays along the cut.
+a5e8ef: ok
+3ab7d6: ugly - the opening is a lumpy cloud with a hard edge, not a clean tear along the slash.
+af2ea7: ok
+2d72ee: ok
+c52baa: ok
+41f8b2: ugly - the opening stays a ragged floating blotch that never reads as a window or doorway.
+85afcf: ugly - the slanted doorway crumples into a jagged blob before flattening into a disk.
+b9d10e: broken - the opening is a glitch of angular blue shards, not a cloth tear.
+804297: ugly - a striped glitch rides the slash and a leftover hole sits beside the ragged doorway.
+badf0e: ok
+673346: broken - the slash fades and no opening appears.
+9d4b23: broken - the doorway splits apart and collapses into a small ragged patch.
+1063bd: broken - the lattice blows out into solid white disks and the cut never opens.
+dbffd1: broken - the tear is an inverted blocky blue slab, not a cloth opening.

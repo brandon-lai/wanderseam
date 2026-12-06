@@ -1,0 +1,21 @@
+75bd10: ok
+d97e59: ugly - the opening starts as a floating blue smear and stretches into the door with a torn flap
+d22da4: ok
+ac8c27: ok
+18f83e: broken - the doorway collapses into a scrap instead of opening
+fd0057: ok
+71f1bb: ugly - the tear is lumpy and drips down the left edge
+3496a5: ok
+3fb9a7: broken - the opening is a shattered blue mass, not a cut
+e0b364: broken - a hard blue rectangle with a mesh, not a tear in the world
+1f189f: ok
+ab3298: broken - the new cut never opens, only a shrinking blue speck
+287460: ugly - the fray is a solid white slab instead of fine threads
+60fd43: ok
+fdad28: broken - the figure doubles and the opening splits into overlapping lobes
+194ce7: ugly - the opening is a muddy double blot rather than a clean cut
+0ec167: broken - nothing opens, only a faint ghost of a grid
+32bcc1: ok
+eaca08: ok
+228e21: ok
+11c17a: ok

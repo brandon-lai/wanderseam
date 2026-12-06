@@ -1,0 +1,24 @@
+8d42c5: broken - the opening is a hard-edged flat blue rectangle with a grid of threads, not a tear along the cut.
+e185cd: ok
+7cd012: ok
+7d3e83: broken - the threads render as solid opaque white blocks, and the cut's opening is hidden by them.
+3cc9d2: ok
+858b5e: ok
+2a28a8: ok
+c21a2a: ok
+51ec58: ok
+9d1aba: ok
+eb1b2a: broken - the opening is a mass of jagged blue shards that flicker and rearrange, nothing like a clean tear.
+4ddf15: ok
+a9f9f6: ok
+4b6a42: ok
+feca59: ok
+30b8ec: ok
+e3bf54: ok
+a2e361: ok
+b4d7ea: ok
+b8401d: broken - the cut shows a bright line, then nothing opens and only a faint haze remains.
+3fac1f: ok
+b10da0: ok
+6896c1: ok
+4c63da: ok

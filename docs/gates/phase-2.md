@@ -1,0 +1,18 @@
+# Phase 2 gate: the knife
+
+**PRD roadmap, Phase 2:** "The knife. Thread fabric, cut, tear, heal. Rift shows a flat
+colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
+**Repo:** https://github.com/brandon-lai/wanderseam
+
+## Verdict: in progress
+
+- **Round 1 failed.** 16 real cuts were flagged by a majority of judges (6, 6 and 4 on the
+  three seeds). The round was valid, with all 12 planted cuts caught, and every automated
+  check passed on all five 20-cut sessions. The flags came down to three causes in the game:
+  the lattice reads as a big white grid, the old rift lingers for two seconds beside or over
+  the new one, and a slash drawn over an open rift disappears into it.
+  [round-1/RESULT.md](phase-2/round-1/RESULT.md)
+- **The design was fixed before any gate run:**
+  [the pre-registration](phase-2-preregistration.md), commit a712c17 (02:59:32Z, 6 Dec 2026),
+  unchanged since. The seeds were drawn after it from a public randomness beacon
+  ([seeds.json](phase-2/seeds.json), commit d00aed0).
