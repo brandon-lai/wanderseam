@@ -1,4 +1,4 @@
-# Phase 2 gate, round 4: PASS (Brandon's play to follow)
+# Phase 2 gate, round 4: PASS
 
 Run on the gate build d6335bd (bundle `main-DfKCYDB5.js`), production build served by
 `vite preview` on port 5392, headless Chrome at 1440×900, DPR 1, against the
@@ -7,11 +7,10 @@ S2 4261547945, S3 2877542305 ([seeds.json](../seeds.json)). The sessions ran one
 from 07:31 to 07:47 UTC on 6 December 2026 (`run.txt`). The judges were 15 new agents, and
 none had seen an earlier round.
 
-Round 4 passes the pass rule. It is valid, no real cut was flagged by a majority of judges,
-and every automated check passed on all five 20-cut sessions. As the pre-registration says
-("After a passing round"), Brandon now plays the gate SHA's production build, at least
-twenty cuts in a row. What he says is added below, and if he says cutting doesn't feel
-good, the round counts as failed.
+Round 4 passes. It is valid, no real cut was flagged by a majority of judges, and every
+automated check passed on all five 20-cut sessions. Then, as the pre-registration says
+("After a passing round"), Brandon played the gate SHA's production build, at least twenty
+cuts in a row, and said cutting feels good (below).
 
 ## Validity
 
@@ -79,4 +78,12 @@ doesn't hit it in these five sessions. It doesn't show the stall can't happen.
 
 ## Brandon's play
 
-To follow.
+Brandon played the gate build (d6335bd, bundle `main-DfKCYDB5.js`, the same `vite preview`
+on port 5392 the sessions ran against), cutting as he liked, at least twenty cuts in a row.
+Asked whether cutting still feels good after twenty cuts, he answered **yes**, and said, in
+his words:
+
+> really cool, but im not sure i want to show the cut threads
+
+That is a pass. Whether the threads stay on show is a design question for later. It doesn't
+change this round.
