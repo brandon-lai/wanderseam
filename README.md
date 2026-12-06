@@ -15,7 +15,7 @@ starts.
 | --- | --- | --- | --- |
 | 0 · Look test | One static Lone Tree Meadow scene with an orbit camera | Screenshot sits beside the references without standing out | **passed** at round 1, 5 Dec 2026; live |
 | 1 · Walkable world | Character, camera, recipe system, generator, world edges | 10 minutes walking 3 seeds with no ugly or empty spot | **passed** at round 2, 5 Dec 2026; live |
-| 2 · The knife | Thread fabric, cut, tear and heal; the rift shows a flat colour | Cutting still feels good after 20 cuts in a row | not started |
+| 2 · The knife | Thread fabric, cut, tear and heal; the rift shows a flat colour | Cutting still feels good after 20 cuts in a row | built on `phase-2`; gate pre-registered, not yet run |
 | 3 · Portals | Next-world warm-up, portal render, crossing and world swap | 50 crossings with no visible hitch or clipping | not started |
 | 4 · Content | Nine recipes, audio, postcards, world codes and links | A play test with five friends who get no instructions | not started |
 | 5 · Mobile and polish | Touch controls, phone performance, final tuning passes | 30 fps on recent phones with a rift open | not started |
@@ -25,8 +25,19 @@ you walk it.
 - **Keys:** WASD or the arrows walk, Shift runs, Space hops, and E sits.
 - **Mouse:** a left-drag looks round, and the wheel zooms.
 - **Gamepad:** it works too.
-- **Not yet:** the knife, portals, sound, the other eight worlds and touch controls each
+- **Not yet:** portals, sound, the other eight worlds and touch controls each
   come in a later phase.
+
+Phase 2 adds the knife (on the `phase-2` branch until its gate passes):
+- **Draw it:** hold the right mouse button or F (the left trigger on a pad). A faint thread
+  grid shimmers on an upright plane about 2.5 m ahead.
+- **Cut:** with it drawn, drag across the screen with the left button and let go. Space
+  cuts a doorway straight ahead; on a pad, flick the right stick.
+- **What it becomes:** at least 1.8 m and within 35° of vertical, a doorway from the ground
+  up; shorter or more slanted, a window; under 0.5 m, only a shimmer. The rift shows a flat
+  ultramarine for now (Phase 3 puts the next world there).
+- **Healing:** one rift at a time, so a new cut seals the last. An open rift heals by
+  itself after 20 s, or once you're 25 m away.
 
 **The Phase 1 gate passed at round 2.** Three seeds were drawn from a public randomness
 beacon after the test was pre-registered. A pilot drove the player's own controls on each
@@ -121,7 +132,8 @@ All are harmless in production.
 `window.__ws` reports the boot stage (`stage` reaches `"play"` when the walker takes over), the
 backend, the seed, the layout hash and the generation time. `window.__ws.play` plays the game
 through the player's own input path and reads back what happened. The Phase 1 gate's walks,
-sweep and planted frames are driven through it (`tools/walk.mjs`). It's present in production
+sweep and planted frames are driven through it (`tools/walk.mjs`), and so are the Phase 2
+gate's 20-cut sessions (`tools/cuts.mjs`). It's present in production
 and harmless there: it can only do what a player's keys, mouse and pad can, plus stand the
 walker somewhere and hold the camera at a pose, and both show on screen.
 
@@ -139,8 +151,12 @@ walker somewhere and hold the camera at a pose, and both show on screen.
 | `pois()`, `seats()`, `accent()`, `arrival()`, `world()`, `rocks()` | The world's points of interest, seats, the warm accent, the arrival pose, seed, hash, recipe, hour and generation time, and every rock (kind, centre, radius, top, and `rise`, its top above the ground under its centre). |
 | `free(x, z, reach?)`, `route(fromX, fromZ, toX, toZ)`, `edge(x, z)` | The route planner's nearest free spot, a route, and the edge distance at a point (the core ends at 520 m, the canvas band runs 575 to 650 m). |
 | `raycast([x, y, z], [dx, dy, dz], reach?)` | The first solid along a ray (land, rock, wall, bench, wood): `{ at, distance }`, or `null`. The planted camera-in-rock frame uses it to find a rock's surface. |
-| `record.start()`, `record.drain()`, `record.stop()` | One row per drawn frame (`record.columns` names them): time, frame ms, main-thread simulation ms, physics steps, camera pitch and fov, the figure's share of the frame height, eye, feet, speed, camera mode and seated. `stop()` returns the frame stats: frame time median, p95, p99 and max, dropped frames (over 25 ms), and simulation ms. |
+| `record.start()`, `record.drain()`, `record.stop()` | One row per drawn frame (`record.columns` names them): time, frame ms, main-thread simulation ms, physics steps, camera pitch and fov, the figure's share of the frame height, eye, feet, speed, camera mode, seated, the knife's ms (inside the simulation ms), threads drawn, and the hit-stop. `stop()` returns the frame stats: frame time median, p95, p99 and max, dropped frames (over 25 ms), and simulation ms. |
 | `checks.start(band?)`, `checks.report()`, `checks.stop()` | The gate's automated checks on every physics step and drawn frame (`src/play/checks.ts`): no NaN, no fall through the land, never past the edge band, never stuck for 3 s with input held, the 35° rule four ways, no camera inside a collider, the canopy or the ground, and the figure's share of the frame while walking, inside `band` (`[min, max]` of the frame height, `[0.085, 0.115]` by default). The report gives counts, the first 20 failures with where they happened, and the extremes. Their time isn't counted in the simulation ms. |
+| `knife.draw(frames?)`, `knife.sheathe()` | Holds the right button down on the canvas (and waits `frames` frames), or lets it go. |
+| `knife.cut([u, v], [u, v], { bend?, ms?, keep? })` | A cut as the mouse makes it: the knife drawn, then a left-button drag (a chorded `pointermove`, as a real second button arrives) along a curve on the knife's plane, from `u` metres right of its centre and `v` above the ground to the other point, bowed `bend` metres to the chord's left, over `ms` (350), and released. The knife stays drawn with `keep`. Resolves `{ landed, releasedAt, ...state }`. |
+| `knife.doorway()` | F held and Space tapped: a doorway straight ahead. |
+| `knife.heal()`, `knife.state()`, `knife.toScreen(u, v)` | Heals the open rift now; the knife's state (drawn, refused, the plane's reach, the cut count, the last cut's kind, length and angle, the open and healing rifts with their age, width, threads cut and snapped, threads drawn, the knife's ms, the hit-stop); a plane point in NDC. |
 | `place(x, z, facingDeg)` | Stands the walker at the nearest free spot within 12 m, facing that way, with the follow camera snapped behind it at its defaults (the sweep). |
 | `pose({ eye, target, fov? } \| null)` | Holds the camera at a pose after the rig each frame (a planted frame); `null` lets go. |
 
@@ -239,7 +255,7 @@ clusters stopped short of it, so they now reach the edge band.
 
 | Decision | Why |
 | --- | --- |
-| **Mouse look is a left-button drag, with no pointer lock.** The wheel or a trackpad pinch zooms. The right button does nothing yet. | Phase 2 draws the knife by holding the right button and cuts by dragging the left while it's drawn, so the left drag can't be taken for good and the right button must stay free. Pointer lock would hide the cursor that aims the cut, and Chrome shows a banner when it starts. |
+| **Mouse look is a left-button drag, with no pointer lock.** The wheel or a trackpad pinch zooms. The right button draws the knife (Phase 2). | Phase 2 draws the knife by holding the right button and cuts by dragging the left while it's drawn, so the left drag can't be taken for good and the right button must stay free. Pointer lock would hide the cursor that aims the cut, and Chrome shows a banner when it starts. |
 | **Keys:** WASD or the arrows move relative to the camera, Shift runs while held, Space hops, and E sits and stands. `,` and `.` turn the camera, and `-` and `=` zoom it. | The camera keys are for anyone without a mouse. A key tapped and released between two frames still counts once, because a quick W tap while sitting was being missed. Keys listen on the window, so they work as soon as the page has focus. |
 | **A hop press waits for the next physics step.** Space or A is kept until a fixed step takes it; sitting clears it. | A gate calibration walk pressed hop at the foot of a 0.4 m rock and nothing happened. Physics runs at a fixed 60 Hz, so about one frame in twenty runs no step, and a press read on such a frame was dropped. |
 | **Gamepad,** standard mapping only: the left stick moves, the right stick looks, clicking the left stick runs until the stick returns to rest, A hops, X sits, and the d-pad zooms. | From the PRD's controls table. Pads without the standard mapping are ignored, because their axes come in no fixed order, and a trigger resting at −1 read as a stick would spin the camera. |
@@ -260,6 +276,22 @@ clusters stopped short of it, so they now reach the edge band.
 | **The test hook drives the game through its own input,** never by moving the walker: keys and the mouse as DOM events on the same listeners, and a stick through a virtual pad the game's pad poller reads like a real one. Only the sweep's `place()` and the planted frames' `pose()` move things directly. | The spec asks for a hook that "drives the same input path a player uses". A stick, unlike keys, steers in any direction, so the pilot can follow a route smoothly; clicking it runs, as on a real pad. |
 | **Routes for the hook are planned in the world worker** on a 1 m grid of everything the walker can't pass (rock footprints, walls, benches, the trunk, ground over 30°, the edge band), each grown by 0.45 m, with A* and string pulling. | The game itself never routes: you walk where you like. The hook needs routes so its walks visit every point of interest without pushing into rocks, and a route that fails is a finding, not a pilot error. Building the grid takes 70 ms in the worker, so the main thread never waits on it. |
 | **The handover from painting to play is sliced.** Field walls are instances of one pebble per tile, with 80-face pebbles only in 32 m cells within 30 m and a 20-face pebble beyond, and the heavy steps yield in between. | Measuring found one 1397 ms main-thread task: every wall stone (41,304 on seed 1) was a cloned mesh. The longest task is now about 120 ms (121.5, the median over the 12 speed-walk loads). |
+
+### The knife (Phase 2)
+
+| Decision | Why |
+| --- | --- |
+| **The rift shows ultramarine 900 (#192b81), flat and unlit.** It is the page's own theme colour, drawn opaque into the world's depth, and the brush leaves it alone. | The PRD's Phase 2 asks for "a flat colour" until portals arrive. A deep blue reads as an opening in daylight greens and creams without looking like a hole in the land (black) or a UI panel (white), and it's already the palette's darkest accent. |
+| **The fabric is a 24 × 24 lattice over the PRD's 4 m patch (17 cm threads), simulated as Verlet points with distance constraints on the main thread.** Threads along the cut break; the two sides are pushed apart into a lens, curl and sag (windows), the threads near the cut fray into loose strands that dangle and sway, and it heals as a zip from both ends. | The PRD's tearable-cloth look. The first build used 40 × 40 (10 cm), which at the follow camera's 23 m is 4 px a thread, so the patch read as a solid cream square. At 17 cm it reads as a grid at every zoom. One fabric step is about 0.05 ms warm; the knife's whole frame (fabric, threads and hole) has a median of 0.2 ms. |
+| **The lattice gives way to paint over a ragged band** 0.6 to 2 m from the cut, jittered per point, and spreads out from the blade over 0.3 s. | The PRD's "at the patch edge, the lattice fades back into paint". A fade by distance from the patch's border left a visible square. |
+| **Threads are drawn, not painted:** screen-space lines about a pixel wide, each on a quad of at least 2 px with a soft profile so it never aliases away, kept out of the brush pass. On WebGPU they're drawn in the sky pass (after the world), on WebGL2 in the world pass. | The brush smears anything a pixel or two wide into the paint. The sky pass draws after the world and its dome doesn't write depth, so transparent threads drawn earlier would be painted over. |
+| **The landing:** a 60 ms hit-stop freezes the world (figure, camera and fabric), with the slash held as a bright line; then the line fades over 0.25 s as the lattice spreads, the arm follows through, and the camera kicks 3 cm away from the cut and settles in 0.15 s. Under reduced motion there's no kick and no sway. | The PRD's hit-stop. The first build drew nothing during the hit-stop, because the stroke cleared as the fabric began, so the impact frame was the one frame with no cut on screen. |
+| **No sound yet.** | Brandon's call for Phase 2: the PRD's tearing sound waits for Phase 4's audio, so the knife can't lean on it to feel good. |
+| **The plane stands upright in front of the figure** at 2.5 m, or nearer (down to 1 m) when rays at 0.5, 1.2 and 1.9 m meet something closer. Closer than 1 m the knife flickers and refuses. A ray hit on ground under 40° doesn't count. | The PRD's edge cases. On seed 11 a gate session found that facing an ordinary hill the knee-height ray met the slope 0.8 m ahead, so the knife refused on walkable ground. |
+| **A doorway's foot is pinned to the ground under it,** 0.45 m below the surface so the grass hides the bottom edge, and its top lands between 2.3 and 3.1 m. A window is fitted inside 3 m and lifted clear of the ground. | The PRD: "Full height, base pinned to the ground at your feet. Walk through it." A cut drawn short of the ground still makes a doorway you could walk through. |
+| **While the knife is drawn the figure stands, faces where the camera looks, and walks but doesn't run.** Holding it is a pose (arm up, a cobalt leaf of a blade in the right hand). | The cut is made on a plane ahead of the figure, so the figure should face it. A run would carry the plane away faster than a stroke can be aimed at it. |
+| **One hint, once:** 1.8 s into play, "Hold right-click (or F) to draw the knife" (the pad's wording if one is connected), then "Drag to cut, or press Space for a doorway", gone after the first cut and never shown again (local storage). | The PRD has no HUD. With nothing on screen, nobody finds a verb on the right mouse button. |
+| **The fabric's hot loops are warmed in idle time** after play starts, in 1 to 4 ms slices: a window and a doorway torn and healed off screen. | Cold, the first two cuts' landing frames cost the knife 2.6 to 2.7 ms against 0.9 after. Warming at load took 120 ms in one task. |
 
 ## Engine
 
