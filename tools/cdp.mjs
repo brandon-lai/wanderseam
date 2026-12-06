@@ -54,6 +54,20 @@ export async function launch({ gpu = true, headed = false, webgl = true, windowS
   const logFd = process.env.CHROME_LOG ? (await import("node:fs")).openSync(process.env.CHROME_LOG, "w") : "ignore";
   if (process.env.CHROME_LOG) flags.splice(flags.length - 1, 0, "--enable-logging=stderr", "--v=0");
   const chrome = spawn(CHROME, flags, { stdio: ["ignore", logFd, logFd] });
+  // Chrome dies with this process however it ends (a thrown error, Ctrl-C, a kill), so no
+  // headless browser is left rendering in the background of later timings.
+  const reap = () => {
+    if (chrome.exitCode === null) chrome.kill("SIGKILL");
+    try {
+      rmSync(profile, { recursive: true, force: true });
+    } catch {}
+  };
+  process.once("exit", reap);
+  for (const [sig, n] of [["SIGINT", 2], ["SIGTERM", 15], ["SIGHUP", 1]])
+    process.once(sig, () => {
+      reap();
+      process.exit(128 + n);
+    });
 
   let version;
   for (let i = 0; i < 80; i++) {
