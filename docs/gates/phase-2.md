@@ -2,6 +2,7 @@
 
 **PRD roadmap, Phase 2:** "The knife. Thread fabric, cut, tear, heal. Rift shows a flat
 colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
+**Live:** https://wanderseam.vercel.app ([production check](#production-check)) ·
 **Repo:** https://github.com/brandon-lai/wanderseam
 
 ## Verdict: PASS, at round 4
@@ -48,3 +49,16 @@ colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
   [the pre-registration](phase-2-preregistration.md), commit a712c17 (02:59:32Z, 6 Dec 2026),
   unchanged since. The seeds were drawn after it from a public randomness beacon
   ([seeds.json](phase-2/seeds.json), commit d00aed0).
+
+## Production check
+
+Phase 2 was merged to `main` as 594a37a and deployed by Vercel. Every commit after the gate
+SHA d6335bd changes only docs and the README, and production serves the gate build's own
+bundle, `main-DfKCYDB5.js`. On 6 December 2026:
+
+- `tools/smoke.sh` passed 49 of 49 against https://wanderseam.vercel.app, its 13 in-browser
+  Phase 1 checks included;
+- `tools/cuts.mjs` ran a 20-cut session against production on WebGPU (S1, 1364720543) and on
+  WebGL2 (S2, 4261547945), and `tools/gate2-auto.mjs` passed every check on both: knife p99
+  0.2 ms and max 1.5 and 1.4 ms, one dropped frame (33.3 ms) each, at most 956 threads, and
+  nothing left drawn once the last rift healed.
