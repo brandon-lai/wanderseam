@@ -73,16 +73,33 @@ colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
 
 ## Production check
 
-Phase 2 was merged to `main` as 594a37a and deployed by Vercel. Every commit after the gate
-SHA d6335bd changes only docs and the README, and production serves the gate build's own
-bundle, `main-DfKCYDB5.js`. On 6 December 2026:
+Phase 2 shipped with round 5: `phase-2-fixes` was merged to `main` as 25e0245 and deployed
+by Vercel (deployment `dpl_6zNfytsxQ47sPdCJkZt6vwhNNado`, READY, from `main` at
+25e0245b8352345ebf8115b176b2224dc3b1a287; GitHub's commit status "Vercel: success").
+Every commit after the gate SHA 07a904e changes only docs and the README, so production
+serves the gate build's own bundle, `main-t-nRBkVk.js`, the one Brandon played.
 
-- `tools/smoke.sh` passed 49 of 49 against https://wanderseam.vercel.app, its 13 in-browser
-  Phase 1 checks included;
-- `tools/cuts.mjs` ran a 20-cut session against production on WebGPU (S1, 1364720543) and on
-  WebGL2 (S2, 4261547945), and `tools/gate2-auto.mjs` passed every check on both: knife p99
-  0.2 ms and max 1.5 and 1.4 ms, one dropped frame (33.3 ms) each, at most 956 threads, and
-  nothing left drawn once the last rift healed.
+- On 6 December 2026 at 21:27 EST, `tools/smoke.sh` passed 49 of 49 against
+  https://wanderseam.vercel.app, its 13 in-browser Phase 1 checks included.
+- After the merge, `tools/cuts.mjs` made 6 cuts on WebGPU (T1, 3485328995) and 6 on WebGL2
+  (T2, 2432997042) on production. All 12 opened and healed, and `tools/gate2-auto.mjs`
+  passed every check on both.
+- Boss's own checks on production, the same evening:
+  - all 16 files served are byte-identical to the gate build Brandon played; `/` answers
+    200 and a missing page 404;
+  - round 5's pre-registration, cd6f3f5, was pushed at 20:06:24Z, and drand round 34594760
+    came at 20:07:24Z, the first round 60 s after it; he re-derived the three seeds;
+  - no thread is drawn: he cut on both backends (seed 3557318853) and looked at the aim, the
+    stroke, the tear and the heal;
+  - real input: 40 of 40 cuts landed on the first try with 0 page errors (WebGPU, seed
+    1356283952: 10 with the mouse, 10 with a Ctrl-press; WebGL2, seed 1834041329: 10 with
+    the mouse, 10 with F and a drag);
+  - seats, on the same two seeds: 7 foot seats, 1 bench and 142 of 145 rocks sat on the
+    first press of E. The other 3 were his placement, 5 to 13 cm past the rock's reach;
+    from inside the reach, all 39 presses sat on the rock.
+
+Round 4's production check (594a37a, serving `main-DfKCYDB5.js`; smoke 49 of 49, a 20-cut
+session on each backend) is superseded by this one.
 
 ## After the gate: real input, seats and the simulation
 
