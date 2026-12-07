@@ -730,6 +730,11 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
     detail: T.float(0.6),
   });
 
+  // Threading a rift, the figure is drawn in each world only on that world's side of the
+  // rift's plane: here, what's still on the near side (xyz·p + w >= 0 keeps); the far side
+  // shows through the hole, cut by the portal camera's near plane. (0, 0, 0, 1) keeps all.
+  const clip = T.uniform(new THREE.Vector4(0, 0, 0, 1));
+  mat.maskNode = T.dot(clip.xyz, pw).add(clip.w).greaterThanEqual(0);
   const mesh = new THREE.SkinnedMesh(geo, mat);
   mesh.name = "figure";
 
@@ -871,5 +876,5 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
     applyPose(t);
   };
 
-  return { object, mesh, blade, skeleton, update, setStill, height };
+  return { object, mesh, blade, skeleton, update, setStill, height, clip };
 }

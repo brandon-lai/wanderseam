@@ -19,7 +19,7 @@ import { createCharacter } from "./engine/character";
 import { skyCloudAtlas, worldCloudAtlas } from "./engine/sky";
 import { createPost } from "./engine/post";
 import { createPortalPass, type Through } from "./engine/through";
-import { portalBetween } from "./play/portal";
+import { createCrossing, type Crossing, type Place } from "./play/crossing";
 import { createGlow, createHole, createLip, createStrokes } from "./engine/marks";
 import { createKnife, type Knife } from "./play/knife";
 import {
@@ -134,8 +134,6 @@ const yieldToBrowser = () =>
     else setTimeout(r, 0);
   });
 
-/** A world kept alive: the current one, the next (warming or ready) and the previous. */
-type Place = { seed: number; world: World; view: WorldView; physics: Physics; readyMs: number };
 type PortalReport = {
   next: Record<string, unknown> | null;
   events: ({ type: string; t: number } & Record<string, unknown>)[];
@@ -434,6 +432,8 @@ async function start(sw: Switches) {
     parts,
   });
   const { ground, scene, terrain, tree, woods, sky } = view;
+  // The camera's world: the first until a rift is crossed. Its physics arrives at the handover.
+  let cur: Place = { seed: world.seed, world, view, physics: null as unknown as Physics, readyMs: 0 };
   const grass = { mesh: view.grass, tufts: kit.grass.tufts };
   const flowers =
     view.flowers && kit.flowers
@@ -492,7 +492,7 @@ async function start(sw: Switches) {
   const strokes = createStrokes(s, STROKE_CAP);
   const lip = createLip(s, LIP_CAP);
   const glow = createGlow(s);
-  const holes = [createHole(s, HOLE_CAP, "rift-0"), createHole(s, HOLE_CAP, "rift-1")] as [ReturnType<typeof createHole>, ReturnType<typeof createHole>];
+  const holes = [createHole(s, HOLE_CAP, "rift-0", isWebGPU), createHole(s, HOLE_CAP, "rift-1", isWebGPU)] as [ReturnType<typeof createHole>, ReturnType<typeof createHole>];
   (skyInWorld ? scene : sky.scene).add(glow.mesh, lip.mesh, strokes.mesh);
   scene.add(holes[0].mesh, holes[1].mesh);
 
@@ -519,7 +519,9 @@ async function start(sw: Switches) {
   // The walker arrives once Rapier has loaded and the colliders are built (after the first
   // frame is on screen); until then the arrival view holds.
   let play: { player: Player; physics: Physics } | null = null;
-  const figureAt = (): Vec3 => play?.player.shown.root ?? world.arrival.figure;
+  let crossing: Crossing | null = null;
+  // The figure's root in the camera's world (once it has crossed ahead of the camera, mapped back).
+  const figureAt = (): Vec3 => (play ? (crossing ? crossing.toCam(play.player.shown.root) : play.player.shown.root) : world.arrival.figure);
 
   // Under reduced motion a change of shot is a cut: the painting dips to bare canvas, the
   // camera jumps while nothing shows, and the painting comes back. A second cut asked for
@@ -567,9 +569,11 @@ async function start(sw: Switches) {
     ? null
     : createRig({
         camera,
-        height: ground.height,
+        height: (x, z) => cur.view.ground.height(x, z),
         reduced: sw.reducedMotion,
         cut: dip,
+        guard: (eye) => crossing?.guard(eye),
+        pane: (a, b) => crossing?.pane(a, b) ?? null,
       });
   rig?.open(pose, world.arrival.figure);
   // resize() calls this. A composed view keeps its pose and fits its field of view to the
@@ -586,6 +590,10 @@ async function start(sw: Switches) {
     rig.update(0, figureAt(), [0, 0], [0, 0], 0, aspect);
   };
 
+  const figGroup = new THREE.Group();
+  figGroup.name = "figure:through";
+  figGroup.matrixAutoUpdate = false;
+  const figClip = new THREE.Vector4();
   const post = painterly ? createPost(s, { weave: tex.weave, strokes: tex.strokes, noise: tex.noise }, { brush: sw.brush ?? look.brush }) : null;
   // The next world's chain, for the portal (engine/through.ts): made like the first and
   // sharing its MRT, painted with its own grade.
@@ -601,6 +609,23 @@ async function start(sw: Switches) {
           computeNodes: () => kit.flowers?.computeNodes ?? null,
           skyInWorld,
           focus: shadowFocus,
+          // The figure is drawn in the far world too while it threads a doorway, mapped
+          // there and whole (the oblique near plane cuts the part still on this side).
+          enter: (t) => {
+            if (!crossing?.threading) return;
+            figGroup.matrix.copy(t.portal.M);
+            figGroup.matrixWorldNeedsUpdate = true;
+            t.view.scene.add(figGroup);
+            figGroup.add(character.object);
+            figClip.copy(character.clip.value);
+            character.clip.value.set(0, 0, 0, 1);
+          },
+          leave: () => {
+            if (!figGroup.parent) return;
+            figGroup.parent.remove(figGroup);
+            cur.view.scene.add(character.object);
+            character.clip.value.copy(figClip);
+          },
         })
       : null;
   ws.setBrush = (b: number) => {
@@ -651,8 +676,9 @@ async function start(sw: Switches) {
         camera,
         heading: () => rig.heading(),
         feet: figureAt,
-        groundAt: ground.height,
-        physics: () => play?.physics ?? null,
+        groundAt: (x, z) => cur.view.ground.height(x, z),
+        physics: () => (play ? cur.physics : null),
+        canStitch: () => crossing?.canStitch() ?? true,
         strokes,
         lip,
         glow,
@@ -667,8 +693,11 @@ async function start(sw: Switches) {
     camera,
     rig,
     input,
-    world,
-    ground,
+    world: () => (crossing?.figPlace() ?? cur).world,
+    ground: () => (crossing?.figPlace() ?? cur).view.ground,
+    camWorld: () => cur.world,
+    camGround: () => cur.view.ground,
+    figureInCam: figureAt,
     client,
     play: () => play,
     knife,
@@ -683,6 +712,8 @@ async function start(sw: Switches) {
   const lastShown = { x: NaN, y: NaN, z: NaN, f: NaN, sit: -1 };
   let knifeChanged = false;
   let hint: ReturnType<typeof showKnifeHint> = null;
+  /** Lets go of worlds nothing needs any more (set at the handover). */
+  let tidy = () => {};
   const stepPlay = (dt: number): boolean => {
     if (!rig || !input) return false;
     // The test hook's pilot sets its virtual pad before the input reads it, as a pad would.
@@ -692,14 +723,32 @@ async function start(sw: Switches) {
     let changed: boolean;
     if (play) {
       const { player } = play;
+      const cx = crossing!;
+      // Mid-crossing the knife stays sheathed: a cut would seal the rift being crossed.
+      if (cx.busy) {
+        intent.knife = false;
+        intent.stroke = [];
+        intent.quickCut = null;
+      }
       // The knife first: a cut that lands holds the world still for its hit-stop, the
       // figure and the camera with it.
       const k = knife!.update(dt, intent);
       knifeChanged = k.changed;
       const pdt = k.held ? 0 : dt;
+      cx.beforePlayer();
       player.update(pdt, intent);
+      cx.afterPlayer(pdt);
       player.apply();
-      const { root, facing } = player.shown;
+      if (cx.figure === "there") {
+        // Ahead of the camera through a rift: shown where it is seen, through the hole.
+        const p = cx.toCam(player.shown.root);
+        character.object.position.set(p[0], p[1], p[2]);
+        character.object.rotation.y = Math.PI / 2 - (player.shown.facing - cx.yaw);
+      }
+      cx.door(pdt);
+      cx.clip(character.clip.value);
+      const root = figureAt();
+      const facing = player.shown.facing - cx.yaw;
       const m = player.motion;
       // Moves under 0.1 mm don't count (Rapier works in 32-bit floats, so a walker standing
       // still can wobble by about that much), but they add up until they do.
@@ -723,8 +772,13 @@ async function start(sw: Switches) {
       else settle += dt;
       const animate = !sw.reducedMotion || settle < SETTLE_S;
       if (animate) character.update(pdt, m);
-      const vel: [number, number] = player.sitting ? [0, 0] : player.walker.state.vel;
+      const wv = player.walker.state.vel;
+      const cy = Math.cos(-cx.yaw);
+      const sy = Math.sin(-cx.yaw);
+      const vel: [number, number] = player.sitting ? [0, 0] : [wv[0] * cy - wv[1] * sy, wv[0] * sy + wv[1] * cy];
       const moved = rig.update(pdt, root, vel, intent.look, intent.zoom, camera.aspect);
+      cx.afterRig();
+      tidy();
       const posed = hook.applyPose();
       shadowFocus.set(root[0], root[1], root[2]);
       changed = moved || figMoved || animate || posed || knifeChanged;
@@ -771,35 +825,34 @@ async function start(sw: Switches) {
     s.u.pixelScale.value = sceneH / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
     // The kit's slots and uniforms point at this world (a warm-up's bake may have pointed
     // them at the next), then its per-camera work.
-    view.bind();
-    view.update(camera);
+    cur.view.bind();
+    cur.view.update(camera);
     sunShadow?.focus(shadowFocus);
   };
 
   // The portal: the open rift (or the one healing, while its hole still shows) onto the
-  // next world once that is ready. Its map is made when a rift first opens onto it.
+  // world its link shows (crossing.ts). The link is made when a rift opens onto the next
+  // world once that is ready, and turned around when the camera crosses.
   let nextPlace: Place | null = null;
   let through: (Through & { rift: number; seed: number }) | null = null;
   const throughNow = (): Through | null => {
-    const r = knife?.open ?? knife?.closing ?? null;
-    const p = nextPlace;
     for (const h of holes) h.portal.value = 0;
-    if (!r || !p || !portalPass) return null;
-    if (!through || through.rift !== r.id || through.seed !== p.seed) {
-      // A rift already healing when the next world got ready stays shut.
-      if (r.healing) return null;
-      const f = r.frame;
-      const pt = portalBetween(f.o, f.n, p.world.exit);
-      through = {
-        rift: r.id,
-        seed: p.seed,
-        view: p.view,
-        portal: pt,
-        point: new THREE.Vector3(...p.world.exit.figure),
-        normal: new THREE.Vector3(-f.n[0], 0, -f.n[1]).transformDirection(pt.M),
-      };
-    }
+    if (!crossing || !portalPass) return (through = null);
+    crossing.keep();
+    const t = crossing.through();
+    if (!t) return (through = null);
+    const { r, link } = t;
+    const f = r.frame;
+    through ??= { rift: 0, seed: 0, view: link.there.view, portal: link.portal, point: new THREE.Vector3(), normal: new THREE.Vector3() };
+    through.rift = r.id;
+    through.seed = link.there.seed;
+    through.view = link.there.view;
+    through.portal = link.portal;
+    // The exit plane there, its normal into what draws: through the doorway is −n.
+    through.point.set(f.o[0], f.o[1], f.o[2]).applyMatrix4(link.portal.M);
+    through.normal.set(-f.n[0], 0, -f.n[1]).transformDirection(link.portal.M);
     r.hole.portal.value = 1;
+    r.hole.front.value.set(f.n[0], 0, f.n[1]);
     return through;
   };
 
@@ -816,7 +869,17 @@ async function start(sw: Switches) {
         updateFrame();
       },
     ]);
-  if (sunShadow) for (const run of sunShadow.steps(scene)) steps.push(["shadow", run]);
+  // Each world's shadow steps, made the first time it is the camera's.
+  const shadowSteps = new WeakMap<WorldView, (() => void)[]>();
+  if (sunShadow)
+    steps.push([
+      "shadow",
+      () => {
+        let runs = shadowSteps.get(cur.view);
+        if (!runs) shadowSteps.set(cur.view, (runs = sunShadow.steps(cur.view.scene)));
+        for (const run of runs) run();
+      },
+    ]);
   if (flowers?.computeNodes.length) steps.push(["flowers:cull", () => renderer.compute(flowers.computeNodes)]);
   steps.push(
     [
@@ -825,7 +888,7 @@ async function start(sw: Switches) {
         renderer.setRenderTarget(post ? post.sceneRT : null);
         renderer.setMRT(post ? post.mrt : null);
         renderer.autoClear = true;
-        renderer.render(scene, camera);
+        renderer.render(cur.view.scene, camera);
         renderer.autoClear = false;
         renderer.setMRT(null);
       },
@@ -836,7 +899,7 @@ async function start(sw: Switches) {
       "sky",
       () => {
         renderer.setMRT(post ? post.mrt : null);
-        renderer.render(sky.scene, camera);
+        renderer.render(cur.view.sky.scene, camera);
         renderer.setMRT(null);
       },
     ]);
@@ -1013,9 +1076,10 @@ async function start(sw: Switches) {
       if (skyInWorld) {
         // The sky shares the world pass here, so its share is the difference it makes.
         const worldPass = steps.find(([name]) => name === "world")![1];
-        sky.dome.visible = sky.clouds.visible = false;
+        const sk = cur.view.sky;
+        sk.dome.visible = sk.clouds.visible = false;
         const bare = await amortized(renderer, worldPass);
-        sky.dome.visible = sky.clouds.visible = true;
+        sk.dome.visible = sk.clouds.visible = true;
         passes.sky = Math.max(0, passes.world - bare);
         passes.world = bare;
       }
@@ -1229,8 +1293,12 @@ async function start(sw: Switches) {
   };
   /** The renders over 1.5 ms in the last prime, by mesh, for the ready report. */
   let primeSlow: [string, number][] = [];
+  // Its own camera: the portal's draws every frame meanwhile (a crossing warms the next world
+  // while the rift behind still shows the last), and this one's layers change.
+  const primeCam = new THREE.PerspectiveCamera();
+  primeCam.name = "prime";
   const primeFar = async (view: WorldView, w: World, b: FrameBudget) => {
-    const cam = portalPass!.vcam;
+    const cam = primeCam;
     const pose = w.exit.camera;
     cam.position.set(...pose.eye);
     cam.lookAt(...pose.target);
@@ -1423,11 +1491,78 @@ async function start(sw: Switches) {
       character,
       reduced: sw.reducedMotion,
       onStep: hook.onStep,
+      headingAdd: () => crossing?.yaw ?? 0,
+      crossing: () => crossing?.engaged ?? false,
+      steer: (m) => crossing?.steer(m) ?? m,
     },
     { feet: world.arrival.figure, facing: world.arrival.facing },
   );
   rig.setPhysics(physics);
-  play = { player, physics };
+  cur.physics = physics;
+  places.set(cur.seed, cur);
+  // A world nothing needs any more (not the camera's, the figure's, the next, or one a rift
+  // still shows) is let go: its scene, its colliders, the worker's copy.
+  tidy = () => {
+    const keep = new Set<number>([cur.seed, crossing!.figPlace().seed, ...crossing!.linked().map((p) => p.seed)]);
+    if (nextPlace) keep.add(nextPlace.seed);
+    for (const [seed, p] of places) {
+      if (keep.has(seed)) continue;
+      places.delete(seed);
+      p.view.dispose();
+      p.physics.free();
+      void client.drop(seed).catch(() => {});
+      event("free", { seed });
+    }
+  };
+  crossing = createCrossing({
+    knife: knife!,
+    rig,
+    player,
+    camera,
+    reduced: sw.reducedMotion,
+    cur: () => cur,
+    next: () => nextPlace,
+    onFigure: (to, from, back) => {
+      event("cross", { who: "figure", from: from.seed, to: to.seed, back });
+      // Into the next world: the one after it starts warming.
+      if (!back && to === nextPlace) {
+        nextPlace = null;
+        void warmNext().catch((err) => {
+          console.error(err);
+          ws.error = `warm-up: ${err instanceof Error ? err.message : String(err)}`;
+        });
+      }
+      invalidate();
+    },
+    onCamera: (to, from) => {
+      cur = to;
+      // The marks, the holes and the figure go with the camera.
+      cur.view.scene.add(character.object, holes[0].mesh, holes[1].mesh);
+      (skyInWorld ? cur.view.scene : cur.view.sky.scene).add(glow.mesh, lip.mesh, strokes.mesh);
+      rig.setPhysics(cur.physics);
+      client.use(cur.seed);
+      ws.seed = cur.seed;
+      ws.hash = cur.world.hash;
+      canvas.setAttribute("aria-label", describeWorld(cur.world));
+      event("cross", { who: "camera", from: from.seed, to: to.seed });
+      invalidate();
+    },
+  });
+  const crossReport = crossing;
+  (ws as unknown as Record<string, unknown>).crossing = () => crossReport.state();
+  (ws as unknown as Record<string, unknown>).worlds = () =>
+    [...places.values()].map((p) => ({
+      seed: p.seed,
+      role: p === cur ? "current" : p === nextPlace ? "next" : p === crossReport.figPlace() ? "figure" : "linked",
+      ready: true,
+    }));
+  play = {
+    player,
+    // The camera's world's: the hook's checks and probes are about what the camera meets.
+    get physics() {
+      return cur.physics;
+    },
+  };
   hook.attach(play);
   hint = sw.capture ? null : showKnifeHint();
   if (knife) warmInIdle(knife.warmUp());

@@ -35,6 +35,9 @@ export type PortalPassDeps = {
   skyInWorld: boolean;
   /** Where the sun shadow is framed in this world (the figure). */
   focus: THREE.Vector3;
+  /** Around the far world's draw: the figure put into it (mapped) and back. */
+  enter?: (t: Through) => void;
+  leave?: () => void;
 };
 
 export function createPortalPass(d: PortalPassDeps) {
@@ -81,6 +84,7 @@ export function createPortalPass(d: PortalPassDeps) {
     s.u.camUp.value.copy(basis[1]);
     s.u.camForward.value.copy(basis[2]).negate();
     const v = t.view;
+    d.enter?.(t);
     v.bind();
     v.update(vcam);
     if (sunShadow) {
@@ -99,6 +103,7 @@ export function createPortalPass(d: PortalPassDeps) {
     renderer.autoClear = false;
     if (!d.skyInWorld) renderer.render(v.sky.scene, vcam);
     renderer.setMRT(null);
+    d.leave?.();
     for (const [, step] of farSteps) step();
     d.post.setPortal(out.texture);
     ms = performance.now() - t0;

@@ -140,7 +140,38 @@ export type RigDeps = {
    * this, which dips the painting to bare canvas and back and calls apply() at the bottom.
    */
   cut: (apply: () => void) => void;
+  /** Last word on the eye each frame (a rift's plane the camera mustn't pass yet); may move it. */
+  guard?: (eye: THREE.Vector3) => void;
+  /** How far along a→b an open rift stops the eye's ball, or null (it sweeps as a wall). */
+  pane?: (a: THREE.Vector3, b: THREE.Vector3) => number | null;
 };
+
+/**
+ * The doorway shot, close behind the figure on the doorway's axis, for crossing a rift:
+ * where the eye goes (camera's world), the azimuth it looks along, and how far in it is
+ * (0: the follow, 1: all the way). `through`: the figure is past the plane, so the follow's
+ * sweeps (from the figure, now behind the plane) say nothing; the shot holds on its own.
+ */
+export type DoorShot = { eye: Vec3; az: number; pitch: number; weight: number; through: boolean };
+const DOOR_LOOK_YAW = 70 * DEG;
+const DOOR_LOOK_PITCH = 35 * DEG;
+const DOOR_EASE = 0.15;
+/** The doorway shot's weight moves at most this much a second: from the follow's 10-60 m it
+ *  is a dolly of at least 0.8 s, never a lurch. */
+const DOOR_RATE = 1 / 0.8;
+const DOOR_LOOK_BACK = 1.5;
+const DOOR_TURN = 0.35;
+/** The doorway shot's vertical field of view at 16:9. */
+const DOOR_FOV = 55;
+/** A turn of "forward" in one frame bigger than this, with the stick held, is a jump (the
+ *  doorway shot taking over): the keys and stick keep the way they had until let go. */
+const HEAD_JUMP = 0.3;
+const STICK_TURN = 25 * DEG;
+/** The doorway shot jumping (walking back out of it into it again the other way): the
+ *  shot moves across over this long, and a jump is more than DOOR_JUMP m or DOOR_JUMP_AZ. */
+const DOOR_SWAP_S = 0.8;
+const DOOR_JUMP = 0.3;
+const DOOR_JUMP_AZ = 0.5;
 
 const smoother = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (t * 6 - 15) + 10));
 const ease = (tau: number, dt: number) => (tau <= 0 ? 1 : 1 - Math.exp(-dt / tau));
@@ -158,6 +189,9 @@ export function createRig(d: RigDeps) {
   let tiltWant = 0;
   let tiltCheck = 0;
   let clearCap = Infinity;
+  /** The cap was last set by an open rift (released as a spring, at capVel m/s). */
+  let paneHeld = false;
+  let capVel = 0;
   // A swing round something in the way: the yaw it's heading for, the side it last took,
   // and the hold after the player's own turn.
   let yawWant: number | null = null;
@@ -179,6 +213,24 @@ export function createRig(d: RigDeps) {
   /** How the last frame kept clear: 0 untouched, 1 tilted or swung, 2 closed in. */
   let cleared = 0;
   let lastDist = 0;
+  // The doorway shot: asked for (setDoor), its weight eased, and the look offset the
+  // player's mouse or stick turns it by (orientation only: it never swings the eye).
+  let door: DoorShot | null = null;
+  let doorW = 0;
+  let doorYaw = 0;
+  let doorPitch = 0;
+  const doorEye = new THREE.Vector3();
+  const doorQuat = new THREE.Quaternion();
+  const doorEuler = new THREE.Euler(0, 0, 0, "YXZ");
+  /** Where the doorway shot was when it jumped, and how far it has moved across since. */
+  const swapEye = new THREE.Vector3();
+  const swapQuat = new THREE.Quaternion();
+  let swapT = Infinity;
+  // "Forward" for the keys and stick: what jumps of the heading it has kept out (headOff)
+  // while held, the heading and stick direction last frame.
+  let headOff = 0;
+  let headLast: number | null = null;
+  let stickLast: number | null = null;
 
   // Scratch.
   const P = new THREE.Vector3();
@@ -253,12 +305,14 @@ export function createRig(d: RigDeps) {
   };
 
   /** How far the eye's ball gets from the start toward b before it meets a solid or the canopy. */
-  const sweep = (a: THREE.Vector3, b: THREE.Vector3): { dist: number; len: number; canopy: boolean } => {
+  const sweep = (a: THREE.Vector3, b: THREE.Vector3): { dist: number; len: number; canopy: boolean; pane?: boolean } => {
     dir.subVectors(b, a);
     const len = dir.length();
     if (!physics || !ball || len < 1e-4) return { dist: len, len, canopy: false };
+    const pd = d.pane?.(a, b) ?? null;
     dir.divideScalar(len);
     const hit = physics.world.castShape({ x: a.x, y: a.y, z: a.z }, NO_TURN, { x: dir.x, y: dir.y, z: dir.z }, ball, 0, len, false, undefined, CAMERA_QUERY);
+    if (pd !== null && (!hit || pd < hit.time_of_impact)) return { dist: Math.max(0, pd - 0.03), len, canopy: false, pane: true };
     if (!hit) return { dist: len, len, canopy: false };
     return { dist: Math.max(0, hit.time_of_impact - 0.03), len, canopy: isCanopy(hit.collider) };
   };
@@ -455,9 +509,29 @@ export function createRig(d: RigDeps) {
     },
     /** Which way "forward" is for the keys and the stick: the azimuth, atan2(z, x). */
     heading() {
+      if (doorW > 0.5 && door) return door.az + doorYaw;
       if (mode === "follow") return yaw;
       dir.set(0, 0, -1).applyQuaternion(cur.quat);
       return Math.atan2(dir.z, dir.x);
+    },
+    /**
+     * "Forward" for the walk, given the stick (x right, y forward; zero: let go): the heading,
+     * except that a jump in it while the stick is held and steady is kept out until let go
+     * or turned, so walking on doesn't turn the figure round when the doorway shot takes over.
+     */
+    moveHeading(stick: [number, number]) {
+      const raw = this.heading();
+      const held = stick[0] !== 0 || stick[1] !== 0;
+      const ang = held ? Math.atan2(stick[1], stick[0]) : null;
+      if (!held || stickLast === null || ang === null || Math.abs(Math.atan2(Math.sin(ang - stickLast), Math.cos(ang - stickLast))) > STICK_TURN) headOff = 0;
+      else if (headLast !== null) {
+        const j = Math.atan2(Math.sin(raw - headLast), Math.cos(raw - headLast));
+        if (Math.abs(j) > HEAD_JUMP) headOff -= j;
+      }
+      if (ang !== null && (stickLast === null || headOff === 0)) stickLast = ang;
+      if (!held) stickLast = null;
+      headLast = raw;
+      return raw + headOff;
     },
     /**
      * One frame. figure: where the figure stands (its feet, or its seat's root); vel: the
@@ -484,7 +558,42 @@ export function createRig(d: RigDeps) {
       zoomLog += (zoomWant - zoomLog) * (d.reduced ? 1 : ease(ZOOM_LAG, dt));
       cleared = 0;
       let onSweep = false;
-      if (mode === "follow") {
+      // The doorway shot's weight follows what's asked, quickly (it's driven by where the
+      // figure is, so it moves only as the figure walks).
+      const doorWant = door ? door.weight : 0;
+      doorW += Math.max(-DOOR_RATE * dt, Math.min(DOOR_RATE * dt, (doorWant - doorW) * ease(DOOR_EASE, dt)));
+      if (Math.abs(doorW - doorWant) < 1e-3) doorW = doorWant;
+      const inDoor = doorW >= 0.999 && !!door;
+      if (doorW > 0) {
+        // The look offset: turned by the input, held while it's given, easing home after.
+        if (look[0] !== 0 || look[1] !== 0) lookIdle = 0;
+        doorYaw = Math.max(-DOOR_LOOK_YAW, Math.min(DOOR_LOOK_YAW, doorYaw + look[0]));
+        doorPitch = Math.max(-DOOR_LOOK_PITCH, Math.min(DOOR_LOOK_PITCH, doorPitch + look[1]));
+        if (look[0] === 0 && look[1] === 0) {
+          const k = ease(DOOR_LOOK_BACK, dt);
+          doorYaw -= doorYaw * k;
+          doorPitch -= doorPitch * k;
+        }
+        // The follow turns to wait behind the figure the way it goes through, for the ease
+        // out; turned and zoomed in gradually, so the blend toward the shot doesn't jump.
+        if (door) {
+          const dy = Math.atan2(Math.sin(door.az - yaw), Math.cos(door.az - yaw));
+          yaw = inDoor ? door.az : yaw + dy * ease(DOOR_TURN, dt);
+        }
+        zoomWant = 0;
+        if (inDoor) zoomLog = 0;
+      } else doorYaw = doorPitch = 0;
+      if (inDoor) {
+        // All the way in: the follow isn't drawn, and its sweeps would start from a figure
+        // past the plane, so it isn't run.
+        mode = "follow";
+        shot = null;
+        from = null;
+        el = EL_DEFAULT;
+        tilt = tiltWant = 0;
+        yawWant = null;
+        clearCap = Infinity;
+      } else if (mode === "follow") {
         if (look[0] !== 0 || look[1] !== 0) {
           swingHold = SWING_HOLD;
           yawWant = null;
@@ -554,15 +663,29 @@ export function createRig(d: RigDeps) {
         onSweep = yawWant === null && startClear;
         if (yawWant !== null) {
           cleared = 1;
-          s = { dist: s.len, len: s.len, canopy: false };
+          // An open rift is no solid for the final check to push out of: it still holds.
+          const pd = d.pane?.(start(), cur.eye) ?? null;
+          s = { dist: pd === null ? s.len : Math.max(0, Math.min(s.len, pd - 0.03)), len: s.len, canopy: false, pane: pd !== null };
         }
-        if (s.dist < clearCap || d.reduced) clearCap = s.dist;
-        else clearCap += (Math.min(s.len, s.dist) - clearCap) * ease(CLEAR_EASE, dt);
+        if (s.dist < clearCap || d.reduced) {
+          clearCap = s.dist;
+          capVel = 0;
+          paneHeld = !!s.pane;
+        } else if (paneHeld) {
+          // Let go by a rift (it stitched, or the line left it): out again from rest, as a
+          // spring, since it lets go every crossing and an ease would set off at full speed.
+          const w = 1 / CLEAR_EASE;
+          capVel += (w * w * (Math.min(s.len, s.dist) - clearCap) - 2 * w * capVel) * dt;
+          clearCap += capVel * dt;
+        } else clearCap += (Math.min(s.len, s.dist) - clearCap) * ease(CLEAR_EASE, dt);
         if (clearCap < s.len - 1e-3) {
           dir.subVectors(cur.eye, S).normalize();
           cur.eye.copy(S).addScaledVector(dir, clearCap);
           cleared = 2;
-        } else clearCap = s.len;
+        } else {
+          clearCap = s.len;
+          paneHeld = false;
+        }
         // Look at the pivot, lifted; looking up past the orbit's lowest tilts further.
         m4.lookAt(cur.eye, P, up);
         cur.quat.setFromRotationMatrix(m4).multiply(q.setFromAxisAngle(xAxis, LIFT + Math.max(0, EL_ORBIT_MIN - el)));
@@ -572,6 +695,54 @@ export function createRig(d: RigDeps) {
         cur.quat.copy(shot.quat);
         cur.fov = fitFov(shot.fov, aspect);
         recompose(cur, P, shot.fov, aspect);
+      }
+
+      if (doorW > 0 && door) {
+        doorEye.set(...door.eye);
+        // A camera looks down its −z: turned about y by −(az + π/2), it looks along azimuth az.
+        doorEuler.set(door.pitch + doorPitch, -(door.az + doorYaw) - Math.PI / 2, 0, "YXZ");
+        doorQuat.setFromEuler(doorEuler);
+        if (swapT < DOOR_SWAP_S) {
+          swapT += dt;
+          // Round the figure (it may be from one side of it to the other), not through it.
+          const t = smoother(swapT / DOOR_SWAP_S);
+          const ax = swapEye.x - P.x;
+          const az = swapEye.z - P.z;
+          const bx = doorEye.x - P.x;
+          const bz = doorEye.z - P.z;
+          const ra = Math.hypot(ax, az);
+          const rb = Math.hypot(bx, bz);
+          if (ra > 0.05 && rb > 0.05) {
+            const a0 = Math.atan2(az, ax);
+            const turn = Math.atan2(bz, bx) - a0;
+            const ang = a0 + Math.atan2(Math.sin(turn), Math.cos(turn)) * t;
+            const r = ra + (rb - ra) * t;
+            doorEye.set(P.x + Math.cos(ang) * r, swapEye.y + (doorEye.y - swapEye.y) * t, P.z + Math.sin(ang) * r);
+          } else doorEye.lerpVectors(swapEye, doorEye, t);
+          doorQuat.slerpQuaternions(swapQuat, doorQuat, t);
+        }
+        if (inDoor) {
+          cur.eye.copy(doorEye);
+          cur.quat.copy(doorQuat);
+        } else {
+          // About the pivot: the direction turned and the distance eased in proportion (log),
+          // so the picture changes evenly from 20 m out to 2 m in.
+          const t = smoother(doorW);
+          eye.subVectors(cur.eye, P);
+          dir.subVectors(doorEye, P);
+          const la = eye.length();
+          const lb = dir.length();
+          if (la > 1e-3 && lb > 1e-3) {
+            eye.multiplyScalar((1 - t) / la).addScaledVector(dir, t / lb);
+            const l = eye.length();
+            if (l > 0.2) cur.eye.copy(P).addScaledVector(eye, Math.exp(Math.log(la) * (1 - t) + Math.log(lb) * t) / l);
+            else cur.eye.lerp(doorEye, t);
+          } else cur.eye.lerp(doorEye, t);
+          cur.quat.slerp(doorQuat, t);
+        }
+        // Wider close in, so the whole figure stays in the frame from 1.6 m.
+        const fov = fitFov(DOOR_FOV, aspect);
+        cur.fov = inDoor ? fov : cur.fov + (fov - cur.fov) * smoother(doorW);
       }
 
       // Blend from where the camera was.
@@ -588,11 +759,11 @@ export function createRig(d: RigDeps) {
       // blend that would put it inside something closes in along the line to the figure, or,
       // where that would end on the figure's back, lifts straight up out of it.
       const floor = groundUnder(cur.eye.x, cur.eye.z) + EYE_FLOOR * 0.6;
-      if (cur.eye.y < floor) {
+      if (cur.eye.y < floor && !(door?.through && doorW > 0)) {
         cur.eye.y = floor;
         onSweep = false;
       }
-      if (!(onSweep && !from) && overlaps(cur.eye)) {
+      if (!(onSweep && !from) && !(door?.through && doorW > 0) && overlaps(cur.eye)) {
         const s = sweep(start(), cur.eye);
         if (s.dist >= CLOSE_MIN || !liftOut(cur.eye)) {
           dir.subVectors(cur.eye, S).normalize();
@@ -600,6 +771,7 @@ export function createRig(d: RigDeps) {
         }
         cleared = 2;
       }
+      d.guard?.(cur.eye);
       lastDist = P.distanceTo(cur.eye);
 
       camera.position.copy(cur.eye);
@@ -618,9 +790,65 @@ export function createRig(d: RigDeps) {
       }
       return moved;
     },
+    /** The doorway shot while crossing a rift (null: none); its weight is eased. */
+    setDoor(shot: DoorShot | null) {
+      if (door && shot && doorW > 0) {
+        const jump = Math.hypot(shot.eye[0] - door.eye[0], shot.eye[1] - door.eye[1], shot.eye[2] - door.eye[2]);
+        const turn = Math.abs(Math.atan2(Math.sin(shot.az - door.az), Math.cos(shot.az - door.az)));
+        if (jump > DOOR_JUMP || turn > DOOR_JUMP_AZ) {
+          // From where the shot was last drawn (itself perhaps partway across).
+          swapEye.copy(doorEye);
+          swapQuat.copy(doorQuat);
+          swapT = 0;
+        }
+      }
+      door = shot;
+    },
+    /** How far in the doorway shot is (0 to 1). */
+    get door() {
+      return doorW;
+    },
+    /**
+     * Carries the camera through a rift: everything it holds (eye, pivot, poses, the follow's
+     * heading) mapped into the world it is now in (map: a point there; yaw: azimuths add it).
+     */
+    carry(m: THREE.Matrix4, yawAdd: number) {
+      const rot = q.setFromAxisAngle(up, -yawAdd);
+      const mapPose = (p: Pose | null) => {
+        if (!p) return;
+        p.eye.applyMatrix4(m);
+        p.quat.premultiply(rot);
+      };
+      cur.eye.applyMatrix4(m);
+      cur.quat.premultiply(rot);
+      mapPose(shot);
+      mapPose(from);
+      last.eye.applyMatrix4(m);
+      last.quat.premultiply(rot);
+      pivot.applyMatrix4(m);
+      P.applyMatrix4(m);
+      yaw += yawAdd;
+      if (yawWant !== null) yawWant += yawAdd;
+      if (headLast !== null) headLast += yawAdd;
+      doorEye.applyMatrix4(m);
+      doorQuat.premultiply(rot);
+      swapEye.applyMatrix4(m);
+      swapQuat.premultiply(rot);
+      if (door) {
+        const e = new THREE.Vector3(...door.eye).applyMatrix4(m);
+        door = { ...door, eye: [e.x, e.y, e.z], az: door.az + yawAdd };
+      }
+      startAt = -1;
+      wideClear = false;
+      wideTried.set(Infinity, 0, 0);
+      camera.position.copy(cur.eye);
+      camera.quaternion.copy(cur.quat);
+      camera.updateMatrixWorld();
+    },
     /** The rig's state, for the test hook. */
     state() {
       return {
+        door: doorW,
         mode,
         yaw,
         el,

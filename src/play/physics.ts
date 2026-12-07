@@ -19,9 +19,11 @@ export type Rapier = typeof RapierModule;
 const SOLID = 0x0001;
 const CANOPY = 0x0002;
 const WALKER = 0x0004;
+/** A doorway's posts: the walker keeps off them, the camera and the checks don't see them. */
+const POST = 0x0008;
 const groups = (member: number, filter: number) => ((member & 0xffff) << 16) | (filter & 0xffff);
-/** What the walker's capsule collides with: solids only. */
-export const WALKER_QUERY = groups(0xffff, SOLID);
+/** What the walker's capsule collides with: solids and a doorway's posts. */
+export const WALKER_QUERY = groups(0xffff, SOLID | POST);
 /** What the camera keeps out of: solids and the canopy, never the walker. */
 export const CAMERA_QUERY = groups(0xffff, SOLID | CANOPY);
 /** Solids only, for checks that ask what a point is inside. */
@@ -260,4 +262,34 @@ export function physicsBuild(R: Rapier, world: World, feet: [number, number, num
 /** True for the tree's leaf clumps, which only the camera keeps out of. */
 export function isCanopy(c: Collider): boolean {
   return ((c.collisionGroups() >>> 16) & CANOPY) !== 0;
+}
+
+/** A box standing upright, turned about the vertical: centre, half extents along (u, up, n),
+ *  and u, its first axis across the ground (unit). */
+export type WallBox = { c: [number, number, number]; half: [number, number, number]; u: [number, number] };
+
+/**
+ * Puts a rift's walls into a world: a doorway's posts (`post`: the walker keeps off them,
+ * so it passes through the middle; the camera passes them by) or a window's pane (solid to
+ * the walker and the camera alike). Returns what takes them out again. A step puts them in
+ * the scene-query tree, as the build's jobs do.
+ */
+export function addWalls(ph: Physics, boxes: WallBox[], post: boolean): () => void {
+  const R = ph.R;
+  const made: Collider[] = [];
+  for (const b of boxes) {
+    // About y by a, x goes to (cos a, 0, −sin a): u.
+    const a = Math.atan2(-b.u[1], b.u[0]);
+    const desc = R.ColliderDesc.cuboid(b.half[0], b.half[1], b.half[2])
+      .setTranslation(b.c[0], b.c[1], b.c[2])
+      .setRotation({ x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) })
+      .setCollisionGroups(groups(post ? POST : SOLID, 0xffff));
+    made.push(ph.world.createCollider(desc));
+  }
+  ph.world.step();
+  return () => {
+    for (const c of made) ph.world.removeCollider(c, false);
+    made.length = 0;
+    ph.world.step();
+  };
 }

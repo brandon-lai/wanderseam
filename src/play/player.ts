@@ -57,6 +57,13 @@ export type PlayerDeps = {
   reduced: boolean;
   /** Called after every physics step, for the test hook's checks. */
   onStep?: (w: WalkState, intent: Intent, sitting: boolean) => void;
+  /** Added to the camera's heading: the turn between the camera's world and the figure's
+   *  while the figure has crossed a rift and the camera hasn't yet. */
+  headingAdd?: () => number;
+  /** True while a rift is being crossed: no sitting down and no idle shot. */
+  crossing?: () => boolean;
+  /** Last word on the walker's move (world, the figure's world): a doorway's guidance. */
+  steer?: (move: [number, number]) => [number, number];
 };
 
 const lerpAngle = (a: number, b: number, t: number) => {
@@ -239,18 +246,21 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
         standUp();
         stood = true;
       }
-    } else if (intent.sit && !intent.knife) {
+    } else if (intent.sit && !intent.knife && !d.crossing?.()) {
       const plan = planSit();
       if (plan) sitDown(plan);
     }
 
     // Walk: fixed steps, the input turned from the camera's frame into the world's.
-    const yaw = rig.heading();
-    const fx = Math.cos(yaw);
-    const fz = Math.sin(yaw);
     const mx = sit ? 0 : intent.move[0];
     const my = sit ? 0 : intent.move[1];
-    const move: [number, number] = [fx * my - fz * mx, fz * my + fx * mx];
+    const add = d.headingAdd?.() ?? 0;
+    const yaw = rig.heading() + add;
+    const walkYaw = rig.moveHeading([mx, my]) + add;
+    const fx = Math.cos(walkYaw);
+    const fz = Math.sin(walkYaw);
+    let move: [number, number] = [fx * my - fz * mx, fz * my + fx * mx];
+    if (d.steer && !sit) move = d.steer(move);
     if (!sit && !stood && intent.hop) hopHeld = true;
     acc += dt;
     steps = 0;
@@ -312,7 +322,7 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
     if (sit) motion.seat = sit.seat;
 
     // Idle: standing still with nothing pressed, the camera following.
-    const still = !sit && !intent.active && w.speed < 0.05 && w.grounded && rig.mode === "follow" && !rig.blending;
+    const still = !sit && !intent.active && w.speed < 0.05 && w.grounded && rig.mode === "follow" && !rig.blending && rig.door === 0 && !d.crossing?.();
     if (still) idle += dt;
     else {
       idle = 0;

@@ -119,8 +119,9 @@ export function createStrokes(s: Shared, capacity: number) {
 
 export type Hole = ReturnType<typeof createHole>;
 
-/** A rift's opening: a flat colour, opaque, drawn into the world's depth. */
-export function createHole(s: Shared, capacity: number, name: string) {
+/** A rift's opening: a flat colour, opaque, drawn into the world's depth. `webgpu` says
+ *  which depth range the clip space has (0..1, or -1..1 on WebGL2). */
+export function createHole(s: Shared, capacity: number, name: string, webgpu = true) {
   const geo = new THREE.BufferGeometry();
   const pos = new THREE.BufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage);
   const posRange = { start: 0, count: 0 };
@@ -136,6 +137,15 @@ export function createHole(s: Shared, capacity: number, name: string) {
   // mask too (post.ts), and the next world's painting is drawn there instead.
   const portal = T.uniform(0);
   if (s.painterly) m.mrtNode = T.mrt({ detail: T.float(1), portal });
+  // The rift's depth: where the camera comes within its near distance of the opening (a
+  // crossing), the opening is held on the near plane instead of being cut by it, so the
+  // other world still fills it and the camera never sees the flat plane's edge.
+  const clip = T.cameraProjectionMatrix.mul(T.modelViewMatrix).mul(T.vec4(T.positionLocal, 1));
+  m.vertexNode = T.vec4(clip.x, clip.y, T.max(clip.z, clip.w.mul(webgpu ? 1e-4 : -1 + 1e-4)), clip.w);
+  // One-sided while it shows the other world: from behind, the rift is a hole in nothing,
+  // and the camera sees its own world (front: the side it was cut from).
+  const front = T.uniform(new THREE.Vector3(0, 0, 1));
+  m.maskNode = portal.lessThan(0.5).or(T.dot(T.cameraPosition.sub(T.positionWorld), front).greaterThanEqual(0));
   const mesh = new THREE.Mesh(geo, m);
   mesh.frustumCulled = false;
   mesh.name = name;
@@ -143,6 +153,8 @@ export function createHole(s: Shared, capacity: number, name: string) {
     mesh,
     /** Whether this hole shows the next world (1) or its flat colour (0). */
     portal,
+    /** The side it shows the other world to (unit, horizontal), while portal is 1. */
+    front,
     /** A new cut's triangles (indices into the vertices set() writes). */
     setIndex(tris: ArrayLike<number>) {
       const n = Math.min(tris.length, capacity * 3);

@@ -35,8 +35,14 @@ export type HookDeps = {
   camera: THREE.PerspectiveCamera;
   rig: Rig | null;
   input: Input | null;
-  world: World;
-  ground: Ground;
+  /** The figure's world and land (a crossing changes them). */
+  world: () => World;
+  ground: () => Ground;
+  /** The camera's world and land (it follows the figure through a rift a moment later). */
+  camWorld: () => World;
+  camGround: () => Ground;
+  /** The figure's root in the camera's world (the same point unless they're in different worlds). */
+  figureInCam: () => Vec3;
   client: WorldClient;
   play: () => { player: Player; physics: Physics } | null;
   knife: Knife | null;
@@ -110,7 +116,7 @@ const KEY_NAMES: Record<string, string> = {
 };
 
 export function createHook(d: HookDeps) {
-  const { canvas, camera, rig, input, world, ground, client } = d;
+  const { canvas, camera, rig, input, client } = d;
   // The pilot's pad: sticks and buttons, sent through the input's virtual pad each frame.
   const axes = [0, 0, 0, 0];
   const buttons = new Array<boolean>(17).fill(false);
@@ -296,7 +302,7 @@ export function createHook(d: HookDeps) {
     const w = walk;
     walk = null;
     axes[0] = axes[1] = 0;
-    const feet = d.play()?.player.walker.state.feet ?? world.arrival.figure;
+    const feet = d.play()?.player.walker.state.feet ?? d.world().arrival.figure;
     w.resolve({
       ok,
       reason,
@@ -489,7 +495,7 @@ export function createHook(d: HookDeps) {
     if (steer) {
       const s = steer;
       steer = null;
-      s.resolve({ maxEdge: s.maxEdge, steps: s.steps, feet: d.play()?.player.walker.state.feet ?? world.arrival.figure });
+      s.resolve({ maxEdge: s.maxEdge, steps: s.steps, feet: d.play()?.player.walker.state.feet ?? d.world().arrival.figure });
     }
     axes.fill(0);
     buttons.fill(false);
@@ -505,8 +511,8 @@ export function createHook(d: HookDeps) {
     const cam = rig?.state();
     const base = {
       stage: d.stage(),
-      seed: world.seed,
-      hash: world.hash,
+      seed: d.world().seed,
+      hash: d.world().hash,
       t: Math.round(performance.now()),
       camera: {
         eye: [camera.position.x, camera.position.y, camera.position.z].map(r3) as Vec3,
@@ -604,7 +610,7 @@ export function createHook(d: HookDeps) {
     const p = need();
     stop();
     const spot = (await client.free([x, z], 12)) ?? [x, z];
-    const y = ground.height(spot[0], spot[1]);
+    const y = d.ground().height(spot[0], spot[1]);
     const facing = facingDeg * DEG;
     p.player.teleport([spot[0], y, spot[1]], facing);
     checks?.teleported();
@@ -646,12 +652,13 @@ export function createHook(d: HookDeps) {
     },
     attach(p: { player: Player; physics: Physics }) {
       checks = createChecks({
-        world,
-        ground,
+        ground: d.ground,
+        camWorld: d.camWorld,
+        camGround: d.camGround,
         camera,
         rig: rig!,
         physics: () => p.physics,
-        figure: () => ({ root: p.player.shown.root, sitting: !!p.player.sitting, speed: p.player.walker.state.speed, grounded: p.player.walker.state.grounded }),
+        figure: () => ({ root: d.figureInCam(), sitting: !!p.player.sitting, speed: p.player.walker.state.speed, grounded: p.player.walker.state.grounded }),
         shareBand: [0.085, 0.115],
       });
     },
@@ -709,15 +716,15 @@ export function createHook(d: HookDeps) {
       stop,
       // Reads.
       state,
-      pois: () => world.pois.map((p) => ({ kind: p.kind, pos: p.pos.map(r3), radius: p.radius, facing: r3(p.facing), height: p.height })),
-      seats: () => world.seats.map((s) => ({ kind: s.kind, pos: s.pos.map(r3), facing: r3(s.facing), poi: s.poi, reach: r3(s.reach), sides: s.sides?.map(r3) })),
-      accent: () => ({ ...world.accent, pos: world.accent.pos.map(r3) }),
+      pois: () => d.world().pois.map((p) => ({ kind: p.kind, pos: p.pos.map(r3), radius: p.radius, facing: r3(p.facing), height: p.height })),
+      seats: () => d.world().seats.map((s) => ({ kind: s.kind, pos: s.pos.map(r3), facing: r3(s.facing), poi: s.poi, reach: r3(s.reach), sides: s.sides?.map(r3) })),
+      accent: () => ({ ...d.world().accent, pos: d.world().accent.pos.map(r3) }),
       /** Every rock: kind, centre, radii and top above the centre (metres). */
-      rocks: () => world.rocks.map((r) => ({ kind: r.kind, c: r.c.map(r3), r: r.r.map(r3), top: r3(r.top), rise: r3(r.c[1] + r.top - ground.height(r.c[0], r.c[2])) })),
-      arrival: () => world.arrival,
-      world: () => ({ seed: world.seed, hash: world.hash, recipe: world.recipe, hour: world.hour, nudge: world.nudge, genMs: world.genMs }),
+      rocks: () => d.world().rocks.map((r) => ({ kind: r.kind, c: r.c.map(r3), r: r.r.map(r3), top: r3(r.top), rise: r3(r.c[1] + r.top - d.ground().height(r.c[0], r.c[2])) })),
+      arrival: () => d.world().arrival,
+      world: () => ({ seed: d.world().seed, hash: d.world().hash, recipe: d.world().recipe, hour: d.world().hour, nudge: d.world().nudge, genMs: d.world().genMs }),
       /** The edge distance at x, z: the rounded-square distance with the world's wobble (core < 520). */
-      edge: (x: number, z: number) => r3(edgeDistance(world.edgeWobble, x, z)),
+      edge: (x: number, z: number) => r3(edgeDistance(d.world().edgeWobble, x, z)),
       /** Nearest free spot (the route planner's grid) within reach metres. */
       free: (x: number, z: number, reach = 12) => client.free([x, z], reach),
       route: (fromX: number, fromZ: number, toX: number, toZ: number) => client.route([fromX, fromZ], [toX, toZ]),

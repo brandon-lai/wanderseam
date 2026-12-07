@@ -41,8 +41,11 @@ export type CheckName =
   | "figureShare";
 
 export type CheckDeps = {
-  world: World;
-  ground: Ground;
+  /** The figure's world (a crossing changes it before the camera's). */
+  ground: () => Ground;
+  /** The camera's world: its land, tree and colliders. */
+  camWorld: () => World;
+  camGround: () => Ground;
   camera: THREE.PerspectiveCamera;
   rig: Rig;
   physics: () => Physics | null;
@@ -116,7 +119,7 @@ export function createChecks(d: CheckDeps) {
       fail("nan", { feet: w.feet });
       return;
     }
-    const g = d.ground.height(x, z);
+    const g = d.ground().height(x, z);
     if (y < g - FALL_TOLERANCE) fail("fallThrough", { feet: w.feet.map(r3), ground: r3(g) });
     maxEdge = Math.max(maxEdge, w.edge);
     if (w.edge > EDGE.clamp + 0.5) fail("pastEdge", { feet: w.feet.map(r3), edge: r3(w.edge) });
@@ -127,7 +130,7 @@ export function createChecks(d: CheckDeps) {
       if (w.groundDeg > MAX_CLIMB_DEG + 0.5) fail("slopeStand", { feet: w.feet.map(r3), deg: r3(w.groundDeg) });
     }
     if (w.grounded && Math.abs(y - g) < 0.05) {
-      const deg = d.ground.slope(x, z);
+      const deg = d.ground().slope(x, z);
       maxTerrainDeg = Math.max(maxTerrainDeg, deg);
       if (deg > MAX_CLIMB_DEG + 0.5) fail("slopeTerrain", { feet: w.feet.map(r3), deg: r3(deg) });
     }
@@ -214,14 +217,14 @@ export function createChecks(d: CheckDeps) {
       if (hit) fail("cameraInSolid", { eye: [r3(e.x), r3(e.y), r3(e.z)], r: r3(rNear), mode: d.rig.mode });
     }
     // The canopy's leaf cards reach the clumps' full radius (the camera's collider is 0.85 of it).
-    for (const c of d.world.tree.clumps) {
+    for (const c of d.camWorld().tree.clumps) {
       const dist = Math.hypot(e.x - c.c[0], e.y - c.c[1], e.z - c.c[2]);
       if (dist < c.r) {
         fail("cameraInCanopy", { eye: [r3(e.x), r3(e.y), r3(e.z)], clump: c.c.map(r3), r: r3(c.r), dist: r3(dist), mode: d.rig.mode });
         break;
       }
     }
-    minEyeClear = Math.min(minEyeClear, e.y - d.ground.height(e.x, e.z));
+    minEyeClear = Math.min(minEyeClear, e.y - d.camGround().height(e.x, e.z));
     let lowest = Infinity;
     for (const [sx, sy] of [
       [-1, -1],
@@ -230,7 +233,7 @@ export function createChecks(d: CheckDeps) {
       [1, 1],
     ]) {
       corner.set(sx * hw, sy * hh, -cam.near).applyMatrix4(cam.matrixWorld);
-      lowest = Math.min(lowest, corner.y - d.ground.height(corner.x, corner.z));
+      lowest = Math.min(lowest, corner.y - d.camGround().height(corner.x, corner.z));
     }
     minNearClear = Math.min(minNearClear, lowest);
     if (lowest < 0) fail("cameraUnderGround", { eye: [r3(e.x), r3(e.y), r3(e.z)], below: r3(lowest), mode: d.rig.mode });

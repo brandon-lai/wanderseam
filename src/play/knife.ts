@@ -122,6 +122,9 @@ type Rift = {
   /** The hole's points as last drawn: plane metres, xyz per point. */
   outline: Float32Array;
   count: number;
+  /** The opening's outline as a closed loop, as last drawn: plane metres, u v per point. */
+  loop: Float32Array;
+  loopN: number;
   /** Seconds left open behind a crossing (Infinity: not behind one). */
   behind: number;
 };
@@ -158,7 +161,8 @@ export type KnifeDeps = {
   /** Pixels per 900 of frame height. */
   pxScale: () => number;
   plant?: KnifePlant;
-  /** False while the rift behind a crossing must stay open (the camera still beyond it). */
+  /** False while a crossing still needs the open rift (the figure and the camera in
+   *  different worlds, or threading it). */
   canStitch?: () => boolean;
 };
 
@@ -183,6 +187,9 @@ export type RiftView = {
   outline: Float32Array;
   count: number;
   tris: Uint16Array;
+  /** The opening's outline as a closed loop (plane metres, u v each) and its point count. */
+  loop: Float32Array;
+  loopN: number;
   /** Open behind a crossing, for `behind` more seconds (Infinity: not behind one). */
   behind: number;
 };
@@ -198,6 +205,8 @@ const view = (r: Rift): RiftView => ({
   outline: r.outline,
   count: r.count,
   tris: r.fabric.holeIndex,
+  loop: r.loop,
+  loopN: r.loopN,
   behind: r.behind,
 });
 
@@ -459,7 +468,7 @@ export function createKnife(d: KnifeDeps) {
     cuts++;
     const fabric = createFabric(shape, u0, v0, { seed: 0x9e37 + cuts * 7919, reduced: d.reduced });
     hole.setIndex(d.plant === "box" ? [0, 1, 2, 0, 2, 3] : fabric.holeIndex);
-    active = { id: cuts, fabric, frame: f, hole, kind, length, angle, age: 0, u0, v0, outline: new Float32Array(holeBuf.length), count: 0, behind: Infinity };
+    active = { id: cuts, fabric, frame: f, hole, kind, length, angle, age: 0, u0, v0, outline: new Float32Array(holeBuf.length), count: 0, loop: new Float32Array(0), loopN: 0, behind: Infinity };
     last = { kind, length, angle };
     hitStop = HIT_STOP;
     scar = { f, pts: drawnPts && drawnPts.length > 1 ? drawnPts : [a, c, b] };
@@ -478,6 +487,12 @@ export function createKnife(d: KnifeDeps) {
   const drawLip = (r: Rift) => {
     const lip = d.lip;
     const L = r.fabric.outline(lipBuf);
+    if (r.loop.length < L * 2) r.loop = new Float32Array(L * 2);
+    for (let k = 0; k < L; k++) {
+      r.loop[k * 2] = lipBuf[k * 6];
+      r.loop[k * 2 + 1] = lipBuf[k * 6 + 1];
+    }
+    r.loopN = L;
     const fr = r.frame;
     const ox = fr.o[0];
     const oy = fr.o[1];
@@ -704,13 +719,11 @@ export function createKnife(d: KnifeDeps) {
     if (active) {
       const dx = feet[0] - active.frame.o[0];
       const dz = feet[2] - active.frame.o[2];
-      // Behind a crossing it stays open BEHIND_S, and longer while the camera is still on
-      // its far side; otherwise it heals when left alone long enough or far enough away.
+      // Behind a crossing it stays open BEHIND_S; otherwise it heals when left alone long
+      // enough or far enough away. Never while a crossing still needs it (canStitch).
       if (active.behind !== Infinity) active.behind = Math.max(0, active.behind - step);
       const due =
-        active.behind !== Infinity
-          ? active.behind <= 0 && d.canStitch?.() !== false
-          : active.age >= HEAL_AGE || dx * dx + dz * dz > HEAL_DIST * HEAL_DIST;
+        (active.behind !== Infinity ? active.behind <= 0 : active.age >= HEAL_AGE || dx * dx + dz * dz > HEAL_DIST * HEAL_DIST) && d.canStitch?.() !== false;
       if (due) {
         active.fabric.heal();
         if (healing) healing.hole.clear();
@@ -727,7 +740,19 @@ export function createKnife(d: KnifeDeps) {
       healing = null;
     }
 
-    // Drawing.
+    draw();
+    // Frames keep coming while the knife is drawn, even under reduced motion where the aim
+    // is still: a quick cut lands on a key press, and on the first frame after the page sat
+    // idle (the processor wound down) a landing costs several times what it does otherwise.
+    if (drawnW > 0.01) moving = true;
+    lastMs = performance.now() - t0;
+    result.changed = moving;
+    result.held = held;
+    return result;
+  };
+
+  /** Draws the marks: the aim, the stroke, the rifts and their lips, the scar. */
+  const draw = () => {
     const px = d.pxScale();
     d.strokes.begin();
     d.lip.begin();
@@ -741,14 +766,6 @@ export function createKnife(d: KnifeDeps) {
     if (scar && d.plant !== "none") drawStroke(scar.f, scar.pts, d.plant === "residue" ? 1 : 1 - smooth(0, SCAR_S, scarT), px, true);
     d.strokes.end();
     d.lip.end();
-    // Frames keep coming while the knife is drawn, even under reduced motion where the aim
-    // is still: a quick cut lands on a key press, and on the first frame after the page sat
-    // idle (the processor wound down) a landing costs several times what it does otherwise.
-    if (drawnW > 0.01) moving = true;
-    lastMs = performance.now() - t0;
-    result.changed = moving;
-    result.held = held;
-    return result;
   };
 
   /** The fabric's warm-up (cloth.ts), with each step's rift and an aim drawn too, so their
@@ -763,7 +780,7 @@ export function createKnife(d: KnifeDeps) {
     const f0: Frame = { o: [0, -50, 0], u: [1, 0], n: [0, 1], d: REACH };
     const hole = { setVertices() {}, clear() {} } as unknown as Hole;
     return warmFabric((fabric, shape) => {
-      const r: Rift = { id: 0, fabric, frame: f0, hole, kind: shape.kind, length: 1, angle: 0, age: 0, u0: -PATCH / 2, v0: -0.6, outline: holeBuf, count: 0, behind: Infinity };
+      const r: Rift = { id: 0, fabric, frame: f0, hole, kind: shape.kind, length: 1, angle: 0, age: 0, u0: -PATCH / 2, v0: -0.6, outline: holeBuf, count: 0, loop: new Float32Array(0), loopN: 0, behind: Infinity };
       d.strokes.begin();
       d.lip.begin();
       drawRift(r);
@@ -826,6 +843,12 @@ export function createKnife(d: KnifeDeps) {
       f.u = [f.u[0] * c - f.u[1] * sn, f.u[0] * sn + f.u[1] * c];
       f.n = [-(f.n[0] * c - f.n[1] * sn), -(f.n[0] * sn + f.n[1] * c)];
       active.behind = BEHIND_S;
+      // A rift still healing stays in the world left behind.
+      if (healing && healing !== active) {
+        healing.hole.clear();
+        healing = null;
+      }
+      draw();
       return true;
     },
     /** Heals the open rift now (the test hook). */
