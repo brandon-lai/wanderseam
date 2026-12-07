@@ -218,15 +218,37 @@ export function createRig(d: RigDeps) {
 
   /** Where sweeps start: the figure's chin, or higher when that is within CLEAR_R of
    *  something (a figure with its back to a wall). */
+  const WIDE_MARGIN = 0.4;
+  let wideBall: InstanceType<Physics["R"]["Ball"]> | null = null;
+  const wideAt = new THREE.Vector3();
+  const wideTried = new THREE.Vector3(Infinity, 0, 0);
+  let wideClear = false;
   let startAt = -1;
   let updates = 0;
+  /** Whether the ball at S is out of everything. */
+  let startClear = false;
   const start = () => {
     // The same all update long (the pivot moves only at its top), so found once.
     if (startAt === updates) return S;
     startAt = updates;
     S.copy(P);
     S.y += SIGHT_Y;
-    for (let i = 0; i < 3 && overlaps(S); i++) S.y += 0.9;
+    // A wider ball found clear once vouches for the eye's ball anywhere within the margin of
+    // it (the colliders never move; a new world's physics clears it), so the test mostly
+    // runs a few times a second, not every frame.
+    if (wideClear && S.distanceToSquared(wideAt) <= WIDE_MARGIN * WIDE_MARGIN) startClear = true;
+    else {
+      startClear = !overlaps(S);
+      if (startClear && wideBall && S.distanceToSquared(wideTried) > WIDE_MARGIN * WIDE_MARGIN) {
+        wideTried.copy(S);
+        wideClear = !physics!.world.intersectionWithShape({ x: S.x, y: S.y, z: S.z }, NO_TURN, wideBall, undefined, CAMERA_QUERY);
+        if (wideClear) wideAt.copy(S);
+      }
+    }
+    for (let i = 0; i < 3 && !startClear; i++) {
+      S.y += 0.9;
+      startClear = i < 2 ? !overlaps(S) : false;
+    }
     return S;
   };
 
@@ -339,6 +361,9 @@ export function createRig(d: RigDeps) {
     setPhysics(p: Physics) {
       physics = p;
       ball = new p.R.Ball(CLEAR_R);
+      wideBall = new p.R.Ball(CLEAR_R + WIDE_MARGIN);
+      wideClear = false;
+      wideTried.set(Infinity, 0, 0);
     },
     /** Opens on a composed shot (the arrival), held until the player does something. */
     open(pose: CamPose, figure: Vec3) {
@@ -458,6 +483,7 @@ export function createRig(d: RigDeps) {
       zoomWant = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoomWant + zoom));
       zoomLog += (zoomWant - zoomLog) * (d.reduced ? 1 : ease(ZOOM_LAG, dt));
       cleared = 0;
+      let onSweep = false;
       if (mode === "follow") {
         if (look[0] !== 0 || look[1] !== 0) {
           swingHold = SWING_HOLD;
@@ -523,6 +549,9 @@ export function createRig(d: RigDeps) {
         }
         const blocked = s.dist < s.len * 0.97;
         wasBlocked = blocked;
+        // Unless a swing overrides the sweep below, the eye ends on the swept line no further
+        // than the ball got, from a clear start, so it's out of everything already.
+        onSweep = yawWant === null && startClear;
         if (yawWant !== null) {
           cleared = 1;
           s = { dist: s.len, len: s.len, canopy: false };
@@ -559,8 +588,11 @@ export function createRig(d: RigDeps) {
       // blend that would put it inside something closes in along the line to the figure, or,
       // where that would end on the figure's back, lifts straight up out of it.
       const floor = groundUnder(cur.eye.x, cur.eye.z) + EYE_FLOOR * 0.6;
-      if (cur.eye.y < floor) cur.eye.y = floor;
-      if (overlaps(cur.eye)) {
+      if (cur.eye.y < floor) {
+        cur.eye.y = floor;
+        onSweep = false;
+      }
+      if (!(onSweep && !from) && overlaps(cur.eye)) {
         const s = sweep(start(), cur.eye);
         if (s.dist >= CLOSE_MIN || !liftOut(cur.eye)) {
           dir.subVectors(cur.eye, S).normalize();

@@ -662,9 +662,11 @@ async function start(sw: Switches) {
   };
 
   // Advances time and the play; says whether anything on screen can have changed.
-  const advance = () => {
-    clock.update();
-    const dt = Math.min(clock.getDelta(), 0.1);
+  const advance = (now?: number) => {
+    // The frame's own timestamp, not the time this code happens to run: the gaps between
+    // vsyncs are even, so the walker's fixed steps fall one to a frame.
+    clock.update(now);
+    const dt = Math.max(0, Math.min(clock.getDelta(), 0.1));
     let changed = false;
     if (!frozen) {
       // The knife's hit-stop holds the world's clock too (the wind, the clouds).
@@ -805,7 +807,7 @@ async function start(sw: Switches) {
   window.addEventListener("resize", invalidate);
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
-    const changed = advance();
+    const changed = advance(now);
     if (!changed && !dirty && !sw.perf) {
       lastT = 0;
       return;

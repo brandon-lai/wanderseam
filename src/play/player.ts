@@ -22,6 +22,9 @@ import { STEP, createWalker, type WalkState } from "./walker.ts";
 
 /** At most this many physics steps a frame; a longer frame drops the rest. */
 const MAX_STEPS = 5;
+/** A step may run this much early (s), so frame times jittering about STEP don't alternate
+ *  frames of no step and two. */
+const EARLY = 0.001;
 /** Flat enough to sit on the grass, degrees. */
 const GRASS_SIT_SLOPE = 10;
 const IDLE_ASK = 4.5;
@@ -243,7 +246,7 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
     if (!sit && !stood && intent.hop) hopHeld = true;
     acc += dt;
     steps = 0;
-    while (acc >= STEP && steps < MAX_STEPS) {
+    while (acc >= STEP - EARLY && steps < MAX_STEPS) {
       prev = { feet: w.feet, facing: w.facing };
       // The knife drawn: no running, and the figure faces the way the camera looks, where
       // the cut will land.
@@ -254,7 +257,7 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
       d.onStep?.(w, intent, !!sit);
     }
     if (steps === MAX_STEPS) acc = Math.min(acc, STEP);
-    const a = acc / STEP;
+    const a = Math.max(0, acc / STEP);
     const feet: Vec3 = [
       prev.feet[0] + (w.feet[0] - prev.feet[0]) * a,
       prev.feet[1] + (w.feet[1] - prev.feet[1]) * a,

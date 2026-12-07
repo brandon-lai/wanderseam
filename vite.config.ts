@@ -1,6 +1,12 @@
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
+// WS_ISOLATE=1 serves the page cross-origin isolated, so performance.now() steps by 5 µs
+// instead of 100 µs: the speed walks' simulation timings use it. Production doesn't.
+const isolate = process.env.WS_ISOLATE
+  ? { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" }
+  : undefined;
+
 export default defineConfig({
   // three/addons import bare "three"; point it at the WebGPU build so one copy of the
   // core ships and nothing pulls in the WebGL1-era renderer.
@@ -20,6 +26,6 @@ export default defineConfig({
   },
   // The world generator runs in a module worker (src/world/worker.ts).
   worker: { format: "es" },
-  server: { host: "127.0.0.1", strictPort: true },
-  preview: { host: "127.0.0.1", strictPort: true },
+  server: { host: "127.0.0.1", strictPort: true, headers: isolate },
+  preview: { host: "127.0.0.1", strictPort: true, headers: isolate },
 });
