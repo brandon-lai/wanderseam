@@ -8,19 +8,11 @@ import { T, type Shared, makeSurface } from "./paint";
 // atlas variant per card), spaced wider with distance so a mass keeps a similar size on
 // screen. The walkable meadow itself stays open: its one tree is the subject.
 
-export function createWoods(w: World, s: Shared, deps: { leafAtlas: THREE.Texture }) {
+/** The woods' shared material, built once for the session; each world's cards ride in its geometry. */
+export function createWoodsMaterial(s: Shared, deps: { leafAtlas: THREE.Texture }) {
   const { recipe, u } = s;
-  const src = w.woods;
-  const count = src.length / 6;
-  const a = new Float32Array(count * 4);
-  const b = new Float32Array(count * 4);
-  for (let i = 0; i < count; i++) {
-    a.set(src.subarray(i * 6, i * 6 + 4), i * 4);
-    b[i * 4] = src[i * 6 + 4];
-    b[i * 4 + 1] = src[i * 6 + 5];
-  }
-  const iA = T.instancedBufferAttribute(new THREE.InstancedBufferAttribute(a, 4));
-  const iB = T.instancedBufferAttribute(new THREE.InstancedBufferAttribute(b, 4));
+  const iA = T.attribute("iA", "vec4");
+  const iB = T.attribute("iB", "vec4");
 
   const corner = T.attribute("position", "vec3").xy; // ±0.5
   const q = corner.mul(2);
@@ -49,7 +41,23 @@ export function createWoods(w: World, s: Shared, deps: { leafAtlas: THREE.Textur
     opacity: tex.a,
     side: THREE.DoubleSide,
   });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
+  return material;
+}
+
+export function createWoods(w: World, material: THREE.Material) {
+  const src = w.woods;
+  const count = src.length / 6;
+  const a = new Float32Array(count * 4);
+  const b = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    a.set(src.subarray(i * 6, i * 6 + 4), i * 4);
+    b[i * 4] = src[i * 6 + 4];
+    b[i * 4 + 1] = src[i * 6 + 5];
+  }
+  const geo = new THREE.PlaneGeometry(1, 1);
+  geo.setAttribute("iA", new THREE.InstancedBufferAttribute(a, 4));
+  geo.setAttribute("iB", new THREE.InstancedBufferAttribute(b, 4));
+  const mesh = new THREE.Mesh(geo, material);
   (mesh as unknown as { count: number }).count = count;
   mesh.frustumCulled = false;
   mesh.name = "woods";

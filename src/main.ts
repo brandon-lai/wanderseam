@@ -1,5 +1,5 @@
 import * as THREE from "three/webgpu";
-import { readSwitches, type Switches } from "./switches";
+import { randomSeed, readSwitches, type Switches } from "./switches";
 import { describeWorld } from "./play/describe";
 import { createInput } from "./play/input";
 import { createRig, fitFov, type Rig } from "./play/rig";
@@ -7,22 +7,19 @@ import { createPlayer, type Player } from "./play/player";
 import { createHook, type HookApi } from "./play/hook";
 import { physicsBuild, type Physics, type Rapier } from "./play/physics";
 import { createRng } from "./world/rng";
-import { createGround, createWorldClient } from "./world/client";
+import { createWorldClient } from "./world/client";
 import { LONE_TREE_MEADOW, RECIPES, lookAt } from "./world/recipe";
-import type { CamPose, Vec3 } from "./world/types";
+import type { CamPose, Vec3, World } from "./world/types";
 import { composeCloudShadows, createShared } from "./engine/paint";
 import { blueNoise, canvasWeave, lowNoise, cloudShadowField, flowerAtlas, grassAtlas, groundStrokes, leafAtlas } from "./engine/textures";
-import { createTerrain, createWorldMaps } from "./engine/terrain";
-import { createTree, treeOccluders } from "./engine/tree";
-import { createProps } from "./engine/props";
-import { createWoods } from "./engine/woods";
-import { bakeGroundShadow, stillVisAt } from "./engine/shadow";
+import { stillVisAt } from "./engine/shadow";
+import { buildWorldView, createKit, type WorldView } from "./engine/worldview";
+import { frameBudget, type FrameBudget } from "./engine/budget";
 import { createCharacter } from "./engine/character";
-import { createSunShadow } from "./engine/sunshadow";
-import { createGrass } from "./engine/grass";
-import { createFlowers } from "./engine/flowers";
-import { createSky, skyCloudAtlas } from "./engine/sky";
+import { skyCloudAtlas, worldCloudAtlas } from "./engine/sky";
 import { createPost } from "./engine/post";
+import { createPortalPass, type Through } from "./engine/through";
+import { portalBetween } from "./play/portal";
 import { createGlow, createHole, createLip, createStrokes } from "./engine/marks";
 import { createKnife, type Knife } from "./play/knife";
 import {
@@ -50,7 +47,6 @@ import {
 // pixel anyway.
 const SCENE_PIXEL_CAP = 1.3e6;
 const FROZEN_TIME = 7.3; // seconds of world time shown when motion is frozen
-const DEG = Math.PI / 180;
 /** While the first world builds, the page is bare primed canvas; the painting fades in over it. */
 const PAINT_IN_MS = 1400;
 const PAINT_IN_REDUCED_MS = 400;
@@ -138,6 +134,33 @@ const yieldToBrowser = () =>
     else setTimeout(r, 0);
   });
 
+/** A world kept alive: the current one, the next (warming or ready) and the previous. */
+type Place = { seed: number; world: World; view: WorldView; physics: Physics; readyMs: number };
+type PortalReport = {
+  next: Record<string, unknown> | null;
+  events: ({ type: string; t: number } & Record<string, unknown>)[];
+  /** The test tint on the next world's painting (linear RGB multipliers; [1, 1, 1] is none). */
+  tint?: (rgb: [number, number, number]) => void;
+  /** What shows through now: the rift, the far world, the map, the pass's CPU time. */
+  state?: () => Record<string, unknown> | null;
+};
+/** Milliseconds of a frame the next world's warm-up may take, after the frame is drawn. */
+const WARM_MS = 1.5;
+
+/** A role mesh's instance count (grass, woods, leaves, clouds, flowers: worldview.ts gives
+ *  each role one uuid, `roles`), or undefined for any other object. */
+const drawCount = (o: THREE.Object3D, roles: Record<string, string>) => {
+  if (!Object.values(roles).includes(o.uuid)) return undefined;
+  return (o as unknown as { count: number }).count;
+};
+/** three keys a plain mesh's shader by its uuid only while it draws more than one instance,
+ *  so a compile or prime made while a role mesh draws 0 or 1 (WebGL2 flowers before their
+ *  first cull) would not be the one its frames use: draw at least 2 while compiling and priming. */
+const liftCount = (o: THREE.Object3D, roles: Record<string, string>) => {
+  const c = drawCount(o, roles);
+  if (c !== undefined && c < 2) (o as unknown as { count: number }).count = 2;
+};
+
 type Bench = {
   backend: string;
   frames: number;
@@ -152,7 +175,12 @@ type Bench = {
   frameAmortized: number;
   /** Per-pass amortized times on either backend (on WebGPU, a cross-check of `medians`). */
   amortized: PassTimes;
-  medians: PassTimes & { scene: number; sky: number; post: number; total: number };
+  medians: PassTimes & {
+    scene: number;
+    sky: number;
+    post: number;
+    total: number;
+  };
 };
 
 type WS = {
@@ -168,6 +196,10 @@ type WS = {
   seed?: number;
   hash?: string;
   genMs?: number;
+  /** The worker's time for the tree's and props' geometry, after the generator (engine/bake.ts). */
+  partsMs?: number;
+  /** The portals: the next world's warm-up report, and the events (warm, ready, …). */
+  portal?: PortalReport;
   perf?: PassTimes;
   /** ?perf=1 on WebGPU: medians over the last 120 live frames, each pass charged only the GPU
    *  time it adds after the passes before it (engine/perf.ts, LiveGpuTimer). */
@@ -190,7 +222,14 @@ type Handover = {
   worldToPlayMs: number;
   physicsMs: number;
   rapierInitMs: number;
-  physics: { buildMs: number; spanMs: number; longestJobMs: number; stageMs: Record<string, number>; counts: Record<string, number>; jobs: number };
+  physics: {
+    buildMs: number;
+    spanMs: number;
+    longestJobMs: number;
+    stageMs: Record<string, number>;
+    counts: Record<string, number>;
+    jobs: number;
+  };
   /** False where the browser has no Long Tasks API (the numbers below are then 0). */
   longTaskApi: boolean;
   longestTaskMs: number;
@@ -212,7 +251,14 @@ declare global {
   }
 }
 
-const ws: WS = { ready: false, backend: "starting", painterly: true, frame: 0, paused: false, stage: "boot" };
+const ws: WS = {
+  ready: false,
+  backend: "starting",
+  painterly: true,
+  frame: 0,
+  paused: false,
+  stage: "boot",
+};
 window.__ws = ws;
 
 function showStill(reason: string) {
@@ -228,7 +274,11 @@ function showStill(reason: string) {
 
 async function hasWebGPU(): Promise<boolean> {
   try {
-    const gpu = (navigator as Navigator & { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu;
+    const gpu = (
+      navigator as Navigator & {
+        gpu?: { requestAdapter: () => Promise<unknown> };
+      }
+    ).gpu;
     return !!gpu && !!(await gpu.requestAdapter());
   } catch {
     return false;
@@ -317,7 +367,7 @@ async function start(sw: Switches) {
   const cloudSprites = skyCloudAtlas(sw.seed);
   ws.stage = "world";
   const waitT0 = performance.now();
-  const { world, ms: genMs } = await built;
+  const { world, ms: genMs, parts } = await built;
   const worldAt = performance.now();
   // Time the page sat idle waiting for the worker: zero would mean its own work held the world back.
   const waitedMs = worldAt - waitT0;
@@ -347,6 +397,7 @@ async function start(sw: Switches) {
   ws.seed = world.seed;
   ws.hash = world.hash;
   ws.genMs = genMs;
+  ws.partsMs = parts.ms;
   canvas.setAttribute("aria-label", describeWorld(world));
   const recipe = RECIPES[world.recipe] ?? LONE_TREE_MEADOW;
   const cloudField = cloudShadowField(sw.seed ^ 0x3c6e, recipe.sky.cover);
@@ -355,12 +406,45 @@ async function start(sw: Switches) {
   const s = createShared(look, { painterly });
   s.noise = tex.noise;
   s.clouds = { texture: cloudField.texture };
-  const ground = createGround(world);
-  lap("look+ground");
+  lap("look");
   await breathe();
-  ws.stage = "maps";
-  const maps = createWorldMaps(world);
-  lap("maps");
+  ws.stage = "kit";
+  const steps0 = { slice, breathe, lap };
+  const { kit, gpu } = await createKit(
+    renderer,
+    s,
+    world,
+    tex,
+    {
+      painterly,
+      webgpu: isWebGPU,
+      hole: sw.hole,
+      flowers: sw.flowers !== 0 && sw.flora,
+      cloudAtlas: world.seed === sw.seed ? cloudSprites : worldCloudAtlas(rng.fork("sky")),
+    },
+    recipe,
+    steps0,
+  );
+  const { maps, groundShadow, sunShadow } = kit;
+  const sunAt = sunShadow?.at;
+  ws.stage = "scene";
+  const view = await buildWorldView(kit, world, recipe, {
+    ...steps0,
+    gpu,
+    parts,
+  });
+  const { ground, scene, terrain, tree, woods, sky } = view;
+  const grass = { mesh: view.grass, tufts: kit.grass.tufts };
+  const flowers =
+    view.flowers && kit.flowers
+      ? {
+          ...view.flowers,
+          computeNodes: kit.flowers.computeNodes,
+          count: kit.flowers.count,
+        }
+      : null;
+  // ?flora=0, a planted frame for the gate's judges: bare ground, no grass and no flowers.
+  grass.mesh.visible = sw.flora;
   const treeBase = world.tree.base;
   // Cloud shadows, phased for the view the player opens on (at the real aspect; in capture
   // mode the requested view): its foreground in shade, the tree, the points of interest and
@@ -373,72 +457,23 @@ async function start(sw: Switches) {
     ];
     for (let i = 0; i < 8; i++) keepLit.push([treeBase[0] + 14 * Math.cos((i * Math.PI) / 4), treeBase[2] + 14 * Math.sin((i * Math.PI) / 4)]);
     const off = composeCloudShadows(cloudField.sample, [eye[0], eye[2]], [target[0], target[2]], keepLit, time);
+    view.cloudOffset.set(off[0], off[1]);
     s.u.cloudOffset.value.set(off[0], off[1]);
   };
-  // Shadows: the still tree's dappled shadow is baked once on the ground around it
-  // (shadow.ts); everything else casts into the sun shadow map, which follows the figure
-  // and is redrawn every frame (sunshadow.ts). The plain control keeps three's stock
-  // unshadowed lighting.
-  const treeOcc = treeOccluders(world.tree);
-  ws.stage = "shadow";
-  const groundShadow = bakeGroundShadow(renderer, treeOcc, s.sunDir, maps.nearHeight, [treeBase[0], treeBase[2]]);
-  lap("shadow:bake");
-  await breathe();
-  const sunShadow = painterly ? createSunShadow(renderer, s.sunDir, { heightAt: maps.height }) : null;
-  const sunAt = sunShadow?.at;
-  const sunGround = sunShadow?.ground;
-  lap("shadow:sun");
-  await breathe();
-
-  ws.stage = "scene";
-  const scene = new THREE.Scene();
-  scene.name = "world";
-  const terrain = createTerrain(world, maps, s, {
-    strokes: tex.strokes,
-    weave: tex.weave,
-    groundShadow,
-    sunGround,
-    pathWear: recipe.path?.wear ?? 0,
-    pathWidth: recipe.path?.width ?? 0,
-    hole: sw.hole,
-  });
-  lap("terrain");
-  await breathe();
-  const tree = createTree(world.tree, treeOcc, s, rng.fork("leaves"), { leafAtlas: tex.leaf, strokes: tex.strokes, weave: tex.weave, sunAt });
-  lap("tree");
-  await breathe();
-  const props = await createProps(world, treeOcc, s, { strokes: tex.strokes, sunAt }, slice);
-  lap("props");
-  await breathe();
   // The walker, standing at the arrival spot facing the view. Its model faces +z; facing
   // is an azimuth, atan2(z, x).
-  const character = createCharacter(s, { sunAt, stillVis: stillVisAt(groundShadow, s.sunDir, maps.height) });
+  const character = createCharacter(s, {
+    sunAt,
+    stillVis: stillVisAt(groundShadow, s.u.sunDir, maps.height),
+  });
   character.object.position.set(...world.arrival.figure);
   character.object.rotation.y = Math.PI / 2 - world.arrival.facing;
   const idle = { speed: 0, grounded: true, sit: 0, seat: 0 };
   character.setStill(idle, FROZEN_TIME);
-  if (sunShadow) for (const m of [...props.casters, character.mesh]) sunShadow.cast(m);
+  if (sunShadow) sunShadow.cast(character.mesh);
   const shadowFocus = new THREE.Vector3(...world.arrival.figure);
+  scene.add(character.object);
   lap("character");
-  await breathe();
-  const woods = createWoods(world, s, { leafAtlas: tex.leaf });
-  lap("woods");
-  const floraDeps = { maps, groundShadow, sunGround, blue: tex.blue, tree: [treeBase[0], treeBase[2]] as [number, number], hole: sw.hole };
-  const grass = createGrass(s, { atlas: tex.grass, ...floraDeps });
-  lap("grass");
-  // ?flora=0, a planted frame for the gate's judges: bare ground, no grass and no flowers.
-  grass.mesh.visible = sw.flora;
-  const flowers = sw.flowers !== 0 && sw.flora ? createFlowers(s, { atlas: tex.flower, noise: tex.noise, heights: world.near.h, ...floraDeps }, { webgpu: isWebGPU }) : null;
-  lap("flowers");
-  await breathe();
-  scene.add(terrain.mesh, tree.group, props.group, character.object, woods.mesh, grass.mesh);
-  if (flowers) scene.add(flowers.mesh);
-  const sky = createSky(s, rng.fork("sky"), {
-    strokes: tex.strokes,
-    atlas: world.seed === sw.seed ? cloudSprites : undefined,
-    heroAz: Math.atan2(world.arrival.camera.target[2] - world.arrival.camera.eye[2], world.arrival.camera.target[0] - world.arrival.camera.eye[0]) + 17 * DEG,
-    canopyAz: Math.atan2(world.tree.canopyCenter[2] - world.arrival.camera.eye[2], world.tree.canopyCenter[0] - world.arrival.camera.eye[0]),
-  });
   // On WebGL2 the sky draws inside the world pass. Each render() into the multisampled
   // scene target ends in a resolve, so a separate sky pass made ANGLE store, resolve and
   // reload the 4x attachments: about 0.8 ms of the sky's 1.2 ms on this Mac. Drawn after
@@ -496,7 +531,11 @@ async function start(sw: Switches) {
     if (cutting) return;
     cutting = true;
     const from = getComputedStyle(canvas).opacity;
-    const out = canvas.animate([{ opacity: from }, { opacity: 0 }], { duration: CUT_OUT_MS, easing: "ease-out", fill: "forwards" });
+    const out = canvas.animate([{ opacity: from }, { opacity: 0 }], {
+      duration: CUT_OUT_MS,
+      easing: "ease-out",
+      fill: "forwards",
+    });
     out.onfinish = () => {
       cutApply?.();
       cutApply = null;
@@ -504,7 +543,10 @@ async function start(sw: Switches) {
       // Two frames, so the new view has been drawn before the painting comes back.
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
-          canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: CUT_IN_MS, easing: "ease-out" });
+          canvas.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: CUT_IN_MS,
+            easing: "ease-out",
+          });
           out.cancel();
           cutting = false;
         }),
@@ -521,7 +563,14 @@ async function start(sw: Switches) {
   const camera = new THREE.PerspectiveCamera(pose.fov, 1, 0.3, 12000);
   camera.position.set(...pose.eye);
   camera.lookAt(...pose.target);
-  const rig: Rig | null = sw.capture ? null : createRig({ camera, height: ground.height, reduced: sw.reducedMotion, cut: dip });
+  const rig: Rig | null = sw.capture
+    ? null
+    : createRig({
+        camera,
+        height: ground.height,
+        reduced: sw.reducedMotion,
+        cut: dip,
+      });
   rig?.open(pose, world.arrival.figure);
   // resize() calls this. A composed view keeps its pose and fits its field of view to the
   // frame's shape; its cloud shadows are phased for it at the real aspect.
@@ -538,8 +587,25 @@ async function start(sw: Switches) {
   };
 
   const post = painterly ? createPost(s, { weave: tex.weave, strokes: tex.strokes, noise: tex.noise }, { brush: sw.brush ?? look.brush }) : null;
+  // The next world's chain, for the portal (engine/through.ts): made like the first and
+  // sharing its MRT, painted with its own grade.
+  const far = post ? createPost(s, { weave: tex.weave, strokes: tex.strokes, noise: tex.noise }, { brush: sw.brush ?? look.brush, mrt: post.mrt }) : null;
+  const portalPass =
+    post && far
+      ? createPortalPass({
+          renderer,
+          s,
+          post,
+          far,
+          sunShadow,
+          computeNodes: () => kit.flowers?.computeNodes ?? null,
+          skyInWorld,
+          focus: shadowFocus,
+        })
+      : null;
   ws.setBrush = (b: number) => {
     post?.setBrush(Math.max(0, Math.min(1, b)));
+    far?.setBrush(Math.max(0, Math.min(1, b)));
     invalidate();
   };
 
@@ -557,6 +623,7 @@ async function start(sw: Switches) {
     fitView(camera.aspect);
     camera.updateProjectionMatrix();
     post?.setSize(buffer.x, buffer.y);
+    portalPass?.setSize(buffer.x, buffer.y);
     sceneH = buffer.y;
     ws.stats = {
       ...(ws.stats ?? {}),
@@ -569,7 +636,11 @@ async function start(sw: Switches) {
   resize();
   window.addEventListener("resize", resize);
 
-  const basis = { x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3() };
+  const basis = {
+    x: new THREE.Vector3(),
+    y: new THREE.Vector3(),
+    z: new THREE.Vector3(),
+  };
 
   // Play: the input, read once a frame; the player (walker, figure, sit, idle) once physics
   // has arrived; the rig every frame. simMs keeps each frame's main-thread simulation time
@@ -591,7 +662,19 @@ async function start(sw: Switches) {
         plant: sw.knifePlant,
       })
     : null;
-  const hook = createHook({ canvas, camera, rig, input, world, ground, client, play: () => play, knife, invalidate, stage: () => ws.stage });
+  const hook = createHook({
+    canvas,
+    camera,
+    rig,
+    input,
+    world,
+    ground,
+    client,
+    play: () => play,
+    knife,
+    invalidate,
+    stage: () => ws.stage,
+  });
 
   ws.play = hook.api;
   const simMs: number[] = [];
@@ -686,14 +769,53 @@ async function start(sw: Switches) {
     s.u.camUp.value.copy(basis.y);
     s.u.camForward.value.copy(basis.z).negate();
     s.u.pixelScale.value = sceneH / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
-    terrain.update(camera);
-    flowers?.update(camera);
-    props.update(camera);
+    // The kit's slots and uniforms point at this world (a warm-up's bake may have pointed
+    // them at the next), then its per-camera work.
+    view.bind();
+    view.update(camera);
     sunShadow?.focus(shadowFocus);
+  };
+
+  // The portal: the open rift (or the one healing, while its hole still shows) onto the
+  // next world once that is ready. Its map is made when a rift first opens onto it.
+  let nextPlace: Place | null = null;
+  let through: (Through & { rift: number; seed: number }) | null = null;
+  const throughNow = (): Through | null => {
+    const r = knife?.open ?? knife?.closing ?? null;
+    const p = nextPlace;
+    for (const h of holes) h.portal.value = 0;
+    if (!r || !p || !portalPass) return null;
+    if (!through || through.rift !== r.id || through.seed !== p.seed) {
+      // A rift already healing when the next world got ready stays shut.
+      if (r.healing) return null;
+      const f = r.frame;
+      const pt = portalBetween(f.o, f.n, p.world.exit);
+      through = {
+        rift: r.id,
+        seed: p.seed,
+        view: p.view,
+        portal: pt,
+        point: new THREE.Vector3(...p.world.exit.figure),
+        normal: new THREE.Vector3(-f.n[0], 0, -f.n[1]).transformDirection(pt.M),
+      };
+    }
+    r.hole.portal.value = 1;
+    return through;
   };
 
   // A frame is a list of labelled passes, so the bench can time each one alone.
   const steps: Step[] = [];
+  if (portalPass)
+    steps.push([
+      "portal",
+      () => {
+        const t = throughNow();
+        if (!t) return portalPass.off();
+        portalPass.run(camera, t);
+        // Back to this world's slots, uniforms and camera.
+        updateFrame();
+      },
+    ]);
   if (sunShadow) for (const run of sunShadow.steps(scene)) steps.push(["shadow", run]);
   if (flowers?.computeNodes.length) steps.push(["flowers:cull", () => renderer.compute(flowers.computeNodes)]);
   steps.push(
@@ -735,14 +857,27 @@ async function start(sw: Switches) {
   ws.stage = "compile";
   renderer.setRenderTarget(post ? post.sceneRT : null);
   renderer.setMRT(post ? post.mrt : null);
-  // The knife's meshes are built now too, hidden or empty as they are, so the first cut
-  // doesn't stop to compile them.
-  for (const m of [strokes.mesh, lip.mesh, glow.mesh]) m.visible = true;
-  character.blade.visible = true;
+  // Every mesh is built now, hidden, empty or out of view as it may be (the knife's marks,
+  // the blade, far LODs, props behind the camera, every caster for the shadow map), so
+  // nothing stops to compile later: not the first cut, not this world's first walk, and
+  // not the next world's warm-up, which draws with these same materials (ws.portal.next.builds).
+  const shown: [THREE.Object3D, boolean, boolean, number | undefined][] = [];
+  for (const root of [scene, sky.scene])
+    root.traverse((o) => {
+      shown.push([o, o.visible, o.frustumCulled, drawCount(o, kit.uuids)]);
+      o.visible = true;
+      o.frustumCulled = false;
+      liftCount(o, kit.uuids);
+    });
   await renderer.compileAsync(scene, camera);
   if (!skyInWorld) await renderer.compileAsync(sky.scene, camera);
-  for (const m of [strokes.mesh, lip.mesh, glow.mesh]) m.visible = false;
-  character.blade.visible = false;
+  if (sunShadow) await sunShadow.compile(scene);
+  for (const [o, v, f, c] of shown) {
+    o.visible = v;
+    o.frustumCulled = f;
+    if (c !== undefined) (o as unknown as { count: number }).count = c;
+  }
+  renderer.setRenderTarget(post ? post.sceneRT : null);
   renderer.setMRT(null);
   lap("compile");
   // compileAsync yields on its own budget (its tasks are in longTasks), so the step starts here.
@@ -800,6 +935,7 @@ async function start(sw: Switches) {
   // motion is frozen (capture, reduced motion) a frame is drawn only when something on
   // screen changes: the camera moves, the canvas resizes, the brush changes, or a bench or
   // grab has drawn elsewhere. ?perf=1 keeps drawing, because its overlay times frames.
+  let warming: FrameBudget | null = null;
   let raf = 0;
   let visible = document.visibilityState !== "hidden";
   let onScreen = true;
@@ -807,6 +943,8 @@ async function start(sw: Switches) {
   window.addEventListener("resize", invalidate);
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
+    // A warm-up's slice runs after this frame's work (frameBudget), whether or not it draws.
+    if (warming) queueMicrotask(warming.tick);
     const changed = advance(now);
     if (!changed && !dirty && !sw.perf) {
       lastT = 0;
@@ -980,6 +1118,10 @@ async function start(sw: Switches) {
   // A few frames so every pipeline and texture is warm before anyone looks.
   lap("overlay+hook");
   await breathe();
+  // The portal's chain, once, so its passes are compiled before a rift first opens. Before
+  // the frames, not after: the frame drawn right after it differs in the flowers by a few
+  // levels (?capture=1 stills drew that frame).
+  if (far) for (const [, run] of far.steps(renderer)) run();
   for (let i = 0; i < 3; i++) {
     renderFrame();
     await breathe();
@@ -1018,23 +1160,250 @@ async function start(sw: Switches) {
     return;
   }
 
-  // The handover: Rapier starts, the colliders are built a job at a time with the browser
-  // given a turn between jobs, and the walker takes over from the arrival view. If physics
+  // The handover: Rapier starts, the colliders are built SLICE_MS of jobs at a time with the
+  // browser given a turn between, and the walker takes over from the arrival view. If physics
   // can't start, the arrival view stays: a painting to look at, not a broken page.
+  // The next world: generated in the worker (with its tree's and props' geometry), then put
+  // together here WARM_MS a frame after each frame is drawn (frameBudget): its maps and
+  // ground-shadow bake, its scene from the kit's materials, and its colliders. It is ready
+  // when all of that is done; ws.portal.next reports how long it took and its longest slice.
+  let rapier: Rapier | null = null;
+  const visited = new Set<number>([world.seed]);
+  let nextIndex = 0;
+  const pickNext = () => {
+    let seed = sw.next[nextIndex++];
+    while (seed === undefined || visited.has(seed)) seed = randomSeed();
+    visited.add(seed);
+    return seed;
+  };
+  const places = new Map<number, Place>();
+  const portal: PortalReport = {
+    next: null,
+    events: [],
+    tint: (rgb) => {
+      far?.uniforms.tint.value.set(...rgb);
+      invalidate();
+    },
+    state: () =>
+      through && portalPass
+        ? {
+            rift: through.rift,
+            seed: through.seed,
+            M: through.portal.M.elements.slice(),
+            yaw: through.portal.yaw,
+            oblique: portalPass.oblique,
+            cpuMs: portalPass.ms,
+            resolution: [portalPass.out.width, portalPass.out.height],
+            showing: holes.some((h) => h.portal.value === 1),
+          }
+        : null,
+  };
+  ws.portal = portal;
+  // A check for the tests: reads the warmed world's maps back from the GPU and counts the
+  // texels that differ from the worker's (uploadInBands sends them a band at a time).
+  (ws as unknown as Record<string, unknown>).checkUploads = async () => {
+    const place = [...places.values()][0];
+    if (!place) return null;
+    const out: Record<string, unknown> = {};
+    for (const t of [place.view.mapTex.near, place.view.mapTex.far, place.view.mapTex.flora]) {
+      const img = t.image as { data: Uint16Array | Uint8Array; width: number; height: number };
+      const rt = new THREE.RenderTarget(img.width, img.height, { type: t.type, format: t.format as THREE.PixelFormat, depthBuffer: false });
+      renderer.initRenderTarget(rt);
+      renderer.copyTextureToTexture(t, rt.texture);
+      const px = (await renderer.readRenderTargetPixelsAsync(rt, 0, 0, img.width, img.height)) as Uint16Array | Uint8Array;
+      let bad = 0;
+      for (let i = 0; i < img.data.length; i++) if (px[i] !== img.data[i]) bad++;
+      out[t.name] = { n: img.data.length, read: px.length, bad };
+      rt.dispose();
+    }
+    return out;
+  };
+  const event = (type: string, extra: Record<string, unknown> = {}) => portal.events.push({ type, t: performance.timeOrigin + performance.now(), ...extra });
+  // Warming compiles nothing: every material a world draws with is the kit's, built for
+  // the first world. Any node build while a world warms is counted, by mesh and material.
+  let warmBuilds: string[] = [];
+  renderer.debug.onNodeBuilderCreated = (_nb, ro) => {
+    if (!warming) return;
+    const r = ro as { object?: THREE.Object3D; material?: THREE.Material };
+    warmBuilds.push(`${r.object?.name || r.object?.type}/${r.material?.name || r.material?.type}`);
+  };
+  /** The renders over 1.5 ms in the last prime, by mesh, for the ready report. */
+  let primeSlow: [string, number][] = [];
+  const primeFar = async (view: WorldView, w: World, b: FrameBudget) => {
+    const cam = portalPass!.vcam;
+    const pose = w.exit.camera;
+    cam.position.set(...pose.eye);
+    cam.lookAt(...pose.target);
+    cam.fov = pose.fov;
+    cam.aspect = camera.aspect;
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld(true);
+    // Every mesh that draws on the default layer, hidden ones too (far LODs, wall cells
+    // seen only from near), so no later frame meets one for the first time. They draw on a
+    // layer of their own a few at a time, as many a render as keep it near a millisecond.
+    const meshes: THREE.Object3D[] = [];
+    const walk = (o: THREE.Object3D) => {
+      if ((o as THREE.Mesh).isMesh && o.layers.isEnabled(0)) meshes.push(o);
+      for (const c of o.children) walk(c);
+    };
+    walk(view.scene);
+    const PRIME_LAYER = 30;
+    const camLayers = cam.layers.mask;
+    cam.layers.set(PRIME_LAYER);
+    const batch = 1;
+    const slow: [string, number][] = [];
+    // The matrices and the camera's LOD picks once, not again in every render below.
+    view.bind();
+    view.update(cam);
+    view.scene.updateMatrixWorld(true);
+    view.scene.matrixWorldAutoUpdate = false;
+    for (let i = 0; i < meshes.length;) {
+      await b.slice();
+      const part = meshes.slice(i, i + batch);
+      i += part.length;
+      const saved: [THREE.Object3D, boolean, boolean, number | undefined][] = [];
+      for (const m of part) {
+        m.layers.enable(PRIME_LAYER);
+        for (let o: THREE.Object3D | null = m; o; o = o.parent) {
+          saved.push([o, o.visible, o.frustumCulled, drawCount(o, kit.uuids)]);
+          o.visible = true;
+          o.frustumCulled = false;
+          liftCount(o, kit.uuids);
+        }
+      }
+      const t = performance.now();
+      view.bind();
+      renderer.setRenderTarget(far!.sceneRT);
+      renderer.setMRT(post!.mrt);
+      renderer.render(view.scene, cam);
+      renderer.setMRT(null);
+      const ms = performance.now() - t;
+      for (let k = saved.length - 1; k >= 0; k--) {
+        const [o, v, f, c] = saved[k];
+        o.visible = v;
+        o.frustumCulled = f;
+        if (c !== undefined) (o as unknown as { count: number }).count = c;
+      }
+      for (const m of part) m.layers.disable(PRIME_LAYER);
+      if (ms > 1.5) slow.push([part.map((m) => m.name || m.type).join("+"), Math.round(ms * 100) / 100]);
+    }
+    primeSlow = slow.sort((x, y) => y[1] - x[1]).slice(0, 8);
+    cam.layers.mask = camLayers;
+    view.scene.matrixWorldAutoUpdate = true;
+    b.lap(`prime:${meshes.length} meshes`);
+    if (sunShadow) {
+      await b.breathe();
+      view.bind();
+      sunShadow.focus(new THREE.Vector3(...w.exit.figure));
+      for (const run of sunShadow.steps(view.scene)) run();
+      b.lap("prime:shadow");
+    }
+    await b.breathe();
+    if (!skyInWorld) {
+      renderer.setRenderTarget(far!.sceneRT);
+      renderer.setMRT(post!.mrt);
+      renderer.render(view.sky.scene, cam);
+      renderer.setMRT(null);
+      b.lap("prime:sky");
+    }
+    renderer.setRenderTarget(null);
+    invalidate();
+  };
+  // A world's maps are 8 MB each: as one write that is 3 ms or more of the main thread. So
+  // the texture is made empty (its source not ready, so three allocates and writes nothing)
+  // and filled a band of rows a frame, each band its own small texture copied in on the GPU.
+  const UPLOAD_BYTES = 1 << 20;
+  const uploadInBands = async (tex: THREE.DataTexture, b: FrameBudget) => {
+    const { data, width, height } = tex.image as { data: Uint16Array | Uint8Array; width: number; height: number };
+    const perRow = data.length / height;
+    const rows = Math.max(1, Math.floor(UPLOAD_BYTES / data.BYTES_PER_ELEMENT / perRow));
+    tex.source.dataReady = false;
+    renderer.initTexture(tex);
+    tex.source.dataReady = true;
+    for (let y = 0; y < height; y += rows) {
+      await b.breathe();
+      const h = Math.min(rows, height - y);
+      const band = new THREE.DataTexture(data.subarray(y * perRow, (y + h) * perRow), width, h, tex.format as THREE.PixelFormat, tex.type);
+      band.needsUpdate = true;
+      renderer.copyTextureToTexture(band, tex, null, new THREE.Vector2(0, y));
+      band.dispose();
+    }
+  };
+  const warmNext = async () => {
+    const seed = pickNext();
+    const t0 = performance.now();
+    event("warm", { seed });
+    const made = await client.generate(seed);
+    const genWallMs = performance.now() - t0;
+    const b = frameBudget(WARM_MS);
+    warming = b;
+    warmBuilds = [];
+    await b.breathe();
+    const w = made.world;
+    const view = await buildWorldView(kit, w, RECIPES[w.recipe] ?? LONE_TREE_MEADOW, {
+      slice: b.slice,
+      breathe: b.breathe,
+      lap: b.lap,
+      upload: (t) => uploadInBands(t, b),
+      parts: made.parts,
+    });
+    if (skyInWorld) {
+      view.sky.dome.renderOrder = 10;
+      view.scene.add(view.sky.dome, view.sky.clouds);
+    }
+    await b.breathe();
+    // Its first draw makes its render objects and uploads its buffers: done here a piece at
+    // a time, through the portal's camera from the exit anchor's composed view, so the
+    // first frame it shows through a rift costs no more than any other.
+    if (portalPass) await primeFar(view, w, b);
+    const build = physicsBuild(rapier!, w, w.arrival.figure);
+    for (;;) {
+      await b.slice(build.expectMs());
+      if (!build.next()) break;
+    }
+    const physics = build.done();
+    b.lap("physics");
+    const r = b.finish();
+    warming = null;
+    const place: Place = { seed, world: w, view, physics, readyMs: performance.now() - t0 };
+    places.set(seed, place);
+    nextPlace = place;
+    invalidate();
+    portal.next = {
+      seed,
+      hash: w.hash,
+      readyMs: place.readyMs,
+      genMs: made.ms,
+      partsMs: made.parts.ms,
+      genWallMs,
+      frames: r.frames,
+      longestSliceMs: r.longestMs,
+      stretches: r.stretches,
+      mainMs: r.workMs,
+      laps: Object.fromEntries(r.laps.map(([k, v, l]) => [k, { ms: Math.round(v * 100) / 100, longestMs: Math.round(l * 100) / 100 }])),
+      physics: { buildMs: physics.buildMs, longestJobMs: physics.longestJobMs, stageMs: physics.stageMs },
+      primeSlow,
+      builds: warmBuilds,
+    };
+    event("ready", { seed, readyMs: place.readyMs });
+    return place;
+  };
+
   ws.stage = "physics";
   const handT0 = performance.now();
   let rapierInitMs = 0;
   let build: ReturnType<typeof physicsBuild>;
   let physics: Physics;
+  let R: Rapier;
   try {
-    const R: Rapier = (await rapierMod).default;
+    R = (await rapierMod).default;
     await yieldToBrowser();
     const initT0 = performance.now();
     await R.init();
     rapierInitMs = performance.now() - initT0;
     await yieldToBrowser();
     build = physicsBuild(R, world, world.arrival.figure);
-    while (build.next()) await yieldToBrowser();
+    while (build.run(SLICE_MS)) await yieldToBrowser();
     physics = build.done();
     await yieldToBrowser();
   } catch (err) {
@@ -1045,7 +1414,16 @@ async function start(sw: Switches) {
     return;
   }
   const player = createPlayer(
-    { physics, ground, world, client, rig, character, reduced: sw.reducedMotion, onStep: hook.onStep },
+    {
+      physics,
+      ground,
+      world,
+      client,
+      rig,
+      character,
+      reduced: sw.reducedMotion,
+      onStep: hook.onStep,
+    },
     { feet: world.arrival.figure, facing: world.arrival.facing },
   );
   rig.setPhysics(physics);
@@ -1053,6 +1431,11 @@ async function start(sw: Switches) {
   hook.attach(play);
   hint = sw.capture ? null : showKnifeHint();
   if (knife) warmInIdle(knife.warmUp());
+  rapier = R;
+  void warmNext().catch((err) => {
+    console.error(err);
+    ws.error = `warm-up: ${err instanceof Error ? err.message : String(err)}`;
+  });
   invalidate();
   const playAt = performance.now();
   ws.stage = "play";
@@ -1071,7 +1454,10 @@ async function start(sw: Switches) {
       longestPhysicsTaskMs: Math.max(0, ...inPhysics.map((t) => t.ms)),
       longestStepMs: longestStep,
       waitedForWorldMs: waitedMs,
-      longTasks: inWindow.map((t) => ({ at: Math.round(t.at - worldAt), ms: Math.round(t.ms) })),
+      longTasks: inWindow.map((t) => ({
+        at: Math.round(t.at - worldAt),
+        ms: Math.round(t.ms),
+      })),
       mainMs: Object.fromEntries(laps.map(([k, v]) => [k, Math.round(v * 10) / 10])),
     };
   }, 1000);

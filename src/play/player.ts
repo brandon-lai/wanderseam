@@ -40,6 +40,8 @@ const STAND_UP = 0.4;
 const STAND_MOVE = 0.3;
 /** How long the walker may be off the ground before the figure shows it (bumps, not falls). */
 const AIR_GRACE = 0.1;
+/** Seconds a crossing's step between the two grounds is eased out over. */
+const HEIGHT_EASE = 0.3;
 
 export type SitKind = Seat["kind"] | "grass";
 /** `index`: the world's seat, or -1 on the grass. */
@@ -66,7 +68,9 @@ const smoother = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (t *
 const NO_TURN = { x: 0, y: 0, z: 0, w: 1 };
 
 export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) {
-  const { physics, ground, world, client, rig, character } = d;
+  const { client, rig, character } = d;
+  // The world the figure is in: a crossing carries it to the next one (carry).
+  let { physics, ground, world } = d;
   const R = physics.R;
   const walker = createWalker(physics, ground.edge, at.feet, at.facing);
   const w = walker.state;
@@ -208,6 +212,10 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
 
   // What the figure shows this frame: its root, facing and motion.
   const shown = { root: at.feet as Vec3, facing: at.facing };
+  // A crossing's height difference (the doorway's base against the anchor's ground), shown
+  // and eased out over HEIGHT_EASE so the figure never snaps.
+  let heightOff = 0;
+  let heightT = Infinity;
   const motion: Motion = { speed: 0, grounded: true, sit: 0, seat: 0 };
   let steps = 0;
 
@@ -288,6 +296,11 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
       shown.root = feet;
       shown.facing = facing;
     }
+    if (heightT < HEIGHT_EASE) {
+      heightT += dt;
+      const k = 1 - smoother(heightT / HEIGHT_EASE);
+      shown.root = [shown.root[0], shown.root[1] + heightOff * k, shown.root[2]];
+    }
 
     // The figure's animation follows the walker: speed, the ground (with a moment's grace
     // for bumps, none for a hop), and the seat.
@@ -350,6 +363,42 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
       prev = { feet: w.feet, facing: w.facing };
       shown.root = w.feet;
       shown.facing = w.facing;
+    },
+    /**
+     * Carries the figure through a rift into another world: the walker to that world's body,
+     * everything shown mapped by the portal (map: a point here to one there; yaw: azimuths
+     * add it). Standing, the feet go onto the ground there and the step between the two
+     * grounds is shown and eased out over HEIGHT_EASE; in the air nothing snaps, the hop
+     * keeps its arc and lands where it lands.
+     */
+    carry(to: { physics: Physics; ground: Ground; world: World }, map: (p: Vec3) => Vec3, yaw: number) {
+      ({ physics, ground, world } = to);
+      const mf = map(w.feet);
+      let feetTo = mf;
+      heightOff = 0;
+      heightT = Infinity;
+      if (w.grounded) {
+        const y = dropTo(mf[0], mf[1] + 0.5, mf[2], 1);
+        if (!Number.isNaN(y)) {
+          feetTo = [mf[0], y, mf[2]];
+          heightOff = mf[1] - y;
+          heightT = 0;
+        }
+      }
+      walker.carry(physics, ground.edge, feetTo, yaw);
+      const dy = feetTo[1] - mf[1];
+      const pf = map(prev.feet);
+      prev = { feet: [pf[0], pf[1] + dy, pf[2]], facing: prev.facing + yaw };
+      shown.root = map(shown.root);
+      shown.facing += yaw;
+      const sf = map(standFrom.root);
+      standFrom = { root: sf, facing: standFrom.facing + yaw };
+      idle = 0;
+      widePose = null;
+      wideAsk++;
+    },
+    get world() {
+      return world;
     },
     dispose() {
       // The Rapier world owns the shapes' memory; nothing else to free here.

@@ -20,14 +20,17 @@ const ROWS = 4;
 const ATLAS = 1024;
 const BASE_V = 0.05; // the flat base, as a share of the cell height
 
-export type SkyDeps = {
+export type SkyKitDeps = {
   strokes: THREE.Texture;
+  /** skyCloudAtlas(seed), built ahead (main.ts builds it while the worker makes the world). */
+  atlas: THREE.DataTexture;
+};
+
+export type SkyDeps = {
   /** Azimuth (atan2(z, x), radians) of the arrival view's tall sculpted cumulus (rule 6). */
   heroAz: number;
   /** Azimuth of the tree's canopy as the arrival view sees it; high cloud keeps clear of it. */
   canopyAz: number;
-  /** skyCloudAtlas(seed), built ahead (main.ts builds it while the worker makes the world). */
-  atlas?: THREE.DataTexture;
 };
 
 type Puff = { u: number; v: number; z: number; r: number };
@@ -345,11 +348,16 @@ function layoutClouds(rng: Rng, HERO_AZ: number, CANOPY_AZ: number): Cloud[] {
   return clouds;
 }
 
-export function createSky(s: Shared, rng: Rng, deps: SkyDeps) {
+/** The atlas a world's sky would make for itself (createSky's before the kit). */
+export const worldCloudAtlas = (rng: Rng) => cloudAtlas(rng.fork("cloud-atlas"));
+
+/**
+ * The sky's shared half, built once for the session: the dome's and the clouds' materials
+ * and the dome's sphere. A world's own clouds ride in its cloud geometry.
+ */
+export function createSkyKit(s: Shared, deps: SkyKitDeps) {
   const { recipe, u } = s;
   const c3 = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
-  const scene = new THREE.Scene();
-  scene.name = "sky";
 
   // Dome
   const domeGeo = new THREE.SphereGeometry(1, 64, 32);
@@ -377,23 +385,11 @@ export function createSky(s: Shared, rng: Rng, deps: SkyDeps) {
   dome.side = THREE.BackSide;
   dome.depthWrite = false;
   dome.fog = false;
-  const domeMesh = new THREE.Mesh(domeGeo, dome);
-  domeMesh.frustumCulled = false;
-  domeMesh.renderOrder = 0;
-  domeMesh.name = "dome";
-  scene.add(domeMesh);
 
   // Clouds
-  const atlas = deps.atlas ?? cloudAtlas(rng.fork("cloud-atlas"));
-  const clouds = layoutClouds(rng.fork("clouds"), deps.heroAz, deps.canopyAz);
-  const A = new Float32Array(clouds.length * 4);
-  const B = new Float32Array(clouds.length * 4);
-  clouds.forEach((c, i) => {
-    A.set([Math.cos(c.az) * c.dist, c.base, Math.sin(c.az) * c.dist, c.width], i * 4);
-    B.set([c.sprite, c.flip, 0, 0], i * 4);
-  });
-  const iA = T.instancedBufferAttribute(new THREE.InstancedBufferAttribute(A, 4));
-  const iB = T.instancedBufferAttribute(new THREE.InstancedBufferAttribute(B, 4));
+  const atlas = deps.atlas;
+  const iA = T.attribute("iA", "vec4");
+  const iB = T.attribute("iB", "vec4");
   const ang = u.time.mul(DRIFT);
   const ca = T.cos(ang);
   const sa = T.sin(ang);
@@ -456,7 +452,32 @@ export function createSky(s: Shared, rng: Rng, deps: SkyDeps) {
   cloud.depthWrite = false;
   cloud.side = THREE.DoubleSide;
   cloud.fog = false;
-  const cloudMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), cloud);
+  return { dome, domeGeo, cloud };
+}
+
+export type SkyKit = ReturnType<typeof createSkyKit>;
+
+/** One world's sky: its own scene, the kit's dome, and its clouds laid out from its seed. */
+export function createSky(kit: SkyKit, rng: Rng, deps: SkyDeps) {
+  const scene = new THREE.Scene();
+  scene.name = "sky";
+  const domeMesh = new THREE.Mesh(kit.domeGeo, kit.dome);
+  domeMesh.frustumCulled = false;
+  domeMesh.renderOrder = 0;
+  domeMesh.name = "dome";
+  scene.add(domeMesh);
+
+  const clouds = layoutClouds(rng.fork("clouds"), deps.heroAz, deps.canopyAz);
+  const A = new Float32Array(clouds.length * 4);
+  const B = new Float32Array(clouds.length * 4);
+  clouds.forEach((c, i) => {
+    A.set([Math.cos(c.az) * c.dist, c.base, Math.sin(c.az) * c.dist, c.width], i * 4);
+    B.set([c.sprite, c.flip, 0, 0], i * 4);
+  });
+  const geo = new THREE.PlaneGeometry(1, 1);
+  geo.setAttribute("iA", new THREE.InstancedBufferAttribute(A, 4));
+  geo.setAttribute("iB", new THREE.InstancedBufferAttribute(B, 4));
+  const cloudMesh = new THREE.Mesh(geo, kit.cloud);
   (cloudMesh as unknown as { count: number }).count = clouds.length;
   cloudMesh.frustumCulled = false;
   cloudMesh.renderOrder = 1;

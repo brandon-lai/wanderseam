@@ -4,6 +4,7 @@ import type { GroundShadow } from "./shadow";
 import type { WorldMaps } from "./terrain";
 import { BLUE_N } from "./textures";
 import { NEAR } from "../world/types";
+import { HEIGHT_BLOCK, type HeightBlocks } from "./bake";
 
 // Wildflowers at the PRD's scale, scattered by the generator's density map and culled on
 // the GPU. The world holds millions: up to eleven heads a square metre in the drifts,
@@ -30,11 +31,10 @@ export const FLOWER_CANDIDATES = G * G * RINGS;
 const SIZE = [0.03, 0.055];
 const GROW = 1.8;
 const MIN_PX = 0.35;
-// WebGL2's CPU cull: chunks of K×K cells, and the near grid's heights as min/max blocks of
-// HB×HB samples, to bound a chunk's height.
+// WebGL2's CPU cull: chunks of K×K cells, each bounded in height by the near grid's min/max
+// blocks (bake.ts heightBlocks, made in the worker).
 const K = 16;
 const CHUNKS = (G / K) * (G / K) * RINGS;
-const HB = 16;
 
 export type FlowerDeps = {
   atlas: THREE.Texture;
@@ -44,12 +44,10 @@ export type FlowerDeps = {
   groundShadow: GroundShadow;
   /** Sun visibility on the ground from the moving shadow map (sunshadow.ts). */
   sunGround?: (xz: N) => N;
-  /** The tree's xz: no flowers among its roots. */
-  tree: [number, number];
+  /** The tree's xz: no flowers among its roots. A vec2 uniform, set to each world's tree before it draws. */
+  tree: N;
   /** Blue-noise thresholds (textures.blueNoise): which cells keep a flower. */
   blue: THREE.Texture;
-  /** The near grid's heights (world.near.h), for WebGL2's chunk cull. */
-  heights: Float32Array;
   /** The planted hole (?hole=x,z,r): no flowers inside it. */
   hole?: [number, number, number] | null;
 };
@@ -99,7 +97,7 @@ export function createFlowers(s: Shared, deps: FlowerDeps, opts: { webgpu: boole
     const fadeIn = T.select(ring.lessThan(0.5), T.float(1), T.smoothstep(inner.mul(0.78), inner, d));
     const f = T.textureLevel(deps.maps.flora, deps.maps.floraUv(xz), 0).r;
     const falloff = T.min(T.float(1), T.float(R_NEAR).mul(T.exp2(ring)).div(T.max(d, 0.001)).pow(2));
-    const roots = T.step(2.2, T.length(xz.sub(T.vec2(deps.tree[0], deps.tree[1])))).mul(
+    const roots = T.step(2.2, T.length(xz.sub(deps.tree))).mul(
       deps.hole ? T.step(deps.hole[2], T.length(xz.sub(T.vec2(deps.hole[0], deps.hole[1])))) : 1,
     );
     const p = f.mul(f).mul(falloff).mul(fadeOut).mul(fadeIn).mul(roots);
@@ -254,70 +252,68 @@ export function createFlowers(s: Shared, deps: FlowerDeps, opts: { webgpu: boole
     detail: T.varying(T.float(1).sub(T.smoothstep(9, 40, dist))),
   });
 
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.frustumCulled = false;
-  if (!opts.webgpu) (mesh as unknown as { count: number }).count = 0;
-  mesh.name = "flowers";
-
-  const heightBounds = nearHeightBounds(deps.heights);
   const frustum = new THREE.Frustum();
   const box = new THREE.Box3();
   const bases = chunkBase.array as number[];
-  let kept = 0;
-  /** WebGL2: pick the chunks worth drawing, as the compute cull picks flowers. */
-  const cullChunks = (camera: THREE.PerspectiveCamera) => {
-    frustum.setFromProjectionMatrix(uniforms.viewProj.value, camera.coordinateSystem);
-    const cam = camera.position;
-    const pxReach = (SIZE[1] * GROW * uniforms.pixelScale.value) / MIN_PX;
-    kept = 0;
-    for (let ring = 0; ring < RINGS; ring++) {
-      const cs = C0 * 2 ** ring;
-      const outer = cs * (G / 2 - 2);
-      const inner = ring === 0 ? 0 : cs * (G / 4 - 1) * 0.78;
-      const cx = Math.floor(cam.x / cs) - G / 2;
-      const cz = Math.floor(cam.z / cs) - G / 2;
-      for (let bj = 0; bj < G / K; bj++)
-        for (let bi = 0; bi < G / K; bi++) {
-          const x0 = (cx + bi * K) * cs;
-          const z0 = (cz + bj * K) * cs;
-          const [y0, y1] = heightBounds(x0, z0, x0 + K * cs, z0 + K * cs);
-          // The flower heads stand 0.45 to 0.95 m up, a dab at most 0.1 m across.
-          box.min.set(x0 - 0.5, y0, z0 - 0.5);
-          box.max.set(x0 + K * cs + 0.5, y1 + 1.5, z0 + K * cs + 0.5);
-          const near = box.distanceToPoint(cam);
-          if (near >= outer || near >= pxReach) continue;
-          const far = Math.hypot(Math.max(cam.x - box.min.x, box.max.x - cam.x), Math.max(cam.y - box.min.y, box.max.y - cam.y), Math.max(cam.z - box.min.z, box.max.z - cam.z));
-          if (far < inner) continue;
-          if (!frustum.intersectsBox(box)) continue;
-          bases[kept++] = ring * per + bj * K * G + bi * K;
-        }
-    }
-    (mesh as unknown as { count: number }).count = kept * K * K;
-  };
 
-  const update = (camera: THREE.PerspectiveCamera) => {
-    uniforms.viewProj.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    uniforms.camPos.value.copy(camera.position);
-    if (!opts.webgpu) cullChunks(camera);
+  /**
+   * One world's flowers: a mesh of the shared geometry and material, culled for a camera
+   * by update() right before that world draws (the cull's buffers are shared). blocks are
+   * the world's near-grid height blocks, for WebGL2's chunk cull.
+   */
+  const view = (blocks: HeightBlocks) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    if (!opts.webgpu) (mesh as unknown as { count: number }).count = 0;
+    mesh.name = "flowers";
+    const heightBounds = nearHeightBounds(blocks);
+    let kept = 0;
+    /** WebGL2: pick the chunks worth drawing, as the compute cull picks flowers. */
+    const cullChunks = (camera: THREE.PerspectiveCamera) => {
+      frustum.setFromProjectionMatrix(uniforms.viewProj.value, camera.coordinateSystem);
+      const cam = camera.position;
+      const pxReach = (SIZE[1] * GROW * uniforms.pixelScale.value) / MIN_PX;
+      kept = 0;
+      for (let ring = 0; ring < RINGS; ring++) {
+        const cs = C0 * 2 ** ring;
+        const outer = cs * (G / 2 - 2);
+        const inner = ring === 0 ? 0 : cs * (G / 4 - 1) * 0.78;
+        const cx = Math.floor(cam.x / cs) - G / 2;
+        const cz = Math.floor(cam.z / cs) - G / 2;
+        for (let bj = 0; bj < G / K; bj++)
+          for (let bi = 0; bi < G / K; bi++) {
+            const x0 = (cx + bi * K) * cs;
+            const z0 = (cz + bj * K) * cs;
+            const [y0, y1] = heightBounds(x0, z0, x0 + K * cs, z0 + K * cs);
+            // The flower heads stand 0.45 to 0.95 m up, a dab at most 0.1 m across.
+            box.min.set(x0 - 0.5, y0, z0 - 0.5);
+            box.max.set(x0 + K * cs + 0.5, y1 + 1.5, z0 + K * cs + 0.5);
+            const near = box.distanceToPoint(cam);
+            if (near >= outer || near >= pxReach) continue;
+            const far = Math.hypot(Math.max(cam.x - box.min.x, box.max.x - cam.x), Math.max(cam.y - box.min.y, box.max.y - cam.y), Math.max(cam.z - box.min.z, box.max.z - cam.z));
+            if (far < inner) continue;
+            if (!frustum.intersectsBox(box)) continue;
+            bases[kept++] = ring * per + bj * K * G + bi * K;
+          }
+      }
+      (mesh as unknown as { count: number }).count = kept * K * K;
+    };
+
+    const update = (camera: THREE.PerspectiveCamera) => {
+      uniforms.viewProj.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      uniforms.camPos.value.copy(camera.position);
+      if (!opts.webgpu) cullChunks(camera);
+    };
+    return { mesh, update, chunks: () => kept };
   };
-  return { mesh, material, computeNodes, update, count, chunks: () => kept };
+  return { material, geometry, computeNodes, count, view };
 }
 
 /** Min and max ground height over any xz rectangle, from blocks of the near grid's samples. */
-function nearHeightBounds(h: Float32Array) {
-  const nb = Math.ceil(NEAR.n / HB);
-  const lo = new Float32Array(nb * nb).fill(Infinity);
-  const hi = new Float32Array(nb * nb).fill(-Infinity);
-  for (let j = 0; j < NEAR.n; j++)
-    for (let i = 0; i < NEAR.n; i++) {
-      const b = Math.floor(j / HB) * nb + Math.floor(i / HB);
-      const v = h[j * NEAR.n + i];
-      if (v < lo[b]) lo[b] = v;
-      if (v > hi[b]) hi[b] = v;
-    }
+function nearHeightBounds({ n: nb, lo, hi }: HeightBlocks) {
   // Sample i sits at i·step − half; a block's samples bound the ground up to the next
   // block's first sample, so the range reaches one block further on each side.
-  const block = (v: number) => Math.min(nb - 1, Math.max(0, Math.floor((v + NEAR.half) / NEAR.step / HB)));
+  const block = (v: number) => Math.min(nb - 1, Math.max(0, Math.floor((v + NEAR.half) / NEAR.step / HEIGHT_BLOCK)));
   return (x0: number, z0: number, x1: number, z1: number): [number, number] => {
     let a = Infinity;
     let b = -Infinity;

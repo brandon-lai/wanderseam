@@ -12,6 +12,8 @@
 //   &brush=B     brush strength override, 0 (gouache) to 1 (impasto)
 //   &painterly=0 the control: plain lit three.js, no painterly pipeline
 //   &seed=N      world seed (otherwise each load draws a fresh random one)
+//   &next=a,b,…  the seeds the portals lead to, in order (otherwise each is drawn at random,
+//                never one already visited this session); past the list, random again
 //   &scale=S     internal resolution scale override, 0.25 to 1
 //   &still=1     show the still fallback, as if neither WebGPU nor WebGL2 existed
 //   &flowers=0   no flowers (budget tests)
@@ -32,6 +34,7 @@ export type Switches = {
   brush: number | null;
   painterly: boolean;
   seed: number;
+  next: number[];
   scale: number | null;
   still: boolean;
   flowers: number | null;
@@ -56,7 +59,7 @@ function hole(params: URLSearchParams): [number, number, number] | null {
   return [v[0], v[1], Math.min(v[2], 100)];
 }
 
-function randomSeed(): number {
+export function randomSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0];
 }
 
@@ -79,6 +82,10 @@ export function readSwitches(search = location.search): Switches {
     brush: brush === null ? null : Math.max(0, Math.min(1, brush)),
     painterly: params.get("painterly") !== "0",
     seed: seed !== null ? Math.floor(seed) >>> 0 : capture ? DEFAULT_SEED : randomSeed(),
+    next: (params.get("next") ?? "")
+      .split(",")
+      .filter((v) => v.trim() !== "" && Number.isFinite(Number(v)))
+      .map((v) => Math.floor(Number(v)) >>> 0),
     scale: scale === null ? null : Math.max(0.25, Math.min(1, scale)),
     still: params.get("still") === "1",
     flowers: flowers === null ? null : Math.max(0, Math.min(2_000_000, Math.floor(flowers))),

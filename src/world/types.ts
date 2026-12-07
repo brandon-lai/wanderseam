@@ -112,6 +112,12 @@ export type World = WorldSummary & {
   walls: number[][];
   woods: WoodsInstances;
   arrival: Arrival;
+  /**
+   * The exit anchor: where a rift from another world opens into this one, on level ground
+   * with room all round, with the arrival's kind of composed shot (generate.ts, pickExit).
+   * Not in the world's hash, which predates it.
+   */
+  exit: Arrival;
   /** Composed views for ?capture=1&view=N on the look test's fixed seed. */
   views: CamPose[];
 };

@@ -117,6 +117,8 @@ export function generate(seedIn: number, recipe: Recipe = LONE_TREE_MEADOW): { w
   };
   const arrival = pickArrival(scene, pois, rocks, slopeAt, root.fork("arrival"));
   stage("arrival");
+  const exit = pickExit(scene, pois, rocks, boxes, wallLines, tree, hAt, slopeAt, root.fork("exit")) ?? arrival;
+  stage("exit");
 
   const world: World = {
     seed,
@@ -143,6 +145,7 @@ export function generate(seedIn: number, recipe: Recipe = LONE_TREE_MEADOW): { w
     walls: wallLines,
     woods,
     arrival,
+    exit,
     views: [],
   };
   world.hash = hashWorld(world);
@@ -1108,7 +1111,59 @@ function sceneSpheres(tree: World["tree"], rocks: Rock[], boxes: Box[]): number[
   return s;
 }
 
+// The exit anchor: where a rift from another world opens into this one. The figure steps
+// out of the doorway onto it facing the tree, and the rift it came through stands behind
+// it for four seconds, so it wants level ground with room all round: no rock, box, wall or
+// trunk within EXIT_CLEAR of it, and the ground within that reach no more than EXIT_RISE
+// above or below it. Its view is the arrival's composed shot (the same scorer and passes),
+// so the camera that follows the figure through has somewhere worth arriving at. Chosen
+// on its own fork of the seed, so the arrival and the world's hash are as they were.
+const EXIT_CLEAR = 3;
+const EXIT_RISE = 0.3;
+const EXIT_SLOPE = 0.12;
+
+function pickExit(
+  scene: Scene,
+  pois: Placed[],
+  rocks: Rock[],
+  boxes: Box[],
+  walls: number[][],
+  tree: World["tree"],
+  hAt: (x: number, z: number) => number,
+  slopeAt: (x: number, z: number) => number,
+  rng: Rng,
+): Arrival | null {
+  const ok = (x: number, z: number) => {
+    const h0 = hAt(x, z);
+    if (slopeAt(x, z) > EXIT_SLOPE) return false;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU;
+      for (const r of [EXIT_CLEAR * 0.5, EXIT_CLEAR]) {
+        const px = x + cos(a) * r;
+        const pz = z + sin(a) * r;
+        if (Math.abs(hAt(px, pz) - h0) > EXIT_RISE || slopeAt(px, pz) > EXIT_SLOPE * 2) return false;
+      }
+    }
+    for (const q of rocks) if (sq(q.c[0] - x) + sq(q.c[2] - z) < sq(Math.max(q.r[0], q.r[2]) + EXIT_CLEAR)) return false;
+    for (const b of boxes) if (sq(b.c[0] - x) + sq(b.c[2] - z) < sq(Math.hypot(b.half[0], b.half[2]) + EXIT_CLEAR)) return false;
+    for (const w of walls) for (let i = 0; i + 3 < w.length; i += 4) if (sq(w[i] - x) + sq(w[i + 2] - z) < sq(EXIT_CLEAR + 0.75)) return false;
+    // The trunk and the canopy's low boughs.
+    if (sq(tree.base[0] - x) + sq(tree.base[2] - z) < sq(EXIT_CLEAR + 6)) return false;
+    return true;
+  };
+  return composeStand(scene, pois, rocks, slopeAt, rng, ok);
+}
+
 function pickArrival(scene: Scene, pois: Placed[], rocks: Rock[], slopeAt: (x: number, z: number) => number, rng: Rng): Arrival {
+  const shot = composeStand(scene, pois, rocks, slopeAt, rng);
+  if (shot) return shot;
+  const tree = pois.find((p) => p.kind === "lone-tree")!;
+  const fig: Vec3 = [tree.pos[0] - 60, scene.height(tree.pos[0] - 60, tree.pos[2]), tree.pos[2]];
+  return { figure: fig, facing: 0, camera: toPose(followFrame(scene, fig, 0), 0) };
+}
+
+/** A standing spot and its composed shot, or null if no spot passes `spotOk`. */
+function composeStand(scene: Scene, pois: Placed[], rocks: Rock[], slopeAt: (x: number, z: number) => number, rng: Rng, spotOk?: (x: number, z: number) => boolean): Arrival | null {
   // The arrival is a composed shot, not the follow camera: the walker stands in the meadow
   // looking toward the tree, seen from behind and to one side at about eye height, with the
   // tree on a third, grass and flowers in the foreground and the far hills on the middle
@@ -1144,7 +1199,7 @@ function pickArrival(scene: Scene, pois: Placed[], rocks: Rock[], slopeAt: (x: n
       const a = a0 + (k / 14) * TAU + rng.range(-0.1, 0.1);
       const x = tree.pos[0] + cos(a) * dist;
       const z = tree.pos[2] + sin(a) * dist;
-      if (scene.edge(x, z) > 420 || slopeAt(x, z) > 0.22 || !clear(x, z, 1.5)) continue;
+      if (scene.edge(x, z) > 420 || slopeAt(x, z) > 0.22 || !clear(x, z, 1.5) || (spotOk && !spotOk(x, z))) continue;
       const fig: Vec3 = [x, scene.height(x, z), z];
       const facing = atan2(tree.pos[2] - z, tree.pos[0] - x);
       const frame = frameFor(fig, facing, 15, 0.42, 2);
@@ -1169,9 +1224,7 @@ function pickArrival(scene: Scene, pois: Placed[], rocks: Rock[], slopeAt: (x: n
   const top = cands.slice(0, 6);
   for (const c of top) c.score = scoreFrame(scene, c.frame, subjects, 24, 14, figPoint(c)).score;
   top.sort((a, b) => b.score - a.score);
-  if (top[0]) return { figure: top[0].fig, facing: top[0].facing, camera: toPose(top[0].frame, top[0].score) };
-  const fig: Vec3 = [tree.pos[0] - 60, scene.height(tree.pos[0] - 60, tree.pos[2]), tree.pos[2]];
-  return { figure: fig, facing: 0, camera: toPose(followFrame(scene, fig, 0), 0) };
+  return top[0] ? { figure: top[0].fig, facing: top[0].facing, camera: toPose(top[0].frame, top[0].score) } : null;
 }
 
 // ---------------------------------------------------------------------------------------------

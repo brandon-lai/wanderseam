@@ -87,7 +87,8 @@ const smoothstep = (a: number, b: number, x: number) => {
 };
 
 export function createWalker(ph: Physics, edge: EdgeField, feet: Vec3, facing: number) {
-  const { controller, walker } = ph;
+  // The world's physics and edge: a crossing hands the walker to the next world's (carry).
+  let { controller, walker } = ph;
   const state: WalkState = {
     feet: [feet[0], feet[1], feet[2]],
     vel: [0, 0],
@@ -289,6 +290,26 @@ export function createWalker(ph: Physics, edge: EdgeField, feet: Vec3, facing: n
     } else restSteps = 0;
   };
 
+  /**
+   * Hands the walker to another world through a rift: its own body there (physicsBuild puts
+   * one in every world), the feet mapped, and the motion turned with them. Vertical speed,
+   * the hop, the coyote time and the rest count carry as they are, so a hop keeps its arc.
+   */
+  const carry = (to: Physics, toEdge: EdgeField, feetTo: Vec3, yaw: number) => {
+    ph = to;
+    edge = toEdge;
+    ({ controller, walker } = to);
+    const c = Math.cos(yaw);
+    const s = Math.sin(yaw);
+    const turn = (x: number, z: number): [number, number] => [x * c - z * s, x * s + z * c];
+    [vx, vz] = turn(vx, vz);
+    state.vel = turn(state.vel[0], state.vel[1]);
+    walls = walls.map(([x, z]) => turn(x, z));
+    state.facing = Math.atan2(Math.sin(state.facing + yaw), Math.cos(state.facing + yaw));
+    place(feetTo);
+    state.edge = edge(feetTo[0], feetTo[2]);
+  };
+
   /** Puts the walker somewhere directly (standing up from a seat, a test). */
   const teleport = (p: Vec3, face?: number) => {
     place(p);
@@ -301,7 +322,7 @@ export function createWalker(ph: Physics, edge: EdgeField, feet: Vec3, facing: n
     state.edge = edge(p[0], p[2]);
   };
 
-  return { state, step, teleport, capsule: CAPSULE, cameraQuery: CAMERA_QUERY };
+  return { state, step, teleport, carry, capsule: CAPSULE, cameraQuery: CAMERA_QUERY };
 }
 
 export type Walker = ReturnType<typeof createWalker>;

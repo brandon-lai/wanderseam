@@ -9,8 +9,9 @@ import { NEAR, type World } from "../world/types.ts";
 // never collide. The tree's leaf clumps exist only for the camera, so it never pushes into
 // the canopy; the walker passes under them.
 //
-// The build is a list of small jobs (physicsBuild), so the page yields to the browser
-// between them, and Phase 3 can spread them over frames while the next world warms up.
+// The build is a list of small jobs (physicsBuild), none much over a millisecond, so the
+// page yields to the browser between them and the next world's colliders are built a slice
+// a frame while the current world plays.
 
 export type Rapier = typeof RapierModule;
 
@@ -52,29 +53,42 @@ export type Physics = {
 type Job = { kind: string; run: () => void };
 
 /** The jobs that fill a Rapier world with a world's colliders. */
-function colliderJobs(R: Rapier, pw: RapierWorld, world: World): Job[] {
+function colliderJobs(R: Rapier, pw: RapierWorld, world: World, tiles: number): Job[] {
   const jobs: Job[] = [];
   const solid = (desc: InstanceType<Rapier["ColliderDesc"]>) => pw.createCollider(desc.setCollisionGroups(groups(SOLID, 0xffff)));
 
-  // The land: the near grid as one height field (1.25 m cells over ±640 m, edge lip
-  // included). Rapier wants the heights column-major (x-major here); the grid is z-major.
-  jobs.push({
-    kind: "terrain",
-    run: () => {
-      const n = NEAR.n;
-      const src = world.near.h;
-      const h = new Float32Array(n * n);
-      for (let iz = 0; iz < n; iz++) {
-        const row = iz * n;
-        for (let ix = 0; ix < n; ix++) h[ix * n + iz] = src[row + ix];
-      }
-      const span = (n - 1) * NEAR.step;
-      solid(R.ColliderDesc.heightfield(n - 1, n - 1, h, { x: span, y: 1, z: span }));
-    },
-  });
+  // The land: the near grid as height fields, TILES × TILES of them (1.25 m cells over
+  // ±640 m, edge lip included), each sharing its border row of heights with the next, so the
+  // surface runs on unbroken. One field over the whole grid was one 14 ms job, too long a
+  // turn to take in a frame while the next world warms up. Rapier wants the heights
+  // column-major (x-major here); the grid is z-major.
+  const n = NEAR.n;
+  const cells = (n - 1) / tiles;
+  const tileSpan = cells * NEAR.step;
+  for (let tz = 0; tz < tiles; tz++)
+    for (let tx = 0; tx < tiles; tx++)
+      jobs.push({
+        kind: "terrain",
+        run: () => {
+          const m = cells + 1;
+          const src = world.near.h;
+          const h = new Float32Array(m * m);
+          for (let iz = 0; iz < m; iz++) {
+            const row = (tz * cells + iz) * n + tx * cells;
+            for (let ix = 0; ix < m; ix++) h[ix * m + iz] = src[row + ix];
+          }
+          solid(
+            R.ColliderDesc.heightfield(cells, cells, h, { x: tileSpan, y: 1, z: tileSpan }).setTranslation(
+              -NEAR.half + (tx + 0.5) * tileSpan,
+              0,
+              -NEAR.half + (tz + 0.5) * tileSpan,
+            ),
+          );
+        },
+      });
 
   // Rocks: the convex hull of each rock's cut icosphere, in world space already.
-  const ROCKS_PER_JOB = 24;
+  const ROCKS_PER_JOB = 4;
   for (let i = 0; i < world.rocks.length; i += ROCKS_PER_JOB) {
     const slice = world.rocks.slice(i, i + ROCKS_PER_JOB);
     jobs.push({
@@ -89,7 +103,7 @@ function colliderJobs(R: Rapier, pw: RapierWorld, world: World): Job[] {
   }
 
   // Walls, the bench, the gate, the pack: oriented boxes.
-  const BOXES_PER_JOB = 400;
+  const BOXES_PER_JOB = 150;
   for (let i = 0; i < world.boxes.length; i += BOXES_PER_JOB) {
     const slice = world.boxes.slice(i, i + BOXES_PER_JOB);
     jobs.push({
@@ -151,26 +165,42 @@ function colliderJobs(R: Rapier, pw: RapierWorld, world: World): Job[] {
 }
 
 /** Builds the physics for a world in one go: every collider, the walker's capsule and its controller. */
-export function createPhysics(R: Rapier, world: World, feet: [number, number, number]): Physics {
-  const build = physicsBuild(R, world, feet);
+export function createPhysics(R: Rapier, world: World, feet: [number, number, number], opts?: BuildOpts): Physics {
+  const build = physicsBuild(R, world, feet, opts);
   while (build.next());
   return build.done();
 }
 
+/** tiles: the land's height fields a side. stepEach: put each job's colliders in the
+ *  scene-query tree as it goes (a step after every job), not all at the end in one step. */
+export type BuildOpts = { tiles?: number; stepEach?: boolean };
+export const TERRAIN_TILES = 8;
+
 /**
- * The same build, one job per next() call (false once nothing is left), so the page can
- * yield to the browser between jobs and no single task holds the main thread for long.
+ * The same build, one job per next() call (false once nothing is left), or as many as fit
+ * in a budget per run(ms), so the page can yield to the browser between jobs and no single
+ * task holds the main thread for long.
  */
-export function physicsBuild(R: Rapier, world: World, feet: [number, number, number]) {
+export function physicsBuild(R: Rapier, world: World, feet: [number, number, number], opts: BuildOpts = {}) {
+  const { tiles = TERRAIN_TILES, stepEach = true } = opts;
   const t0 = performance.now();
   const pw = new R.World({ x: 0, y: -9.81, z: 0 });
   const stageMs: Record<string, number> = {};
   let longestJobMs = 0;
   let workMs = 0;
-  const jobs = colliderJobs(R, pw, world);
-  // The last job puts every collider in the scene-query tree: one step does it.
-  jobs.push({ kind: "index", run: () => pw.step() });
+  const made = colliderJobs(R, pw, world, tiles);
+  // A step puts new colliders in the scene-query tree. One step over all of them at the end
+  // was a 38 ms job; a step after each job only adds that job's.
+  const jobs: Job[] = [];
+  for (const j of made) {
+    jobs.push(j);
+    if (stepEach) jobs.push({ kind: "index", run: () => pw.step() });
+  }
+  if (!stepEach) jobs.push({ kind: "index", run: () => pw.step() });
   let i = 0;
+  const lastMs: Record<string, number> = {};
+  /** The next job's expected time: the last of its kind's (0 before the first). */
+  const expectMs = () => (jobs[i] ? (lastMs[jobs[i].kind] ?? 0) : 0);
   const next = () => {
     const job = jobs[i++];
     if (!job) return false;
@@ -179,8 +209,15 @@ export function physicsBuild(R: Rapier, world: World, feet: [number, number, num
     const ms = performance.now() - a;
     workMs += ms;
     stageMs[job.kind] = (stageMs[job.kind] ?? 0) + ms;
+    lastMs[job.kind] = ms;
     if (ms > longestJobMs) longestJobMs = ms;
     return i < jobs.length;
+  };
+  /** Runs jobs until budgetMs has gone (at least one); false once nothing is left. */
+  const run = (budgetMs: number) => {
+    const end = performance.now() + budgetMs;
+    while (next()) if (performance.now() >= end) return true;
+    return false;
   };
   const done = (): Physics => {
     while (next());
@@ -217,7 +254,7 @@ export function physicsBuild(R: Rapier, world: World, feet: [number, number, num
       free: () => pw.free(),
     };
   };
-  return { next, done, jobs: jobs.length };
+  return { next, run, done, expectMs, jobs: jobs.length };
 }
 
 /** True for the tree's leaf clumps, which only the camera keeps out of. */

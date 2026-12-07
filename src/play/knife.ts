@@ -20,7 +20,7 @@
 import * as THREE from "three/webgpu";
 import type { Glow, Hole, Lip, Strokes } from "../engine/marks.ts";
 import type { Vec3 } from "../world/types.ts";
-import { GRID, PATCH, createFabric, sampleCurve, warmUp as warmFabric, type Fabric, type Shape, type V2 } from "./cloth.ts";
+import { GRID, PATCH, TEAR_S, createFabric, sampleCurve, warmUp as warmFabric, type Fabric, type Shape, type V2 } from "./cloth.ts";
 import type { Intent, StrokeEvent } from "./input.ts";
 import { SOLID_QUERY, type Physics } from "./physics.ts";
 
@@ -65,6 +65,8 @@ const KICK_S = 0.15;
 /** A rift heals by itself after this long, or with the figure this far away. */
 export const HEAL_AGE = 20;
 export const HEAL_DIST = 25;
+/** Seconds a rift stays open behind a crossing before it zips shut (PRD p.10). */
+export const BEHIND_S = 4;
 /** The aim's dab of light: centred this high above the feet, this wide and tall (metres),
  *  this strong. */
 const AIM_HEIGHT = 1.3;
@@ -93,7 +95,7 @@ const RESIDUE_MAX = 6;
 
 export type RiftKind = "window" | "door";
 
-type Frame = {
+export type Frame = {
   /** On the ground under the plane's centre. */
   o: Vec3;
   /** Right along the plane, and out of it toward the player (both horizontal, unit). */
@@ -104,6 +106,8 @@ type Frame = {
 };
 
 type Rift = {
+  /** The cut that made it (1, 2, ...). */
+  id: number;
   fabric: Fabric;
   frame: Frame;
   hole: Hole;
@@ -115,6 +119,11 @@ type Rift = {
   /** The patch's lower-left corner on the plane. */
   u0: number;
   v0: number;
+  /** The hole's points as last drawn: plane metres, xyz per point. */
+  outline: Float32Array;
+  count: number;
+  /** Seconds left open behind a crossing (Infinity: not behind one). */
+  behind: number;
 };
 
 /** Planted strips for the Phase 2 gate's judges (src/switches.ts): a cut that draws nothing,
@@ -149,6 +158,8 @@ export type KnifeDeps = {
   /** Pixels per 900 of frame height. */
   pxScale: () => number;
   plant?: KnifePlant;
+  /** False while the rift behind a crossing must stay open (the camera still beyond it). */
+  canStitch?: () => boolean;
 };
 
 const smooth = (a: number, b: number, x: number) => {
@@ -157,6 +168,38 @@ const smooth = (a: number, b: number, x: number) => {
 };
 
 export type Knife = ReturnType<typeof createKnife>;
+
+/** A rift as the portal sees it. */
+export type RiftView = {
+  id: number;
+  kind: RiftKind;
+  frame: Readonly<Frame>;
+  hole: Hole;
+  age: number;
+  healing: boolean;
+  /** Fully open (the tear has run its course). */
+  open: boolean;
+  /** The hole's points as last drawn (plane metres, xyz each), their count, and its triangles. */
+  outline: Float32Array;
+  count: number;
+  tris: Uint16Array;
+  /** Open behind a crossing, for `behind` more seconds (Infinity: not behind one). */
+  behind: number;
+};
+
+const view = (r: Rift): RiftView => ({
+  id: r.id,
+  kind: r.kind,
+  frame: r.frame,
+  hole: r.hole,
+  age: r.age,
+  healing: r.fabric.healing,
+  open: r.fabric.t >= TEAR_S,
+  outline: r.outline,
+  count: r.count,
+  tris: r.fabric.holeIndex,
+  behind: r.behind,
+});
 
 export function createKnife(d: KnifeDeps) {
   let drawnW = 0;
@@ -416,7 +459,7 @@ export function createKnife(d: KnifeDeps) {
     cuts++;
     const fabric = createFabric(shape, u0, v0, { seed: 0x9e37 + cuts * 7919, reduced: d.reduced });
     hole.setIndex(d.plant === "box" ? [0, 1, 2, 0, 2, 3] : fabric.holeIndex);
-    active = { fabric, frame: f, hole, kind, length, angle, age: 0, u0, v0 };
+    active = { id: cuts, fabric, frame: f, hole, kind, length, angle, age: 0, u0, v0, outline: new Float32Array(holeBuf.length), count: 0, behind: Infinity };
     last = { kind, length, angle };
     hitStop = HIT_STOP;
     scar = { f, pts: drawnPts && drawnPts.length > 1 ? drawnPts : [a, c, b] };
@@ -487,6 +530,8 @@ export function createKnife(d: KnifeDeps) {
     const f = r.fabric;
     const fr = r.frame;
     let n = f.hole(holeBuf);
+    r.outline.set(holeBuf.subarray(0, n * 3));
+    r.count = n;
     if (d.plant === "box") {
       for (let v = 0; v < 4; v++) {
         holeBuf[v * 3] = r.u0 + (v === 1 || v === 2 ? PATCH : 0);
@@ -659,7 +704,14 @@ export function createKnife(d: KnifeDeps) {
     if (active) {
       const dx = feet[0] - active.frame.o[0];
       const dz = feet[2] - active.frame.o[2];
-      if (active.age >= HEAL_AGE || dx * dx + dz * dz > HEAL_DIST * HEAL_DIST) {
+      // Behind a crossing it stays open BEHIND_S, and longer while the camera is still on
+      // its far side; otherwise it heals when left alone long enough or far enough away.
+      if (active.behind !== Infinity) active.behind = Math.max(0, active.behind - step);
+      const due =
+        active.behind !== Infinity
+          ? active.behind <= 0 && d.canStitch?.() !== false
+          : active.age >= HEAL_AGE || dx * dx + dz * dz > HEAL_DIST * HEAL_DIST;
+      if (due) {
         active.fabric.heal();
         if (healing) healing.hole.clear();
         healing = active;
@@ -711,7 +763,7 @@ export function createKnife(d: KnifeDeps) {
     const f0: Frame = { o: [0, -50, 0], u: [1, 0], n: [0, 1], d: REACH };
     const hole = { setVertices() {}, clear() {} } as unknown as Hole;
     return warmFabric((fabric, shape) => {
-      const r: Rift = { fabric, frame: f0, hole, kind: shape.kind, length: 1, angle: 0, age: 0, u0: -PATCH / 2, v0: -0.6 };
+      const r: Rift = { id: 0, fabric, frame: f0, hole, kind: shape.kind, length: 1, angle: 0, age: 0, u0: -PATCH / 2, v0: -0.6, outline: holeBuf, count: 0, behind: Infinity };
       d.strokes.begin();
       d.lip.begin();
       drawRift(r);
@@ -743,6 +795,13 @@ export function createKnife(d: KnifeDeps) {
       return lastMs;
     },
     toScreen,
+    /** The open rift, and the one healing (its hole still showing), for the portal. */
+    get open(): RiftView | null {
+      return active && view(active);
+    },
+    get closing(): RiftView | null {
+      return healing && view(healing);
+    },
     /** Listens for the knife's events (for Phase 4's sounds); returns a function that stops. */
     on(l: (e: KnifeEvent) => void) {
       listeners.push(l);
@@ -750,6 +809,24 @@ export function createKnife(d: KnifeDeps) {
         const i = listeners.indexOf(l);
         if (i >= 0) listeners.splice(i, 1);
       };
+    },
+    /**
+     * Carries the open rift through itself with the figure: its frame mapped into the world
+     * the figure is now in (map: a point there; yaw: azimuths add it) and turned to face
+     * the side the figure came out on, which mirrors it through its plane: the outline stays
+     * where it was, and the lip and the hole's depth come out toward the figure. It stays
+     * open BEHIND_S from now (a crossing back restarts it). Returns false if `id` isn't open.
+     */
+    carry(id: number, map: (p: Vec3) => Vec3, yaw: number) {
+      if (!active || active.id !== id) return false;
+      const f = active.frame;
+      const c = Math.cos(yaw);
+      const sn = Math.sin(yaw);
+      f.o = map(f.o);
+      f.u = [f.u[0] * c - f.u[1] * sn, f.u[0] * sn + f.u[1] * c];
+      f.n = [-(f.n[0] * c - f.n[1] * sn), -(f.n[0] * sn + f.n[1] * c)];
+      active.behind = BEHIND_S;
+      return true;
     },
     /** Heals the open rift now (the test hook). */
     heal() {

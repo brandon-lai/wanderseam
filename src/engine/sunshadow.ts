@@ -42,12 +42,20 @@ export function createSunShadow(renderer: THREE.WebGPURenderer, sunDir: THREE.Ve
   const Es = Em * 1.12;
   const reach = 220; // metres from the window toward the sun that casters may stand
 
-  const L = sunDir.clone().normalize();
   // Light frame: r is horizontal across the sun, a is horizontal toward the sun's
-  // azimuth, and up is the depth map's vertical, at right angles to L and r.
-  const r = new THREE.Vector3(L.z, 0, -L.x).normalize();
-  const a = new THREE.Vector3(L.x, 0, L.z).normalize();
-  const up = new THREE.Vector3().crossVectors(L, r).normalize();
+  // azimuth, and up is the depth map's vertical, at right angles to L and r. Each world
+  // has its own sun (setSun()).
+  const L = new THREE.Vector3();
+  const r = new THREE.Vector3();
+  const a = new THREE.Vector3();
+  const up = new THREE.Vector3();
+  const frame = (dir: THREE.Vector3) => {
+    L.copy(dir).normalize();
+    r.set(L.z, 0, -L.x).normalize();
+    a.set(L.x, 0, L.z).normalize();
+    up.crossVectors(L, r).normalize();
+  };
+  frame(sunDir);
   // A window of ±Em along r covers ±Em of the map. Along a, ±Em of ground spans
   // ±Em·sin(elevation) of the map, plus ±Δh·cos(elevation) for ground Δh above or below
   // the focus; Es = 1.12·Em leaves room for about ±10 m of relief at the default size.
@@ -174,6 +182,8 @@ export function createSunShadow(renderer: THREE.WebGPURenderer, sunDir: THREE.Ve
       const im = mesh as THREE.InstancedMesh;
       const t = new THREE.InstancedMesh(im.geometry, depthMaterial, im.count);
       t.instanceMatrix = im.instanceMatrix;
+      // Its bounds as made (props.ts), or the first shadow pass would work them out.
+      if (im.boundingSphere) t.boundingSphere = im.boundingSphere.clone();
       twin = t;
     } else twin = new THREE.Mesh(mesh.geometry, depthMaterial);
     twin.name = `${mesh.name}:caster`;
@@ -186,6 +196,14 @@ export function createSunShadow(renderer: THREE.WebGPURenderer, sunDir: THREE.Ve
   };
 
   const focusAt = new THREE.Vector3(Number.NaN, 0, 0);
+  /** Turn the light frame to another world's sun; the next focus() re-frames the camera. */
+  const setSun = (dir: THREE.Vector3) => {
+    frame(dir);
+    camera.up.copy(up);
+    u.r.value.set(r.x, r.z);
+    u.a.value.set(a.x, a.z);
+    focusAt.set(Number.NaN, 0, 0);
+  };
   /** Centre the window on a world point, snapped to texels. Returns true if it moved. */
   const focus = (p: THREE.Vector3) => {
     const sr = Math.round(p.dot(r) / texel) * texel;
@@ -230,6 +248,12 @@ export function createSunShadow(renderer: THREE.WebGPURenderer, sunDir: THREE.Ve
    * bench charged their overlap twice: 0.61 ms against 0.27 live.
    */
   const steps = (scene: THREE.Scene): [() => void, () => void] => [() => casters(scene), rebuildMask];
+  /** Builds the casters' shaders for the shadow map's pass (the caller shows them all). */
+  const compile = (scene: THREE.Scene) => {
+    renderer.setMRT(null);
+    renderer.setRenderTarget(rt);
+    return renderer.compileAsync(scene, camera);
+  };
 
-  return { ground, at, cast, focus, steps, camera, texel, extent: Em };
+  return { ground, at, cast, focus, setSun, steps, compile, camera, texel, extent: Em };
 }

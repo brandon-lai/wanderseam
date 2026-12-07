@@ -132,13 +132,17 @@ export function createHole(s: Shared, capacity: number, name: string) {
   m.colorNode = T.vec3(...RIFT);
   m.side = THREE.DoubleSide;
   m.fog = false;
-  // Flat: the brush leaves it alone.
-  if (s.painterly) m.mrtNode = T.mrt({ detail: T.float(1) });
+  // Flat: the brush leaves it alone. Where it shows the next world it marks the portal
+  // mask too (post.ts), and the next world's painting is drawn there instead.
+  const portal = T.uniform(0);
+  if (s.painterly) m.mrtNode = T.mrt({ detail: T.float(1), portal });
   const mesh = new THREE.Mesh(geo, m);
   mesh.frustumCulled = false;
   mesh.name = name;
   return {
     mesh,
+    /** Whether this hole shows the next world (1) or its flat colour (0). */
+    portal,
     /** A new cut's triangles (indices into the vertices set() writes). */
     setIndex(tris: ArrayLike<number>) {
       const n = Math.min(tris.length, capacity * 3);

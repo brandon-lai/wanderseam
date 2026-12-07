@@ -23,7 +23,8 @@ export type GrassDeps = {
   /** Sun visibility on the ground from the moving shadow map (sunshadow.ts). */
   sunGround?: (xz: N) => N;
   /** The tree's xz: grass is short in the shade under it, so the roots and the rucksack show. */
-  tree: [number, number];
+  /** A vec2 uniform, set to each world's tree before it draws. */
+  tree: N;
   /** Blue-noise thresholds (textures.blueNoise): which cells keep a tuft where the grass thins. */
   blue: THREE.Texture;
   /** The planted hole (?hole=x,z,r): no tufts inside it. */
@@ -92,7 +93,7 @@ export function createGrass(s: Shared, deps: GrassDeps) {
   const corner = T.attribute("position", "vec3").xy; // x in ±0.5, y in ±0.5
   const cy = corner.y.add(0.5);
   const width = cellSize.mul(1.55).mul(T.mix(0.8, 1.25, r2));
-  const underTree = T.smoothstep(2.5, 6.5, T.length(root2.sub(T.vec2(deps.tree[0], deps.tree[1]))));
+  const underTree = T.smoothstep(2.5, 6.5, T.length(root2.sub(deps.tree)));
   const verge = T.mix(0.4, 1, T.smoothstep(0.6, 2.4, pathD));
   const height = T.mix(0.42, 0.95, r5)
     .mul(T.float(1).add(ring.mul(0.12)))

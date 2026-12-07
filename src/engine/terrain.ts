@@ -21,10 +21,17 @@ import type { GroundShadow } from "./shadow";
 export const CLIP_LEVELS = 8;
 const HALF = 64; // quads either side of a level's centre
 
+/** One world's grids on the GPU (the near and far heights and normals, and the flora map). */
+export type MapTextures = { near: THREE.DataTexture; far: THREE.DataTexture; flora: THREE.DataTexture; dispose: () => void };
+
+/**
+ * The grids as the shared materials read them: texture slots, bound to each world's
+ * MapTextures before that world draws (bind()), so every world shares one compile.
+ */
 export type WorldMaps = {
-  near: THREE.DataTexture;
-  far: THREE.DataTexture;
-  flora: THREE.DataTexture;
+  near: N;
+  far: N;
+  flora: N;
   nearUv: (xz: N) => N;
   farUv: (xz: N) => N;
   floraUv: (xz: N) => N;
@@ -36,6 +43,7 @@ export type WorldMaps = {
   nearHeight: (xz: N) => N;
   /** Ground normal at xz, blended like the height. */
   normal: (xz: N) => N;
+  bind: (t: MapTextures) => void;
 };
 
 function dataTexture(data: Uint16Array | Uint8Array, n: number, type: THREE.TextureDataType, name: string) {
@@ -50,10 +58,26 @@ function dataTexture(data: Uint16Array | Uint8Array, n: number, type: THREE.Text
   return t;
 }
 
-export function createWorldMaps(world: World): WorldMaps {
+export function createMapTextures(world: World): MapTextures {
   const near = dataTexture(world.near.tex, NEAR.n, THREE.HalfFloatType, "near");
   const far = dataTexture(world.far.tex, FAR.n, THREE.HalfFloatType, "far");
   const flora = dataTexture(world.flora, FLORA.n, THREE.UnsignedByteType, "flora");
+  return {
+    near,
+    far,
+    flora,
+    dispose: () => {
+      near.dispose();
+      far.dispose();
+      flora.dispose();
+    },
+  };
+}
+
+export function createWorldMaps(first: MapTextures): WorldMaps {
+  const near = T.uniformTexture(first.near);
+  const far = T.uniformTexture(first.far);
+  const flora = T.uniformTexture(first.flora);
   // Vertex grids: a sample point is a texel centre.
   const nearUv = (xz: N) => xz.add(NEAR.half).div(NEAR.step).add(0.5).div(NEAR.n);
   const farUv = (xz: N) => xz.add(FAR.half).div(FAR.step).add(0.5).div(FAR.n);
@@ -73,7 +97,12 @@ export function createWorldMaps(world: World): WorldMaps {
     const y = T.sqrt(T.max(T.float(1).sub(T.dot(t, t)), 0.0001));
     return T.normalize(T.vec3(t.x, y, t.y));
   };
-  return { near, far, flora, nearUv, farUv, floraUv, farShare, height, nearHeight, normal };
+  const bind = (t: MapTextures) => {
+    near.value = t.near;
+    far.value = t.far;
+    flora.value = t.flora;
+  };
+  return { near, far, flora, nearUv, farUv, floraUv, farShare, height, nearHeight, normal, bind };
 }
 
 /**
@@ -117,7 +146,12 @@ export type TerrainDeps = {
   hole?: [number, number, number] | null;
 };
 
-export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: TerrainDeps) {
+/**
+ * The ground's shared half, built once for the session: the clipmap's vertex grids and the
+ * one material every world's ground draws with. A world's own numbers (its edge wobble) are
+ * uniforms set by bind() before that world draws; its grids are the maps' texture slots.
+ */
+export function createTerrainKit(maps: WorldMaps, s: Shared, deps: TerrainDeps) {
   const { recipe } = s;
   const c = (rgb: number[]) => T.vec3(rgb[0], rgb[1], rgb[2]);
 
@@ -160,13 +194,15 @@ export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: Te
 
   // Edge distance with the seed's wobble (world/edge.ts), per vertex: it changes over
   // hundreds of metres.
-  const w = world.edgeWobble;
+  const wobAmp = [T.uniform(new THREE.Vector4()), T.uniform(new THREE.Vector4())];
+  const wobPhase = [T.uniform(new THREE.Vector4()), T.uniform(new THREE.Vector4())];
+  const term = (u: N[], i: number) => u[i >> 2].element(i & 3);
   const x2 = p0.x.mul(p0.x);
   const z2 = p0.y.mul(p0.y);
   const sq = T.sqrt(T.sqrt(x2.mul(x2).add(z2.mul(z2))));
   const th = T.atan(p0.y, p0.x);
   let wob: N = T.float(0);
-  for (let i = 0; i < WOBBLE_TERMS; i++) wob = wob.add(T.sin(th.mul(WOBBLE_K0 + i).add(w.phase[i])).mul(w.amp[i]));
+  for (let i = 0; i < WOBBLE_TERMS; i++) wob = wob.add(T.sin(th.mul(WOBBLE_K0 + i).add(term(wobPhase, i))).mul(term(wobAmp, i)));
   const vEdge = T.varying(sq.add(wob.mul(T.smoothstep(0, 1, sq))));
 
   // ---- Surface ------------------------------------------------------------------------
@@ -329,6 +365,22 @@ export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: Te
     (material as THREE.MeshBasicNodeMaterial).colorNode = T.mix(bareCol, (material as THREE.MeshBasicNodeMaterial).colorNode, coverage);
   }
 
+  /** Sets the world's own numbers; call before each world draws. */
+  const bind = (world: World) => {
+    const { amp, phase } = world.edgeWobble;
+    for (let j = 0; j < 2; j++) {
+      wobAmp[j].value.fromArray(amp, j * 4);
+      wobPhase[j].value.fromArray(phase, j * 4);
+    }
+  };
+  return { material, whole, holes, camXZ, unpaint, bind, geometries, edge: vEdge };
+}
+
+export type TerrainKit = ReturnType<typeof createTerrainKit>;
+
+/** One world's ground: the clipmap's level meshes, drawn with the kit's material. */
+export function createTerrain(world: World, kit: TerrainKit) {
+  const { material, whole, holes, camXZ, unpaint } = kit;
   const group = new THREE.Group();
   group.name = "terrain";
   type Level = { whole?: THREE.Mesh; holes?: THREE.Mesh[] };
@@ -375,5 +427,5 @@ export function createTerrain(world: World, maps: WorldMaps, s: Shared, deps: Te
     }
   };
   update(new THREE.PerspectiveCamera());
-  return { mesh: group, material, update, edge: vEdge };
+  return { mesh: group, update };
 }

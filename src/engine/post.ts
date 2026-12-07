@@ -125,18 +125,31 @@ function orientation(ten: N) {
 
 export type PostDeps = { weave: THREE.Texture; strokes: THREE.Texture; noise: THREE.Texture };
 
-export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
+export type PostOpts = {
+  brush: number;
+  /** Another chain's MRT, for a chain drawing the same kind of scene (the portal's): the
+   *  render contexts three keys on it are then shared, and so are the render objects a world
+   *  makes while seen through a rift, which it draws with once crossed into. */
+  mrt?: ReturnType<typeof T.mrt>;
+};
+
+export function createPost(s: Shared, deps: PostDeps, opts: PostOpts) {
   const { recipe } = s;
-  // The scene draws two attachments: its colour, and a detail mask that the small things
-  // the brush must not smear (flowers, grass tips, the figure) write through their
-  // material's mrtNode. Everything else writes 0 through the pass-wide MRT below.
-  const sceneRT = target({ samples: 4, depth: true, count: 2 });
+  // The scene draws three attachments: its colour; a detail mask that the small things the
+  // brush must not smear (flowers, grass tips, the figure) write through their material's
+  // mrtNode; and the portal mask, 1 where an open rift's hole shows the next world (marks.ts,
+  // createHole). Everything else writes 0 through the pass-wide MRT below.
+  const sceneRT = target({ samples: 4, depth: true, count: 3 });
   sceneRT.textures[0].name = "output";
   const detailTexture = sceneRT.textures[1];
   detailTexture.name = "detail";
   detailTexture.type = THREE.UnsignedByteType;
   detailTexture.format = THREE.RedFormat;
-  const mrt = T.mrt({ output: T.output, detail: T.float(0) });
+  const portalMask = sceneRT.textures[2];
+  portalMask.name = "portal";
+  portalMask.type = THREE.UnsignedByteType;
+  portalMask.format = THREE.RedFormat;
+  const mrt = opts.mrt ?? T.mrt({ output: T.output, detail: T.float(0), portal: T.float(0) });
   const halfRT = target();
   const tensorRT = target();
   const blurRT = target();
@@ -159,7 +172,15 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     relief: T.uniform(1.2),
     /** Light direction for the relief, in uv space (v grows downward on screen). */
     lightUv: T.uniform(new THREE.Vector2(-0.7071, -0.7071)),
+    /** The test tint (hook only): multiplies this chain's colour before its grade, so a
+     *  tinted next world shows that each world keeps its own grade. */
+    tint: T.uniform(new THREE.Vector3(1, 1, 1)),
+    /** 1 while another chain's finished frame shows through this one's portal mask. */
+    portalOn: T.uniform(0),
   };
+  // The finished frame of the world through the rift (another chain's output), drawn where
+  // the portal mask is set. Its texture is set by setPortal().
+  const portalTex = T.texture(new THREE.Texture());
 
   // 0. Downsample into sqrt space. The sample sits on the corner shared by four scene
   // texels, so bilinear filtering returns their mean.
@@ -322,7 +343,7 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     const ridge = T.dot(T.vec2(hx, hy), u.lightUv.negate()).add(streak.mul(0.04));
     const shade = T.clamp(ridge.mul(u.relief).mul(b), -0.14, 0.14);
     col = T.max(col.mul(T.float(1).add(shade)), T.vec3(0));
-    col = col.mul(col); // back to linear
+    col = col.mul(col).mul(u.tint); // back to linear
     // Grade.
     const l = T.dot(col, T.vec3(0.2126, 0.7152, 0.0722));
     col = T.max(T.mix(T.vec3(l), col, g.saturation), T.vec3(0));
@@ -357,7 +378,11 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
     const thin = T.mix(0.55, 1.2, T.smoothstep(0.15, 0.75, lum(paint))).mul(T.float(1).sub(busy.mul(0.45)));
     const grain = T.mix(grainTex.g.sub(0.5).mul(0.05), grainTex.r.sub(0.5).mul(0.085).mul(tooth), b).mul(thin);
     const n = T.fract(T.sin(T.dot(T.floor(uv.mul(u.size)), T.vec2(12.9898, 78.233))).mul(43758.5453));
-    return T.vec4(col.mul(T.float(1).add(grain)).add(n.sub(0.5).div(255)), 1);
+    const here = col.mul(T.float(1).add(grain)).add(n.sub(0.5).div(255));
+    // Through an open rift, the next world's own finished painting: never blended with
+    // this one's grade, only covered at the hole's antialiased rim (the lip paints over it).
+    const mask = T.texture(portalMask).sample(uv).r.mul(u.portalOn);
+    return T.vec4(T.select(mask.greaterThan(0), T.mix(here, portalTex.sample(uv).rgb, mask), here), 1);
   })();
 
   const passes = {
@@ -423,6 +448,11 @@ export function createPost(s: Shared, deps: PostDeps, opts: { brush: number }) {
   const setOutput = (rt: THREE.RenderTarget | null) => {
     output = rt;
   };
+  /** Shows another chain's finished frame through the portal mask, or nothing (null). */
+  const setPortal = (tex: THREE.Texture | null) => {
+    if (tex) portalTex.value = tex;
+    u.portalOn.value = tex ? 1 : 0;
+  };
 
-  return { sceneRT, mrt, setSize, setBrush, setOutput, steps, uniforms: u };
+  return { sceneRT, mrt, setSize, setBrush, setOutput, setPortal, steps, uniforms: u };
 }
