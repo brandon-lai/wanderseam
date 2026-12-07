@@ -283,18 +283,36 @@ export async function buildWorldView(kit: Kit, world: World, recipe: Recipe, opt
     props.update(camera);
   };
   const dispose = () => {
+    // Each object's render objects (their bindings and uniform buffers) go with it: the
+    // kit's materials are never disposed, so only the object's own dispose event frees them.
+    const objects: THREE.Object3D[] = [];
+    scene.traverse((o) => void objects.push(o));
+    sky.scene.traverse((o) => void objects.push(o));
+    for (const o of objects) o.dispatchEvent({ type: "dispose" } as never);
     scene.traverse((o) => {
       const m = o as THREE.Mesh;
       // The kit's shared geometry (the clipmap's grids, the grass and flower patches and
       // the sky's dome) stays; the world's own goes.
       if (m.geometry && !kitGeometry(kit).has(m.geometry)) m.geometry.dispose();
     });
+    // An instanced mesh's instance attributes aren't its geometry's: freed on their own.
+    const own = new Set<THREE.BufferAttribute>();
+    for (const o of objects) {
+      const im = o as THREE.InstancedMesh;
+      if (!im.isInstancedMesh || kitGeometry(kit).has(im.geometry)) continue;
+      own.add(im.instanceMatrix);
+      if (im.instanceColor) own.add(im.instanceColor);
+    }
+    for (const a of own) (a as THREE.BufferAttribute & { dispose?: () => void }).dispose?.();
     sky.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.geometry && m.geometry !== kit.sky.domeGeo) m.geometry.dispose();
     });
     mapTex.dispose();
     baked.dispose();
+    // Nothing shared may be left holding the world through its parent.
+    scene.clear();
+    sky.scene.clear();
   };
   return {
     world,

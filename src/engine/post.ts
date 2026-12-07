@@ -175,8 +175,13 @@ export function createPost(s: Shared, deps: PostDeps, opts: PostOpts) {
     /** The test tint (hook only): multiplies this chain's colour before its grade, so a
      *  tinted next world shows that each world keeps its own grade. */
     tint: T.uniform(new THREE.Vector3(1, 1, 1)),
+    /** Planted (&cross=mirror): the far world's painting shown mirrored left to right. */
+    portalFlip: T.uniform(0),
     /** 1 while another chain's finished frame shows through this one's portal mask. */
     portalOn: T.uniform(0),
+    /** 1 while the whole view lies through the rift (the camera just in front of the
+     *  opening): the mask counts as set everywhere. */
+    portalAll: T.uniform(0),
   };
   // The finished frame of the world through the rift (another chain's output), drawn where
   // the portal mask is set. Its texture is set by setPortal().
@@ -381,8 +386,9 @@ export function createPost(s: Shared, deps: PostDeps, opts: PostOpts) {
     const here = col.mul(T.float(1).add(grain)).add(n.sub(0.5).div(255));
     // Through an open rift, the next world's own finished painting: never blended with
     // this one's grade, only covered at the hole's antialiased rim (the lip paints over it).
-    const mask = T.texture(portalMask).sample(uv).r.mul(u.portalOn);
-    return T.vec4(T.select(mask.greaterThan(0), T.mix(here, portalTex.sample(uv).rgb, mask), here), 1);
+    const mask = T.max(T.texture(portalMask).sample(uv).r, u.portalAll).mul(u.portalOn);
+    const puv = T.select(u.portalFlip.greaterThan(0), T.vec2(T.float(1).sub(uv.x), uv.y), uv);
+    return T.vec4(T.select(mask.greaterThan(0), T.mix(here, portalTex.sample(puv).rgb, mask), here), 1);
   })();
 
   const passes = {

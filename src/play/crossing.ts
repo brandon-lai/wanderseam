@@ -66,10 +66,16 @@ const FRAME_S = 1 / 60;
 const CHEST = 0.9;
 /** The near plane's half-width at the default field of view and the lip's width. */
 const EYE_MARGIN = 0.26;
+/** Planted (&cross=clip): how far inside the opening's edge the doorway shot's eye runs. */
+const CLIP_PLANT_IN = 0.05;
+/** Planted (&cross=slice): the figure's clip plane this far in front of the rift's. */
+const SLICE_PLANT = 0.1;
 /** How far in front of the plane the eye is held while it may not pass. */
 const EYE_HOLD = 0.3;
 /** The opening stops the follow's sweep this far in front of the plane, grown by PANE_GROW. */
 const PANE = 0.3;
+/** The doorway shot's eye is swept out from this far in front of the opening. */
+const DOOR_FROM = 0.05;
 const PANE_GROW = 1.0;
 /** The doorway shot: distance behind the figure before and after it is through, metres. */
 const SHOT_IN = 2.2;
@@ -218,8 +224,10 @@ export type CrossingDeps = {
   player: Player;
   camera: THREE.PerspectiveCamera;
   reduced: boolean;
-  /** A planted fault (&cross=early|late): the figure's swap a frame off its crossing. */
-  plant?: "early" | "late" | null;
+  /** A planted fault (&cross=): `early`/`late` the figure's swap a frame off its crossing,
+   *  `clip` the doorway shot's eye beside the opening's edge (through the torn paint),
+   *  `slice` the figure's clip plane 10 cm off the rift's. */
+  plant?: "early" | "late" | "clip" | "slice" | null;
   /** The camera's world. */
   cur: () => Place;
   /** The next world, once ready (null while it warms). */
@@ -544,8 +552,12 @@ export function createCrossing(d: CrossingDeps) {
         w = Math.min(outW, 1 - smooth(2.5, 4, p.s));
       }
       if (phase !== "none") {
-        const eye: Vec3 = [f.o[0] + f.u[0] * ax.au + f.n[0] * s, f.o[1] + ax.vEye, f.o[2] + f.u[1] * ax.au + f.n[1] * s];
-        shot = { eye, az, pitch: SHOT_PITCH, weight: w, through: figure === "there" || phase === "out" };
+        const au = ax.au + (d.plant === "clip" ? ax.half - CLIP_PLANT_IN : 0);
+        const eye: Vec3 = [f.o[0] + f.u[0] * au + f.n[0] * s, f.o[1] + ax.vEye, f.o[2] + f.u[1] * au + f.n[1] * s];
+        // Out from the opening (on the eye's side) to the eye: what's solid on the way brings it in.
+        const from: Vec3 | undefined =
+          s > DOOR_FROM ? [f.o[0] + f.u[0] * au + f.n[0] * DOOR_FROM, eye[1], f.o[2] + f.u[1] * au + f.n[1] * DOOR_FROM] : undefined;
+        shot = { eye, az, pitch: SHOT_PITCH, weight: w, through: figure === "there" || phase === "out", from };
       }
     }
     // A window: lean in to look through it.
@@ -625,7 +637,7 @@ export function createCrossing(d: CrossingDeps) {
     const a = p0.a + (p1.a - p0.a) * Math.min(1, k);
     const v = p0.v + (p1.v - p0.v) * Math.min(1, k);
     if (a < b.u0 - 0.4 || a > b.u1 + 0.4 || v < b.v0 - 0.4 || v > b.v1 + 0.4) return;
-    if (p1.s < 0 && figure === "there" && t.r.id === knife.open?.id && insideLoop(t.r.loop, t.r.loopN, a, v, EYE_MARGIN)) return;
+    if (figure === "there" && t.r.id === knife.open?.id && insideLoop(t.r.loop, t.r.loopN, a, v, d.plant === "clip" ? 0 : EYE_MARGIN)) return;
     const hold = Math.min(p0.s, EYE_HOLD);
     if (p1.s >= hold) return;
     const f = t.r.frame;
@@ -644,7 +656,7 @@ export function createCrossing(d: CrossingDeps) {
         const t = p0.s / (p0.s - p1.s);
         const a = p0.a + (p1.a - p0.a) * t;
         const v = p0.v + (p1.v - p0.v) * t;
-        if (insideLoop(ol.r.loop, ol.r.loopN, a, v, EYE_MARGIN * 0.5)) crossCamera(ol.link);
+        if (insideLoop(ol.r.loop, ol.r.loopN, a, v, d.plant === "clip" ? 0 : EYE_MARGIN * 0.5)) crossCamera(ol.link);
       }
     } else if (figure === "there" && figLink && !links.has(figLink.rift)) {
       // Its rift is gone (healed by the test hook): the camera can only follow.
@@ -683,7 +695,8 @@ export function createCrossing(d: CrossingDeps) {
     const t = through();
     if (!threading || !t) return out.set(0, 0, 0, 1);
     const f = t.r.frame;
-    return out.set(f.n[0], 0, f.n[1], -(f.n[0] * f.o[0] + f.n[1] * f.o[2]));
+    const off = d.plant === "slice" ? SLICE_PLANT : 0;
+    return out.set(f.n[0], 0, f.n[1], -(f.n[0] * f.o[0] + f.n[1] * f.o[2]) - off);
   };
 
   return {

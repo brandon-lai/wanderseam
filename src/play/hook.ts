@@ -9,6 +9,7 @@ import type { Knife, KnifeEvent } from "./knife.ts";
 import { SOLID_QUERY, type Physics } from "./physics.ts";
 import type { Player } from "./player.ts";
 import type { Rig } from "./rig.ts";
+import type { CapIn, CapOut } from "./capture-worker.ts";
 
 // window.__ws.play: the test hook. It plays the game the way a player does, through the
 // same listeners and the same gamepad poller (src/play/input.ts), and reads back what
@@ -52,7 +53,20 @@ export type HookDeps = {
   /** What the frame showed of rifts and worlds, for the Phase 3 checks. */
   rifts?: () => RiftFrame;
   hidden?: () => boolean;
+  /** Leaning into a window (the stuck check lets the pane's stop be). */
+  leaning?: () => boolean;
+  /** More columns for the recording (the game's crossing state), after the hook's own. */
+  extra?: { columns: string[]; row: () => number[] };
 };
+
+/** A drawn frame kept for the frame captures: a small copy for the diffs, and a larger one
+ *  when it is a strip frame (tag). */
+const CAP_W = 360;
+const CAP_H = 225;
+const SNAP_W = 720;
+const SNAP_H = 450;
+/** Frames after the camera's swap that the "after" strip frame is. */
+const AFTER_FRAMES = 18;
 
 export type WalkOptions = {
   /** Run (the pad's left-stick click) while more than `walkLast` metres from the goal. */
@@ -137,6 +151,77 @@ export function createHook(d: HookDeps) {
   const all = { frameMs: [] as number[], simMs: [] as number[] };
   const recordT0 = { at: 0 };
   let checks: Checks | null = null;
+  const extraCols = d.extra?.columns ?? [];
+  const swapCol = { f: extraCols.indexOf("swapsF"), c: extraCols.indexOf("swapsC") };
+
+  // Frame captures: each drawn frame copied (on the GPU, at once, in the frame's own task, so
+  // it is the frame as drawn) and read back later, while the page idles.
+  let capOn = false;
+  let frameN = 0;
+  const diffs: number[][] = [];
+  const snaps: { tag: string; t: number; url: string }[] = [];
+  const wantTags: string[] = [];
+  let lastSwaps = { f: -1, c: -1 };
+  let afterIn = -1;
+  let dropped = 0;
+  let pending = 0;
+  let capWorker: Worker | null = null;
+  // The copies go to the worker in frame order (each waits for the one before).
+  let sendChain: Promise<void> = Promise.resolve();
+  const worker = () => {
+    if (!capWorker) {
+      capWorker = new Worker(new URL("./capture-worker.ts", import.meta.url), { type: "module" });
+      capWorker.onmessage = (e: MessageEvent<CapOut>) => {
+        pending--;
+        if (e.data.diff) diffs.push(e.data.diff);
+        if (e.data.snap) snaps.push(e.data.snap);
+      };
+    }
+    return capWorker;
+  };
+  const capture = (now: number, extra: number[] | null) => {
+    frameN++;
+    if (!capOn) return;
+    const tags = wantTags.splice(0);
+    if (extra && swapCol.f >= 0) {
+      const f = extra[swapCol.f];
+      const c = extra[swapCol.c];
+      if (lastSwaps.f >= 0 && f > lastSwaps.f) tags.push("figure");
+      if (lastSwaps.c >= 0 && c > lastSwaps.c) {
+        tags.push("camera");
+        afterIn = AFTER_FRAMES;
+      }
+      lastSwaps = { f, c };
+    }
+    if (afterIn >= 0 && afterIn-- === 0) tags.push("after");
+    // Never more than about 15 s behind: past that, copies are skipped (their diffs lost, counted).
+    if (pending > 900 && !tags.length) {
+      dropped++;
+      return;
+    }
+    const canvas = d.canvas;
+    const msg = {
+      n: frameN,
+      t: Math.round((performance.timeOrigin + now) * 10) / 10,
+      hidden: d.hidden?.() || canvas.getAnimations().length > 0 ? 1 : 0,
+      tag: tags.length ? tags.join("+") : undefined,
+    };
+    // Copied on the GPU now, in the frame's own task (the frame as drawn); read back in the worker.
+    const small = createImageBitmap(canvas, { resizeWidth: CAP_W, resizeHeight: CAP_H, resizeQuality: "low" });
+    const big = tags.length ? createImageBitmap(canvas, { resizeWidth: SNAP_W, resizeHeight: SNAP_H, resizeQuality: "medium" }) : null;
+    pending++;
+    const w = worker();
+    sendChain = sendChain
+      .then(async () => {
+        const sm = await small;
+        const bg = big ? await big : undefined;
+        w.postMessage({ ...msg, small: sm, big: bg } satisfies CapIn, bg ? [sm, bg] : [sm]);
+      })
+      .catch(() => {
+        pending--;
+        dropped++;
+      });
+  };
 
   const need = () => {
     const p = d.play();
@@ -566,6 +651,8 @@ export function createHook(d: HookDeps) {
    *  row for the recording, and the frame checks. */
   const onFrame = (now: number, frameMs: number, simMs: number) => {
     const share = checks?.frame() ?? NaN;
+    const extra = d.extra && (recording || capOn) ? d.extra.row() : null;
+    capture(now, extra);
     if (!recording) return;
     if (Number.isFinite(frameMs)) all.frameMs.push(frameMs);
     all.simMs.push(simMs);
@@ -592,6 +679,7 @@ export function createHook(d: HookDeps) {
       r3(d.knife?.ms ?? 0),
       d.knife?.state().marks ?? 0,
       d.knife?.holding ? 1 : 0,
+      ...(extra ?? []).map(r3),
     ]);
   };
 
@@ -670,6 +758,7 @@ export function createHook(d: HookDeps) {
         shareBand: [0.085, 0.115],
         rifts: d.rifts,
         hidden: d.hidden,
+        leaning: d.leaning,
       });
     },
     api: {
@@ -772,7 +861,34 @@ export function createHook(d: HookDeps) {
           recording = false;
           return frameStats();
         },
-        columns: ["t", "frameMs", "simMs", "steps", "pitchDeg", "fovDeg", "share", "eyeX", "eyeY", "eyeZ", "feetX", "feetY", "feetZ", "speed", "mode", "seated", "knifeMs", "marks", "hitStop"],
+        columns: ["t", "frameMs", "simMs", "steps", "pitchDeg", "fovDeg", "share", "eyeX", "eyeY", "eyeZ", "feetX", "feetY", "feetZ", "speed", "mode", "seated", "knifeMs", "marks", "hitStop", ...extraCols],
+      },
+      /** Frame captures: every drawn frame copied as drawn (360×225) for the frame-to-frame
+       *  diffs, and strip frames (720×450 JPEG) at the swaps (tags "figure", "camera", and
+       *  "after", 18 frames after the camera's) and whenever snap(tag) asks for the next. */
+      frames: {
+        start() {
+          capOn = true;
+          const w = worker();
+          sendChain = sendChain.then(() => w.postMessage("reset"));
+          lastSwaps = { f: -1, c: -1 };
+        },
+        stop() {
+          capOn = false;
+        },
+        snap(tag: string) {
+          wantTags.push(tag);
+          d.invalidate();
+        },
+        /** What has been read back since the last take: diffs ([epoch ms, mean, p99, share
+         *  over 32 levels, hidden], each the change from the frame before, 0-255) and snaps. */
+        take: () => ({ diffs: diffs.splice(0), snaps: snaps.splice(0), pending, dropped }),
+        /** Waits until every captured frame is read back. */
+        async flush(ms = 20000) {
+          const end = performance.now() + ms;
+          while (pending > 0 && performance.now() < end) await new Promise((r) => setTimeout(r, 50));
+          return pending;
+        },
       },
       frameStats,
       checks: {

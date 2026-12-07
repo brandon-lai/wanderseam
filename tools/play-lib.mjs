@@ -143,6 +143,36 @@ export function videoWriter(file, { fps = 30, bitrate = "8M" } = {}) {
   };
 }
 
+/** What the Mac was doing, for a timing run's record: power (source, watts, battery), load,
+ *  and the five busiest processes. */
+export function power() {
+  const sh = (c) => {
+    try {
+      return execSync(c, { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+    } catch {
+      return null;
+    }
+  };
+  return {
+    at: new Date().toISOString(),
+    batt: sh("pmset -g batt")?.split("\n").pop() ?? null,
+    ac: sh("pmset -g ac")?.split("\n")[0] ?? null,
+    load: loadavg(),
+    top: sh("ps -Ao pcpu,comm -r")?.split("\n").slice(1, 6).map((l) => l.trim()) ?? null,
+  };
+}
+
+/** A stand-in for navigator.getGamepads (installed before the page loads; window.__padStub
+ *  holds its sticks and buttons), so the game reads it as it reads a real pad. */
+export const PAD_STUB = `(() => {
+  const st = { on: false, axes: [0, 0, 0, 0], buttons: new Array(17).fill(false) };
+  window.__padStub = st;
+  navigator.getGamepads = () => [st.on ? {
+    id: "stub (STANDARD GAMEPAD)", index: 0, connected: true, mapping: "standard", timestamp: performance.now(),
+    axes: st.axes.slice(), buttons: st.buttons.map((p) => ({ pressed: p, touched: p, value: p ? 1 : 0 })),
+  } : null];
+})();`;
+
 export function percentile(xs, q) {
   if (!xs.length) return NaN;
   const s = xs.slice().sort((a, b) => a - b);

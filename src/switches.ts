@@ -48,7 +48,8 @@ export type Switches = {
   reducedMotion: boolean;
 };
 
-export const CROSS_PLANTS = ["early", "late", "thread"] as const;
+/** Planted faults for the Phase 3 gate (&cross=), each one its measures must catch. */
+export const CROSS_PLANTS = ["early", "late", "thread", "clip", "freeze", "high", "sunk", "turn", "mirror", "half", "free", "blank", "slice"] as const;
 export type CrossPlant = (typeof CROSS_PLANTS)[number];
 
 export const DEFAULT_SEED = 20251204;

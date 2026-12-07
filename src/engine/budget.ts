@@ -19,7 +19,8 @@ export type FrameBudget = {
     frames: number;
     longestMs: number;
     workMs: number;
-    laps: [string, number, number][];
+    /** By lap: name, work ms, longest stretch ms, and ms from the start to the lap's end. */
+    laps: [string, number, number, number][];
     /** Every frame's stretch: its p95, and the five longest with the lap each ended in. */
     stretches: { n: number; p95: number; top: [string, number][] };
   };
@@ -28,12 +29,13 @@ export type FrameBudget = {
 export function frameBudget(ms: number): FrameBudget {
   let waiting: (() => void) | null = null;
   let startT = performance.now();
+  const t0 = startT;
   let lapWork = 0;
   let workMs = 0;
   let frames = 0;
   let longestMs = 0;
   let lapLongest = 0;
-  const laps: [string, number, number][] = [];
+  const laps: [string, number, number, number][] = [];
   const all: [number, number][] = [];
   const close = () => {
     const d = performance.now() - startT;
@@ -61,7 +63,7 @@ export function frameBudget(ms: number): FrameBudget {
     lap: (name) => {
       // A stretch that runs over a lap's end counts whole towards each lap's longest.
       const d = performance.now() - startT;
-      laps.push([name, lapWork + d, Math.max(lapLongest, d)]);
+      laps.push([name, lapWork + d, Math.max(lapLongest, d), performance.now() - t0]);
       lapWork = -d;
       lapLongest = 0;
     },

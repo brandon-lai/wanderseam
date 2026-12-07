@@ -140,12 +140,16 @@ export function createHole(s: Shared, capacity: number, name: string, webgpu = t
   // The rift's depth: where the camera comes within its near distance of the opening (a
   // crossing), the opening is held on the near plane instead of being cut by it, so the
   // other world still fills it and the camera never sees the flat plane's edge.
+  // Only while it shows a world: held there, an opening the camera stands just in front of
+  // and looks away from would reach round it and fill the view.
   const clip = T.cameraProjectionMatrix.mul(T.modelViewMatrix).mul(T.vec4(T.positionLocal, 1));
-  m.vertexNode = T.vec4(clip.x, clip.y, T.max(clip.z, clip.w.mul(webgpu ? 1e-4 : -1 + 1e-4)), clip.w);
+  m.vertexNode = T.vec4(clip.x, clip.y, T.select(portal.greaterThan(0.5), T.max(clip.z, clip.w.mul(webgpu ? 1e-4 : -1 + 1e-4)), clip.z), clip.w);
   // One-sided while it shows the other world: from behind, the rift is a hole in nothing,
-  // and the camera sees its own world (front: the side it was cut from).
+  // and the camera sees its own world (front: the side it was cut from). A rift onto a world
+  // that shows nothing this frame (seen from behind, or out of view) draws nothing (shut).
   const front = T.uniform(new THREE.Vector3(0, 0, 1));
-  m.maskNode = portal.lessThan(0.5).or(T.dot(T.cameraPosition.sub(T.positionWorld), front).greaterThanEqual(0));
+  const shut = T.uniform(0);
+  m.maskNode = shut.lessThan(0.5).and(portal.lessThan(0.5).or(T.dot(T.cameraPosition.sub(T.positionWorld), front).greaterThanEqual(0)));
   const mesh = new THREE.Mesh(geo, m);
   mesh.frustumCulled = false;
   mesh.name = name;
@@ -155,6 +159,8 @@ export function createHole(s: Shared, capacity: number, name: string, webgpu = t
     portal,
     /** The side it shows the other world to (unit, horizontal), while portal is 1. */
     front,
+    /** 1: draws nothing (a rift onto another world that shows nothing this frame). */
+    shut,
     /** A new cut's triangles (indices into the vertices set() writes). */
     setIndex(tris: ArrayLike<number>) {
       const n = Math.min(tris.length, capacity * 3);

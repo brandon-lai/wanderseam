@@ -154,7 +154,9 @@ export type RigDeps = {
  * `hold`: the player's look offset stays where it's put (leaning in at a window, looking
  * round what's through it) instead of easing home.
  */
-export type DoorShot = { eye: Vec3; az: number; pitch: number; weight: number; through: boolean; hold?: boolean };
+/** `from`: a point in the opening on the eye's side; the eye closes in toward it along the
+ *  line to anything solid on the way (a rock beside a doorway), so the shot never puts it in one. */
+export type DoorShot = { eye: Vec3; az: number; pitch: number; weight: number; through: boolean; hold?: boolean; from?: Vec3 };
 const DOOR_LOOK_YAW = 70 * DEG;
 const DOOR_LOOK_PITCH = 35 * DEG;
 const DOOR_EASE = 0.15;
@@ -222,6 +224,7 @@ export function createRig(d: RigDeps) {
   let doorYaw = 0;
   let doorPitch = 0;
   const doorEye = new THREE.Vector3();
+  const doorFrom = new THREE.Vector3();
   const doorQuat = new THREE.Quaternion();
   const doorEuler = new THREE.Euler(0, 0, 0, "YXZ");
   /** Where the doorway shot was when it jumped, and how far it has moved across since. */
@@ -718,7 +721,18 @@ export function createRig(d: RigDeps) {
       }
 
       if (doorW > 0 && door) {
+        // The eye leaves the swept line: the final check below must look at it again.
+        onSweep = false;
         doorEye.set(...door.eye);
+        if (door.from) {
+          doorFrom.set(...door.from);
+          const sw = sweep(doorFrom, doorEye);
+          if (sw.dist < sw.len)
+            doorEye
+              .sub(doorFrom)
+              .multiplyScalar(sw.dist / sw.len)
+              .add(doorFrom);
+        }
         // A camera looks down its −z: turned about y by −(az + π/2), it looks along azimuth az.
         doorEuler.set(door.pitch + doorPitch, -(door.az + doorYaw) - Math.PI / 2, 0, "YXZ");
         doorQuat.setFromEuler(doorEuler);

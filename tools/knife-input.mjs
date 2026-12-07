@@ -19,7 +19,7 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { gameUrl, gitSha, hook, loadavg, openBrowser, sleep, waitPlay } from "./play-lib.mjs";
+import { PAD_STUB, gameUrl, gitSha, hook, loadavg, openBrowser, sleep, waitPlay } from "./play-lib.mjs";
 
 const arg = (k, d) => {
   const a = process.argv.find((s) => s.startsWith(`--${k}=`));
@@ -37,14 +37,6 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 const W = 1280;
 const H_ = 800;
-const PAD_STUB = `(() => {
-  const st = { on: false, axes: [0, 0, 0, 0], buttons: new Array(17).fill(false) };
-  window.__padStub = st;
-  navigator.getGamepads = () => [st.on ? {
-    id: "stub (STANDARD GAMEPAD)", index: 0, connected: true, mapping: "standard", timestamp: performance.now(),
-    axes: st.axes.slice(), buttons: st.buttons.map((p) => ({ pressed: p, touched: p, value: p ? 1 : 0 })),
-  } : null];
-})();`;
 
 const b = await openBrowser();
 const report = { url: base, sha: gitSha(), seed, gl, startedAt: new Date().toISOString(), load: [loadavg()], modes: {} };

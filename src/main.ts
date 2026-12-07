@@ -19,7 +19,8 @@ import { createCharacter } from "./engine/character";
 import { skyCloudAtlas, worldCloudAtlas } from "./engine/sky";
 import { createPost } from "./engine/post";
 import { createPortalPass, type Through } from "./engine/through";
-import { createCrossing, type Crossing, type Place } from "./play/crossing";
+import { obliqueNear } from "./play/portal";
+import { createCrossing, doorPosts, insideLoop, type Crossing, type Place } from "./play/crossing";
 import { createGlow, createHole, createLip, createStrokes } from "./engine/marks";
 import { createKnife, type Knife, type RiftView } from "./play/knife";
 import type { RiftFrame } from "./play/riftchecks";
@@ -145,6 +146,9 @@ type PortalReport = {
   tint?: (rgb: [number, number, number]) => void;
   /** What shows through now: the rift, the far world, the map, the pass's CPU time. */
   state?: () => Record<string, unknown> | null;
+  /** The frame as drawn against the far world drawn natively from the same (true) virtual
+   *  camera, inside the portal mask; and the mask against the opening's outline on screen. */
+  compare?: () => Promise<Record<string, unknown> | null>;
 };
 /** Milliseconds of a frame the next world's warm-up may take, after the frame is drawn. */
 const WARM_MS = 1.5;
@@ -158,9 +162,9 @@ const drawCount = (o: THREE.Object3D, roles: Record<string, string>) => {
 /** three keys a plain mesh's shader by its uuid only while it draws more than one instance,
  *  so a compile or prime made while a role mesh draws 0 or 1 (WebGL2 flowers before their
  *  first cull) would not be the one its frames use: draw at least 2 while compiling and priming. */
-const liftCount = (o: THREE.Object3D, roles: Record<string, string>) => {
+const liftCount = (o: THREE.Object3D, roles: Record<string, string>, exact = false) => {
   const c = drawCount(o, roles);
-  if (c !== undefined && c < 2) (o as unknown as { count: number }).count = 2;
+  if (c !== undefined && (c < 2 || exact)) (o as unknown as { count: number }).count = 2;
 };
 
 type Bench = {
@@ -636,6 +640,7 @@ async function start(sw: Switches) {
           },
         })
       : null;
+  if (sw.crossPlant === "mirror" && post) post.uniforms.portalFlip.value = 1;
   ws.setBrush = (b: number) => {
     post?.setBrush(Math.max(0, Math.min(1, b)));
     far?.setBrush(Math.max(0, Math.min(1, b)));
@@ -697,6 +702,54 @@ async function start(sw: Switches) {
         plant: sw.knifePlant,
       })
     : null;
+  // Planted faults (&cross=) the gate's measures must catch; none is on by default.
+  const plant = sw.crossPlant;
+  /** Planted (high, sunk): the figure is shown off the ground until then (ms). */
+  let liftUntil = 0;
+  /** Planted (blank): the next frame is a flat colour. */
+  let blankNext = false;
+  /** Planted (free): the world freed at the camera's crossing, while its rift still shows. */
+  let plantFreed = -1;
+  /** Draw calls in the last drawn frame. */
+  let lastDraws = 0;
+  const extraV = new THREE.Vector3();
+  const extraRow = (): number[] => {
+    const st = crossing?.state();
+    const w = play?.player.walker.state;
+    const o = character.object;
+    o.getWorldPosition(extraV);
+    extraV.applyMatrix4(camera.matrixWorldInverse);
+    const camYaw = Math.atan2(-camera.matrixWorld.elements[10], -camera.matrixWorld.elements[8]);
+    const figYaw = Math.atan2(Math.cos(o.rotation.y), Math.sin(o.rotation.y));
+    let rel = ((figYaw - camYaw) * 180) / Math.PI;
+    rel -= Math.round(rel / 360) * 360;
+    // The figure's clip plane against the open rift's (the same plane while it threads).
+    let clipOff = NaN;
+    const c = character.clip.value;
+    const r = knife?.open;
+    if (r && (c.x !== 0 || c.z !== 0)) clipOff = c.x * r.frame.o[0] + c.y * r.frame.o[1] + c.z * r.frame.o[2] + c.w;
+    const sw3 = st?.swaps;
+    return [
+      cur.seed,
+      crossing?.figure === "there" ? 1 : 0,
+      sw3?.figure ?? 0,
+      sw3?.camera ?? 0,
+      sw3?.back ?? 0,
+      extraV.x,
+      extraV.y,
+      extraV.z,
+      rel,
+      w ? w.vy : NaN,
+      w?.grounded ? 1 : 0,
+      play ? play.player.heightShown : 0,
+      rig?.door ?? 0,
+      holes.some((h) => h.portal.value === 1) ? 1 : 0,
+      portalPass && through ? portalPass.ms : 0,
+      st?.s ?? NaN,
+      clipOff,
+      lastDraws,
+    ];
+  };
   const hook = createHook({
     canvas,
     camera,
@@ -714,6 +767,11 @@ async function start(sw: Switches) {
     stage: () => ws.stage,
     rifts: () => riftFrame(),
     hidden: () => cutHidden,
+    leaning: () => crossing?.peeking ?? false,
+    extra: {
+      columns: ["camSeed", "side", "swapsF", "swapsC", "swapsB", "figVX", "figVY", "figVZ", "figYawDeg", "vy", "grounded", "heightOff", "door", "portal", "portalMs", "riftS", "clipOff", "draws"],
+      row: () => extraRow(),
+    },
   });
 
   ws.play = hook.api;
@@ -749,16 +807,20 @@ async function start(sw: Switches) {
       cx.beforePlayer();
       player.update(pdt, intent);
       cx.afterPlayer(pdt);
-      player.apply();
-      if (cx.figure === "there") {
-        // Ahead of the camera through a rift: shown where it is seen, through the hole.
-        const p = cx.toCam(player.shown.root);
-        character.object.position.set(p[0], p[1], p[2]);
-        character.object.rotation.y = Math.PI / 2 - (player.shown.facing - cx.yaw);
-      }
+      const placeFigure = () => {
+        player.apply();
+        if (cx.figure === "there") {
+          // Ahead of the camera through a rift: shown where it is seen, through the hole.
+          const p = cx.toCam(player.shown.root);
+          character.object.position.set(p[0], p[1], p[2]);
+          character.object.rotation.y = Math.PI / 2 - (player.shown.facing - cx.yaw);
+        }
+        if (liftUntil > performance.now()) character.object.position.y += plant === "high" ? 0.15 : -0.15;
+      };
+      placeFigure();
       cx.door(pdt);
       cx.clip(character.clip.value);
-      const root = figureAt();
+      let root = figureAt();
       const facing = player.shown.facing - cx.yaw;
       const m = player.motion;
       // Moves under 0.1 mm don't count (Rapier works in 32-bit floats, so a walker standing
@@ -790,7 +852,15 @@ async function start(sw: Switches) {
       const sy = Math.sin(-cx.yaw);
       const vel: [number, number] = player.sitting ? [0, 0] : [wv[0] * cy - wv[1] * sy, wv[0] * sy + wv[1] * cy];
       const moved = rig.update(pdt, root, vel, intent.look, intent.zoom, camera.aspect);
+      const lagging = cx.figure === "there";
       cx.afterRig();
+      if (lagging && (cx.figure as string) === "here") {
+        // The camera followed through this frame: the figure is in its world now, and the
+        // clip plane is the rift behind's.
+        placeFigure();
+        cx.clip(character.clip.value);
+        root = figureAt();
+      }
       tidy();
       const posed = hook.applyPose();
       shadowFocus.set(root[0], root[1], root[2]);
@@ -878,12 +948,53 @@ async function start(sw: Switches) {
     ].forEach(([a, v], i) => viewPts[i].set(f.o[0] + f.u[0] * a, f.o[1] + v, f.o[2] + f.u[1] * a));
     viewPV.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     viewFrustum.setFromProjectionMatrix(viewPV, camera.coordinateSystem);
-    return viewFrustum.planes.every((pl) => viewPts.some((p) => pl.distanceToPoint(p) >= 0));
+    // The sides only: the hole draws at the near plane when it is nearer (its depth is
+    // clamped there), so an opening just inside the near distance still fills the view.
+    for (let i = 0; i < 4; i++) if (!viewPts.some((p) => viewFrustum.planes[i].distanceToPoint(p) >= 0)) return false;
+    return true;
   };
+  // Whether everything the camera sees lies through the rift: the camera just in front of
+  // the opening and each corner of its near plane beyond the rift's plane, its ray crossing
+  // the plane inside the opening. Then the hole, held on the near plane and partly behind the
+  // camera, can't mark the mask whole: the whole frame is the far world's.
+  const nearCorner = new THREE.Vector3();
+  const allThrough = (r: RiftView) => {
+    const f = r.frame;
+    const e = camera.position;
+    const s0 = (e.x - f.o[0]) * f.n[0] + (e.z - f.o[2]) * f.n[1];
+    if (s0 < 0 || s0 > camera.near) return false;
+    const hh = camera.near * Math.tan((camera.fov * Math.PI) / 360);
+    const hw = hh * camera.aspect;
+    for (const [x, y] of [
+      [-1, -1],
+      [1, -1],
+      [-1, 1],
+      [1, 1],
+    ]) {
+      nearCorner.set(x * hw, y * hh, -camera.near).applyMatrix4(camera.matrixWorld);
+      const s1 = (nearCorner.x - f.o[0]) * f.n[0] + (nearCorner.z - f.o[2]) * f.n[1];
+      if (s1 >= 0) return false;
+      const k = s0 / (s0 - s1);
+      const px = e.x + (nearCorner.x - e.x) * k - f.o[0];
+      const pz = e.z + (nearCorner.z - e.z) * k - f.o[2];
+      const v = e.y + (nearCorner.y - e.y) * k - f.o[1];
+      if (!insideLoop(r.loop, r.loopN, px * f.u[0] + pz * f.u[1], v, 0.02)) return false;
+    }
+    return true;
+  };
+  const turned = new THREE.Matrix4();
+  const turnBack = new THREE.Matrix4();
+  const turnRot = new THREE.Matrix4().makeRotationY((15 * Math.PI) / 180);
   const throughNow = (): Through | null => {
-    for (const h of holes) h.portal.value = 0;
+    for (const h of holes) {
+      h.portal.value = 0;
+      h.shut.value = 0;
+    }
+    if (post) post.uniforms.portalAll.value = 0;
     if (!crossing || !portalPass) return (through = null);
     crossing.keep();
+    // Rifts onto other worlds draw nothing unless they show it (below).
+    for (const r of [knife?.open, knife?.closing]) if (r && crossing.link(r.id)) r.hole.shut.value = 1;
     const t = crossing.through();
     if (!t || !riftInView(t.r)) return (through = null);
     const { r, link } = t;
@@ -896,11 +1007,21 @@ async function start(sw: Switches) {
     // The exit plane there, its normal into what draws: through the doorway is −n.
     through.point.set(f.o[0], f.o[1], f.o[2]).applyMatrix4(link.portal.M);
     through.normal.set(-f.n[0], 0, -f.n[1]).transformDirection(link.portal.M);
+    // Planted (free): the world freed while its rift still shows; (turn) the far world seen
+    // turned 15° about the exit's upright.
+    if (plant === "free" && link.there.seed === plantFreed) return (through = null);
+    if (plant === "turn") {
+      const p = through.point;
+      turned.makeTranslation(p.x, p.y, p.z).multiply(turnRot).multiply(turnBack.makeTranslation(-p.x, -p.y, -p.z)).multiply(link.portal.M);
+      through.portal = { ...link.portal, M: turned };
+    }
     // No oblique near plane: nothing in view lies beyond the rift's plane (the camera, just in
     // front of it, looks along or away from it), so nothing shows through.
     portalPass.place(camera, through);
     if (!portalPass.oblique) return (through = null);
     r.hole.portal.value = 1;
+    r.hole.shut.value = 0;
+    if (post) post.uniforms.portalAll.value = allThrough(r) ? 1 : 0;
     r.hole.front.value.set(f.n[0], 0, f.n[1]);
     return through;
   };
@@ -989,12 +1110,23 @@ async function start(sw: Switches) {
   if (post) steps.push(...post.steps(renderer));
   steps.splice(0, steps.length, ...labelSteps(steps, inspector));
   const renderFrame = () => {
+    const d0 = renderer.info.render.drawCalls;
+    if (blankNext) {
+      // Planted (blank): one frame of flat colour.
+      blankNext = false;
+      renderer.setRenderTarget(null);
+      renderer.setClearColor(0x8a9a7a, 1);
+      renderer.clear();
+      ws.frame++;
+      return;
+    }
     // The knife's kick nudges the camera for the picture only; the rig never sees it.
     const kick = knife?.kick;
     if (kick) camera.position.add(kick);
     updateFrame();
     for (const [, run] of steps) run();
     if (kick) camera.position.sub(kick);
+    lastDraws = renderer.info.render.drawCalls - d0;
     ws.frame++;
   };
 
@@ -1327,6 +1459,26 @@ async function start(sw: Switches) {
     return seed;
   };
   const places = new Map<number, Place>();
+  /** Planted (half): each world's pieces held back, with their layers. */
+  const halfHeld = new Map<number, [THREE.Object3D, number][]>();
+  /** What a world draws: its meshes on the camera's layer and their vertices. Set once it
+   *  is built, so a world that is ready must already draw all of it. */
+  const placeBuilt = (p: Place) => {
+    let meshes = 0;
+    let vertices = 0;
+    // The world's own: not the figure, the holes and the marks, which go with the camera.
+    const shared = new Set<THREE.Object3D>([character.object, ...holes.map((h) => h.mesh), glow.mesh, lip.mesh, strokes.mesh]);
+    const walk = (o: THREE.Object3D) => {
+      if (shared.has(o)) return;
+      if ((o as THREE.Mesh).isMesh && o.layers.isEnabled(0)) {
+        meshes++;
+        vertices += ((o as THREE.Mesh).geometry?.attributes?.position?.count as number | undefined) ?? 0;
+      }
+      for (const c of o.children) walk(c);
+    };
+    walk(p.view.scene);
+    return { meshes, vertices };
+  };
   /** When the camera arrived in the world it's in (the load's play, or its last crossing). */
   let arrivedAt = performance.now();
   /** What a world holds: its geometry (each buffer once) and its own maps, in bytes. Kit
@@ -1404,6 +1556,151 @@ async function start(sw: Switches) {
         : null,
   };
   ws.portal = portal;
+  /** A render target's pixels, top row first, as bytes (any channel count). */
+  const readTarget = async (rt: THREE.RenderTarget, w: number, h: number, index = 0) => {
+    const px = (await renderer.readRenderTargetPixelsAsync(rt, 0, 0, w, h, index)) as Uint8Array;
+    const row = px.length / h;
+    const out = new Uint8Array(px.length);
+    for (let y = 0; y < h; y++) out.set(px.subarray((isWebGPU ? y : h - 1 - y) * row, ((isWebGPU ? y : h - 1 - y) + 1) * row), y * row);
+    return { px: out, channels: row / w };
+  };
+  const compareCam = { m: new THREE.Matrix4(), scale: new THREE.Vector3(), focus: new THREE.Vector3() };
+  portal.compare = async () => {
+    if (!post || !portalPass || !crossing || !play) return null;
+    benching = true;
+    run();
+    const w = buffer.x;
+    const h = buffer.y;
+    const rt = new THREE.RenderTarget(w, h);
+    const saved = {
+      p: camera.position.clone(),
+      q: camera.quaternion.clone(),
+      proj: camera.projectionMatrix.clone(),
+      projInv: camera.projectionMatrixInverse.clone(),
+      focus: shadowFocus.clone(),
+      cur,
+    };
+    try {
+      post.setOutput(rt);
+      renderFrame();
+      const t = through;
+      const link = t ? crossing.link(t.rift) : null;
+      const r = t ? [knife?.open, knife?.closing].find((x) => x?.id === t.rift) : null;
+      if (!t || !link || !r) return { showing: false };
+      const shown = (await readTarget(rt, w, h)).px;
+      const mk = await readTarget(post.sceneRT, w, h, 2);
+      // The opening's outline on screen (pixels), from this frame's camera.
+      const outline: [number, number][] = [];
+      const f = r.frame;
+      const q = new THREE.Vector3();
+      for (let i = 0; i < r.loopN; i++) {
+        const a = r.loop[i * 2];
+        const v = r.loop[i * 2 + 1];
+        q.set(f.o[0] + f.u[0] * a, f.o[1] + v, f.o[2] + f.u[1] * a).project(camera);
+        outline.push([((q.x + 1) / 2) * w, ((1 - q.y) / 2) * h]);
+      }
+      // The far world natively, from the true virtual camera (the link's map, not whatever
+      // the portal pass used), with the same oblique near plane: what the camera will see.
+      compareCam.m.multiplyMatrices(link.portal.M, camera.matrixWorld);
+      compareCam.m.decompose(camera.position, camera.quaternion, compareCam.scale);
+      camera.updateMatrixWorld(true);
+      const point = new THREE.Vector3(f.o[0], f.o[1], f.o[2]).applyMatrix4(link.portal.M);
+      const normal = new THREE.Vector3(-f.n[0], 0, -f.n[1]).transformDirection(link.portal.M);
+      obliqueNear(camera, normal, point);
+      cur = link.there;
+      shadowFocus.applyMatrix4(link.portal.M);
+      updateFrame();
+      post.setPortal(null);
+      for (const [name, step] of steps) if (name !== "portal") step();
+      const direct = (await readTarget(rt, w, h)).px;
+      // Inside the mask, eroded by the brush's reach, the two must match.
+      const n = w * h;
+      const inMask = new Uint8Array(n);
+      for (let i = 0; i < n; i++) inMask[i] = mk.px[i * mk.channels] >= 250 ? 1 : 0;
+      const R = Math.max(2, Math.round(h / 150));
+      const er = new Uint8Array(n);
+      const tmp = new Uint8Array(n);
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          let ok = 1;
+          for (let k = -R; k <= R && ok; k++) {
+            const xx = x + k;
+            if (xx < 0 || xx >= w || !inMask[y * w + xx]) ok = 0;
+          }
+          tmp[y * w + x] = ok;
+        }
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          let ok = 1;
+          for (let k = -R; k <= R && ok; k++) {
+            const yy = y + k;
+            if (yy < 0 || yy >= h || !tmp[yy * w + x]) ok = 0;
+          }
+          er[y * w + x] = ok;
+        }
+      const diffs: number[] = [];
+      let sum = 0;
+      for (let i = 0; i < n; i++) {
+        if (!er[i]) continue;
+        const d = Math.max(Math.abs(shown[i * 4] - direct[i * 4]), Math.abs(shown[i * 4 + 1] - direct[i * 4 + 1]), Math.abs(shown[i * 4 + 2] - direct[i * 4 + 2]));
+        diffs.push(d);
+        sum += d;
+      }
+      diffs.sort((a, b) => a - b);
+      const pc = (p: number) => (diffs.length ? diffs[Math.min(diffs.length - 1, Math.round(p * (diffs.length - 1)))] : NaN);
+      // The mask against the outline: drawn into a canvas, a pixel's width of rim allowed.
+      const oc = new OffscreenCanvas(w, h);
+      const g = oc.getContext("2d", { willReadFrequently: true })!;
+      g.fillStyle = "#fff";
+      g.strokeStyle = "#fff";
+      g.lineWidth = 3;
+      g.beginPath();
+      outline.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.closePath();
+      g.fill();
+      g.stroke();
+      const poly = g.getImageData(0, 0, w, h).data;
+      let maskN = 0;
+      let outside = 0;
+      let polyN = 0;
+      let covered = 0;
+      for (let i = 0; i < n; i++) {
+        const m = mk.px[i * mk.channels] >= 128;
+        const pin = poly[i * 4] >= 128;
+        if (m) maskN++;
+        if (m && !pin) outside++;
+        if (pin) polyN++;
+        if (pin && m) covered++;
+      }
+      return {
+        showing: true,
+        rift: t.rift,
+        seed: t.seed,
+        size: [w, h],
+        erodePx: R,
+        pixels: diffs.length,
+        meanDiff: diffs.length ? sum / diffs.length : NaN,
+        p50: pc(0.5),
+        p95: pc(0.95),
+        p99: pc(0.99),
+        over24: diffs.length ? diffs.filter((d) => d > 24).length / diffs.length : NaN,
+        mask: { pixels: maskN, outline: polyN, outside: maskN ? outside / maskN : NaN, covered: polyN ? covered / polyN : NaN },
+      };
+    } finally {
+      cur = saved.cur;
+      camera.position.copy(saved.p);
+      camera.quaternion.copy(saved.q);
+      camera.projectionMatrix.copy(saved.proj);
+      camera.projectionMatrixInverse.copy(saved.projInv);
+      camera.updateMatrixWorld(true);
+      shadowFocus.copy(saved.focus);
+      post.setOutput(null);
+      rt.dispose();
+      benching = false;
+      invalidate();
+      run();
+    }
+  };
   // A check for the tests: reads the warmed world's maps back from the GPU and counts the
   // texels that differ from the worker's (uploadInBands sends them a band at a time).
   (ws as unknown as Record<string, unknown>).checkUploads = async () => {
@@ -1466,6 +1763,12 @@ async function start(sw: Switches) {
     view.update(cam);
     view.scene.updateMatrixWorld(true);
     view.scene.matrixWorldAutoUpdate = false;
+    // What a prime makes (pipelines, bindings, buffers) doesn't depend on how many pixels or
+    // instances it draws: a few of each, so its GPU time can't cost the frame on screen.
+    const rt = far!.sceneRT;
+    const scissor = [rt.scissor.clone(), rt.scissorTest] as const;
+    rt.scissor.set(0, 0, 4, 4);
+    rt.scissorTest = true;
     for (let i = 0; i < meshes.length;) {
       await b.slice();
       const part = meshes.slice(i, i + batch);
@@ -1477,7 +1780,7 @@ async function start(sw: Switches) {
           saved.push([o, o.visible, o.frustumCulled, drawCount(o, kit.uuids)]);
           o.visible = true;
           o.frustumCulled = false;
-          liftCount(o, kit.uuids);
+          liftCount(o, kit.uuids, true);
         }
       }
       const t = performance.now();
@@ -1515,6 +1818,8 @@ async function start(sw: Switches) {
       renderer.setMRT(null);
       b.lap("prime:sky");
     }
+    rt.scissor.copy(scissor[0]);
+    rt.scissorTest = scissor[1];
     renderer.setRenderTarget(null);
     invalidate();
   };
@@ -1588,6 +1893,16 @@ async function start(sw: Switches) {
     const r = b.finish();
     warming = null;
     const place: Place = { seed, world: w, view, physics, readyMs: performance.now() - t0 };
+    if (plant === "half") {
+      // Planted: ready with every other piece of its scene held back (shown once crossed into).
+      const held: [THREE.Object3D, number][] = [];
+      let k = 0;
+      view.scene.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh && o.layers.isEnabled(0) && k++ % 2 === 0) held.push([o, o.layers.mask]);
+      });
+      for (const [o] of held) o.layers.set(29);
+      halfHeld.set(seed, held);
+    }
     places.set(seed, place);
     nextPlace = place;
     invalidate();
@@ -1598,11 +1913,12 @@ async function start(sw: Switches) {
       genMs: made.ms,
       partsMs: made.parts.ms,
       genWallMs,
+      readMs: made.readMs,
       frames: r.frames,
       longestSliceMs: r.longestMs,
       stretches: r.stretches,
       mainMs: r.workMs,
-      laps: Object.fromEntries(r.laps.map(([k, v, l]) => [k, { ms: Math.round(v * 100) / 100, longestMs: Math.round(l * 100) / 100 }])),
+      laps: Object.fromEntries(r.laps.map(([k, v, l, at]) => [k, { ms: Math.round(v * 100) / 100, longestMs: Math.round(l * 100) / 100, endMs: Math.round(at) }])),
       physics: { buildMs: physics.buildMs, longestJobMs: physics.longestJobMs, stageMs: physics.stageMs },
       primeSlow,
       builds: warmBuilds,
@@ -1663,6 +1979,9 @@ async function start(sw: Switches) {
     for (const [seed, p] of places) {
       if (keep.has(seed)) continue;
       places.delete(seed);
+      // The shared objects (figure, rift marks) drawn in its scenes have render objects tied
+      // to those scenes' lights: let them go with it, or they hold the whole world.
+      for (const sc of [p.view.scene, p.view.sky.scene]) renderer.lighting.getNode(sc).dispose();
       p.view.dispose();
       p.physics.free();
       void client.drop(seed).catch(() => {});
@@ -1675,13 +1994,21 @@ async function start(sw: Switches) {
     player,
     camera,
     reduced: sw.reducedMotion,
-    plant: sw.crossPlant === "early" || sw.crossPlant === "late" ? sw.crossPlant : null,
+    plant: plant === "early" || plant === "late" || plant === "clip" || plant === "slice" ? plant : null,
     cur: () => cur,
     next: () => nextPlace,
     onFigure: (to, from, back, rift, map) => {
       hook.carried(map);
       const w = player.walker.state;
       event("cross", { who: "figure", from: from.seed, to: to.seed, back, feet: [...w.feet], facing: w.facing, rift });
+      if (!back) {
+        if (plant === "freeze") {
+          const t = performance.now();
+          while (performance.now() - t < 100);
+        }
+        if (plant === "blank") blankNext = true;
+        if (plant === "high" || plant === "sunk") liftUntil = performance.now() + 1000;
+      }
       // Into the next world: the one after it starts warming.
       if (!back && to === nextPlace) {
         nextPlace = null;
@@ -1701,12 +2028,47 @@ async function start(sw: Switches) {
       canvas.setAttribute("aria-label", describeWorld(cur.world));
       arrivedAt = performance.now();
       event("cross", { who: "camera", from: from.seed, to: to.seed, eye: camera.position.toArray(), afterFigureMs: performance.timeOrigin + performance.now() - (crossReport.state().at.figure ?? NaN) });
+      if (plant === "free") {
+        plantFreed = from.seed;
+        event("free", { seed: from.seed, planted: true });
+      }
+      // Planted (half): the pieces held back at ready arrive now, in view.
+      const held = halfHeld.get(to.seed);
+      if (held) {
+        halfHeld.delete(to.seed);
+        setTimeout(() => {
+          for (const [o, mask] of held) o.layers.mask = mask;
+          invalidate();
+        }, 1500);
+      }
       invalidate();
     },
     onPeek: (there, at, rift) => event("peek", { seed: cur.seed, there: there.seed, at, rift }),
   });
   const crossReport = crossing;
   (ws as unknown as Record<string, unknown>).crossing = () => crossReport.state();
+  // The open rift as the walker meets it (for a tool that finds the figure stopped in a doorway):
+  // its frame and outline, the door posts, the ground across it and the figure's feet.
+  (ws as unknown as Record<string, unknown>).riftDebug = () => {
+    const r = knife?.open ?? knife?.closing ?? null;
+    if (!r) return null;
+    const f = r.frame;
+    const ground: [number, number][] = [];
+    for (let u = -1.5; u <= 1.51; u += 0.25) ground.push([u, cur.view.ground.height(f.o[0] + f.u[0] * u, f.o[2] + f.u[1] * u) - f.o[1]]);
+    const feet = figureAt();
+    const rel = [feet[0] - f.o[0], feet[1] - f.o[1], feet[2] - f.o[2]];
+    return {
+      id: r.id,
+      kind: r.kind,
+      open: r.open,
+      healing: r.healing,
+      frame: { o: [...f.o], u: [...f.u], n: [...f.n] },
+      loop: Array.from(r.loop.subarray(0, r.loopN * 2)),
+      posts: r.kind === "door" ? doorPosts(r) : [],
+      ground,
+      feet: { u: rel[0] * f.u[0] + rel[2] * f.u[1], v: rel[1], s: rel[0] * f.n[0] + rel[2] * f.n[1] },
+    };
+  };
   (ws as unknown as Record<string, unknown>).worlds = () =>
     [...places.values()].map((p) => ({
       seed: p.seed,
@@ -1714,13 +2076,50 @@ async function start(sw: Switches) {
       ready: true,
       readyMs: p.readyMs,
       memory: placeBytes(p),
+      built: placeBuilt(p),
     }));
   // The page's memory: the JS heap (Chrome) and what the renderer holds.
-  (ws as unknown as Record<string, unknown>).memory = () => ({
-    jsHeap: (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null,
-    renderer: { ...renderer.info.memory },
-    worlds: places.size,
-  });
+  (ws as unknown as Record<string, unknown>).memory = () => {
+    const pl = (renderer as unknown as { _pipelines?: { caches: Map<unknown, unknown>; programs: { vertex: Map<unknown, unknown>; fragment: Map<unknown, unknown> } } })._pipelines;
+    return {
+      jsHeap: (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null,
+      renderer: { ...renderer.info.memory },
+      pipelines: pl ? pl.caches.size : null,
+      programs: pl ? pl.programs.vertex.size + pl.programs.fragment.size : null,
+      drawCalls: lastDraws,
+      worlds: places.size,
+      // The live worlds' own geometries and meshes (each once): what the renderer's counts
+      // should come back to, crossing after crossing.
+      ...(() => {
+        const geos = new Set<THREE.BufferGeometry>();
+        let meshes = 0;
+        for (const p of places.values())
+          for (const sc of [p.view.scene, p.view.sky.scene])
+            sc.traverse((o) => {
+              const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+              if (!g) return;
+              meshes++;
+              geos.add(g);
+            });
+        // Render objects whose object is in no live world's scenes: should be none but the
+        // shared ones (figure, marks, post quads), the same number every crossing.
+        const live = new Set<THREE.Object3D>();
+        for (const p of places.values()) for (const sc of [p.view.scene, p.view.sky.scene]) live.add(sc);
+        const ros = (renderer as unknown as { _objects?: { _renderObjects?: Set<{ object: THREE.Object3D }> } })._objects?._renderObjects;
+        const orphans: Record<string, number> = {};
+        let orphanCount = 0;
+        for (const ro of ros ?? []) {
+          let r = ro.object;
+          while (r.parent) r = r.parent;
+          if (live.has(r)) continue;
+          orphanCount++;
+          const k = `${ro.object.type}:${ro.object.name || "-"}:${r === ro.object ? "loose" : r.type + ":" + (r.name || "-")}`;
+          orphans[k] = (orphans[k] ?? 0) + 1;
+        }
+        return { worldGeometries: geos.size, worldMeshes: meshes, renderObjects: ros?.size ?? null, orphanCount, orphans };
+      })(),
+    };
+  };
   play = {
     player,
     // The camera's world's: the hook's checks and probes are about what the camera meets.

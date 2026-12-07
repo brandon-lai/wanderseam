@@ -60,6 +60,8 @@ export type CheckDeps = {
   rifts?: () => RiftFrame;
   /** Under reduced motion, the painting is dipped to bare canvas for a cut (nothing shows). */
   hidden?: () => boolean;
+  /** Leaning into a window: walking into its pane stops the figure on purpose (not stuck). */
+  leaning?: () => boolean;
 };
 
 export type Failure = { check: CheckName; t: number; detail: Record<string, unknown> };
@@ -162,7 +164,7 @@ export function createChecks(d: CheckDeps) {
     fz[i] = z;
     path[i] = prev >= 0 ? path[prev] + Math.hypot(x - fx[prev], z - fz[prev]) : 0;
     flags[i] =
-      (!sitting && Math.hypot(intent.move[0], intent.move[1]) > 0.3 ? HELD : 0) |
+      (!sitting && !d.leaning?.() && Math.hypot(intent.move[0], intent.move[1]) > 0.3 ? HELD : 0) |
       (w.sinceHop < HOP_TAINT_S ? HOPPED : 0) |
       (sitting ? SEATED : 0) |
       (teleported ? MOVED_BY_HAND : 0) |

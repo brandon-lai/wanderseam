@@ -22,7 +22,12 @@ export function createWorldClient() {
   });
   const pending = new Map<number, Pending>();
   let next = 1;
+  let readMs = 0;
   worker.onmessage = (ev: MessageEvent<WorkerReply>) => {
+    // Reading data is where the main thread unpacks the reply (Chrome does it lazily).
+    const t0 = performance.now();
+    void ev.data;
+    readMs = performance.now() - t0;
     const p = pending.get(ev.data.id);
     if (!p) return;
     pending.delete(ev.data.id);
@@ -54,11 +59,11 @@ export function createWorldClient() {
     },
     /** Builds the world for a seed, and its tree's and props' geometry. ms is the worker's time
      *  for the generation alone; parts.ms for the geometry. */
-    async generate(s: number, recipe?: string): Promise<{ world: World; ms: number; parts: WorldParts }> {
+    async generate(s: number, recipe?: string): Promise<{ world: World; ms: number; parts: WorldParts; readMs: number }> {
       const r = await ask({ type: "gen", seed: s, recipe });
       if (!worlds++) use(s);
       if (!("world" in r)) throw new Error("bad reply");
-      return { world: r.world, ms: r.ms, parts: r.parts };
+      return { world: r.world, ms: r.ms, parts: r.parts, readMs };
     },
     async views(): Promise<CamPose[]> {
       const r = await ask({ type: "views", seed });

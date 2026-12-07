@@ -364,6 +364,10 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
     get idle() {
       return idle;
     },
+    /** The crossing's height step still shown (metres; eases to 0 over HEIGHT_EASE). */
+    get heightShown() {
+      return heightT < HEIGHT_EASE ? heightOff * (1 - smoother(heightT / HEIGHT_EASE)) : 0;
+    },
     get steps() {
       return steps;
     },
