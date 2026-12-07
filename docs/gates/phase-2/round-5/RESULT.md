@@ -17,8 +17,9 @@ the [pre-registration](../../phase-2-round-5-preregistration.md), commit cd6f3f5
   round.
 
 Round 5 passes: it is valid, no real cut was flagged by a majority of judges, and every
-automated check passed. The pre-registration still requires the speed walks and Brandon's
-play before merging.
+automated check passed. Then, as the pre-registration says, came the speed walks (below),
+and Brandon played the gate build, at least twenty cuts in a row, and said cutting feels
+good (below).
 
 ## Validity
 
@@ -121,3 +122,15 @@ Chrome was running. Each walk's summary and the power log are in `speed/`.
 0.2 ms at p99 while cutting. Changing the build now would mean judging a build that
 doesn't ship, so Phase 3 begins by making room in the simulation before the portals add
 to it.
+
+## Brandon's play
+
+Brandon played the gate build, at least twenty cuts in a row, and answered at 8:40 pm EST
+on 6 Dec 2026. He played a byte-for-byte copy of this round's `dist` (bundle
+`main-t-nRBkVk.js`, same hash) that Boss served on port 5392 from outside the repo, because
+the session's own preview had stopped. Asked whether cutting still feels good after twenty
+cuts, he said, in his words:
+
+> Yes, it feels good
+
+That is a pass.

@@ -5,7 +5,7 @@ colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
 **Live:** https://wanderseam.vercel.app ([production check](#production-check)) ·
 **Repo:** https://github.com/brandon-lai/wanderseam
 
-## Verdict: PASS at round 4; round 5, on the cut with no visible threads, passed the judges and checks, with speed walks and Brandon's play to come
+## Verdict: PASS at round 4, and with the threads hidden, PASS at round 5
 
 - **Round 1 failed.** 16 real cuts were flagged by a majority of judges (6, 6 and 4 on the
   three seeds). The round was valid, with all 12 planted cuts caught, and every automated
@@ -63,7 +63,9 @@ colour." **Gate:** "Cutting still feels good after 20 cuts in a row."
   image limit, so the first substitute took its place. Every automated check passed on
   the five 20-cut sessions, with the knife's slowest frame at 2.8 ms (reduced motion).
   The real-input cuts landed 80 of 80 on both WebGPU and WebGL2, and seats had 0
-  mismatches in 1,134 tries. [round-5/RESULT.md](phase-2/round-5/RESULT.md)
+  mismatches in 1,134 tries. Brandon then played at least twenty cuts in a row and said
+  "Yes, it feels good".
+  [round-5/RESULT.md](phase-2/round-5/RESULT.md)
 - **The design was fixed before any gate run:**
   [the pre-registration](phase-2-preregistration.md), commit a712c17 (02:59:32Z, 6 Dec 2026),
   unchanged since. The seeds were drawn after it from a public randomness beacon
