@@ -24,6 +24,9 @@
 //                nothing is drawn), shards (the rift's outline jitters into shards), box (the
 //                rift fills its 4 m patch), edge (the torn lip fills the patch, a pale square
 //                with hard edges) or residue (every slash and every healed rift's lip stays)
+//   &cross=P     a planted fault for the Phase 3 gate (its checks and judges must catch it):
+//                early or late (the figure's world swaps a frame before or after it crosses
+//                the rift's plane), thread (a line is drawn in the world)
 
 export type Switches = {
   capture: boolean;
@@ -41,8 +44,12 @@ export type Switches = {
   flora: boolean;
   hole: [number, number, number] | null;
   knifePlant: "none" | "shards" | "box" | "edge" | "residue" | null;
+  crossPlant: CrossPlant | null;
   reducedMotion: boolean;
 };
+
+export const CROSS_PLANTS = ["early", "late", "thread"] as const;
+export type CrossPlant = (typeof CROSS_PLANTS)[number];
 
 export const DEFAULT_SEED = 20251204;
 
@@ -92,6 +99,7 @@ export function readSwitches(search = location.search): Switches {
     flora: params.get("flora") !== "0",
     hole: hole(params),
     knifePlant: (["none", "shards", "box", "edge", "residue"] as const).find((k) => k === params.get("knife")) ?? null,
+    crossPlant: CROSS_PLANTS.find((k) => k === params.get("cross")) ?? null,
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
   };
 }

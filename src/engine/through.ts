@@ -43,6 +43,9 @@ export type PortalPassDeps = {
 export function createPortalPass(d: PortalPassDeps) {
   const vcam = new THREE.PerspectiveCamera();
   vcam.name = "portal";
+  // The renderer's depth range from the start: it would switch the camera on its first render
+  // and remake the projection, dropping that frame's oblique near plane.
+  vcam.coordinateSystem = d.renderer.coordinateSystem;
   const m = new THREE.Matrix4();
   const basis = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   const focus = new THREE.Vector3();

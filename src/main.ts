@@ -21,7 +21,8 @@ import { createPost } from "./engine/post";
 import { createPortalPass, type Through } from "./engine/through";
 import { createCrossing, type Crossing, type Place } from "./play/crossing";
 import { createGlow, createHole, createLip, createStrokes } from "./engine/marks";
-import { createKnife, type Knife } from "./play/knife";
+import { createKnife, type Knife, type RiftView } from "./play/knife";
+import type { RiftFrame } from "./play/riftchecks";
 import {
   LiveGpuTimer,
   PassInspector,
@@ -137,6 +138,9 @@ const yieldToBrowser = () =>
 type PortalReport = {
   next: Record<string, unknown> | null;
   events: ({ type: string; t: number } & Record<string, unknown>)[];
+  /** Sets the seeds the next worlds are (seen ones are skipped, as with &next=). A next world
+   *  already warm that no rift shows yet is let go and the chain's first warmed instead. */
+  chain?: (seeds: number[]) => { replaced: boolean; warming: boolean };
   /** The test tint on the next world's painting (linear RGB multipliers; [1, 1, 1] is none). */
   tint?: (rgb: [number, number, number]) => void;
   /** What shows through now: the rift, the far world, the map, the pass's CPU time. */
@@ -528,6 +532,8 @@ async function start(sw: Switches) {
   // during a dip replaces the first.
   let cutApply: (() => void) | null = null;
   let cutting = false;
+  /** The cut has moved the camera and the painting is still bare canvas. */
+  let cutHidden = false;
   const dip = (apply: () => void) => {
     cutApply = apply;
     if (cutting) return;
@@ -541,6 +547,7 @@ async function start(sw: Switches) {
     out.onfinish = () => {
       cutApply?.();
       cutApply = null;
+      cutHidden = true;
       invalidate();
       // Two frames, so the new view has been drawn before the painting comes back.
       requestAnimationFrame(() =>
@@ -551,6 +558,7 @@ async function start(sw: Switches) {
           });
           out.cancel();
           cutting = false;
+          cutHidden = false;
         }),
       );
     };
@@ -704,6 +712,8 @@ async function start(sw: Switches) {
     knife,
     invalidate,
     stage: () => ws.stage,
+    rifts: () => riftFrame(),
+    hidden: () => cutHidden,
   });
 
   ws.play = hook.api;
@@ -838,12 +848,44 @@ async function start(sw: Switches) {
   // world once that is ready, and turned around when the camera crosses.
   let nextPlace: Place | null = null;
   let through: (Through & { rift: number; seed: number }) | null = null;
+  // The far world draws only while the opening (with its lip) is in view from its front:
+  // from behind, the hole shows this world (one-sided), and off screen it shows nothing.
+  const viewFrustum = new THREE.Frustum();
+  const viewPV = new THREE.Matrix4();
+  const viewPts = [0, 1, 2, 3].map(() => new THREE.Vector3());
+  const riftInView = (r: RiftView) => {
+    const f = r.frame;
+    const e = camera.position;
+    if ((e.x - f.o[0]) * f.n[0] + (e.z - f.o[2]) * f.n[1] < 0 || r.loopN < 3) return false;
+    // The opening's bounds on its plane, and its lip, as a rectangle: in view unless all four
+    // corners are outside one side of the frustum.
+    let u0 = Infinity;
+    let u1 = -Infinity;
+    let v0 = Infinity;
+    let v1 = -Infinity;
+    for (let i = 0; i < r.loopN; i++) {
+      u0 = Math.min(u0, r.loop[i * 2]);
+      u1 = Math.max(u1, r.loop[i * 2]);
+      v0 = Math.min(v0, r.loop[i * 2 + 1]);
+      v1 = Math.max(v1, r.loop[i * 2 + 1]);
+    }
+    const m = 0.3;
+    [
+      [u0 - m, v0 - m],
+      [u1 + m, v0 - m],
+      [u0 - m, v1 + m],
+      [u1 + m, v1 + m],
+    ].forEach(([a, v], i) => viewPts[i].set(f.o[0] + f.u[0] * a, f.o[1] + v, f.o[2] + f.u[1] * a));
+    viewPV.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    viewFrustum.setFromProjectionMatrix(viewPV, camera.coordinateSystem);
+    return viewFrustum.planes.every((pl) => viewPts.some((p) => pl.distanceToPoint(p) >= 0));
+  };
   const throughNow = (): Through | null => {
     for (const h of holes) h.portal.value = 0;
     if (!crossing || !portalPass) return (through = null);
     crossing.keep();
     const t = crossing.through();
-    if (!t) return (through = null);
+    if (!t || !riftInView(t.r)) return (through = null);
     const { r, link } = t;
     const f = r.frame;
     through ??= { rift: 0, seed: 0, view: link.there.view, portal: link.portal, point: new THREE.Vector3(), normal: new THREE.Vector3() };
@@ -854,9 +896,47 @@ async function start(sw: Switches) {
     // The exit plane there, its normal into what draws: through the doorway is −n.
     through.point.set(f.o[0], f.o[1], f.o[2]).applyMatrix4(link.portal.M);
     through.normal.set(-f.n[0], 0, -f.n[1]).transformDirection(link.portal.M);
+    // No oblique near plane: nothing in view lies beyond the rift's plane (the camera, just in
+    // front of it, looks along or away from it), so nothing shows through.
+    portalPass.place(camera, through);
+    if (!portalPass.oblique) return (through = null);
     r.hole.portal.value = 1;
     r.hole.front.value.set(f.n[0], 0, f.n[1]);
     return through;
+  };
+
+  /** What this frame showed of rifts and worlds, for the Phase 3 checks (riftchecks.ts). */
+  const riftFrame = (): RiftFrame => {
+    const st = crossing?.state();
+    const rifts = knife ? ([knife.open, knife.closing].filter(Boolean) as RiftView[]) : [];
+    const e = camera.position;
+    const tr = through && portalPass ? rifts.find((r) => r.id === through!.rift) : undefined;
+    const scenes: THREE.Object3D[] = [cur.view.scene, cur.view.sky.scene];
+    if (through) scenes.push(through.view.scene, through.view.sky.scene);
+    return {
+      seed: cur.seed,
+      eye: [e.x, e.y, e.z],
+      figure: figureAt(),
+      figureSide: crossing?.figure ?? "here",
+      swaps: st?.swaps ?? { figure: 0, camera: 0, back: 0 },
+      rifts,
+      fromThere: (id) => crossing?.link(id)?.portal.Minv ?? null,
+      worlds: places.size,
+      portal:
+        through && portalPass && tr
+          ? {
+              vcam: portalPass.vcam,
+              oblique: portalPass.oblique,
+              M: through.portal.M,
+              point: through.point,
+              normal: through.normal,
+              showing: tr.hole.portal.value === 1,
+              s: (e.x - tr.frame.o[0]) * tr.frame.n[0] + (e.z - tr.frame.o[2]) * tr.frame.n[1],
+            }
+          : null,
+      scenes,
+      marks: knife ? knife.state().marks : 0,
+    };
   };
 
   // A frame is a list of labelled passes, so the bench can time each one alone.
@@ -1237,19 +1317,76 @@ async function start(sw: Switches) {
   let rapier: Rapier | null = null;
   const visited = new Set<number>([world.seed]);
   let nextIndex = 0;
+  /** The seeds the next worlds are, in order (&next=, or the hook's portal.chain). */
+  let chain = sw.next.slice();
+  let warmBusy = false;
   const pickNext = () => {
-    let seed = sw.next[nextIndex++];
+    let seed = chain[nextIndex++];
     while (seed === undefined || visited.has(seed)) seed = randomSeed();
     visited.add(seed);
     return seed;
   };
   const places = new Map<number, Place>();
+  /** When the camera arrived in the world it's in (the load's play, or its last crossing). */
+  let arrivedAt = performance.now();
+  /** What a world holds: its geometry (each buffer once) and its own maps, in bytes. Kit
+   *  materials and brush atlases are the session's, not any world's. */
+  const placeBytes = (p: Place) => {
+    const seen = new Set<ArrayBufferLike>();
+    let geometry = 0;
+    const add = (a: { array?: ArrayLike<number> & { buffer?: ArrayBufferLike; byteLength?: number } } | undefined) => {
+      const arr = a?.array;
+      if (!arr?.buffer || seen.has(arr.buffer)) return;
+      seen.add(arr.buffer);
+      geometry += arr.byteLength ?? 0;
+    };
+    const scenes = [p.view.scene, p.view.sky.scene];
+    for (const sc of scenes)
+      sc.traverse((o) => {
+        const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+        if (!g?.attributes) return;
+        for (const a of Object.values(g.attributes)) add(a as never);
+        add(g.index as never);
+      });
+    let textures = 0;
+    for (const t of [p.view.mapTex.near, p.view.mapTex.far, p.view.mapTex.flora]) {
+      const d = (t?.image as { data?: { byteLength: number } } | undefined)?.data;
+      textures += d?.byteLength ?? 0;
+    }
+    return { geometryBytes: geometry, textureBytes: textures };
+  };
+  /** The portal's mask: the rift's opening outline (plane metres) and its bounds. */
+  const portalMask = (id: number) => {
+    const r = [knife?.open, knife?.closing].find((x) => x?.id === id);
+    if (!r) return null;
+    let u0 = Infinity;
+    let u1 = -Infinity;
+    let v0 = Infinity;
+    let v1 = -Infinity;
+    for (let i = 0; i < r.loopN; i++) {
+      u0 = Math.min(u0, r.loop[i * 2]);
+      u1 = Math.max(u1, r.loop[i * 2]);
+      v0 = Math.min(v0, r.loop[i * 2 + 1]);
+      v1 = Math.max(v1, r.loop[i * 2 + 1]);
+    }
+    return { kind: r.kind, points: r.loopN, bounds: { u0, u1, v0, v1 }, frame: { o: [...r.frame.o], u: [...r.frame.u], n: [...r.frame.n] } };
+  };
   const portal: PortalReport = {
     next: null,
     events: [],
     tint: (rgb) => {
       far?.uniforms.tint.value.set(...rgb);
       invalidate();
+    },
+    chain: (seeds) => {
+      chain = seeds.map((x) => x >>> 0);
+      nextIndex = 0;
+      const n = nextPlace;
+      if (warmBusy || !n || !crossing || crossing.linked().includes(n) || crossing.figPlace() === n) return { replaced: false, warming: warmBusy };
+      nextPlace = null;
+      tidy();
+      startWarm();
+      return { replaced: true, warming: true };
     },
     state: () =>
       through && portalPass
@@ -1262,6 +1399,7 @@ async function start(sw: Switches) {
             cpuMs: portalPass.ms,
             resolution: [portalPass.out.width, portalPass.out.height],
             showing: holes.some((h) => h.portal.value === 1),
+            mask: portalMask(through.rift),
           }
         : null,
   };
@@ -1401,6 +1539,19 @@ async function start(sw: Switches) {
     }
   };
   const warmNext = async () => {
+    warmBusy = true;
+    try {
+      return await warmOne();
+    } finally {
+      warmBusy = false;
+    }
+  };
+  const startWarm = () =>
+    void warmNext().catch((err) => {
+      console.error(err);
+      ws.error = `warm-up: ${err instanceof Error ? err.message : String(err)}`;
+    });
+  const warmOne = async () => {
     const seed = pickNext();
     const t0 = performance.now();
     event("warm", { seed });
@@ -1456,7 +1607,7 @@ async function start(sw: Switches) {
       primeSlow,
       builds: warmBuilds,
     };
-    event("ready", { seed, readyMs: place.readyMs });
+    event("ready", { seed, from: cur.seed, readyMs: place.readyMs, sinceArrivalMs: performance.now() - arrivedAt });
     return place;
   };
 
@@ -1524,17 +1675,17 @@ async function start(sw: Switches) {
     player,
     camera,
     reduced: sw.reducedMotion,
+    plant: sw.crossPlant === "early" || sw.crossPlant === "late" ? sw.crossPlant : null,
     cur: () => cur,
     next: () => nextPlace,
-    onFigure: (to, from, back) => {
-      event("cross", { who: "figure", from: from.seed, to: to.seed, back });
+    onFigure: (to, from, back, rift, map) => {
+      hook.carried(map);
+      const w = player.walker.state;
+      event("cross", { who: "figure", from: from.seed, to: to.seed, back, feet: [...w.feet], facing: w.facing, rift });
       // Into the next world: the one after it starts warming.
       if (!back && to === nextPlace) {
         nextPlace = null;
-        void warmNext().catch((err) => {
-          console.error(err);
-          ws.error = `warm-up: ${err instanceof Error ? err.message : String(err)}`;
-        });
+        startWarm();
       }
       invalidate();
     },
@@ -1548,7 +1699,8 @@ async function start(sw: Switches) {
       ws.seed = cur.seed;
       ws.hash = cur.world.hash;
       canvas.setAttribute("aria-label", describeWorld(cur.world));
-      event("cross", { who: "camera", from: from.seed, to: to.seed });
+      arrivedAt = performance.now();
+      event("cross", { who: "camera", from: from.seed, to: to.seed, eye: camera.position.toArray(), afterFigureMs: performance.timeOrigin + performance.now() - (crossReport.state().at.figure ?? NaN) });
       invalidate();
     },
     onPeek: (there, at, rift) => event("peek", { seed: cur.seed, there: there.seed, at, rift }),
@@ -1560,7 +1712,15 @@ async function start(sw: Switches) {
       seed: p.seed,
       role: p === cur ? "current" : p === nextPlace ? "next" : p === crossReport.figPlace() ? "figure" : "linked",
       ready: true,
+      readyMs: p.readyMs,
+      memory: placeBytes(p),
     }));
+  // The page's memory: the JS heap (Chrome) and what the renderer holds.
+  (ws as unknown as Record<string, unknown>).memory = () => ({
+    jsHeap: (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null,
+    renderer: { ...renderer.info.memory },
+    worlds: places.size,
+  });
   play = {
     player,
     // The camera's world's: the hook's checks and probes are about what the camera meets.
@@ -1569,13 +1729,19 @@ async function start(sw: Switches) {
     },
   };
   hook.attach(play);
+  arrivedAt = performance.now();
+  if (sw.crossPlant === "thread") {
+    // Planted: a thread, drawn as a line beside the arrival (the no-thread check must catch it).
+    const [x, y, z] = world.arrival.figure;
+    const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x + 1, y, z + 1), new THREE.Vector3(x + 1, y + 2.5, z + 1)]);
+    const line = new THREE.Line(g, new THREE.LineBasicNodeMaterial({ color: 0xf0d890 }));
+    line.name = "plant:thread";
+    cur.view.scene.add(line);
+  }
   hint = sw.capture ? null : showKnifeHint();
   if (knife) warmInIdle(knife.warmUp());
   rapier = R;
-  void warmNext().catch((err) => {
-    console.error(err);
-    ws.error = `warm-up: ${err instanceof Error ? err.message : String(err)}`;
-  });
+  startWarm();
   invalidate();
   const playAt = performance.now();
   ws.stage = "play";

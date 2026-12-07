@@ -4,6 +4,7 @@ import { EDGE, type World } from "../world/types.ts";
 import type { Intent } from "./input.ts";
 import { CAMERA_QUERY, MAX_CLIMB_DEG, type Physics } from "./physics.ts";
 import { EL_DEFAULT, FIGURE_HEIGHT, type Rig } from "./rig.ts";
+import { RIFT_CHECKS, createRiftChecks, type RiftCheckName, type RiftFrame } from "./riftchecks.ts";
 import { STEP, type WalkState } from "./walker.ts";
 
 // The Phase 1 gate's automated checks (docs/gates/phase-1-preregistration.md), run inside
@@ -14,7 +15,7 @@ import { STEP, type WalkState } from "./walker.ts";
 const DEG = Math.PI / 180;
 /** Feet may sit this far under the bilinear ground (the collider is triangles over 1.25 m). */
 const FALL_TOLERANCE = 0.1;
-/** Held input this long with less than STUCK_MOVE metres of headway is stuck. */
+/** Held input this long without ever getting STUCK_MOVE metres from where it started is stuck. */
 const STUCK_S = 3;
 const STUCK_MOVE = 0.3;
 /** The climb check's window, and its allowance over tan 35° of the distance walked. */
@@ -25,6 +26,7 @@ const SLIDE_LIMIT = 2.45;
 /** A hop taints the climb check for this long after it leaves the ground. */
 const HOP_TAINT_S = 1.2;
 const KEEP_FIRST = 20;
+const KEEP_EACH = 5;
 
 export type CheckName =
   | "nan"
@@ -38,7 +40,8 @@ export type CheckName =
   | "cameraInSolid"
   | "cameraInCanopy"
   | "cameraUnderGround"
-  | "figureShare";
+  | "figureShare"
+  | RiftCheckName;
 
 export type CheckDeps = {
   /** The figure's world (a crossing changes it before the camera's). */
@@ -53,6 +56,10 @@ export type CheckDeps = {
   figure: () => { root: [number, number, number]; sitting: boolean; speed: number; grounded: boolean };
   /** The allowed figure share band while walking (fraction of the frame's height); start() can replace it. */
   shareBand: [number, number];
+  /** What the frame showed of rifts and worlds (Phase 3 checks, riftchecks.ts). */
+  rifts?: () => RiftFrame;
+  /** Under reduced motion, the painting is dipped to bare canvas for a cut (nothing shows). */
+  hidden?: () => boolean;
 };
 
 export type Failure = { check: CheckName; t: number; detail: Record<string, unknown> };
@@ -89,10 +96,15 @@ export function createChecks(d: CheckDeps) {
   let minNearClear = Infinity;
   const counts = {} as Record<CheckName, number>;
   const first: Failure[] = [];
+  /** The first few of each check, so one busy check doesn't hide the others. */
+  const firstEach = new Map<CheckName, Failure[]>();
   const shares: number[] = [];
+  const rift = createRiftChecks((check, detail) => fail(check, detail));
   const reset = () => {
-    for (const k of ["nan", "fallThrough", "pastEdge", "stuck", "slopeStand", "slopeTerrain", "slopeClimb", "slopeSlide", "cameraInSolid", "cameraInCanopy", "cameraUnderGround", "figureShare"] as CheckName[]) counts[k] = 0;
+    for (const k of ["nan", "fallThrough", "pastEdge", "stuck", "slopeStand", "slopeTerrain", "slopeClimb", "slopeSlide", "cameraInSolid", "cameraInCanopy", "cameraUnderGround", "figureShare", ...RIFT_CHECKS] as CheckName[]) counts[k] = 0;
+    rift.reset();
     first.length = 0;
+    firstEach.clear();
     shares.length = 0;
     n = steps = frames = 0;
     stuckNow = false;
@@ -105,7 +117,10 @@ export function createChecks(d: CheckDeps) {
   reset();
   const fail = (check: CheckName, detail: Record<string, unknown>) => {
     counts[check]++;
-    if (first.length < KEEP_FIRST) first.push({ check, t: Math.round(performance.now() - t0), detail });
+    const f = { check, t: Math.round(performance.now() - t0), detail };
+    if (first.length < KEEP_FIRST) first.push(f);
+    const each = firstEach.get(check) ?? [];
+    if (each.length < KEEP_EACH) firstEach.set(check, [...each, f]);
   };
   const r3 = (v: number) => Math.round(v * 1000) / 1000;
   const at = (k: number) => (((n - 1 - k) % RING) + RING) % RING; // k steps ago
@@ -155,16 +170,17 @@ export function createChecks(d: CheckDeps) {
     teleported = false;
     n++;
 
-    // Stuck: input held for STUCK_S with less than STUCK_MOVE of headway. One failure per
-    // episode, however long it lasts.
+    // Stuck: input held for STUCK_S without ever getting STUCK_MOVE from where the window
+    // starts (walking out and back isn't stuck). One failure per episode, however long it lasts.
     if (n > N_STUCK) {
-      let all = true;
-      for (let k = 0; k <= N_STUCK && all; k++) {
-        const f = flags[at(k)];
-        all = (f & HELD) !== 0 && (f & MOVED_BY_HAND) === 0;
-      }
       const a = at(N_STUCK);
-      const moved = Math.hypot(x - fx[a], z - fz[a]);
+      let all = true;
+      let moved = 0;
+      for (let k = 0; k <= N_STUCK && all; k++) {
+        const j = at(k);
+        all = (flags[j] & HELD) !== 0 && (flags[j] & MOVED_BY_HAND) === 0;
+        moved = Math.max(moved, Math.hypot(fx[j] - fx[a], fz[j] - fz[a]));
+      }
       const stuck = all && moved < STUCK_MOVE;
       if (stuck && !stuckNow) fail("stuck", { feet: w.feet.map(r3), moved: r3(moved), seconds: STUCK_S });
       stuckNow = stuck;
@@ -226,6 +242,7 @@ export function createChecks(d: CheckDeps) {
     }
     minEyeClear = Math.min(minEyeClear, e.y - d.camGround().height(e.x, e.z));
     let lowest = Infinity;
+    const corners: [number, number, number][] = [];
     for (const [sx, sy] of [
       [-1, -1],
       [1, -1],
@@ -234,15 +251,19 @@ export function createChecks(d: CheckDeps) {
     ]) {
       corner.set(sx * hw, sy * hh, -cam.near).applyMatrix4(cam.matrixWorld);
       lowest = Math.min(lowest, corner.y - d.camGround().height(corner.x, corner.z));
+      corners.push([corner.x, corner.y, corner.z]);
     }
     minNearClear = Math.min(minNearClear, lowest);
     if (lowest < 0) fail("cameraUnderGround", { eye: [r3(e.x), r3(e.y), r3(e.z)], below: r3(lowest), mode: d.rig.mode });
+    if (d.rifts) rift.frame(d.rifts(), corners);
 
-    // The figure's height in frame while walking, on the follow camera at its defaults.
+    // The figure's height in frame while walking, on the follow camera at its defaults (and
+    // on screen: a reduced-motion cut moves the camera while the canvas is bare).
+    if (d.hidden?.()) return NaN;
     const f = d.figure();
     const st = d.rig.state();
     const measured =
-      !f.sitting && f.grounded && f.speed > 0.5 && st.mode === "follow" && !st.blending && st.cleared === 0 && Math.abs(st.zoom - 1) < 0.03 && Math.abs(st.el - EL_DEFAULT) < 0.5 * DEG;
+      !f.sitting && f.grounded && f.speed > 0.5 && st.mode === "follow" && d.rig.door === 0 && !st.blending && st.cleared === 0 && Math.abs(st.zoom - 1) < 0.03 && Math.abs(st.el - EL_DEFAULT) < 0.5 * DEG;
     if (!measured) return NaN;
     foot.set(f.root[0], f.root[1], f.root[2]).project(cam);
     head.set(f.root[0], f.root[1] + FIGURE_HEIGHT, f.root[2]).project(cam);
@@ -264,6 +285,15 @@ export function createChecks(d: CheckDeps) {
     /** The walker was put somewhere: the windows don't count across it. */
     teleported() {
       teleported = true;
+      rift.teleported();
+    },
+    /** The figure crossed into another world: its recent feet are carried there by `map`,
+     *  so the windows run on across the crossing. */
+    carried(map: (p: [number, number, number]) => [number, number, number]) {
+      for (let k = 0; k < Math.min(n, RING); k++) {
+        const j = at(k);
+        [fx[j], fy[j], fz[j]] = map([fx[j], fy[j], fz[j]]);
+      }
     },
     start(shareBand?: [number, number]) {
       if (shareBand) band = [shareBand[0], shareBand[1]];
@@ -286,6 +316,7 @@ export function createChecks(d: CheckDeps) {
         total,
         counts: { ...counts },
         first: first.slice(),
+        firstEach: Object.fromEntries(firstEach),
         extremes: {
           maxEdge: r3(maxEdge),
           maxGroundDeg: r3(maxGroundDeg),
@@ -294,6 +325,7 @@ export function createChecks(d: CheckDeps) {
           minSlideVy: r3(minSlideVy),
           minEyeClear: Number.isFinite(minEyeClear) ? r3(minEyeClear) : null,
           minNearClear: Number.isFinite(minNearClear) ? r3(minNearClear) : null,
+          ...rift.extremes(),
         },
         share: {
           band,

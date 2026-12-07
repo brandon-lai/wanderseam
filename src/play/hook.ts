@@ -3,6 +3,7 @@ import type { Ground, WorldClient } from "../world/client.ts";
 import { edgeDistance } from "../world/edge.ts";
 import type { CamPose, Vec3, World } from "../world/types.ts";
 import { createChecks, type Checks } from "./checks.ts";
+import type { RiftFrame } from "./riftchecks.ts";
 import type { Input, PadState } from "./input.ts";
 import type { Knife, KnifeEvent } from "./knife.ts";
 import { SOLID_QUERY, type Physics } from "./physics.ts";
@@ -48,6 +49,9 @@ export type HookDeps = {
   knife: Knife | null;
   invalidate: () => void;
   stage: () => string;
+  /** What the frame showed of rifts and worlds, for the Phase 3 checks. */
+  rifts?: () => RiftFrame;
+  hidden?: () => boolean;
 };
 
 export type WalkOptions = {
@@ -644,6 +648,10 @@ export function createHook(d: HookDeps) {
       checks.step(...a);
       checkMs += performance.now() - t;
     },
+    /** The figure crossed into another world (crossing.ts): the checks' windows go with it. */
+    carried(map: (p: [number, number, number]) => [number, number, number]) {
+      checks?.carried(map);
+    },
     /** Time the checks took inside the physics steps since the last call (not the game's). */
     takeCheckMs() {
       const v = checkMs;
@@ -660,6 +668,8 @@ export function createHook(d: HookDeps) {
         physics: () => p.physics,
         figure: () => ({ root: d.figureInCam(), sitting: !!p.player.sitting, speed: p.player.walker.state.speed, grounded: p.player.walker.state.grounded }),
         shareBand: [0.085, 0.115],
+        rifts: d.rifts,
+        hidden: d.hidden,
       });
     },
     api: {

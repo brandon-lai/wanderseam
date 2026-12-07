@@ -46,8 +46,22 @@ export type CrossState = {
   /** Leaning in at a window, and how many times it has. */
   peeking: boolean;
   peeks: number;
+  /** When the figure and the camera last crossed (ms since the epoch, as the events' t), or null. */
+  at: { figure: number | null; camera: number | null };
+  /** The open rift and where the figure (at its chest) and the eye are from it, in the camera's
+   *  world: signed distance to its plane (front positive, metres), and whether they are in front
+   *  of the opening (inside its outline seen straight on). For Phase 4's crossfade. */
+  rift: {
+    id: number;
+    kind: "door" | "window";
+    linked: boolean;
+    figure: { s: number; inside: boolean };
+    camera: { s: number; inside: boolean };
+  } | null;
 };
 
+/** A frame at 60 Hz, for the planted faults. */
+const FRAME_S = 1 / 60;
 /** Chest height above the feet for the figure's crossing test. */
 const CHEST = 0.9;
 /** The near plane's half-width at the default field of view and the lip's width. */
@@ -204,12 +218,15 @@ export type CrossingDeps = {
   player: Player;
   camera: THREE.PerspectiveCamera;
   reduced: boolean;
+  /** A planted fault (&cross=early|late): the figure's swap a frame off its crossing. */
+  plant?: "early" | "late" | null;
   /** The camera's world. */
   cur: () => Place;
   /** The next world, once ready (null while it warms). */
   next: () => Place | null;
-  /** The figure has crossed (back: into the camera's world again). */
-  onFigure: (to: Place, from: Place, back: boolean) => void;
+  /** The figure crossed into `to` (back: into the camera's world again); `rift` is the opening there (its centre, and the way out of it). */
+  /** `map` carries a point from the figure's old world into its new one. */
+  onFigure: (to: Place, from: Place, back: boolean, rift: { id: number; at: Vec3; out: [number, number] }, map: (p: Vec3) => Vec3) => void;
   /** The camera has crossed: make `to` the camera's world (the rig and the knife are carried already). */
   onCamera: (to: Place, from: Place) => void;
   /** The figure has leant in at a window showing `there` (at: the opening's middle). */
@@ -233,6 +250,10 @@ export function createCrossing(d: CrossingDeps) {
   let outW = 1;
   const swaps = { figure: 0, camera: 0, back: 0 };
   let last: CrossState["last"] = null;
+  const at: CrossState["at"] = { figure: null, camera: null };
+  /** Planted (&cross=late): the swap waiting a frame. */
+  let late: { ol: { r: RiftView; link: Link }; fwd: boolean; left: number } | null = null;
+  const epoch = () => performance.timeOrigin + performance.now();
   let sNow: number | null = null;
   let peeking = false;
   /** While leaning in: the way the figure keeps facing (into the window). */
@@ -426,33 +447,65 @@ export function createCrossing(d: CrossingDeps) {
     const ol = openLink();
     const now = figCam();
     if (!ol || ol.r.kind !== "door" || !ol.r.open || ol.r.healing) return;
+    // Planted: a frame late, the swap the last crossing should have made.
+    if (late && (late.left -= dt) <= 0) {
+      const l = late;
+      late = null;
+      if (links.get(l.ol.link.rift) === l.ol.link) swapFigure(l.ol, l.fwd);
+      return;
+    }
+    // Planted: a frame early, the plane a frame's walk nearer.
+    const off = d.plant === "early" ? Math.hypot(player.walker.state.vel[0], player.walker.state.vel[1]) * FRAME_S : 0;
     const p0 = plane(ol.r, before);
     const p1 = plane(ol.r, now);
-    const fwd = figure === "here" && p0.s >= 0 && p1.s < 0;
-    const back = figure === "there" && p0.s < 0 && p1.s >= 0;
+    const fwd = figure === "here" && p0.s >= off && p1.s < off;
+    const back = figure === "there" && p0.s < -off && p1.s >= -off;
     if (!fwd && !back) return;
-    const t = p0.s / (p0.s - p1.s);
+    const t = (p0.s - (fwd ? off : -off)) / (p0.s - p1.s);
     const a = p0.a + (p1.a - p0.a) * t;
     const v = p0.v + (p1.v - p0.v) * t + CHEST;
     if (!insideLoop(ol.r.loop, ol.r.loopN, a, v)) return;
+    if (d.plant === "late") {
+      late = { ol, fwd, left: FRAME_S };
+      return;
+    }
+    swapFigure(ol, fwd);
+  };
+
+  /** The figure's world changes: into the link's (fwd) or back into the camera's. */
+  const swapFigure = (ol: { r: RiftView; link: Link }, fwd: boolean) => {
     const cur = d.cur();
     const { link } = ol;
+    // The opening's centre, and a point a metre out of it on the side the figure comes out.
+    const f = ol.r.frame;
+    const b = bounds(ol.r.loop, ol.r.loopN);
+    const cu = (b.u0 + b.u1) / 2;
+    const c: Vec3 = [f.o[0] + f.u[0] * cu, f.o[1] + (b.v0 + b.v1) / 2, f.o[2] + f.u[1] * cu];
+    const k = fwd ? -1 : 1;
+    const ahead: Vec3 = [c[0] + k * f.n[0], c[1], c[2] + k * f.n[1]];
+    const opening = (m: ((p: Vec3) => Vec3) | null) => {
+      const at = m ? m(c) : c;
+      const o = m ? m(ahead) : ahead;
+      return { id: ol.r.id, at, out: [o[0] - at[0], o[2] - at[2]] as [number, number] };
+    };
     if (fwd) {
       player.carry({ physics: link.there.physics, ground: link.there.view.ground, world: link.there.world }, mapBy(link.portal.M), link.portal.yaw);
       figure = "there";
       figLink = link;
       assistT = 0;
       swaps.figure++;
+      at.figure = epoch();
       last = { who: "figure", from: cur.seed, to: link.there.seed, back: false, t: performance.now() };
-      d.onFigure(link.there, cur, false);
+      d.onFigure(link.there, cur, false, opening(mapBy(link.portal.M)), mapBy(link.portal.M));
     } else {
       player.carry({ physics: cur.physics, ground: cur.view.ground, world: cur.world }, mapBy(link.portal.Minv), -link.portal.yaw);
       figure = "here";
       figLink = null;
       assistT = Infinity;
       swaps.back++;
+      at.figure = epoch();
       last = { who: "figure", from: link.there.seed, to: cur.seed, back: true, t: performance.now() };
-      d.onFigure(cur, link.there, true);
+      d.onFigure(cur, link.there, true, opening(null), mapBy(link.portal.Minv));
     }
   };
 
@@ -619,6 +672,7 @@ export function createCrossing(d: CrossingDeps) {
     outW = 1;
     zoneSide = 1;
     swaps.camera++;
+    at.camera = epoch();
     last = { who: "camera", from: from.seed, to: link.there.seed, back: false, t: performance.now() };
     d.onCamera(link.there, from);
     prevEye.copy(camera.position);
@@ -657,7 +711,6 @@ export function createCrossing(d: CrossingDeps) {
     get threading() {
       return threading;
     },
-    /** Leaning in at a window. */
     /** The facing the walker should hold, if any. */
     face: () => faceHold,
     get peeking() {
@@ -680,12 +733,20 @@ export function createCrossing(d: CrossingDeps) {
     canStitch() {
       return figure === "here" && !threading;
     },
+    /** A rift's link, if it has one: the world it shows and the map there. */
+    link: (rift: number): Link | null => links.get(rift) ?? null,
     /** The worlds the links keep alive. */
     linked(): Place[] {
       return [...links.values()].map((l) => l.there);
     },
     state(): CrossState {
-      return { figure, phase, door: rig.door, threading, swaps: { ...swaps }, last, s: sNow, peeking, peeks };
+      const r = knife.open;
+      const from = (p: Vec3 | THREE.Vector3, up: number) => {
+        const q = plane(r!, p);
+        return { s: q.s, inside: insideLoop(r!.loop, r!.loopN, q.a, q.v + up) };
+      };
+      const rift = r ? { id: r.id, kind: r.kind, linked: links.has(r.id), figure: from(figCam(), CHEST), camera: from(camera.position, 0) } : null;
+      return { figure, phase, door: rig.door, threading, swaps: { ...swaps }, last, s: sNow, peeking, peeks, at: { ...at }, rift };
     },
   };
 }

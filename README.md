@@ -131,6 +131,8 @@ All are harmless in production.
 | `&flora=0` | A planted frame for the Phase 1 gate's judges: no grass and no flowers. |
 | `&hole=x,z,r` | A planted frame: the land, grass and flowers aren't drawn within `r` metres (100 at most) of `x, z`, so the sky shows through. Nothing collides differently. |
 | `&knife=P` | A planted cut for the Phase 2 gate's judges: `none` draws nothing (no slash, no tear, no opening), `shards` jitters the opening's outline up to 0.8 m every frame, `box` fills the whole 4 m patch with the opening, `edge` lays a pale square over the 4 m patch round the opening (a hard-edged patch), `residue` leaves each healed rift's lip and every slash on screen, never fading. What the knife does is unchanged. Rounds 1 to 4 also had `slab` (the threads nine times wider and opaque), retired with the threads. |
+| `&next=a,b,…` | The seeds the rifts lead to, in order. Without it, or past the list, each next world is a random seed never visited this session. |
+| `&cross=P` | A planted fault for the Phase 3 gate (its automated checks must catch it): `early` or `late` swaps the figure's world a frame before or after it crosses the rift's plane, `thread` draws a line beside the arrival. Crossing is otherwise unchanged. |
 
 ### The test hook: `window.__ws.play`
 
@@ -162,7 +164,7 @@ walker somewhere and hold the camera at a pose, and both show on screen.
 | `free(x, z, reach?)`, `route(fromX, fromZ, toX, toZ)`, `edge(x, z)` | The route planner's nearest free spot, a route, and the edge distance at a point (the core ends at 520 m, the canvas band runs 575 to 650 m). |
 | `raycast([x, y, z], [dx, dy, dz], reach?)` | The first solid along a ray (land, rock, wall, bench, wood): `{ at, distance }`, or `null`. The planted camera-in-rock frame uses it to find a rock's surface. |
 | `record.start()`, `record.drain()`, `record.stop()` | One row per drawn frame (`record.columns` names them): time, frame ms, main-thread simulation ms, physics steps, camera pitch and fov, the figure's share of the frame height, eye, feet, speed, camera mode, seated, the knife's ms (inside the simulation ms), the knife's marks drawn (stroke segments and lip vertices), and the hit-stop. `stop()` returns the frame stats: frame time median, p95, p99 and max, dropped frames (over 25 ms), and simulation ms. |
-| `checks.start(band?)`, `checks.report()`, `checks.stop()` | The gate's automated checks on every physics step and drawn frame (`src/play/checks.ts`): no NaN, no fall through the land, never past the edge band, never stuck for 3 s with input held, the 35° rule four ways, no camera inside a collider, the canopy or the ground, and the figure's share of the frame while walking, inside `band` (`[min, max]` of the frame height, `[0.085, 0.115]` by default). The report gives counts, the first 20 failures with where they happened, and the extremes. Their time isn't counted in the simulation ms. |
+| `checks.start(band?)`, `checks.report()`, `checks.stop()` | The gate's automated checks on every physics step and drawn frame (`src/play/checks.ts`): no NaN, no fall through the land, never past the edge band, never stuck for 3 s with input held, the 35° rule four ways, no camera inside a collider, the canopy or the ground, and the figure's share of the frame while walking on the follow camera (not on the doorway shot), inside `band` (`[min, max]` of the frame height, `[0.085, 0.115]` by default). With Phase 3's (`src/play/riftchecks.ts`), on every drawn frame: at most 3 worlds alive; the figure (at its chest) and the eye pass a rift's plane near its opening only inside the outline, never through a window, each pass into a doorway with its world swap and the camera's only after the figure's (and no swap without a pass); no corner of the camera's near plane passes the plane through the torn lip; no NaN in the portal's map or the virtual camera; the open outline a closed loop (finite, edges under 1 m, no self-crossing, some area); the virtual camera's near plane on the exit plane whenever it draws; and no line or points object drawn, the knife's marks under 2048. The report gives counts, the first 20 failures with where they happened, the first 5 of each check (`firstEach`), and the extremes. Their time isn't counted in the simulation ms. |
 | `knife.draw(frames?)`, `knife.sheathe()` | Holds the right button down on the canvas (and waits `frames` frames), or lets it go. |
 | `knife.cut([u, v], [u, v], { bend?, ms?, keep? })` | A cut as the mouse makes it: the knife drawn, then a left-button drag (a chorded `pointermove`, as a real second button arrives) along a curve on the knife's plane, from `u` metres right of its centre and `v` above the ground to the other point, bowed `bend` metres to the chord's left, over `ms` (350), and released. The knife stays drawn with `keep`. Resolves `{ landed, releasedAt, ...state }`. |
 | `knife.doorway()` | F held and Space tapped: a doorway straight ahead. |
@@ -170,6 +172,19 @@ walker somewhere and hold the camera at a pose, and both show on screen.
 | `knife.listen()`, `knife.events()` | Starts logging the knife's events (`draw`, `slash`, `snap`, `stitch`, each with its world position, a strength from 0 to 1 and the page's time, and a slash's kind); `events()` hands over those since the last call. |
 | `place(x, z, facingDeg)` | Stands the walker at the nearest free spot within 12 m, facing that way, with the follow camera snapped behind it at its defaults (the sweep). |
 | `pose({ eye, target, fov? } \| null)` | Holds the camera at a pose after the rig each frame (a planted frame); `null` lets go. |
+
+Every call works in whichever world the camera is in: after a crossing, `place`, `walkTo`,
+`seats`, `raycast`, `knife.*`, `record` and `checks` are about the new world. Phase 3 adds
+reads and two setters on `window.__ws`:
+
+| Read or set | What it gives |
+| --- | --- |
+| `portal.next` | The next world once warm: seed, hash, ready time, worker and main-thread milliseconds, longest slice, physics build. |
+| `portal.events` | `warm` (seed), `ready` (seed, the camera's world, ready time, ms since the camera arrived), `cross` (`who: "figure"`: from, to, back, the feet and facing in the new world, and the rift there: id, the opening's centre `at` and the way out of it `out`; `who: "camera"`: from, to, the eye, ms after the figure), `peek` (seed, the far world, the opening's middle, rift id), `free` (seed). Each has the page's epoch time `t`. |
+| `portal.state()` | What shows through now, or null: rift, far seed, the map `M` (column-major) and its turn, the oblique near plane, the pass's CPU ms and resolution, whether it's showing, and the mask (the opening's kind, outline point count, bounds on its plane and the plane's frame). |
+| `portal.tint([r, g, b])`, `portal.chain([seeds])` | The test tint on the far world's painting; the seeds the next worlds are (a next world already warm that no rift shows yet is let go and the chain's first warmed instead). |
+| `crossing()` | Which side the figure is on (the camera's world is `seed`), the doorway shot's weight and phase, the swap counts, the last swap, when the figure and the camera last crossed (`at`, epoch ms), and the open rift with the figure's and the eye's signed distance to its plane (front positive) and whether each is in front of the opening. |
+| `worlds()`, `memory()` | Each world alive: seed, role (current, next, figure, linked), ready time, and its bytes (geometry, its own maps). The page's JS heap and the renderer's counts. |
 
 ## Decisions
 

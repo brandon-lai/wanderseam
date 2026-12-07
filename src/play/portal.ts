@@ -58,7 +58,8 @@ export function obliqueNear(camera: THREE.PerspectiveCamera, normal: THREE.Vecto
   // Row 4 of a perspective projection is (0, 0, −1, 0).
   const a = -q4.z;
   const cq = v4.dot(q4);
-  if (Math.abs(cq) < 1e-9) return false;
+  // Nothing in view is beyond the plane (the camera faces away from it).
+  if (cq < 1e-9) return false;
   if (camera.coordinateSystem === THREE.WebGPUCoordinateSystem) {
     // Depth 0..1: row 3 = C · (M4·Q)/(C·Q).
     const k = a / cq;
