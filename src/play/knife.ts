@@ -67,6 +67,11 @@ export const HEAL_AGE = 20;
 export const HEAL_DIST = 25;
 /** Seconds a rift stays open behind a crossing before it zips shut (PRD p.10). */
 export const BEHIND_S = 4;
+/** Cut before the next world is ready, the tear parts only this share of the way, over
+ *  WAIT_RAMP seconds, and holds there (a hairline of lip, its hole still under 4 cm) until
+ *  the world is ready; then it tears on from there at its own pace. */
+const WAIT_OPEN = 0.1;
+const WAIT_RAMP = 4;
 /** The aim's dab of light: centred this high above the feet, this wide and tall (metres),
  *  this strong. */
 const AIM_HEIGHT = 1.3;
@@ -127,6 +132,8 @@ type Rift = {
   loopN: number;
   /** Seconds left open behind a crossing (Infinity: not behind one). */
   behind: number;
+  /** Seconds it has waited for the next world (-1: not waiting). */
+  wait: number;
 };
 
 /** Planted strips for the Phase 2 gate's judges (src/switches.ts): a cut that draws nothing,
@@ -164,6 +171,8 @@ export type KnifeDeps = {
   /** False while a crossing still needs the open rift (the figure and the camera in
    *  different worlds, or threading it). */
   canStitch?: () => boolean;
+  /** Whether the world a rift would show is ready (absent: always). */
+  ready?: () => boolean;
 };
 
 const smooth = (a: number, b: number, x: number) => {
@@ -468,7 +477,7 @@ export function createKnife(d: KnifeDeps) {
     cuts++;
     const fabric = createFabric(shape, u0, v0, { seed: 0x9e37 + cuts * 7919, reduced: d.reduced });
     hole.setIndex(d.plant === "box" ? [0, 1, 2, 0, 2, 3] : fabric.holeIndex);
-    active = { id: cuts, fabric, frame: f, hole, kind, length, angle, age: 0, u0, v0, outline: new Float32Array(holeBuf.length), count: 0, loop: new Float32Array(0), loopN: 0, behind: Infinity };
+    active = { id: cuts, fabric, frame: f, hole, kind, length, angle, age: 0, u0, v0, outline: new Float32Array(holeBuf.length), count: 0, loop: new Float32Array(0), loopN: 0, behind: Infinity, wait: d.ready && !d.ready() ? 0 : -1 };
     last = { kind, length, angle };
     hitStop = HIT_STOP;
     scar = { f, pts: drawnPts && drawnPts.length > 1 ? drawnPts : [a, c, b] };
@@ -710,7 +719,15 @@ export function createKnife(d: KnifeDeps) {
       const r = k === 0 ? active : healing;
       if (!r) continue;
       r.age += step;
-      r.fabric.update(step);
+      let cap = 1;
+      if (r.wait >= 0) {
+        if (d.ready?.() !== false) r.wait = -1;
+        else {
+          r.wait += step;
+          cap = WAIT_OPEN * smooth(0, WAIT_RAMP, r.wait);
+        }
+      }
+      r.fabric.update(step, cap);
       moving ||= r.fabric.moving;
       r.fabric.takeTally(tallyBuf);
       if (tallyBuf[0]) emit("snap", r.frame, tallyBuf[1], tallyBuf[2], 0, Math.min(1, tallyBuf[0] / 4));
@@ -780,7 +797,7 @@ export function createKnife(d: KnifeDeps) {
     const f0: Frame = { o: [0, -50, 0], u: [1, 0], n: [0, 1], d: REACH };
     const hole = { setVertices() {}, clear() {} } as unknown as Hole;
     return warmFabric((fabric, shape) => {
-      const r: Rift = { id: 0, fabric, frame: f0, hole, kind: shape.kind, length: 1, angle: 0, age: 0, u0: -PATCH / 2, v0: -0.6, outline: holeBuf, count: 0, loop: new Float32Array(0), loopN: 0, behind: Infinity };
+      const r: Rift = { id: 0, fabric, frame: f0, hole, kind: shape.kind, length: 1, angle: 0, age: 0, u0: -PATCH / 2, v0: -0.6, outline: holeBuf, count: 0, loop: new Float32Array(0), loopN: 0, behind: Infinity, wait: -1 };
       d.strokes.begin();
       d.lip.begin();
       drawRift(r);
@@ -870,6 +887,8 @@ export function createKnife(d: KnifeDeps) {
           healing: x.fabric.healing,
           cut: x.fabric.cut,
           snapped: x.fabric.snapped,
+          waiting: x.wait >= 0 ? x.wait : null,
+          opened: x.fabric.opened,
         };
       return {
         drawn,

@@ -645,6 +645,14 @@ export type Motion = {
   slash?: number;
   /** The knife refuses (too close to a wall): the blade flickers. */
   refused?: boolean;
+  /** 1 while leaning in to look through a window, 0 otherwise. */
+  lean?: number;
+};
+
+/** Leaning in at a window: bent a little at the waist and chest, the head kept level. */
+const LEAN_POSE: Pose = {
+  rot: { spine: [0.1, 0, 0], chest: [0.08, 0, 0], neck: [0.04, 0, 0], head: [-0.12, 0, 0] },
+  hips: [0, 0, 0],
 };
 
 // The knife arm. Drawn, the right arm reaches forward with the blade pointing ahead, toward
@@ -781,6 +789,7 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
   let lookTarget = 0;
   let lookTimer = 3;
   let knifeW = 0;
+  let leanW = 0;
   let slash = Infinity;
   let refused = false;
   const pose = zeroPose();
@@ -810,6 +819,7 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
     }
     look = approach(look, lookTarget * (1 - moveW), 1.2, dt);
     knifeW = approach(knifeW, m.knife ?? 0, (m.knife ?? 0) > knifeW ? 9 : 6, dt);
+    leanW = approach(leanW, m.lean ?? 0, 2.5, dt);
     slash = m.slash ?? Infinity;
     refused = !!m.refused;
     applyPose(time);
@@ -828,6 +838,7 @@ export function createCharacter(s: Shared, deps: CharacterDeps, opts: { height?:
     if (wGait > 1e-4) addScaled(pose, gaitPose(phase, runW), wGait);
     if (wAir > 1e-4) addScaled(pose, airPose(), wAir);
     if (sitW > 1e-4) addScaled(pose, sitPose(seat, t), sitW);
+    if (leanW * groundW > 1e-4) addScaled(pose, LEAN_POSE, leanW * groundW);
     // The knife arm over whatever the rest of the body is doing.
     const kw = knifeW * standW;
     if (kw > 0.001) {

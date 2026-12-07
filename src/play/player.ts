@@ -64,6 +64,8 @@ export type PlayerDeps = {
   crossing?: () => boolean;
   /** Last word on the walker's move (world, the figure's world): a doorway's guidance. */
   steer?: (move: [number, number]) => [number, number];
+  /** A facing to hold while walking (leaning in at a window). */
+  face?: () => number | undefined;
 };
 
 const lerpAngle = (a: number, b: number, t: number) => {
@@ -268,7 +270,7 @@ export function createPlayer(d: PlayerDeps, at: { feet: Vec3; facing: number }) 
       prev = { feet: w.feet, facing: w.facing };
       // The knife drawn: no running, and the figure faces the way the camera looks, where
       // the cut will land.
-      if (!sit) walker.step({ move, run: intent.run && !intent.knife, hop: hopHeld, face: intent.knife ? yaw : undefined });
+      if (!sit) walker.step({ move, run: intent.run && !intent.knife, hop: hopHeld, face: intent.knife ? yaw : d.face?.() });
       hopHeld = false;
       acc -= STEP;
       steps++;

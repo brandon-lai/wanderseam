@@ -151,8 +151,10 @@ export type RigDeps = {
  * where the eye goes (camera's world), the azimuth it looks along, and how far in it is
  * (0: the follow, 1: all the way). `through`: the figure is past the plane, so the follow's
  * sweeps (from the figure, now behind the plane) say nothing; the shot holds on its own.
+ * `hold`: the player's look offset stays where it's put (leaning in at a window, looking
+ * round what's through it) instead of easing home.
  */
-export type DoorShot = { eye: Vec3; az: number; pitch: number; weight: number; through: boolean };
+export type DoorShot = { eye: Vec3; az: number; pitch: number; weight: number; through: boolean; hold?: boolean };
 const DOOR_LOOK_YAW = 70 * DEG;
 const DOOR_LOOK_PITCH = 35 * DEG;
 const DOOR_EASE = 0.15;
@@ -226,6 +228,10 @@ export function createRig(d: RigDeps) {
   const swapEye = new THREE.Vector3();
   const swapQuat = new THREE.Quaternion();
   let swapT = Infinity;
+  /** Under reduced motion: a cut to or from the doorway shot is under way. */
+  let doorCut = false;
+  /** Under reduced motion, the shot asked for while a cut to it is under way. */
+  let doorNext: DoorShot | null = null;
   // "Forward" for the keys and stick: what jumps of the heading it has kept out (headOff)
   // while held, the heading and stick direction last frame.
   let headOff = 0;
@@ -561,15 +567,29 @@ export function createRig(d: RigDeps) {
       // The doorway shot's weight follows what's asked, quickly (it's driven by where the
       // figure is, so it moves only as the figure walks).
       const doorWant = door ? door.weight : 0;
-      doorW += Math.max(-DOOR_RATE * dt, Math.min(DOOR_RATE * dt, (doorWant - doorW) * ease(DOOR_EASE, dt)));
-      if (Math.abs(doorW - doorWant) < 1e-3) doorW = doorWant;
+      if (d.reduced) {
+        // In or out at once, by a cut, from halfway.
+        const want = doorWant >= 0.5 ? 1 : 0;
+        if (want !== doorW && !doorCut) {
+          doorCut = true;
+          d.cut(() => {
+            doorCut = false;
+            if (doorNext) door = doorNext;
+            doorNext = null;
+            doorW = door && door.weight >= 0.5 ? 1 : 0;
+          });
+        }
+      } else {
+        doorW += Math.max(-DOOR_RATE * dt, Math.min(DOOR_RATE * dt, (doorWant - doorW) * ease(DOOR_EASE, dt)));
+        if (Math.abs(doorW - doorWant) < 1e-3) doorW = doorWant;
+      }
       const inDoor = doorW >= 0.999 && !!door;
       if (doorW > 0) {
         // The look offset: turned by the input, held while it's given, easing home after.
         if (look[0] !== 0 || look[1] !== 0) lookIdle = 0;
         doorYaw = Math.max(-DOOR_LOOK_YAW, Math.min(DOOR_LOOK_YAW, doorYaw + look[0]));
         doorPitch = Math.max(-DOOR_LOOK_PITCH, Math.min(DOOR_LOOK_PITCH, doorPitch + look[1]));
-        if (look[0] === 0 && look[1] === 0) {
+        if (look[0] === 0 && look[1] === 0 && !door?.hold) {
           const k = ease(DOOR_LOOK_BACK, dt);
           doorYaw -= doorYaw * k;
           doorPitch -= doorPitch * k;
@@ -795,11 +815,31 @@ export function createRig(d: RigDeps) {
       if (door && shot && doorW > 0) {
         const jump = Math.hypot(shot.eye[0] - door.eye[0], shot.eye[1] - door.eye[1], shot.eye[2] - door.eye[2]);
         const turn = Math.abs(Math.atan2(Math.sin(shot.az - door.az), Math.cos(shot.az - door.az)));
+        if ((jump > DOOR_JUMP || turn > DOOR_JUMP_AZ) && d.reduced) {
+          // Under reduced motion it holds where it was and cuts across.
+          doorNext = shot;
+          if (!doorCut) {
+            doorCut = true;
+            d.cut(() => {
+              doorCut = false;
+              if (doorNext) door = doorNext;
+              doorNext = null;
+            });
+          }
+          return;
+        }
         if (jump > DOOR_JUMP || turn > DOOR_JUMP_AZ) {
           // From where the shot was last drawn (itself perhaps partway across).
           swapEye.copy(doorEye);
           swapQuat.copy(doorQuat);
           swapT = 0;
+        }
+      }
+      if (doorCut && d.reduced && door && shot) {
+        // A cut across is under way: keep the shot it's cutting to current.
+        if (doorNext) {
+          doorNext = shot;
+          return;
         }
       }
       door = shot;

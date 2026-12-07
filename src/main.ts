@@ -679,6 +679,7 @@ async function start(sw: Switches) {
         groundAt: (x, z) => cur.view.ground.height(x, z),
         physics: () => (play ? cur.physics : null),
         canStitch: () => crossing?.canStitch() ?? true,
+        ready: () => crossing?.ready ?? true,
         strokes,
         lip,
         glow,
@@ -768,6 +769,8 @@ async function start(sw: Switches) {
       m.knife = km.knife;
       m.slash = km.slash;
       m.refused = km.refused;
+      // Leaning in at a window (under reduced motion the camera cuts in; the figure stands).
+      m.lean = cx.peeking && !sw.reducedMotion ? 1 : 0;
       if (figMoved || knifeMoved || m.speed > 0.01 || !m.grounded) settle = 0;
       else settle += dt;
       const animate = !sw.reducedMotion || settle < SETTLE_S;
@@ -1494,6 +1497,7 @@ async function start(sw: Switches) {
       headingAdd: () => crossing?.yaw ?? 0,
       crossing: () => crossing?.engaged ?? false,
       steer: (m) => crossing?.steer(m) ?? m,
+      face: () => crossing?.face(),
     },
     { feet: world.arrival.figure, facing: world.arrival.facing },
   );
@@ -1547,6 +1551,7 @@ async function start(sw: Switches) {
       event("cross", { who: "camera", from: from.seed, to: to.seed });
       invalidate();
     },
+    onPeek: (there, at, rift) => event("peek", { seed: cur.seed, there: there.seed, at, rift }),
   });
   const crossReport = crossing;
   (ws as unknown as Record<string, unknown>).crossing = () => crossReport.state();

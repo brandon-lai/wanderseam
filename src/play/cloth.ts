@@ -570,14 +570,19 @@ export function createFabric(shape: Shape, u0: number, v0: number, opts: { seed:
       healS = fast ? SEAL_S : HEAL_S;
       healK = (2 * Math.PI * (fast ? SEAL_HZ : HEAL_HZ)) ** 2;
     },
-    /** Advances by dt seconds (fixed steps inside). */
-    update(dt: number) {
+    /** How far the tear has opened (0 to 1, past 1 while it overshoots). */
+    get opened() {
+      return opening();
+    },
+    /** Advances by dt seconds (fixed steps inside). The tear's clock stops while it is open
+     *  `cap` of the way (the next world not ready yet); the cloth keeps moving. */
+    update(dt: number, cap = 1) {
       acc += dt;
       let steps = 0;
       while (acc >= STEP && steps < 4) {
         step();
         acc -= STEP;
-        t += STEP;
+        if (cap >= 1 || healT >= 0 || opening() < cap) t += STEP;
         if (healT >= 0 && healT < healS + DONE_S) healT += STEP;
         steps++;
       }

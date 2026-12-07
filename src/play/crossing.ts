@@ -43,6 +43,9 @@ export type CrossState = {
   last: { who: "figure" | "camera"; from: number; to: number; back: boolean; t: number } | null;
   /** Signed distance of the figure to the open rift's plane (front positive), metres. */
   s: number | null;
+  /** Leaning in at a window, and how many times it has. */
+  peeking: boolean;
+  peeks: number;
 };
 
 /** Chest height above the feet for the figure's crossing test. */
@@ -72,6 +75,26 @@ const POST_W = 0.6;
 const POST_T = 0.04;
 /** The threading zone: this far either side of the plane. */
 const ZONE = 0.7;
+/** A window's pane: past the opening's sides by PANEL_PAD, from below the ground to
+ *  PANEL_PAD above its top; only where the opening comes lower than PANEL_REACH above the
+ *  ground (else the figure passes under it). */
+const PANEL_PAD = 0.25;
+const PANEL_REACH = 2.1;
+/** Walking at a window slows from WIN_SLOW and stops at WIN_STOP in front of it (the
+ *  leaning head and the hat's brim stay clear of the plane). */
+const WIN_SLOW = 1.2;
+const WIN_STOP = 0.55;
+/** Lean in: within PEEK_FROM of a window, facing it within PEEK_FACE; it ends past
+ *  PEEK_END, turned away past PEEK_AWAY, or PEEK_SIDE beyond its sides. */
+const PEEK_FROM = 1.3;
+const PEEK_END = 1.9;
+const PEEK_FACE = 45 * (Math.PI / 180);
+const PEEK_AWAY = 75 * (Math.PI / 180);
+const PEEK_SIDE = 0.7;
+/** The peek's eye: behind the feet, right of them, and above. */
+const PEEK_BACK = 0.5;
+const PEEK_RIGHT = 0.32;
+const PEEK_EYE = 1.62;
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -189,6 +212,8 @@ export type CrossingDeps = {
   onFigure: (to: Place, from: Place, back: boolean) => void;
   /** The camera has crossed: make `to` the camera's world (the rig and the knife are carried already). */
   onCamera: (to: Place, from: Place) => void;
+  /** The figure has leant in at a window showing `there` (at: the opening's middle). */
+  onPeek?: (there: Place, at: Vec3, rift: number) => void;
 };
 
 export function createCrossing(d: CrossingDeps) {
@@ -209,6 +234,12 @@ export function createCrossing(d: CrossingDeps) {
   const swaps = { figure: 0, camera: 0, back: 0 };
   let last: CrossState["last"] = null;
   let sNow: number | null = null;
+  let peeking = false;
+  /** While leaning in: the way the figure keeps facing (into the window). */
+  let faceHold: number | undefined;
+  let peeks = 0;
+  /** The open window's pane as put in (plane u either side), for the soft stop. */
+  let panel: { id: number; u0: number; u1: number } | null = null;
   const prevEye = new THREE.Vector3().copy(camera.position);
   const tmp = new THREE.Vector3();
 
@@ -262,12 +293,21 @@ export function createCrossing(d: CrossingDeps) {
     if (knife.open) keep.add(knife.open.id);
     if (knife.closing) keep.add(knife.closing.id);
     for (const id of [...links.keys()]) if (!keep.has(id) && links.get(id) !== figLink) links.delete(id);
-    // The posts: while a doorway with a link is open and not healing.
+    // The posts: while a doorway with a link is open and not healing. A window's pane:
+    // once it is open, until it has healed.
     const ol = openLink();
+    const win = [knife.open, knife.closing].find((r) => r && r.kind === "window" && (r.open || r.healing) && r.loopN >= 3) ?? null;
     for (const [id, rm] of [...walls]) {
       if (ol && ol.r.id === id && !ol.r.healing) continue;
+      if (win && win.id === id) continue;
       for (const f of rm) f();
       walls.delete(id);
+      if (panel?.id === id) panel = null;
+    }
+    if (win && !walls.has(win.id)) {
+      const box = windowPanel(win);
+      walls.set(win.id, box ? [addWalls(d.cur().physics, [box.box], false)] : []);
+      if (box) panel = { id: win.id, u0: box.u0, u1: box.u1 };
     }
     if (ol && ol.r.kind === "door" && ol.r.open && !ol.r.healing && !walls.has(ol.r.id)) {
       const boxes = doorPosts(ol.r);
@@ -285,6 +325,32 @@ export function createCrossing(d: CrossingDeps) {
     }
   };
 
+  /** A window's pane, or null where the opening is all above the figure. */
+  const windowPanel = (r: RiftView) => {
+    const f = r.frame;
+    const b = bounds(r.loop, r.loopN);
+    const ground = d.cur().view.ground;
+    const u0 = b.u0 - PANEL_PAD;
+    const u1 = b.u1 + PANEL_PAD;
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (const u of [u0, (u0 + u1) / 2, u1]) {
+      const g = ground.height(f.o[0] + f.u[0] * u, f.o[2] + f.u[1] * u) - f.o[1];
+      lo = Math.min(lo, g);
+      hi = Math.max(hi, g);
+    }
+    if (b.v0 > hi + PANEL_REACH) return null;
+    const bottom = lo - 0.3;
+    const top = b.v1 + PANEL_PAD;
+    const mid = (u0 + u1) / 2;
+    const box: WallBox = {
+      c: [f.o[0] + f.u[0] * mid, f.o[1] + (bottom + top) / 2, f.o[2] + f.u[1] * mid],
+      half: [(u1 - u0) / 2, (top - bottom) / 2, POST_T],
+      u: [f.u[0], f.u[1]],
+    };
+    return { box, u0, u1 };
+  };
+
   /** What shows through: the open rift's link, or the healing one's while its hole shows. */
   const through = () => {
     for (const r of [knife.open, knife.closing]) {
@@ -298,6 +364,21 @@ export function createCrossing(d: CrossingDeps) {
   /** The walker's move (world, figure's world): drawn toward the doorway's axis on the way
    *  in, and on past the plane once through while the camera follows. */
   const steer = (m: [number, number]): [number, number] => {
+    const win = knife.open;
+    faceHold = undefined;
+    if (figure === "here" && win && win.kind === "window" && panel?.id === win.id) {
+      // Walking at a window slows and stops just short of it.
+      const f = win.frame;
+      const p = plane(win, figCam());
+      const inward = -(m[0] * f.n[0] + m[1] * f.n[1]);
+      // Leaning in, the figure keeps looking through until the stick pulls back from it.
+      if (peeking && inward > -0.3 * Math.hypot(m[0], m[1])) faceHold = Math.atan2(-f.n[1], -f.n[0]);
+      if (inward > 0 && p.s > 0 && p.s < WIN_SLOW && p.a > panel.u0 - 0.3 && p.a < panel.u1 + 0.3) {
+        const cut = inward * (1 - smooth(WIN_STOP, WIN_SLOW, p.s));
+        return [m[0] + f.n[0] * cut, m[1] + f.n[1] * cut];
+      }
+      return m;
+    }
     const ol = openLink();
     if (!ol || ol.r.kind !== "door" || phase !== "in") return m;
     const yaw = figure === "there" && figLink ? figLink.portal.yaw : 0;
@@ -414,7 +495,41 @@ export function createCrossing(d: CrossingDeps) {
         shot = { eye, az, pitch: SHOT_PITCH, weight: w, through: figure === "there" || phase === "out" };
       }
     }
-    if (phase === "none" && shot) shot = { ...shot, weight: 0 };
+    // A window: lean in to look through it.
+    const wasPeeking = peeking;
+    if (ol && ol.r.kind === "window" && figure === "here" && phase === "none") {
+      const f = ol.r.frame;
+      const p = plane(ol.r, root);
+      const b = bounds(ol.r.loop, ol.r.loopN);
+      const toward = Math.atan2(-f.n[1], -f.n[0]);
+      const face = player.shown.facing;
+      const off = Math.abs(Math.atan2(Math.sin(face - toward), Math.cos(face - toward)));
+      const can = ol.r.open && !ol.r.healing && b.v0 < p.v + PANEL_REACH && b.v1 > p.v + 0.6;
+      if (!peeking && can && p.s > 0 && p.s < PEEK_FROM && p.a > b.u0 - 0.3 && p.a < b.u1 + 0.3 && off < PEEK_FACE) peeking = true;
+      else if (peeking && (!can || p.s < 0 || p.s > PEEK_END || p.a < b.u0 - PEEK_SIDE || p.a > b.u1 + PEEK_SIDE || off > PEEK_AWAY)) peeking = false;
+      if (peeking) {
+        const right: [number, number] = [f.n[1], -f.n[0]];
+        const back = Math.max(PEEK_BACK, EYE_HOLD + 0.2 - p.s);
+        const eye: Vec3 = [root[0] + f.n[0] * back + right[0] * PEEK_RIGHT, root[1] + PEEK_EYE, root[2] + f.n[1] * back + right[1] * PEEK_RIGHT];
+        // At the opening, level with the eye where it can be, straight ahead of the eye (over
+        // the shoulder, so the figure sits to one side of the view).
+        const ta = Math.max(b.u0 + 0.15, Math.min(b.u1 - 0.15, p.a + PEEK_RIGHT * (right[0] * f.u[0] + right[1] * f.u[1])));
+        const tv = Math.max(b.v0 + 0.15, Math.min(b.v1 - 0.15, eye[1] - f.o[1]));
+        const tx = f.o[0] + f.u[0] * ta;
+        const tz = f.o[2] + f.u[1] * ta;
+        const hx = tx - eye[0];
+        const hz = tz - eye[2];
+        const az = Math.atan2(hz, hx);
+        const pitch = Math.atan2(f.o[1] + tv - eye[1], Math.max(0.3, Math.hypot(hx, hz)));
+        shot = { eye, az, pitch, weight: 1, through: false, hold: true };
+        if (!wasPeeking) {
+          peeks++;
+          const cu = (b.u0 + b.u1) / 2;
+          d.onPeek?.(ol.link.there, [f.o[0] + f.u[0] * cu, f.o[1] + (b.v0 + b.v1) / 2, f.o[2] + f.u[1] * cu], ol.r.id);
+        }
+      }
+    } else peeking = false;
+    if (phase === "none" && !peeking && shot) shot = { ...shot, weight: 0 };
     if (shot && shot.weight === 0 && rig.door === 0) shot = null;
     rig.setDoor(shot);
 
@@ -542,6 +657,12 @@ export function createCrossing(d: CrossingDeps) {
     get threading() {
       return threading;
     },
+    /** Leaning in at a window. */
+    /** The facing the walker should hold, if any. */
+    face: () => faceHold,
+    get peeking() {
+      return peeking;
+    },
     /** Keeps the links and the posts current (once a frame, before the portal draws). */
     keep: keepLinks,
     /** Mid-crossing: no cut (it would seal the rift being crossed). */
@@ -550,7 +671,11 @@ export function createCrossing(d: CrossingDeps) {
     },
     /** On the doorway shot or mid-crossing: no sitting down, no idle shot. */
     get engaged() {
-      return figure === "there" || threading || phase !== "none";
+      return figure === "there" || threading || phase !== "none" || peeking;
+    },
+    /** The next world is ready to show through a new rift. */
+    get ready() {
+      return !!d.next();
     },
     canStitch() {
       return figure === "here" && !threading;
@@ -560,7 +685,7 @@ export function createCrossing(d: CrossingDeps) {
       return [...links.values()].map((l) => l.there);
     },
     state(): CrossState {
-      return { figure, phase, door: rig.door, threading, swaps: { ...swaps }, last, s: sNow };
+      return { figure, phase, door: rig.door, threading, swaps: { ...swaps }, last, s: sNow, peeking, peeks };
     },
   };
 }
